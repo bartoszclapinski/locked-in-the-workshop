@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { DEV_CLIENT_PORT } from './src/server/config.ts';
 
 // Two pages: /tv/ (Phaser) and /phone/ (pad).
 export default defineConfig({
@@ -7,7 +8,9 @@ export default defineConfig({
   publicDir: resolve(import.meta.dirname, 'assets'),
   server: {
     host: true,
-    port: 5173,
+    port: DEV_CLIENT_PORT,
+    // The QR code carries this port, so moving silently to the next free one would break it.
+    strictPort: true,
     proxy: {
       '/ws': { target: 'ws://127.0.0.1:3000', ws: true },
     },

@@ -304,7 +304,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       Code: `hub.ts`, `gameServer.ts`, `testServer.ts`, and the minimum in `main.ts` so it compiles and runs. The server
       stops sending `status`; the type stays for the TV client until step 11. Names are never logged.
       Commit `feat(002): server holds the lobby and tells the tv`.
-- [ ] 7. **Start-up** — test: `main.test.ts`: `LAN_IP=abc` → exit code 1 and a readable message; in dev with
+- [x] 7. **Start-up** — test: `main.test.ts`: `LAN_IP=abc` → exit code 1 and a readable message; in dev with
       `PORT=0 LAN_IP=192.168.1.20` a TV socket on the printed port gets a `room` from the content list and
       `joinUrl` `http://192.168.1.20:5173/phone/?room=…` with the matching code; with `LAN_IP=203.0.113.7`
       (a documentation address, on no laptop) the output has the warning and the server still starts.

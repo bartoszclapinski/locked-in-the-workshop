@@ -2,6 +2,9 @@ import { spawn } from 'node:child_process';
 import { createServer, type Server } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
+import { normalizeRoomCode } from '../shared/lobby/roomCode';
+import { loadRoomCodes } from './roomCodesFile';
+import { connect } from './wsTestClient';
 
 interface Run {
   code: number | null;
@@ -65,5 +68,30 @@ describe('main', () => {
     const run = await runMain({ PORT: 'abc' });
     expect(run.code).toBe(1);
     expect(run.stderr).toContain('PORT must be');
+  }, 15_000);
+
+  it('rejects an invalid LAN_IP', async () => {
+    const run = await runMain({ PORT: '0', LAN_IP: 'abc' });
+    expect(run.code).toBe(1);
+    expect(run.stderr).toContain('LAN_IP must be');
+  }, 15_000);
+
+  it('draws a room code from the content list and puts LAN_IP and the Vite port in the join address', async () => {
+    const run = await runMain({ PORT: '0', LAN_IP: '192.168.1.20' }, /listening on port \d+[^]*Room code/);
+    const port = Number(/listening on port (\d+)/.exec(run.stdout)?.[1]);
+    const tv = await connect(port, '/ws?role=tv');
+    const info = await tv.next();
+    tv.socket.close();
+    if (info.t !== 'lobbyInfo') throw new Error(`expected lobbyInfo, got ${info.t}`);
+    expect(loadRoomCodes()).toContain(info.room);
+    expect(info.joinUrl).toBe(`http://192.168.1.20:5173/phone/?room=${normalizeRoomCode(info.room)}`);
+  }, 15_000);
+
+  it('warns about a LAN_IP that is not on this laptop, and still starts', async () => {
+    // 203.0.113.0/24 is reserved for documentation, so no laptop has it.
+    const run = await runMain({ PORT: '0', LAN_IP: '203.0.113.7' }, /Room code/);
+    expect(run.code).toBeNull();
+    expect(run.stdout).toContain('listening on port');
+    expect(run.stderr).toContain('LAN_IP=203.0.113.7 is not an address of this laptop');
   }, 15_000);
 });

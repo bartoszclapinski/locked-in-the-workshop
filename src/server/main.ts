@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pickRoomCode } from '../shared/lobby/roomCode';
-import { parseConfig, type ServerConfig } from './config';
+import { DEV_CLIENT_PORT, parseConfig, type ServerConfig } from './config';
 import { createGameServer, type GameServer } from './gameServer';
-import { rankLanAddresses, startupBanner } from './lanAddresses';
+import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
 import { describeListenError } from './listenError';
 import { loadRoomCodes } from './roomCodesFile';
 
@@ -12,8 +12,10 @@ const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 
 async function main(): Promise<void> {
   let config: ServerConfig;
+  let room: string;
   try {
     config = parseConfig(process.argv.slice(2), process.env);
+    room = pickRoomCode(loadRoomCodes(), Math.random);
   } catch (err) {
     fail((err as Error).message);
   }
@@ -22,7 +24,8 @@ async function main(): Promise<void> {
     fail(`No built clients in ${DIST_DIR}. Run "npm run start" (it builds first) or "npm run build".`);
   }
 
-  const addresses = rankLanAddresses(networkInterfaces());
+  const interfaces = networkInterfaces();
+  const addresses = rankLanAddresses(interfaces);
   const qrAddress = config.lanIp ?? addresses[0] ?? null;
 
   let server: GameServer;
@@ -30,20 +33,20 @@ async function main(): Promise<void> {
     server = await createGameServer({
       port: config.port,
       host: config.host,
-      room: pickRoomCode(loadRoomCodes(), Math.random),
+      room,
       lanAddress: qrAddress,
-      ...(config.prod ? { distDir: DIST_DIR } : {}),
+      ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
     });
   } catch (err) {
     fail(describeListenError(err as NodeJS.ErrnoException, config.port));
   }
 
   console.log(`Server listening on port ${server.port}.`);
-  if (config.prod) {
-    console.log(startupBanner(server.port, addresses, qrAddress));
-  } else {
-    console.log('Dev mode: open the pages through Vite at http://localhost:5173/tv/ and /phone/.');
-  }
+  const warning = foreignLanIpWarning(config.lanIp, interfaces);
+  if (warning !== null) console.error(warning);
+  // In dev the pages come from Vite, so its port goes into the addresses.
+  console.log(startupBanner(config.prod ? server.port : DEV_CLIENT_PORT, addresses, qrAddress));
+  console.log(`  Room code:           ${room}`);
 
   const shutdown = (): void => {
     void server.close().then(() => process.exit(0));
