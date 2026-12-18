@@ -1,71 +1,70 @@
-# Zamknięci w Warsztacie 🎄
+# Locked in the Workshop 🎄
 
-Kooperacyjny escape room w warsztacie Mikołaja na święta. TV pokazuje izometryczny pokój,
-a 2–6 osób steruje elfami z telefonów. Każdy telefon widzi coś innego, więc trzeba rozmawiać.
+A cooperative Christmas escape room set in Santa's workshop. The TV shows an isometric room,
+and 2–6 people control elves from their phones. Every phone sees something different, so you have to talk.
 
-> Stan: **dokumentacja i konfiguracja gotowe, kodu gry jeszcze nie ma.** Pierwszy krok to historyjka S-01.
+The game itself is in Polish (in-game title: „Zamknięci w Warsztacie”); the code and docs are in English.
 
-## Jak zacząć (pierwszy raz)
+> Status: **docs and configuration are ready, there is no game code yet.** The first step is story S-01.
 
-1. Zainstaluj Node 22+ (https://nodejs.org) i Git. Na Windows wystarczy instalator Node i Git for Windows.
-2. Rozpakuj ten folder, wejdź do niego w terminalu i zainicjuj repozytorium:
+## Getting started
+
+1. Install Node 22.13+ (https://nodejs.org) and Git.
+2. Clone the repository and install dependencies:
    ```bash
-   git init
-   git add .
-   git commit -m "chore: start projektu – dokumentacja i konfiguracja AI SDLC"
    npm install
-   npm run check        # powinno być zielone (brak testów to jeszcze OK)
-   npx playwright install chromium   # przeglądarka do testów E2E
+   npm run check                      # should be green (no tests yet is fine)
+   npx playwright install chromium    # browser for E2E tests
    ```
-3. Uruchom Claude Code w tym folderze: `claude`
-4. Pierwsze polecenia w Claude Code:
+3. Start Claude Code in this folder: `claude`
+4. First commands in Claude Code:
    ```
    /status
    /spec S-01
    ```
-   Potem kolejno: zatwierdzasz spec → `/plan 001` → zatwierdzasz plan → `/implement 001` → `/review 001`.
+   Then: approve the spec → `/plan 001` → approve the plan → `/implement 001` → `/review 001`.
 
-Opcjonalnie podłącz zdalne repo (GitHub), wtedy CI z `.github/workflows/ci.yml` sprawdzi każdy push.
+CI in `.github/workflows/ci.yml` runs `npm run check` on every push.
 
-## Jak to działa (AI SDLC)
+## How it works (AI SDLC)
 
 ```
 Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review ─🚦─► /playtest ─🚦─► Done
 ```
 
-🚦 = decyzja Bartosza. Szczegóły: [docs/sdlc/WORKFLOW.md](docs/sdlc/WORKFLOW.md).
+🚦 = Bartosz's decision. Details: [docs/sdlc/WORKFLOW.md](docs/sdlc/WORKFLOW.md).
 
-| Komenda Claude Code | Co robi                                    |
-| ------------------- | ------------------------------------------ |
-| `/status`           | stan backlogu i następny krok              |
-| `/spec S-NN`        | specyfikacja historyjki                    |
-| `/plan NNN`         | plan techniczny (agent `architect`)        |
-| `/implement NNN`    | implementacja z testami, krok po kroku     |
-| `/review NNN`       | niezależne review (agent `reviewer`)       |
-| `/playtest NNN`     | scenariusz testu z rodziną / zapis wyników |
-| `/adr tytuł`        | nowa decyzja architektoniczna              |
+| Claude Code command | What it does                                 |
+| ------------------- | -------------------------------------------- |
+| `/status`           | backlog state and the next step              |
+| `/spec S-NN`        | story specification                          |
+| `/plan NNN`         | technical plan (agent `architect`)           |
+| `/implement NNN`    | step-by-step implementation with tests       |
+| `/review NNN`       | independent review (agent `reviewer`)        |
+| `/playtest NNN`     | family playtest scenario / recording results |
+| `/adr title`        | new architectural decision                   |
 
-## Mapa repozytorium
+## Repository map
 
-| Ścieżka                                                          | Co tam jest                                               |
-| ---------------------------------------------------------------- | --------------------------------------------------------- |
-| `CLAUDE.md`                                                      | instrukcje dla Claude Code (czytane automatycznie)        |
-| `.claude/`                                                       | ustawienia, komendy (skills), agenci, hook formatowania   |
-| `docs/product/`                                                  | wizja i GDD                                               |
-| `docs/design/`                                                   | Twój projekt graficzny (otwórz `.dc.html` w przeglądarce) |
-| `docs/architecture/`                                             | architektura, protokół, ADR                               |
-| `docs/sdlc/`                                                     | proces, Definition of Done, checklista review             |
-| `docs/backlog/`                                                  | backlog z kamieniami milowymi                             |
-| `docs/specs/`, `docs/plans/`, `docs/reviews/`, `docs/playtests/` | artefakty kolejnych faz                                   |
-| `src/shared/`                                                    | logika gry (czyste funkcje)                               |
-| `src/server/`                                                    | serwer Node + WebSocket                                   |
-| `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) i telefon                                   |
-| `content/rooms/`                                                 | pokoje w JSON                                             |
-| `assets/`                                                        | grafika i dźwięk                                          |
-| `tests/e2e/`                                                     | testy Playwright                                          |
+| Path                                                             | What is there                                           |
+| ---------------------------------------------------------------- | ------------------------------------------------------- |
+| `CLAUDE.md`                                                      | instructions for Claude Code (read automatically)       |
+| `.claude/`                                                       | settings, commands (skills), agents, formatting hook    |
+| `docs/product/`                                                  | vision and GDD                                          |
+| `docs/design/`                                                   | visual design (open `.dc.html` in a browser), read-only |
+| `docs/architecture/`                                             | architecture, protocol, ADRs                            |
+| `docs/sdlc/`                                                     | workflow, Definition of Done, review checklist          |
+| `docs/backlog/`                                                  | backlog with milestones                                 |
+| `docs/specs/`, `docs/plans/`, `docs/reviews/`, `docs/playtests/` | artifacts of each phase                                 |
+| `src/shared/`                                                    | game logic (pure functions)                             |
+| `src/server/`                                                    | Node + WebSocket server                                 |
+| `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) and phone                                 |
+| `content/rooms/`                                                 | rooms as JSON                                           |
+| `assets/`                                                        | graphics and sound                                      |
+| `tests/e2e/`                                                     | Playwright tests                                        |
 
-## Wieczór z rodziną (gdy gra będzie gotowa)
+## Family night (once the game is ready)
 
-1. Laptop i telefony w tym samym Wi‑Fi (nie w sieci gości). Laptop → HDMI → TV.
-2. `npm run start` – otwórz adres `/tv/` na TV w pełnym ekranie (F11).
-3. Telefony skanują QR z ekranu i wybierają elfy.
+1. Laptop and phones on the same Wi‑Fi (not the guest network). Laptop → HDMI → TV.
+2. `npm run start` – open `/tv/` on the TV in full screen (F11).
+3. Phones scan the QR code on the screen and pick their elves.

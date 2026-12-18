@@ -1,4 +1,4 @@
 # src/client/tv
 
-Ekran TV w Phaser 4. Sceny: Lobby (QR), Pokój, Pokój ukończony, Trasa do sań, Finał.
-Tylko renderuje `TvView` od serwera. Projekt: `docs/design/`. Start: S-01, S-04.
+The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Route to the sleigh, Finale.
+It only renders the `TvView` from the server. Design: `docs/design/`. Starts with: S-01, S-04.

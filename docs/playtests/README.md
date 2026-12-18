@@ -1,3 +1,3 @@
-# Playtesty
+# Playtests
 
-Notatki z gry na prawdziwym TV i telefonach. Szablon: `TEMPLATE.md`, tworzone przez `/playtest NNN`.
+Notes from playing on a real TV with real phones. Template: `TEMPLATE.md`, created with `/playtest NNN`.

@@ -1,4 +1,5 @@
 # content/rooms
 
-Pokoje jako JSON (ADR 0004). Schemat ustala historyjka S-07. Każdy pokój ma test przejścia.
-Planowane: `pakowalnia-v1.json` (prototyp), `pakowalnia.json` (docelowa), `noc-przed-wigilia.json`.
+Rooms as JSON (ADR 0004). The schema is defined by story S-07. Every room has a playthrough test.
+Planned: `packing-room-v1.json` (prototype), `packing-room.json` (final), `night-before-christmas-eve.json`.
+Player-facing strings inside the room files are in Polish.

@@ -1,4 +1,4 @@
 # src/server
 
-Serwer Node: HTTP (pliki z `dist/` w trybie `--prod`), WebSocket `/ws`, lobby i kod pokoju, sesje graczy,
-pętla `tick`, zapis `saves/`. Reguły gry wywołuje z `src/shared/` – sam ich nie zawiera. Start: S-01.
+Node server: HTTP (files from `dist/` in `--prod` mode), WebSocket `/ws`, lobby and room code, player sessions,
+the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. Starts with: S-01.

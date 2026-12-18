@@ -1,11 +1,11 @@
 # Architecture Decision Records
 
-Krótki zapis każdej ważnej decyzji. Nowy ADR: `/adr <tytuł>` albo skopiuj `TEMPLATE.md`, numeruj kolejno.
-Statusy: `Proposed` → `Accepted` → (`Superseded by NNNN`). Nie edytuj zaakceptowanego ADR – napisz nowy.
+A short record of every important decision. New ADR: `/adr <title>` or copy `TEMPLATE.md`, numbered sequentially.
+Statuses: `Proposed` → `Accepted` → (`Superseded by NNNN`). Do not edit an accepted ADR – write a new one.
 
-| Nr   | Tytuł                                            | Status   |
-| ---- | ------------------------------------------------ | -------- |
-| 0001 | Gra w przeglądarce: TypeScript + Phaser 4 na TV  | Accepted |
-| 0002 | Lokalny serwer Node z WebSocketem na laptopie    | Accepted |
-| 0003 | Serwer autorytatywny, logika jako czyste funkcje | Accepted |
-| 0004 | Pokoje opisane w JSON                            | Accepted |
+| No.  | Title                                          | Status   |
+| ---- | ---------------------------------------------- | -------- |
+| 0001 | Browser game: TypeScript + Phaser 4 on the TV  | Accepted |
+| 0002 | Local Node server with WebSocket on the laptop | Accepted |
+| 0003 | Authoritative server, logic as pure functions  | Accepted |
+| 0004 | Rooms described in JSON                        | Accepted |

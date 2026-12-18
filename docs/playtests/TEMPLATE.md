@@ -1,27 +1,27 @@
-# Playtest NNN – RRRR-MM-DD
+# Playtest NNN – YYYY-MM-DD
 
-- Funkcja / pokój:
-- Gracze (wiek, rola/elf):
-- Sprzęt: TV …, laptop …, telefony …
-- Poziom trudności:
+- Feature / room:
+- Players (age, role/elf):
+- Hardware: TV …, laptop …, phones …
+- Difficulty:
 
-## Scenariusz (z kryteriów akceptacji)
+## Scenario (from the acceptance criteria)
 
 - [ ] …
 
-## Obserwacje
+## Observations
 
-| Czas | Co się stało | Kto | Problem? |
-| ---- | ------------ | --- | -------- |
+| Time | What happened | Who | Problem? |
+| ---- | ------------- | --- | -------- |
 
-## Czas przejścia
+## Completion time
 
 …
 
-## Co poprawić (→ backlog)
+## What to improve (→ backlog)
 
 - [ ] S-NN: …
 
-## Werdykt
+## Verdict
 
-Gotowe / do poprawy
+Done / needs work

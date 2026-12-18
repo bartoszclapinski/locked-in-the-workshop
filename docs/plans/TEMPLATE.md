@@ -1,32 +1,32 @@
-# Plan NNN. Tytuł
+# Plan NNN. Title
 
-- Spec: `docs/specs/NNN-nazwa.md`
+- Spec: `docs/specs/NNN-name.md`
 - Status: Draft <!-- Draft → Approved → Done -->
-- Gałąź: `feat/NNN-nazwa`
+- Branch: `feat/NNN-name`
 
-## Podejście
+## Approach
 
-2–5 zdań: jak to zrobimy i dlaczego tak.
+2–5 sentences: how we will do it and why this way.
 
-## Pliki
+## Files
 
-| Plik             | Zmiana             |
-| ---------------- | ------------------ |
-| `src/shared/...` | nowy / zmiana – co |
+| File             | Change              |
+| ---------------- | ------------------- |
+| `src/shared/...` | new / change – what |
 
-## Kroki
+## Steps
 
-Każdy krok: test najpierw, potem kod, `npm run check`, commit.
+Each step: test first, then code, `npm run check`, commit.
 
-- [ ] 1. … — test: `…test.ts` sprawdza …
+- [ ] 1. … — test: `…test.ts` checks …
 - [ ] 2. …
-- [ ] 3. Scenariusz E2E (jeśli UI) — `tests/e2e/…spec.ts`
-- [ ] 4. Aktualizacja dokumentów (GDD / PROTOCOL / backlog)
+- [ ] 3. E2E scenario (if UI) — `tests/e2e/…spec.ts`
+- [ ] 4. Documentation update (GDD / PROTOCOL / backlog)
 
-## Ryzyka i pytania
+## Risks and questions
 
 - …
 
 ## ADR
 
-Potrzebny? tak/nie – jeśli tak, numer i tytuł.
+Needed? yes/no – if yes, number and title.

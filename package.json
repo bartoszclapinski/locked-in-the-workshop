@@ -1,8 +1,8 @@
 {
-  "name": "zamknieci-w-warsztacie",
+  "name": "locked-in-the-workshop",
   "version": "0.1.0",
   "private": true,
-  "description": "Kooperacyjny escape room w warsztacie Mikołaja: TV + telefony jako pady",
+  "description": "A cooperative escape room in Santa's workshop: the TV shows the room, phones are the controllers",
   "type": "module",
   "engines": {
     "node": ">=22.12"

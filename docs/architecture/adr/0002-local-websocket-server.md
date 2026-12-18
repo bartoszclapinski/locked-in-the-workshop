@@ -1,26 +1,26 @@
-# 0002. Lokalny serwer Node z WebSocketem na laptopie
+# 0002. Local Node server with WebSocket on the laptop
 
 - Status: Accepted
-- Data: 2026-12-18
+- Date: 2026-12-18
 
-## Kontekst
+## Context
 
-Gra odbywa się w domu, laptop jest podłączony do TV przez HDMI, wszystkie telefony są w tym samym Wi‑Fi.
-Ruch krzyżakiem wymaga małych opóźnień. Nie chcemy hostingu ani kosztów.
+The game is played at home, the laptop is connected to the TV via HDMI, and all phones are on the same Wi‑Fi.
+D-pad movement needs low latency. We want no hosting and no costs.
 
-## Decyzja
+## Decision
 
-Serwer Node (`ws`) na laptopie, port 3000, nasłuch na `0.0.0.0`. Serwuje pliki TV i telefonu oraz WebSocket.
-TV to przeglądarka na tym samym laptopie.
+A Node server (`ws`) on the laptop, port 3000, listening on `0.0.0.0`. It serves the TV and phone files and the WebSocket.
+The TV is a browser on the same laptop.
 
-## Rozważane opcje
+## Options considered
 
-- Lokalny WebSocket – najmniejsze opóźnienie, działa bez internetu. Minus: laptop musi być w sieci domowej.
-- Serwer w internecie – gra też na danych komórkowych. Minus: hosting, koszt, opóźnienie, wdrażanie.
-- WebRTC peer‑to‑peer – bez serwera gry, ale złożone i i tak wymaga sygnalizacji.
-- Server‑Sent Events + POST – prostsze, ale dwa kanały i większe opóźnienie wejścia.
+- Local WebSocket – lowest latency, works without internet. Minus: the laptop must be on the home network.
+- Internet server – also works on mobile data. Minus: hosting, cost, latency, deployment.
+- WebRTC peer-to-peer – no game server, but complex and still requires signaling.
+- Server-Sent Events + POST – simpler, but two channels and higher input latency.
 
-## Konsekwencje
+## Consequences
 
-Router nie może izolować klientów Wi‑Fi (sieć gości często to robi). Firewall laptopa musi przepuścić port 3000
-(pierwsze uruchomienie na Windows pokaże okno zgody). Hosting można dodać później bez zmiany protokołu.
+The router must not isolate Wi‑Fi clients (guest networks often do). The laptop's firewall must allow port 3000
+(the first run on Windows shows a permission dialog). Hosting can be added later without changing the protocol.

@@ -11,7 +11,7 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {
-    // Granica modułów: logika gry nie zna sieci, Node ani Phasera (ADR 0003).
+    // Module boundary: game logic knows nothing about the network, Node or Phaser (ADR 0003).
     files: ['src/shared/**/*.ts'],
     rules: {
       'no-restricted-imports': [
@@ -20,11 +20,11 @@ export default tseslint.config(
           patterns: [
             {
               group: ['node:*', 'ws', 'phaser', 'qrcode'],
-              message: 'src/shared musi być czyste (ADR 0003).',
+              message: 'src/shared must stay pure (ADR 0003).',
             },
             {
               group: ['**/server/**', '**/client/**'],
-              message: 'src/shared nie importuje serwera ani klientów.',
+              message: 'src/shared does not import the server or the clients.',
             },
           ],
         },

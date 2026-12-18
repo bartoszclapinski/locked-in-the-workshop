@@ -1,86 +1,86 @@
-# Proces pracy z AI (AI SDLC)
+# Working with AI (AI SDLC)
 
-Ten projekt powstaje głównie z Claude Code. Proces pilnuje, żeby AI robiło to, o co chodzi Bartoszowi,
-małymi i sprawdzalnymi krokami. Człowiek decyduje na bramkach (🚦), AI wykonuje resztę.
+This project is built mainly with Claude Code. The process makes sure the AI does what Bartosz wants,
+in small, verifiable steps. The human decides at the gates (🚦), the AI does the rest.
 
 ```
 Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review ─🚦─► /playtest ─🚦─► Done
 ```
 
-## Fazy
+## Phases
 
 ### 1. Backlog
 
-`docs/backlog/BACKLOG.md` – uporządkowana lista historyjek (S‑NN) w kamieniach milowych.
-Bartosz ustala kolejność. AI może proponować nowe pozycje, ale ich nie dopisuje bez zgody.
+`docs/backlog/BACKLOG.md` – an ordered list of stories (S‑NN) grouped into milestones.
+Bartosz sets the order. The AI may propose new entries but does not add them without consent.
 
-### 2. Specyfikacja – `/spec S-NN`
+### 2. Specification – `/spec S-NN`
 
-- Wynik: `docs/specs/NNN-nazwa.md` z szablonu `docs/specs/TEMPLATE.md`.
-- Zawiera: cel z perspektywy gracza, zakres i poza zakresem, kryteria akceptacji (Given/When/Then),
-  co widzi TV, co widzi każdy telefon, wpływ na protokół i pokoje, otwarte pytania.
-- AI zadaje pytania, zamiast zgadywać. Kryteria muszą dać się sprawdzić testem lub w playteście.
-- 🚦 **Bramka 1:** Bartosz zmienia status na `Approved` (albo pisze „zatwierdzam spec”).
+- Output: `docs/specs/NNN-name.md` from the template `docs/specs/TEMPLATE.md`.
+- Contains: the goal from the player's perspective, scope and out of scope, acceptance criteria (Given/When/Then),
+  what the TV shows, what each phone shows, impact on the protocol and rooms, open questions.
+- The AI asks questions instead of guessing. Criteria must be verifiable by a test or in a playtest.
+- 🚦 **Gate 1:** Bartosz changes the status to `Approved` (or writes "I approve the spec").
 
 ### 3. Plan – `/plan NNN`
 
-- Wynik: `docs/plans/NNN-nazwa.md` z szablonu `docs/plans/TEMPLATE.md` (agent `architect`).
-- Zawiera: pliki do zmiany, kroki po 15–60 minut pracy, testy dla każdego kroku, ryzyka, czy potrzebny ADR.
-- Każdy krok kończy się zielonym `npm run check` i commitem.
-- 🚦 **Bramka 2:** Bartosz zatwierdza plan.
+- Output: `docs/plans/NNN-name.md` from the template `docs/plans/TEMPLATE.md` (agent `architect`).
+- Contains: files to change, steps of 15–60 minutes of work, tests for every step, risks, whether an ADR is needed.
+- Every step ends with a green `npm run check` and a commit.
+- 🚦 **Gate 2:** Bartosz approves the plan.
 
-### 4. Implementacja – `/implement NNN`
+### 4. Implementation – `/implement NNN`
 
-- Gałąź `feat/NNN-nazwa`. Krok po kroku według planu, test przed kodem (czerwony → zielony → refaktor).
-- Po każdym kroku: odhacz w planie, `npm run check`, commit `feat(NNN): …`.
-- Odstępstwo od planu = stop, aktualizacja planu, pytanie do Bartosza.
+- Branch `feat/NNN-name`. Step by step according to the plan, test before code (red → green → refactor).
+- After every step: tick it off in the plan, `npm run check`, commit `feat(NNN): …`.
+- A deviation from the plan = stop, update the plan, ask Bartosz.
 
 ### 5. Review – `/review NNN`
 
-- Agent `reviewer` (bez prawa edycji) porównuje zmiany ze specem i planem, sprawdza checklistę
-  `docs/sdlc/REVIEW_CHECKLIST.md` i zapisuje `docs/reviews/NNN-nazwa.md`.
-- Usterki „blokujące” naprawia `/implement`, potem ponowne review.
-- 🚦 **Bramka 3:** Bartosz czyta raport i decyduje o merge (merge robi on albo AI na jego wyraźną prośbę).
+- The `reviewer` agent (no edit rights) compares the changes with the spec and the plan, goes through the checklist
+  `docs/sdlc/REVIEW_CHECKLIST.md` and writes `docs/reviews/NNN-name.md`.
+- "Blocking" issues are fixed with `/implement`, followed by another review.
+- 🚦 **Gate 3:** Bartosz reads the report and decides on the merge (he merges, or the AI does at his explicit request).
 
 ### 6. Playtest – `/playtest NNN`
 
-- AI przygotowuje scenariusz z kryteriów akceptacji: `docs/playtests/NNN-RRRR-MM-DD.md`.
-- Gra na prawdziwym TV z prawdziwymi telefonami (najlepiej z dzieckiem). Uwagi wracają do backlogu jako nowe S‑NN.
-- 🚦 **Bramka 4:** Bartosz uznaje funkcję za skończoną.
+- The AI prepares a scenario from the acceptance criteria: `docs/playtests/NNN-YYYY-MM-DD.md`.
+- Played on a real TV with real phones (ideally with a child). Feedback goes back to the backlog as new S‑NN.
+- 🚦 **Gate 4:** Bartosz declares the feature finished.
 
-## Definition of Ready (spec może iść do planu)
+## Definition of Ready (a spec can go to planning)
 
-- [ ] Cel i kryteria akceptacji są jasne i testowalne
-- [ ] Wiadomo, co widzi TV i co widzi każdy telefon
-- [ ] Otwarte pytania rozstrzygnięte albo świadomie odłożone
+- [ ] Goal and acceptance criteria are clear and testable
+- [ ] It is known what the TV shows and what each phone shows
+- [ ] Open questions are resolved or consciously deferred
 - [ ] Status `Approved`
 
 ## Definition of Done
 
-- [ ] Wszystkie kryteria akceptacji spełnione i pokryte testami (jednostkowe, przejście pokoju, E2E gdy UI)
-- [ ] `npm run check` zielone, `npm run test:e2e` zielone dla dotkniętych scenariuszy
-- [ ] Review bez usterek blokujących
-- [ ] Dokumentacja zaktualizowana (GDD, PROTOCOL, ADR – jeśli dotyczy)
-- [ ] Sprawdzone na prawdziwym TV i co najmniej dwóch telefonach (Android i iPhone, jeśli są w domu)
-- [ ] Backlog zaktualizowany (status, link do speca/planu/review)
+- [ ] All acceptance criteria are met and covered by tests (unit, room playthrough, E2E for UI)
+- [ ] `npm run check` green, `npm run test:e2e` green for the affected scenarios
+- [ ] Review without blocking issues
+- [ ] Documentation updated (GDD, PROTOCOL, ADR – if applicable)
+- [ ] Checked on a real TV and at least two phones (Android and iPhone, if available at home)
+- [ ] Backlog updated (status, link to the spec/plan/review)
 
-## Role
+## Roles
 
-| Kto                        | Robi                                                                    |
-| -------------------------- | ----------------------------------------------------------------------- |
-| Bartosz                    | właściciel produktu: kolejność backlogu, bramki, playtesty, merge       |
-| Claude Code (sesja główna) | spec, plan, implementacja, aktualizacja dokumentów                      |
-| agent `architect`          | plan techniczny, ADR, pilnowanie granic modułów                         |
-| agent `reviewer`           | niezależne review zmian względem speca                                  |
-| agent `test-writer`        | testy jednostkowe, przejścia pokoi, scenariusze E2E                     |
-| agent `puzzle-designer`    | projekt zagadek i plików pokoi, balans trudności, czytelność dla dzieci |
+| Who                        | Does                                                                       |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Bartosz                    | product owner: backlog order, gates, playtests, merge                      |
+| Claude Code (main session) | spec, plan, implementation, updating documents                             |
+| agent `architect`          | technical plan, ADRs, guarding module boundaries                           |
+| agent `reviewer`           | independent review of changes against the spec                             |
+| agent `test-writer`        | unit tests, room playthroughs, E2E scenarios                               |
+| agent `puzzle-designer`    | designing puzzles and room files, difficulty balance, clarity for children |
 
-## Numeracja i nazwy
+## Numbering and names
 
-- Historyjka: `S-NN` w backlogu. Spec/plan/review: ten sam numer trzycyfrowy, np. `007-lupa-i-panele`.
-- Gałąź: `feat/007-lupa-i-panele`. Commity: `feat(007): …`, `test(007): …`.
+- Story: `S-NN` in the backlog. Spec/plan/review: the same three-digit number, e.g. `007-magnifier-and-panels`.
+- Branch: `feat/007-magnifier-and-panels`. Commits: `feat(007): …`, `test(007): …`.
 
-## Praca równoległa
+## Parallel work
 
-Jedna historyjka = jedna sesja Claude Code = jedna gałąź. Dwie sesje naraz tylko przy historyjkach,
-które nie dotykają tych samych modułów (np. grafika TV i protokół). Można użyć `git worktree`.
+One story = one Claude Code session = one branch. Two sessions at once only for stories
+that do not touch the same modules (e.g. TV graphics and the protocol). `git worktree` can be used.

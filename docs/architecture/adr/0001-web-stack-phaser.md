@@ -1,25 +1,25 @@
-# 0001. Gra w przeglądarce: TypeScript + Phaser 4 na TV
+# 0001. Browser game: TypeScript + Phaser 4 on the TV
 
 - Status: Accepted
-- Data: 2026-12-18
+- Date: 2026-12-18
 
-## Kontekst
+## Context
 
-Telefony muszą działać bez instalowania aplikacji (QR + kod), więc strona telefonu i tak jest webowa.
-Projekt graficzny powstał w HTML (1280×720). Gra to ruch po kratkach bez fizyki, z sortowaniem po głębokości.
+Phones must work without installing an app (QR + code), so the phone page is web-based anyway.
+The visual design was made in HTML (1280×720). The game is tile-based movement without physics, with depth sorting.
 
-## Decyzja
+## Decision
 
-TV renderowany w przeglądarce przez Phaser 4 (TypeScript, Vite). Telefon to zwykły TypeScript + DOM/CSS.
+The TV is rendered in the browser with Phaser 4 (TypeScript, Vite). The phone is plain TypeScript + DOM/CSS.
 
-## Rozważane opcje
+## Options considered
 
-- Phaser 4 – sprite'y, sortowanie, tweeny, skalowanie, dźwięk gotowe; jeden język z telefonem i serwerem.
-- Własny canvas bez silnika – realne, ale animacje, skalowanie i dźwięk trzeba pisać samemu.
-- Godot 4 – dobry edytor izometrii, ale telefon i serwer w innej technologii (dwa światy).
-- Unity – za ciężkie, duży build web.
-- AirConsole – gotowe łączenie telefonów, ale zależność od platformy i jej SDK.
+- Phaser 4 – sprites, sorting, tweens, scaling and sound out of the box; one language with the phone and the server.
+- Custom canvas without an engine – feasible, but animation, scaling and sound would have to be written by hand.
+- Godot 4 – good isometric editor, but the phone and the server would be in another technology (two worlds).
+- Unity – too heavy, large web build.
+- AirConsole – ready-made phone pairing, but a dependency on the platform and its SDK.
 
-## Konsekwencje
+## Consequences
 
-Mapy edytujemy jako JSON (opcjonalnie Tiled później). Jeden toolchain (npm, Vite, Vitest) dla całości.
+Maps are edited as JSON (optionally Tiled later). One toolchain (npm, Vite, Vitest) for everything.

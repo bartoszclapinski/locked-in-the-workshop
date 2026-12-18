@@ -1,104 +1,114 @@
-# CLAUDE.md – Zamknięci w Warsztacie
+# CLAUDE.md – Locked in the Workshop
 
-Instrukcje dla Claude Code w tym repozytorium. Czytaj je na początku każdej sesji.
+Instructions for Claude Code in this repository. Read them at the start of every session.
 
-## Czym jest projekt
+## Language
 
-Rodzinna, kooperacyjna gra typu escape room na święta. Telewizor pokazuje warsztat Mikołaja
-w rzucie izometrycznym, a 2–6 graczy steruje elfami telefonami (krzyżak, Akcja, Lupa).
-Każdy telefon pokazuje prywatne informacje, więc gracze muszą ze sobą rozmawiać.
-Gracze to rodzina z dziećmi, gra działa w domu, na laptopie podłączonym do TV.
+- **Everything in the repository is in English**: code, comments, identifiers, docs, specs, plans, reviews,
+  commit messages, README files, skills and agent definitions.
+- **Conversation with Bartosz is in Polish.** Reply in Polish in chat, but write files in English.
+- **Exception – player-facing text is Polish.** The game is for a Polish family, so everything a player
+  sees or hears (UI strings, room texts, hints) is Polish. It lives only in `content/` and `src/client/**/strings.ts`.
+- `docs/design/` is a read-only copy of the visual design and stays as it is (Polish).
 
-- Wizja i zasady: `docs/product/VISION.md`, `docs/product/GDD.md`
-- Projekt graficzny (źródło prawdy o wyglądzie): `docs/design/` – patrz `docs/design/README.md`
-- Architektura: `docs/architecture/ARCHITECTURE.md`, protokół: `docs/architecture/PROTOCOL.md`
-- Decyzje: `docs/architecture/adr/`
+## What the project is
+
+A cooperative, family escape room game for Christmas. The TV shows Santa's workshop in isometric view,
+and 2–6 players control elves with their phones (D-pad, Action, Magnifier).
+Every phone shows private information, so players have to talk to each other.
+The players are a family with children; the game runs at home on a laptop connected to the TV.
+
+- Vision and rules: `docs/product/VISION.md`, `docs/product/GDD.md`
+- Visual design (source of truth for the look): `docs/design/` – see `docs/design/README.md`
+- Architecture: `docs/architecture/ARCHITECTURE.md`, protocol: `docs/architecture/PROTOCOL.md`
+- Decisions: `docs/architecture/adr/`
 - Backlog: `docs/backlog/BACKLOG.md`
 
-## Proces pracy (AI SDLC) – OBOWIĄZKOWY
+## Workflow (AI SDLC) – MANDATORY
 
-Pełny opis: `docs/sdlc/WORKFLOW.md`. Skrót:
+Full description: `docs/sdlc/WORKFLOW.md`. Summary:
 
-1. **Spec** (`/spec`) → `docs/specs/NNN-nazwa.md`. Bartosz zatwierdza (status `Approved`).
-2. **Plan** (`/plan`) → `docs/plans/NNN-nazwa.md`. Bartosz zatwierdza.
-3. **Implementacja** (`/implement`) – tylko według zatwierdzonego planu, na gałęzi `feat/NNN-nazwa`, test najpierw.
-4. **Review** (`/review`) → `docs/reviews/NNN-nazwa.md` (agent `reviewer`).
-5. **Playtest** (`/playtest`) → `docs/playtests/` – gra na prawdziwym TV i telefonach.
-6. **Done** – spełniona Definition of Done z `docs/sdlc/WORKFLOW.md`, wpis w backlogu zaktualizowany.
+1. **Spec** (`/spec`) → `docs/specs/NNN-name.md`. Bartosz approves it (status `Approved`).
+2. **Plan** (`/plan`) → `docs/plans/NNN-name.md`. Bartosz approves it.
+3. **Implementation** (`/implement`) – only according to the approved plan, on branch `feat/NNN-name`, test first.
+4. **Review** (`/review`) → `docs/reviews/NNN-name.md` (agent `reviewer`).
+5. **Playtest** (`/playtest`) → `docs/playtests/` – playing on a real TV with real phones.
+6. **Done** – the Definition of Done from `docs/sdlc/WORKFLOW.md` is met and the backlog entry is updated.
 
-Zasady twarde:
+Hard rules:
 
-- **Nie pisz kodu gry bez zatwierdzonej specyfikacji i planu.** Jeśli prośba nie ma speca,
-  zaproponuj `/spec` zamiast zgadywać.
-- Nie zmieniaj zakresu po cichu. Jeśli plan okaże się zły, zatrzymaj się, zaktualizuj plan i zapytaj.
-- Decyzja architektoniczna (nowa biblioteka, zmiana protokołu, zmiana struktury) = nowy ADR (`/adr`).
-- Nie pushuj, nie merguj i nie publikuj niczego bez wyraźnej prośby Bartosza.
-- Po każdym kroku planu: odhacz go w pliku planu i zrób mały commit.
+- **Do not write game code without an approved spec and plan.** If a request has no spec,
+  suggest `/spec` instead of guessing.
+- Do not change scope silently. If the plan turns out to be wrong, stop, update the plan and ask.
+- An architectural decision (new library, protocol change, structural change) = a new ADR (`/adr`).
+- Do not push, merge or publish anything without an explicit request from Bartosz.
+- After each plan step: tick it off in the plan file and make a small commit.
 
 ## Stack
 
 - TypeScript (strict), Node 22+, npm
-- TV: Phaser 4 (renderowanie izometryczne), budowane przez Vite
-- Telefon: zwykły TypeScript + DOM/CSS (bez frameworka), budowany przez Vite
-- Serwer: Node + `ws` (WebSocket), uruchamiany przez `tsx`, trzyma stan gry
-- Testy: Vitest (logika), Playwright (E2E: TV + kilka telefonów)
+- TV: Phaser 4 (isometric rendering), built with Vite
+- Phone: plain TypeScript + DOM/CSS (no framework), built with Vite
+- Server: Node + `ws` (WebSocket), run with `tsx`, holds the game state
+- Tests: Vitest (logic), Playwright (E2E: TV + several phones)
 - Lint/format: ESLint (typescript-eslint) + Prettier
 
-## Komendy
+## Commands
 
 ```bash
-npm install          # instalacja
-npm run dev          # serwer + Vite w trybie dev (TV: /tv/, telefon: /phone/)
-npm run test         # testy jednostkowe (Vitest)
-npm run test:e2e     # testy E2E (Playwright)
+npm install          # install
+npm run dev          # server + Vite in dev mode (TV: /tv/, phone: /phone/)
+npm run test         # unit tests (Vitest)
+npm run test:e2e     # E2E tests (Playwright)
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint
-npm run check        # lint + typecheck + test – uruchom przed każdym commitem
-npm run start        # tryb „wieczór z rodziną”: build + serwer w sieci domowej
+npm run check        # lint + typecheck + test – run before every commit
+npm run start        # "family night" mode: build + server on the home network
 ```
 
-## Architektura w trzech zdaniach
+## Architecture in three sentences
 
-Serwer jest jedynym źródłem prawdy: trzyma `GameState` i przyjmuje akcje od telefonów.
-Cała logika gry to czyste funkcje w `src/shared/` (`reduce(state, action)` i `viewFor(state, playerId)`),
-więc testuje się ją bez sieci i bez Phasera. TV i telefony tylko wyświetlają widoki, które dostają od serwera.
+The server is the single source of truth: it holds the `GameState` and accepts actions from phones.
+All game logic is pure functions in `src/shared/` (`reduce(state, action)` and `viewFor(state, playerId)`),
+so it is tested without the network and without Phaser. The TV and phones only display the views they get from the server.
 
 ```
-src/shared/        czysta logika: siatka, izometria, pokoje, zagadki, protokół (typy)  ← bez I/O
-src/server/        HTTP + WebSocket, sesje, lobby, zapis stanu                         ← używa shared
-src/client/tv/     Phaser 4: sceny Lobby, Pokój, Trasa, Finał                          ← tylko renderuje
-src/client/phone/  ekrany telefonu: dołącz, wybór elfa, pad, lupa, klawiatura, dźwignia
-content/rooms/     pokoje jako JSON (kafelki, obiekty, warunki, skutki)
-assets/            grafika i dźwięk
+src/shared/        pure logic: grid, isometry, rooms, puzzles, protocol (types)   ← no I/O
+src/server/        HTTP + WebSocket, sessions, lobby, state saving                ← uses shared
+src/client/tv/     Phaser 4: Lobby, Room, Route, Finale scenes                    ← render only
+src/client/phone/  phone screens: join, elf choice, pad, magnifier, keypad, lever
+content/rooms/     rooms as JSON (tiles, objects, conditions, effects)
+assets/            graphics and sound
 tests/e2e/         Playwright
 ```
 
-## Konwencje kodu
+## Code conventions
 
-- Identyfikatory w kodzie po angielsku, teksty dla graczy po polsku (w plikach `content/` i `src/client/**/strings.ts`).
-- `src/shared/` nie importuje niczego z `server/`, `client/`, Node API ani Phasera. Pilnuj tego.
-- Stan jest niemutowalny: `reduce` zwraca nowy obiekt. Losowość tylko przez przekazany seed (testowalność).
-- Każda wiadomość sieciowa ma typ w `src/shared/protocol.ts` i jest walidowana na serwerze.
-- Nowa zagadka = dane w JSON + ewentualnie nowy typ efektu/warunku w `src/shared/rooms/`. Nie hardkoduj pokoi w kodzie.
-- Pliki małe i z jedną odpowiedzialnością. Bez martwego kodu i zakomentowanych bloków.
-- Commity: Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`), z numerem speca, np. `feat(007): lupa pokazuje kartkę`.
+- Code, identifiers and comments in English; player-facing text in Polish (in `content/` files and `src/client/**/strings.ts`).
+- `src/shared/` imports nothing from `server/`, `client/`, Node APIs or Phaser. Enforce this.
+- State is immutable: `reduce` returns a new object. Randomness only through a passed-in seed (testability).
+- Every network message has a type in `src/shared/protocol.ts` and is validated on the server.
+- A new puzzle = data in JSON + possibly a new effect/condition type in `src/shared/rooms/`. Do not hardcode rooms in code.
+- Small files with a single responsibility. No dead code and no commented-out blocks.
+- Commits: Conventional Commits in English (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`),
+  with the spec number, e.g. `feat(007): magnifier shows the note`.
 
-## Testy
+## Tests
 
-- Logika w `src/shared/` – testy jednostkowe obok pliku (`*.test.ts`), pisane przed kodem.
-- Każda zagadka ma test „przejścia”: sekwencja akcji od startu pokoju do jego ukończenia.
-- Zmiana protokołu lub serwera – test integracyjny z prawdziwym WebSocketem.
-- Funkcja widoczna dla gracza – scenariusz Playwright (1 TV + co najmniej 2 telefony).
-- Nigdy nie wyłączaj ani nie pomijaj testu, żeby było zielono.
+- Logic in `src/shared/` – unit tests next to the file (`*.test.ts`), written before the code.
+- Every puzzle has a "playthrough" test: a sequence of actions from room start to room completion.
+- Protocol or server change – an integration test with a real WebSocket.
+- Player-visible feature – a Playwright scenario (1 TV + at least 2 phones).
+- Never disable or skip a test to make the build green.
 
-## Wygląd
+## Look
 
-Wygląd bierz z `docs/design/` (otwórz pliki `.dc.html` w przeglądarce). Kolory, fonty (Fredoka, Rubik),
-układ ekranów telefonu i TV są tam. TV projektowany na 1280×720 i skalowany do 1080p.
-Kafelek 72 px w małych pokojach, 44 px na dużej mapie 30×20.
+Take the look from `docs/design/` (open the `.dc.html` files in a browser). Colors, fonts (Fredoka, Rubik),
+phone and TV screen layouts are there. The TV is designed at 1280×720 and scaled to 1080p.
+Tiles are 72 px in small rooms and 44 px on the large 30×20 map.
 
-## Czego nie robić
+## Don'ts
 
-- Nie dodawaj frameworków (React, Vue itp.) ani silnika fizyki – ruch jest po kratkach.
-- Nie zakładaj internetu podczas gry – wszystko działa w domowym Wi‑Fi.
-- Nie przechowuj danych osobowych; imiona graczy żyją tylko w pamięci serwera i w `saves/`.
+- Do not add frameworks (React, Vue etc.) or a physics engine – movement is tile-based.
+- Do not assume internet access during play – everything works on the home Wi‑Fi.
+- Do not store personal data; player names live only in server memory and in `saves/`.

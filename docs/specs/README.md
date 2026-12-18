@@ -1,3 +1,3 @@
-# Specyfikacje
+# Specifications
 
-Jedna specyfikacja na historyjkę. Twórz przez `/spec S-NN`. Kod powstaje tylko dla specyfikacji ze statusem `Approved`.
+One specification per story. Create with `/spec S-NN`. Code is written only for specifications with status `Approved`.

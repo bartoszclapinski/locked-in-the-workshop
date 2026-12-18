@@ -1,15 +1,15 @@
 ---
 name: status
-description: Pokazuje stan projektu – backlog, otwarte specyfikacje, plany i review – oraz proponuje następny krok.
+description: Shows the project state – backlog, open specifications, plans and reviews – and proposes the next step.
 disable-model-invocation: true
 ---
 
-# /status – gdzie jesteśmy
+# /status – where we are
 
-1. Przeczytaj `docs/backlog/BACKLOG.md`, nagłówki statusów w `docs/specs/`, `docs/plans/`, `docs/reviews/`.
-2. Sprawdź `git status` i bieżącą gałąź.
-3. Odpowiedz krótko:
-   - bieżący kamień milowy i ile historyjek zostało,
-   - co czeka na Bartosza (bramki: spec, plan, review, playtest),
-   - co jest w toku,
-   - jeden proponowany następny krok (konkretna komenda).
+1. Read `docs/backlog/BACKLOG.md` and the status headers in `docs/specs/`, `docs/plans/`, `docs/reviews/`.
+2. Check `git status` and the current branch.
+3. Answer briefly:
+   - the current milestone and how many stories are left,
+   - what is waiting for Bartosz (gates: spec, plan, review, playtest),
+   - what is in progress,
+   - one proposed next step (a concrete command).

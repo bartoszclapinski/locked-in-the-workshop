@@ -1,95 +1,123 @@
-# Game Design Document – Zamknięci w Warsztacie
+# Game Design Document – Locked in the Workshop
 
-Źródło: projekt w `docs/design/` (pliki 01–03 i notatki w `uploads/`). Jeśli ten dokument i projekt
-się różnią, **projekt wygrywa** – popraw ten dokument.
+Source: the design in `docs/design/` (files 01–03 and notes in `uploads/`). If this document and the design
+differ, **the design wins** – fix this document.
 
-## 1. Pętla gry
+The game is in Polish. This document uses English names; the glossary below gives the Polish
+in-game names that players see.
 
-Lobby (QR + kod) → wybór elfa → pokój (rozwiązywanie zagadek) → ekran ukończenia → trasa do sań →
-kolejny pokój / skrzydło → finał: wszyscy trzymają dźwignie i sanie ruszają.
+## 0. Glossary (English → in-game Polish)
 
-## 2. Sterowanie (telefon)
+| English                        | In-game (Polish)          |
+| ------------------------------ | ------------------------- |
+| Locked in the Workshop         | Zamknięci w Warsztacie    |
+| Action (button)                | Akcja                     |
+| Magnifier (button)             | Lupa                      |
+| "Next to you" (list)           | Obok ciebie               |
+| "not for you" (message)        | nie dla ciebie            |
+| Strongman                      | Siłacz                    |
+| Handyman                       | Złota rączka              |
+| Tiny                           | Mały                      |
+| UV Torch                       | Latarka UV                |
+| Rune Reader                    | Tłumacz run               |
+| Keen Ear                       | Słuch                     |
+| Packing Room                   | Pakowalnia                |
+| Reindeer Stable                | Stajnia reniferów         |
+| Boiler Room                    | Kotłownia                 |
+| Letter Sorting Room            | Sortownia listów          |
+| Main Hall                      | Hala główna               |
+| The Night Before Christmas Eve | Noc przed Wigilią         |
+| Elf Helper                     | Elf Pomocnik              |
+| Room complete (screen)         | Pokój ukończony           |
+| Easy / Normal / Hard           | Łatwy / Normalny / Trudny |
 
-- **Krzyżak obrócony o 45°** – każda strzałka to jeden kierunek po kratkach izometrycznych. Jeden ruch = jedna kratka.
-- **Akcja** – kontekstowa: pchnij, nakarm, zabierz, połóż, świeć, start.
-- **Lupa** – zbliżenie obiektu obok elfa, widoczne tylko na tym telefonie.
-- Ekrany specjalne: klawiatura sejfu/zamka, ogromny przycisk dźwigni (finał), lista „Obok ciebie”.
-- Dev: klawiatura (strzałki, spacja = Akcja, Enter = Lupa, cyfry przy sejfie).
+## 1. Game loop
 
-## 3. Elfy i umiejętności
+Lobby (QR + code) → elf choice → room (solving puzzles) → completion screen → route to the sleigh →
+next room / wing → finale: everyone holds a lever and the sleigh takes off.
 
-| Kolor        | Umiejętność  | Co umie                            | Odcień (oklch h) |
-| ------------ | ------------ | ---------------------------------- | ---------------- |
-| Czerwony     | Siłacz       | Przesuwa ciężkie skrzynie          | 25               |
-| Pomarańczowy | Złota rączka | Naprawia zepsute mechanizmy        | 60               |
-| Żółty        | Mały         | Wchodzi do szybów wentylacyjnych   | 95               |
-| Zielony      | Latarka UV   | Widzi znaki ukryte w ultrafiolecie | 150              |
-| Niebieski    | Tłumacz run  | Czyta stare runy elfów             | 245              |
-| Fioletowy    | Słuch        | Słyszy, co tyka w mechanizmach     | 305              |
+## 2. Controls (phone)
 
-Przy mniej niż 6 graczach umiejętności niewybranych elfów muszą być niepotrzebne albo przejmowane
-(do ustalenia w specu skalowania).
+- **D-pad rotated by 45°** – each arrow is one direction on the isometric grid. One move = one tile.
+- **Action** – contextual: push, feed, pick up, put down, shine, start.
+- **Magnifier** – close-up of the object next to the elf, visible only on that phone.
+- Special screens: safe/lock keypad, a huge lever button (finale), the "Next to you" list.
+- Dev: keyboard (arrows, space = Action, Enter = Magnifier, digits at the safe).
 
-## 4. Klocki zagadek (do składania pokoi)
+## 3. Elves and skills
 
-- kod z cyfr rozrzuconych po obiektach, każdy widzi na telefonie jedną cyfrę
-- płyty naciskowe – kilka osób musi stać jednocześnie
-- skrzynia pchana przez Siłacza (lub przez dwie osoby naraz)
-- ciemny pokój, latarkę ma jedna osoba (na TV widać tylko oświetlony obszar)
-- lustra obracane, by poprowadzić promień
-- sekwencja kolorów/dźwięków rozdzielona między graczy
-- symbole na ścianie czytelne tylko dla Tłumacza run
-- przedmioty noszone między miejscami (paczka, list, segment taśmy)
+| Color  | Skill       | What it can do                     | Hue (oklch h) |
+| ------ | ----------- | ---------------------------------- | ------------- |
+| Red    | Strongman   | Moves heavy crates                 | 25            |
+| Orange | Handyman    | Repairs broken mechanisms          | 60            |
+| Yellow | Tiny        | Crawls into ventilation shafts     | 95            |
+| Green  | UV Torch    | Sees marks hidden in ultraviolet   | 150           |
+| Blue   | Rune Reader | Reads old elf runes                | 245           |
+| Purple | Keen Ear    | Hears what ticks inside mechanisms | 305           |
 
-## 5. Pokój 1 – prototyp (plik 01)
+With fewer than 6 players, the skills of unchosen elves must be unnecessary or taken over
+(to be decided in the scaling spec).
 
-Pakowalnia, 4 pokoje w serii. Rozwiązanie: Siłacz odsuwa skrzynię → Mały wchodzi do szybu →
-Tłumacz czyta runy → Latarka świeci na prezent → kartka na stole → sejf (4 cyfry: 4, 7, 1, 9 w prototypie) → drzwi.
-Komunikaty „nie dla ciebie” wskazują, kto może pomóc („Runy przeczyta tylko Niebieski”).
+## 4. Puzzle building blocks (for assembling rooms)
 
-## 6. Pokój 1 – wersja docelowa (plik 02)
+- a code made of digits scattered across objects, each player sees one digit on their phone
+- pressure plates – several people must stand on them at once
+- a crate pushed by the Strongman (or by two people at once)
+- a dark room, one person has the torch (the TV shows only the lit area)
+- rotating mirrors to guide a beam
+- a color/sound sequence split between players
+- symbols on the wall readable only by the Rune Reader
+- items carried between places (parcel, letter, conveyor segment)
 
-16×12 kratek, 15–25 min. Cel: wysłać prezenty z listu i otworzyć drzwi do stajni.
-Etapy: 1 Prąd (płyty) → 2 List (kartki) → 3 Taśma (schemat przy pulpicie) → 4 Waga (tylko niosący widzi wagę)
-→ 5 Wysyłka (etykiety z cyframi) → 6 Drzwi (kod dyktowany).
+## 5. Room 1 – prototype (file 01)
 
-Poziomy trudności (jeden parametr skaluje cały pokój):
+Packing Room, 4 rooms in a series. Solution: the Strongman moves the crate → Tiny crawls into the shaft →
+the Rune Reader reads the runes → the UV Torch shines on the present → a note on the table → safe (4 digits: 4, 7, 1, 9 in the prototype) → door.
+"Not for you" messages say who can help (in-game: „Runy przeczyta tylko Niebieski” – "Only Blue can read the runes").
 
-|         | Łatwy                 | Normalny                      | Trudny                                   |
-| ------- | --------------------- | ----------------------------- | ---------------------------------------- |
-| Prąd    | 2 płyty, 2 s          | płyty wg liczby graczy, 3 s   | wejście w tej samej sekundzie            |
-| List    | 3 zabawki, bez zmyłek | 4 zabawki, 4 zmyłki           | 5 zabawek, przecięte kartki              |
-| Taśma   | 2 luki, schemat na TV | 3 luki, schemat przy pulpicie | 4 luki i segmenty‑zmyłki                 |
-| Waga    | 4 paczki              | 6 paczek                      | 8 paczek, jedna zbędna                   |
-| Wysyłka | błąd nic nie kosztuje | błąd cofa prezenty            | kolejność widzi tylko osoba przy tablicy |
-| Kod     | 3 cyfry               | 4 cyfry                       | 5 cyfr                                   |
+## 6. Room 1 – final version (file 02)
 
-Skalowanie: 2–3 osoby – dwie płyty, zadania środkowe po kolei (~25 min); 4 osoby – trzy płyty;
-5–6 osób – trzy płyty, trzy zadania środkowe naraz. Wagi losowane przy każdym starcie.
+16×12 tiles, 15–25 min. Goal: ship the presents from the letter and open the door to the stable.
+Stages: 1 Power (plates) → 2 Letter (note pages) → 3 Conveyor (diagram at the console) → 4 Scale (only the carrier sees the weight)
+→ 5 Shipping (labels with digits) → 6 Door (dictated code).
 
-## 7. Duży poziom „Noc przed Wigilią” (plik 03)
+Difficulty levels (one parameter scales the whole room):
 
-Mapa 30×20 kratek na jednym ekranie (kafelek 44 px), hala z saniami pośrodku, cztery skrzydła.
-Na start otwarte dwa, reszta wyłania się z ciemności.
+|          | Easy                    | Normal                         | Hard                                        |
+| -------- | ----------------------- | ------------------------------ | ------------------------------------------- |
+| Power    | 2 plates, 2 s           | plates per player count, 3 s   | stepping on in the same second              |
+| Letter   | 3 toys, no decoys       | 4 toys, 4 decoys               | 5 toys, torn pages                          |
+| Conveyor | 2 gaps, diagram on TV   | 3 gaps, diagram at the console | 4 gaps and decoy segments                   |
+| Scale    | 4 parcels               | 6 parcels                      | 8 parcels, one redundant                    |
+| Shipping | a mistake costs nothing | a mistake sends presents back  | only the person at the board sees the order |
+| Code     | 3 digits                | 4 digits                       | 5 digits                                    |
 
-| Skrzydło          | Start     | Potrzebuje                   | Daje                                     |
-| ----------------- | --------- | ---------------------------- | ---------------------------------------- |
-| Pakowalnia        | otwarta   | –                            | płozę i paczkę z kluczem do kotłowni     |
-| Stajnia reniferów | otwarta   | listu z sortowni (na koniec) | latarkę od razu, uprząż na koniec        |
-| Kotłownia         | zamknięta | klucza i latarki             | dzwonki i parę do windy                  |
-| Sortownia listów  | zamknięta | pary (winda i drzwi)         | mapę trasy i list do stajni              |
-| Hala główna       | zawsze    | 4 części sań                 | finał: 6 dźwigni trzymanych jednocześnie |
+Scaling: 2–3 people – two plates, middle tasks one after another (~25 min); 4 people – three plates;
+5–6 people – three plates, three middle tasks at once. Weights are randomized at every start.
 
-Dodatki: Elf Pomocnik rzuca podpowiedź po kilku minutach bez postępu; zapis stanu (zdobyta część zostaje,
-można zrobić przerwę na pierogi); licznik „do północy”.
+## 7. Large level "The Night Before Christmas Eve" (file 03)
 
-## 8. Ekrany TV
+A 30×20 tile map on one screen (44 px tiles), the hall with the sleigh in the middle, four wings.
+Two are open at the start, the rest emerge from the darkness.
 
-Lobby (QR, adres i kod np. „MRÓZ”, lista elfów, start z telefonu gospodarza), pokój z HUD (nazwa pokoju,
-timer, stan sejfu/postęp), ekran „Pokój ukończony”, trasa do sań (miniatury pokoi), finał.
+| Wing                | Start  | Needs                                         | Gives                                          |
+| ------------------- | ------ | --------------------------------------------- | ---------------------------------------------- |
+| Packing Room        | open   | –                                             | a runner and a parcel with the boiler room key |
+| Reindeer Stable     | open   | the letter from the sorting room (at the end) | the torch right away, the harness at the end   |
+| Boiler Room         | locked | the key and the torch                         | bells and steam for the lift                   |
+| Letter Sorting Room | locked | steam (lift and door)                         | the route map and the letter for the stable    |
+| Main Hall           | always | 4 sleigh parts                                | finale: 6 levers held at the same time         |
 
-## 9. Otwarte pytania
+Extras: the Elf Helper drops a hint after a few minutes without progress; state saving (an earned part stays,
+you can take a break for pierogi); a "time to midnight" counter.
 
-- Co robią umiejętności, gdy gra mniej niż 6 osób?
-- Jak wybierany jest gospodarz (pierwszy telefon?) i jak zmienia się poziom trudności?
-- Dźwięk: muzyka w tle tylko na TV? Wibracje telefonu przy „tylko ty to widzisz”?
+## 8. TV screens
+
+Lobby (QR, address and code, e.g. "MRÓZ", list of elves, start from the host's phone), room with HUD (room name,
+timer, safe state/progress), "Room complete" screen, route to the sleigh (room thumbnails), finale.
+
+## 9. Open questions
+
+- What do the skills do when fewer than 6 people play?
+- How is the host chosen (first phone?) and how is the difficulty changed?
+- Sound: background music only on the TV? Phone vibration for "only you can see this"?

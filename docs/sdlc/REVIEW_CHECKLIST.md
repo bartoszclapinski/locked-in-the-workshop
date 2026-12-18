@@ -1,29 +1,30 @@
-# Checklista review
+# Review checklist
 
-## Zgodność
+## Compliance
 
-- [ ] Każde kryterium akceptacji ze speca ma test i jest spełnione
-- [ ] Nic poza zakresem speca (brak „przy okazji”)
-- [ ] Plan odhaczony, odstępstwa opisane
+- [ ] Every acceptance criterion from the spec has a test and is met
+- [ ] Nothing outside the spec's scope (no "while I was at it")
+- [ ] Plan ticked off, deviations described
 
-## Architektura
+## Architecture
 
-- [ ] `src/shared/` bez importów z `server/`, `client/`, Node API, Phasera
-- [ ] Reguły gry tylko w `reduce`/`viewFor*`, klienci nie liczą reguł
-- [ ] `TvView` nie zawiera informacji prywatnych
-- [ ] Nowe wiadomości opisane w `PROTOCOL.md` i walidowane na serwerze
-- [ ] Pokoje w `content/rooms/`, nie w kodzie
+- [ ] `src/shared/` has no imports from `server/`, `client/`, Node APIs, Phaser
+- [ ] Game rules only in `reduce`/`viewFor*`, clients do not compute rules
+- [ ] `TvView` contains no private information
+- [ ] New messages described in `PROTOCOL.md` and validated on the server
+- [ ] Rooms in `content/rooms/`, not in code
 
-## Jakość
+## Quality
 
-- [ ] Testy sprawdzają zachowanie, nie implementację; żaden test nie jest pominięty
-- [ ] Losowość przez seed, czas przez `tick` (testy deterministyczne)
-- [ ] Obsługa zerwania połączenia telefonu i ponownego wejścia
-- [ ] Brak martwego kodu, `console.log` tylko w loggerze serwera
+- [ ] Tests check behavior, not implementation; no test is skipped
+- [ ] Randomness through a seed, time through `tick` (deterministic tests)
+- [ ] Handling of a phone disconnect and rejoin
+- [ ] No dead code, `console.log` only in the server logger
+- [ ] Code, comments and docs in English
 
-## Gracz
+## Player
 
-- [ ] Teksty po polsku, krótkie, zrozumiałe dla 7‑latka
-- [ ] Przyciski na telefonie min. 56 px, działają jednym kciukiem
-- [ ] Elementy na TV czytelne z kanapy (tekst min. 24 px przy 1280×720)
-- [ ] Komunikat „nie dla ciebie” mówi, kto może pomóc
+- [ ] Player-facing texts in Polish, short, understandable for a 7-year-old
+- [ ] Phone buttons at least 56 px, usable with one thumb
+- [ ] TV elements readable from the sofa (text at least 24 px at 1280×720)
+- [ ] The "not for you" message says who can help

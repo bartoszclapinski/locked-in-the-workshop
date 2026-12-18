@@ -1,3 +1,3 @@
-# Review
+# Reviews
 
-Raporty agenta `reviewer` tworzone przez `/review NNN`. Format: werdykt, usterki blokujące, sugestie, zgodność z kryteriami.
+Reports by the `reviewer` agent, created with `/review NNN`. Format: verdict, blocking issues, suggestions, compliance with the criteria.

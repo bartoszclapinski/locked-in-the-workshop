@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Scenariusze E2E: jeden kontekst jako TV (1280×720), kolejne jako telefony (patrz agent test-writer).
+// E2E scenarios: one context as the TV (1280×720), the others as phones (see the test-writer agent).
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,

@@ -1,58 +1,58 @@
 # Backlog
 
-Kolejność ustala Bartosz. Statusy: `Todo` → `Spec` → `Plan` → `In progress` → `Review` → `Playtest` → `Done`.
-Do Wigilii zostało kilka dni, więc cel minimum to **M1: Pakowalnia (prototyp) grywalna w Wigilię**.
-M2 i M3 to rozwój po świętach lub na kolejne święta.
+Bartosz sets the order. Statuses: `Todo` → `Spec` → `Plan` → `In progress` → `Review` → `Playtest` → `Done`.
+There are only a few days left until Christmas Eve, so the minimum goal is **M1: Packing Room (prototype) playable on Christmas Eve**.
+M2 and M3 are for after Christmas or for next Christmas.
 
-## M0 – Fundament (gra „rusza”)
+## M0 – Foundation (the game "runs")
 
-| Nr   | Historyjka                                                                                                   | Status | Spec / Plan |
+| No.  | Story                                                                                                        | Status | Spec / Plan |
 | ---- | ------------------------------------------------------------------------------------------------------------ | ------ | ----------- |
-| S-01 | Szkielet projektu: Vite (TV + telefon), serwer Node z `ws`, `npm run dev` i `npm run start`, ping TV↔telefon | Todo   |             |
-| S-02 | Lobby: kod pokoju, QR z adresem IP laptopa, lista dołączonych graczy na TV                                   | Todo   |             |
-| S-03 | Wybór elfa na telefonie (6 elfów, kolory, umiejętności), gospodarz naciska Start                             | Todo   |             |
-| S-04 | Pokój izometryczny na TV z kafelków (Phaser 4), elfy na startowych kratkach                                  | Todo   |             |
-| S-05 | Pad na telefonie: krzyżak 45°, ruch po kratkach z kolizjami, widoczny na TV                                  | Todo   |             |
-| S-06 | Powrót po zerwaniu połączenia (sessionToken), ten sam elf                                                    | Todo   |             |
+| S-01 | Project skeleton: Vite (TV + phone), Node server with `ws`, `npm run dev` and `npm run start`, TV↔phone ping | Todo   |             |
+| S-02 | Lobby: room code, QR with the laptop's IP address, list of joined players on the TV                          | Todo   |             |
+| S-03 | Elf choice on the phone (6 elves, colors, skills), the host presses Start                                    | Todo   |             |
+| S-04 | Isometric room on the TV built from tiles (Phaser 4), elves on their starting tiles                          | Todo   |             |
+| S-05 | Phone pad: 45° D-pad, tile movement with collisions, visible on the TV                                       | Todo   |             |
+| S-06 | Returning after a disconnect (sessionToken), same elf                                                        | Todo   |             |
 
-## M1 – Pakowalnia, prototyp (plik 01) – cel na Wigilię
+## M1 – Packing Room, prototype (file 01) – goal for Christmas Eve
 
-| Nr   | Historyjka                                                                                      | Status | Spec / Plan |
-| ---- | ----------------------------------------------------------------------------------------------- | ------ | ----------- |
-| S-07 | Silnik pokoju z JSON: obiekty, warunki, efekty; `content/rooms/pakowalnia-v1.json`              | Todo   |             |
-| S-08 | Lupa i panele prywatne: „Obok ciebie”, zbliżenie tylko na telefonie, komunikat „nie dla ciebie” | Todo   |             |
-| S-09 | Umiejętności: Siłacz pcha skrzynię, Mały wchodzi do szybu, Tłumacz czyta runy, Latarka UV       | Todo   |             |
-| S-10 | Sejf z klawiaturą na telefonie, klucz, drzwi, ekran „Pokój ukończony” z czasem                  | Todo   |             |
-| S-11 | Grafika: kafelki, obiekty i 6 elfów zgodnie z `docs/design/`, HUD (nazwa, timer, sejf)          | Todo   |             |
-| S-12 | Start „rodzinny”: jedna komenda, wypisanie IP, instrukcja dla rodziny, test na TV               | Todo   |             |
+| No.  | Story                                                                                          | Status | Spec / Plan |
+| ---- | ---------------------------------------------------------------------------------------------- | ------ | ----------- |
+| S-07 | Room engine from JSON: objects, conditions, effects; `content/rooms/packing-room-v1.json`      | Todo   |             |
+| S-08 | Magnifier and private panels: "Next to you", close-up only on the phone, "not for you" message | Todo   |             |
+| S-09 | Skills: Strongman pushes the crate, Tiny enters the shaft, Rune Reader reads runes, UV Torch   | Todo   |             |
+| S-10 | Safe with a keypad on the phone, key, door, "Room complete" screen with the time               | Todo   |             |
+| S-11 | Graphics: tiles, objects and 6 elves according to `docs/design/`, HUD (name, timer, safe)      | Todo   |             |
+| S-12 | "Family" start: one command, prints the IP, instructions for the family, test on the TV        | Todo   |             |
 
-## M2 – Pakowalnia, wersja docelowa (plik 02)
+## M2 – Packing Room, final version (file 02)
 
-| Nr   | Historyjka                                                      | Status | Spec / Plan |
-| ---- | --------------------------------------------------------------- | ------ | ----------- |
-| S-13 | Płyty naciskowe (Prąd) zależne od liczby graczy                 | Todo   |             |
-| S-14 | Kartki listu i przedmioty noszone (regał, stanowiska kolorów)   | Todo   |             |
-| S-15 | Taśma: segmenty, obracanie, schemat przy pulpicie               | Todo   |             |
-| S-16 | Waga: losowe wagi, tylko niosący widzi                          | Todo   |             |
-| S-17 | Wysyłka: skaner, etykiety z cyframi, kod drzwi dyktowany        | Todo   |             |
-| S-18 | Poziomy trudności Łatwy/Normalny/Trudny i skalowanie 2–6 graczy | Todo   |             |
-| S-19 | Elf Pomocnik: podpowiedź po czasie bez postępu                  | Todo   |             |
+| No.  | Story                                                          | Status | Spec / Plan |
+| ---- | -------------------------------------------------------------- | ------ | ----------- |
+| S-13 | Pressure plates (Power) depending on the number of players     | Todo   |             |
+| S-14 | Letter pages and carried items (shelf, color stations)         | Todo   |             |
+| S-15 | Conveyor: segments, rotation, diagram at the console           | Todo   |             |
+| S-16 | Scale: random weights, only the carrier sees them              | Todo   |             |
+| S-17 | Shipping: scanner, labels with digits, dictated door code      | Todo   |             |
+| S-18 | Easy/Normal/Hard difficulty levels and scaling for 2–6 players | Todo   |             |
+| S-19 | Elf Helper: a hint after some time without progress            | Todo   |             |
 
-## M3 – Duży poziom „Noc przed Wigilią” (plik 03)
+## M3 – Large level "The Night Before Christmas Eve" (file 03)
 
-| Nr   | Historyjka                                                                        | Status | Spec / Plan |
-| ---- | --------------------------------------------------------------------------------- | ------ | ----------- |
-| S-20 | Mapa 30×20 z kafelkiem 44 px, ciemność nad zamkniętymi skrzydłami                 | Todo   |             |
-| S-21 | Stajnia reniferów (karmienie w kolejności, imiona na TV, wskazówki na telefonach) | Todo   |             |
-| S-22 | Kotłownia (latarka przechodzi z rąk do rąk, zawory, runy)                         | Todo   |             |
-| S-23 | Sortownia listów (szuflady, list noszony do stajni, winda na parę)                | Todo   |             |
-| S-24 | Hala: części sań, finał z dźwigniami trzymanymi jednocześnie                      | Todo   |             |
-| S-25 | Zapis i wznowienie stanu (przerwa na pierogi), licznik „do północy”               | Todo   |             |
+| No.  | Story                                                                    | Status | Spec / Plan |
+| ---- | ------------------------------------------------------------------------ | ------ | ----------- |
+| S-20 | 30×20 map with 44 px tiles, darkness over locked wings                   | Todo   |             |
+| S-21 | Reindeer Stable (feeding in order, names on the TV, hints on the phones) | Todo   |             |
+| S-22 | Boiler Room (the torch passes from hand to hand, valves, runes)          | Todo   |             |
+| S-23 | Letter Sorting Room (drawers, letter carried to the stable, steam lift)  | Todo   |             |
+| S-24 | Hall: sleigh parts, finale with levers held at the same time             | Todo   |             |
+| S-25 | Saving and resuming state (pierogi break), "time to midnight" counter    | Todo   |             |
 
-## M4 – Szlif
+## M4 – Polish
 
-| Nr   | Historyjka                                | Status | Spec / Plan |
-| ---- | ----------------------------------------- | ------ | ----------- |
-| S-26 | Dźwięk i muzyka na TV, wibracje telefonów | Todo   |             |
-| S-27 | Trasa do sań między pokojami (miniatury)  | Todo   |             |
-| S-28 | Playtest z rodziną i poprawki czytelności | Todo   |             |
+| No.  | Story                                          | Status | Spec / Plan |
+| ---- | ---------------------------------------------- | ------ | ----------- |
+| S-26 | Sound and music on the TV, phone vibrations    | Todo   |             |
+| S-27 | Route to the sleigh between rooms (thumbnails) | Todo   |             |
+| S-28 | Family playtest and readability fixes          | Todo   |             |

@@ -1,4 +1,4 @@
 # src/client/phone
 
-Strona telefonu (TypeScript + DOM/CSS, bez frameworka): dołączanie, wybór elfa, pad (krzyżak 45°, Akcja, Lupa),
-panele prywatne, klawiatura, dźwignia. Wysyła akcje, wyświetla `PhoneView`. Start: S-01, S-03, S-05.
+The phone page (TypeScript + DOM/CSS, no framework): joining, elf choice, pad (45° D-pad, Action, Magnifier),
+private panels, keypad, lever. Sends actions, displays the `PhoneView`. Starts with: S-01, S-03, S-05.

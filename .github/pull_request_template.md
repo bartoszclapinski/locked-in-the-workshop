@@ -1,19 +1,19 @@
-## Co i dlaczego
+## What and why
 
 Spec: `docs/specs/NNN-…` · Plan: `docs/plans/NNN-…` · Review: `docs/reviews/NNN-…`
 
-## Kryteria akceptacji
+## Acceptance criteria
 
 - [ ] …
 
-## Jak sprawdzić
+## How to check
 
-1. `npm run dev`, otwórz `/tv/` i `/phone/` na dwóch urządzeniach
+1. `npm run dev`, open `/tv/` and `/phone/` on two devices
 2. …
 
 ## Definition of Done
 
-- [ ] `npm run check` zielone, E2E zielone dla dotkniętych scenariuszy
-- [ ] Review bez usterek blokujących
-- [ ] Dokumenty zaktualizowane (GDD / PROTOCOL / ADR / backlog)
-- [ ] Sprawdzone na TV i co najmniej dwóch telefonach
+- [ ] `npm run check` green, E2E green for the affected scenarios
+- [ ] Review without blocking issues
+- [ ] Documents updated (GDD / PROTOCOL / ADR / backlog)
+- [ ] Checked on a TV and at least two phones

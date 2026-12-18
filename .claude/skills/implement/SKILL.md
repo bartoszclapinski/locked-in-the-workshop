@@ -1,24 +1,24 @@
 ---
 name: implement
-description: Implementuje zatwierdzony plan krok po kroku z TDD (faza 3 AI SDLC).
-argument-hint: NNN (numer planu) [numer kroku]
+description: Implements an approved plan step by step with TDD (phase 3 of the AI SDLC).
+argument-hint: NNN (plan number) [step number]
 disable-model-invocation: true
 ---
 
-# /implement – implementacja według planu
+# /implement – implementation according to the plan
 
-Wejście: $ARGUMENTS
+Input: $ARGUMENTS
 
-1. Otwórz `docs/plans/NNN-*.md`. Jeśli status nie jest `Approved` (albo `In progress`), zatrzymaj się.
-2. Upewnij się, że jesteś na gałęzi `feat/NNN-nazwa` (utwórz ją z aktualnej `main`, jeśli nie istnieje).
-   Drzewo robocze musi być czyste.
-3. Ustaw w planie status `In progress`, w backlogu `In progress`.
-4. Dla każdego nieodhaczonego kroku (albo tylko wskazanego):
-   a. Napisz test opisany w kroku. Uruchom go – musi być czerwony z właściwego powodu.
-   b. Napisz najprostszy kod, który go zazieleni. Potem refaktor.
-   c. `npm run check` – wszystko zielone. Nie wyłączaj i nie pomijaj testów.
-   d. Odhacz krok w planie, commit: `feat(NNN): <krok>` (lub `test`/`refactor`/`docs`).
-5. Jeśli krok okazuje się zły lub brakuje decyzji – zatrzymaj się, opisz problem, zaproponuj zmianę planu i zapytaj.
-6. Po ostatnim kroku: `npm run test:e2e` dla dotkniętych scenariuszy, plan `Done`, backlog `Review`.
-7. Podsumuj: co zrobione, jakie testy, co sprawdzić ręcznie. Zaproponuj `/review NNN`.
-   **Nie pushuj i nie merguj** bez wyraźnej prośby.
+1. Open `docs/plans/NNN-*.md`. If the status is not `Approved` (or `In progress`), stop.
+2. Make sure you are on branch `feat/NNN-name` (create it from the current `main` if it does not exist).
+   The working tree must be clean.
+3. Set the plan status to `In progress` and the backlog status to `In progress`.
+4. For every unticked step (or only the given one):
+   a. Write the test described in the step. Run it – it must be red for the right reason.
+   b. Write the simplest code that makes it green. Then refactor.
+   c. `npm run check` – everything green. Do not disable or skip tests.
+   d. Tick the step off in the plan, commit: `feat(NNN): <step>` (or `test`/`refactor`/`docs`), in English.
+5. If a step turns out to be wrong or a decision is missing – stop, describe the problem, propose a plan change and ask.
+6. After the last step: `npm run test:e2e` for the affected scenarios, plan `Done`, backlog `Review`.
+7. Summarize: what was done, which tests, what to check manually. Suggest `/review NNN`.
+   **Do not push or merge** without an explicit request.

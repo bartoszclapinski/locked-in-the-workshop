@@ -1,19 +1,19 @@
-# 0003. Serwer autorytatywny, logika jako czyste funkcje
+# 0003. Authoritative server, logic as pure functions
 
 - Status: Accepted
-- Data: 2026-12-18
+- Date: 2026-12-18
 
-## Kontekst
+## Context
 
-Każdy telefon widzi inne informacje. Gdyby logika była na TV lub telefonach, prywatne dane trafiałyby do wszystkich.
-Potrzebny jest też zapis stanu i łatwe testy (dużo pracy wykonuje AI, więc testy są siatką bezpieczeństwa).
+Every phone sees different information. If the logic ran on the TV or the phones, private data would reach everyone.
+We also need state saving and easy testing (the AI does a lot of the work, so tests are the safety net).
 
-## Decyzja
+## Decision
 
-Stan gry trzyma serwer. Reguły to czyste funkcje w `src/shared/`: `reduce(state, action, ctx)`,
-`viewForTv(state)`, `viewForPlayer(state, id)`. Losowość przez seed, czas przez akcje `tick`.
+The server holds the game state. Rules are pure functions in `src/shared/`: `reduce(state, action, ctx)`,
+`viewForTv(state)`, `viewForPlayer(state, id)`. Randomness through a seed, time through `tick` actions.
 
-## Konsekwencje
+## Consequences
 
-Logikę testujemy bez sieci i bez Phasera, łącznie z pełnym przejściem pokoju. Klienci są „głupi”.
-Zapis stanu to serializacja `GameState` do JSON.
+Logic is tested without the network and without Phaser, including a full room playthrough. Clients are "dumb".
+Saving state means serializing `GameState` to JSON.

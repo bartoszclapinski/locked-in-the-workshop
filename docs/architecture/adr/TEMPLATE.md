@@ -1,21 +1,21 @@
-# NNNN. Tytuł
+# NNNN. Title
 
 - Status: Proposed
-- Data: RRRR-MM-DD
+- Date: YYYY-MM-DD
 
-## Kontekst
+## Context
 
-Jaki problem rozwiązujemy i jakie mamy ograniczenia.
+What problem we are solving and what constraints we have.
 
-## Decyzja
+## Decision
 
-Co wybieramy.
+What we choose.
 
-## Rozważane opcje
+## Options considered
 
-- Opcja A – plusy / minusy
-- Opcja B – plusy / minusy
+- Option A – pros / cons
+- Option B – pros / cons
 
-## Konsekwencje
+## Consequences
 
-Co zyskujemy, co tracimy, co trzeba teraz zrobić.
+What we gain, what we lose, what needs to be done now.

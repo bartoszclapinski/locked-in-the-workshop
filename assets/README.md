@@ -1,4 +1,4 @@
 # assets
 
-`tiles/` kafelki izometryczne (romb 2:1), `elves/` elfy w 6 kolorach, `ui/` ikony, `audio/` dźwięk.
-Serwowane jako pliki statyczne przez Vite. Styl: `docs/design/`.
+`tiles/` isometric tiles (2:1 diamond), `elves/` elves in 6 colors, `ui/` icons, `audio/` sound.
+Served as static files by Vite. Style: `docs/design/`.

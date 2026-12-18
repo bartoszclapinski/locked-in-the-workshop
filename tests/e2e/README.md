@@ -1,3 +1,3 @@
 # tests/e2e
 
-Scenariusze Playwright: jeden kontekst jako TV (1280×720), co najmniej dwa jako telefony. Selektory przez `data-testid`.
+Playwright scenarios: one context as the TV (1280×720), at least two as phones. Selectors via `data-testid`.

@@ -1,2 +1,2 @@
-// Publiczne API logiki gry (czyste funkcje, bez I/O). Wypełniane od historyjki S-01.
+// Public API of the game logic (pure functions, no I/O). Filled in starting with story S-01.
 export {};

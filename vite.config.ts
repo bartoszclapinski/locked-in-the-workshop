@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-// Dwie strony: /tv/ (Phaser) i /phone/ (pad). Punkty wejścia tworzy historyjka S-01.
+// Two pages: /tv/ (Phaser) and /phone/ (pad). The entry points are created by story S-01.
 export default defineConfig({
   root: 'src/client',
   publicDir: resolve(__dirname, 'assets'),

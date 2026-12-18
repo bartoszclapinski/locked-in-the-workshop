@@ -1,46 +1,46 @@
-# NNN. Tytuł funkcji
+# NNN. Feature title
 
-- Historyjka: S-NN
+- Story: S-NN
 - Status: Draft <!-- Draft → Approved → Implemented -->
-- Autor: Claude Code, zatwierdza: Bartosz
-- Data: RRRR-MM-DD
+- Author: Claude Code, approved by: Bartosz
+- Date: YYYY-MM-DD
 
-## Cel (z perspektywy gracza)
+## Goal (from the player's perspective)
 
-Jako <kto> chcę <co>, żeby <po co>.
+As <who> I want <what>, so that <why>.
 
-## Zakres
-
-- …
-
-## Poza zakresem
+## Scope
 
 - …
 
-## Kryteria akceptacji
+## Out of scope
+
+- …
+
+## Acceptance criteria
 
 1. **Given** …, **When** …, **Then** …
 2. …
 
-## Co widzi TV
+## What the TV shows
 
-Opis + odwołanie do ekranu w `docs/design/` (plik i sekcja).
+Description + reference to the screen in `docs/design/` (file and section).
 
-## Co widzi telefon
+## What the phone shows
 
-Dla każdej roli/elfa, jeśli się różni.
+For each role/elf, if it differs.
 
-## Wpływ na system
+## System impact
 
-- Protokół (nowe/zmienione wiadomości):
-- Stan gry (`GameState`):
-- Pokoje / content:
-- Nowy ADR potrzebny? tak/nie
+- Protocol (new/changed messages):
+- Game state (`GameState`):
+- Rooms / content:
+- New ADR needed? yes/no
 
-## Przypadki brzegowe
+## Edge cases
 
-- zerwanie połączenia, 2 vs 6 graczy, dwa telefony naraz przy tym samym obiekcie, …
+- disconnect, 2 vs 6 players, two phones at the same object at once, …
 
-## Otwarte pytania
+## Open questions
 
 - [ ] …

@@ -1,5 +1,5 @@
-// PostToolUse hook: formatuje plik po edycji przez Claude Code (Prettier).
-// Dostaje JSON na stdin; nigdy nie blokuje pracy (zawsze kończy się kodem 0).
+// PostToolUse hook: formats a file after Claude Code edits it (Prettier).
+// Receives JSON on stdin; never blocks work (always exits with code 0).
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
@@ -10,12 +10,12 @@ process.stdin.on('end', () => {
     const filePath = JSON.parse(input)?.tool_input?.file_path;
     if (!filePath || !existsSync(filePath)) return;
     if (!/\.(ts|js|mjs|json|css|html|md)$/.test(filePath)) return;
-    if (filePath.includes('docs/design/')) return; // projekt graficzny zostaje nietknięty
+    if (filePath.includes('docs/design/')) return; // the visual design stays untouched
     execFileSync('npx', ['--no-install', 'prettier', '--write', '--ignore-unknown', filePath], {
       stdio: 'ignore',
       shell: process.platform === 'win32',
     });
   } catch {
-    // brak Prettiera lub błąd formatowania nie przerywa pracy
+    // a missing Prettier or a formatting error does not interrupt work
   }
 });
