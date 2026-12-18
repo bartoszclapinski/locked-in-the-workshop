@@ -198,7 +198,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
       at its place on the canvas does the same; after a reload the TV opens in the chosen language (criteria 1, 7, 9).
       No page or console errors in any of them.
       Commit `test(003): e2e language switch on the tv and phones`.
-- [ ] 7. **Look at the screenshots** (criterion 15) — a throwaway Playwright script outside the repository, not
+- [x] 7. **Look at the screenshots** (criterion 15) — a throwaway Playwright script outside the repository, not
       committed.
       `page.routeWebSocket` feeds it made-up messages, so every state is possible without changing the network.
       TV 1280×720, both languages: 0 players; 6 players with 12-letter names; no connection; no network.
