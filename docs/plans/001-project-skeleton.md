@@ -228,7 +228,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       connected, disconnected, reconnecting, phones counter, ping notice (TV); status texts, phone label, Ping button,
       RTT line, page title (phone). Code: both `strings.ts`, `src/client/common/palette.ts`.
       Commit `feat(001): pl/en strings for tv and phone`.
-- [ ] 12. **Phone page** (60 min) — test: `src/client/phone/phoneModel.test.ts`: initial model `connecting`, no number,
+- [x] 12. **Phone page** (60 min) — test: `src/client/phone/phoneModel.test.ts`: initial model `connecting`, no number,
       button disabled; status `connected` enables, `disconnected` disables and keeps the last RTT;
       `welcome {phoneNumber:2}` sets the label number; `recordPing(model, id, sentAt)` then `pong {id}` at `now`
       → `lastRttMs = round(now − sentAt)` and the pending entry is removed; unknown `pong` id is ignored;
