@@ -165,7 +165,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
       połączenia – próbuję ponownie…" is 269 px wide and about 210 px are left at 360 px).
       Manual: switch in `npm run dev` with a half-typed name.
       Commit `feat(003): language button on the phone`.
-- [ ] 5. **TV** — first save Polish screenshots of the current lobby (0 and 6 players, 1280×720) outside the repository,
+- [x] 5. **TV** — first save Polish screenshots of the current lobby (0 and 6 players, 1280×720) outside the repository,
       as the reference for step 7. Tests:
       `lobbyView.test.ts`: existing cases pass `'pl'`; in `'en'` the connecting and disconnected statuses and the Wi‑Fi
       request are English while code, address, counter and players are the same (criterion 8); `language` is in the

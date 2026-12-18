@@ -1,4 +1,4 @@
-// Player-facing TV texts. Polish is shown; the format and language choice come with S-29.
+// Player-facing TV texts; `strings[language]` is the table of one language.
 const pl = {
   title: 'Zamknięci w Warsztacie',
   connecting: 'Łączenie z serwerem…',
@@ -10,6 +10,8 @@ const pl = {
   noNetwork: 'Podłącz laptopa do domowego Wi-Fi i uruchom grę jeszcze raz.',
   elves: 'Elfy w warsztacie',
   emptyPlace: 'Czekamy na elfa…',
+  /** The language to switch to, in that language, and the key that does it. */
+  switchLanguage: 'English · L',
 };
 
 const en: typeof pl = {
@@ -23,7 +25,7 @@ const en: typeof pl = {
   noNetwork: 'Connect the laptop to the home Wi-Fi and start the game again.',
   elves: 'Elves in the workshop',
   emptyPlace: 'Waiting for an elf…',
+  switchLanguage: 'Polski · L',
 };
 
 export const strings = { pl, en };
-export const t = strings.pl;

@@ -1,9 +1,11 @@
+import type { Language } from '../../shared/i18n/language';
 import { MAX_PLAYERS } from '../../shared/lobby/lobby';
-import { t } from './strings';
+import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
 /** Everything in the lobby that changes; drawn by Phaser and mirrored into the DOM. */
 export interface LobbyView {
+  readonly language: Language;
   /** Empty when connected. */
   readonly status: string;
   readonly joinUrl: string | null;
@@ -19,10 +21,12 @@ export interface LobbyView {
   readonly tiles: readonly (string | null)[];
 }
 
-export function lobbyView({ status, lobby }: TvModel): LobbyView {
+export function lobbyView({ status, lobby }: TvModel, language: Language): LobbyView {
+  const t = strings[language];
   const players = lobby?.players ?? [];
   const joinUrl = lobby?.joinUrl ?? null;
   return {
+    language,
     status: status === 'connected' ? '' : t[status],
     joinUrl,
     address: joinUrl === null ? '' : new URL(joinUrl).host,

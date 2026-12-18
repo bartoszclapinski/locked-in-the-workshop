@@ -4,7 +4,7 @@ import { drawElf } from './drawElf';
 import { fitName } from './fitName';
 import type { LobbyView } from './lobbyView';
 import { qrMatrix } from './qrMatrix';
-import { t } from './strings';
+import { strings } from './strings';
 
 const FONT = 'system-ui, sans-serif';
 const WIDTH = 1280;
@@ -28,6 +28,9 @@ const JOIN_TEXT_X = LEFT + QR_SIDE + 24;
 
 const CODE_BOX = { width: 62, height: 74, gap: 8, radius: 12 };
 
+/** The title takes two lines; a wider system font makes it smaller instead of adding a third one. */
+const TITLE = { size: 88, step: 4, lines: 2 };
+
 const TILE = { width: 249, height: 142, gap: 14, radius: 22, padding: 20 };
 const TILES_TOP = 130;
 const ELF = { width: 60, height: 78, gap: 16 };
@@ -43,7 +46,10 @@ export class LobbyScene extends Phaser.Scene {
   private drawn: LobbyView | null = null;
   private readonly measureContext = document.createElement('canvas').getContext('2d');
 
-  constructor(private readonly currentView: () => LobbyView) {
+  constructor(
+    private readonly currentView: () => LobbyView,
+    private readonly onSwitchLanguage: () => void,
+  ) {
     super('lobby');
   }
 
@@ -51,7 +57,6 @@ export class LobbyScene extends Phaser.Scene {
     this.createBackgroundTexture();
     this.createEmptyTileTexture();
     this.add.image(0, 0, BACKGROUND_KEY).setOrigin(0);
-    this.drawHeadings();
     this.changing = this.add.container();
   }
 
@@ -60,13 +65,15 @@ export class LobbyScene extends Phaser.Scene {
     if (view === this.drawn) return;
     this.drawn = view;
     this.changing.removeAll(true);
+    this.drawHeadings(strings[view.language]);
+    this.drawLanguageLabel(strings[view.language].switchLanguage);
     if (view.joinUrl !== null) {
       this.drawQr(view.joinUrl);
       this.drawAddressAndCode(view);
     }
     if (view.notice !== '') this.drawNotice(view.notice);
     this.changing.add(this.text(RIGHT_EDGE, 78, view.counter, SMALL, palette.gold.css, true).setOrigin(1, 0));
-    view.tiles.forEach((name, index) => this.drawTile(name, index));
+    view.tiles.forEach((name, index) => this.drawTile(name, index, view));
     if (view.status !== '') this.drawStatus(view.status);
   }
 
@@ -88,13 +95,27 @@ export class LobbyScene extends Phaser.Scene {
     });
   }
 
-  private drawHeadings(): void {
-    this.text(LEFT, 64, t.tagline.toUpperCase(), SMALL, palette.gold.css, true).setLetterSpacing(2);
-    this.text(LEFT, 92, t.title, 88, palette.cream.css, true)
+  private drawHeadings(t: typeof strings.pl): void {
+    const title = this.text(LEFT, 92, t.title, TITLE.size, palette.cream.css, true)
       .setWordWrapWidth(LEFT_WIDTH)
       .setLineSpacing(-26);
-    this.text(LEFT, 316, t.description, SMALL, palette.soft.css).setWordWrapWidth(LEFT_WIDTH);
-    this.text(RIGHT, 70, t.elves, 30, palette.cream.css, true);
+    for (let size = TITLE.size; title.getWrappedText().length > TITLE.lines && size > TITLE.step;) {
+      size -= TITLE.step;
+      title.setFontSize(size);
+    }
+    this.changing.add([
+      this.text(LEFT, 64, t.tagline.toUpperCase(), SMALL, palette.gold.css, true).setLetterSpacing(2),
+      title,
+      this.text(LEFT, 316, t.description, SMALL, palette.soft.css).setWordWrapWidth(LEFT_WIDTH),
+      this.text(RIGHT, 70, t.elves, 30, palette.cream.css, true),
+    ]);
+  }
+
+  /** Quiet, above the counter; the status pill in the middle does not reach it. */
+  private drawLanguageLabel(content: string): void {
+    const label = this.text(RIGHT_EDGE, 34, content, SMALL, palette.muted.css).setOrigin(1, 0);
+    label.setInteractive({ useHandCursor: true }).on('pointerdown', this.onSwitchLanguage);
+    this.changing.add(label);
   }
 
   private drawQr(joinUrl: string): void {
@@ -115,6 +136,7 @@ export class LobbyScene extends Phaser.Scene {
   }
 
   private drawAddressAndCode(view: LobbyView): void {
+    const t = strings[view.language];
     const top = BOTTOM - QR_SIDE;
     this.changing.add([
       this.text(JOIN_TEXT_X, top + 8, t.goTo, SMALL, palette.soft.css),
@@ -138,12 +160,18 @@ export class LobbyScene extends Phaser.Scene {
     this.changing.add(text.setWordWrapWidth(LEFT_WIDTH).setOrigin(0, 1));
   }
 
-  private drawTile(name: string | null, index: number): void {
+  private drawTile(name: string | null, index: number, { language }: LobbyView): void {
     const x = RIGHT + (index % 2) * (TILE.width + TILE.gap);
     const y = TILES_TOP + Math.floor(index / 2) * (TILE.height + TILE.gap);
     const centerY = y + TILE.height / 2;
     if (name === null) {
-      const label = this.text(x + TILE.width / 2, centerY, t.emptyPlace, SMALL, palette.muted.css);
+      const label = this.text(
+        x + TILE.width / 2,
+        centerY,
+        strings[language].emptyPlace,
+        SMALL,
+        palette.muted.css,
+      );
       this.changing.add([this.add.image(x, y, EMPTY_TILE_KEY).setOrigin(0), label.setOrigin(0.5)]);
       return;
     }
