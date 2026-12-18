@@ -3,12 +3,16 @@ import { backoffDelay } from './backoff';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected';
 
+// Method-style signature: handler parameters are checked bivariantly, so both the browser WebSocket and
+// the `ws` WebSocket (used in integration tests) fit, each with its own event types.
+type Handler<E> = { handle(event: E): void }['handle'];
+
 /** The part of the browser WebSocket the connection uses; tests pass a fake. */
 export interface SocketLike {
   readonly readyState: number;
-  onopen: (() => void) | null;
-  onclose: (() => void) | null;
-  onmessage: ((event: { data: unknown }) => void) | null;
+  onopen: Handler<unknown> | null;
+  onclose: Handler<unknown> | null;
+  onmessage: Handler<{ data: unknown }> | null;
   send(data: string): void;
   close(): void;
 }

@@ -215,7 +215,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       Code: `backoff.ts`, `wsUrl.ts`, `connection.ts` (depends only on a minimal `SocketLike` interface, timers
       injected, default `globalThis.setTimeout`).
       Commit `feat(001): reconnecting client connection with backoff`.
-- [ ] 10. **Reconnect against the real server** (30 min) — test: `tests/integration/reconnect.test.ts` starts
+- [x] 10. **Reconnect against the real server** (30 min) — test: `tests/integration/reconnect.test.ts` starts
       `createGameServer({ port: 0 })`, creates a connection with `createSocket: (url) => new WebSocket(url)` from `ws`
       (real timers): `connected`; `server.close()` → `disconnected` within 3 s; `createGameServer({ port: samePort })`
       → `connected` again within 5 s without creating a new connection object; a phone connection receives a new
