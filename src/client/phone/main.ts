@@ -1,7 +1,9 @@
+import type { Language } from '../../shared/i18n/language';
+import { createLanguageSetting } from '../common/languageSetting';
 import { wsUrl } from '../common/wsUrl';
 import { canSubmit, type PhoneModel } from './phoneModel';
 import { createPhoneSession } from './phoneSession';
-import { t } from './strings';
+import { strings } from './strings';
 
 function find<T extends HTMLElement>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -10,23 +12,37 @@ function find<T extends HTMLElement>(selector: string): T {
 }
 
 const statusEl = find('[data-testid="phone-status"]');
+const languageButton = find<HTMLButtonElement>('[data-testid="language-button"]');
 const form = find<HTMLFormElement>('[data-testid="join-form"]');
+const title = find('#title');
 const codeField = find('#code-field');
+const codeLabel = find('#code-label');
 const codeInput = find<HTMLInputElement>('#code');
 const codeError = find('#code-error');
+const nameLabel = find('#name-label');
 const nameInput = find<HTMLInputElement>('#name');
 const nameError = find('#name-error');
 const formError = find('[data-testid="form-error"]');
 const joinButton = find<HTMLButtonElement>('[data-testid="join-button"]');
 const waiting = find('[data-testid="waiting"]');
 const waitingName = find('[data-testid="waiting-name"]');
+const waitingText = find('#waiting-text');
 
 /** Writing an equal value would still move the cursor to the end. */
 function setValue(input: HTMLInputElement, value: string): void {
   if (input.value !== value) input.value = value;
 }
 
-function render(model: PhoneModel): void {
+function render(model: PhoneModel, language: Language): void {
+  const t = strings[language];
+  document.documentElement.lang = language;
+  document.title = t.title;
+  languageButton.textContent = t.switchLanguage;
+  title.textContent = t.title;
+  codeLabel.textContent = t.codeLabel;
+  nameLabel.textContent = t.nameLabel;
+  joinButton.textContent = t.join;
+  waitingText.textContent = t.waiting;
   statusEl.textContent = t[model.status];
 
   form.hidden = model.joinedName !== null;
@@ -45,20 +61,23 @@ function render(model: PhoneModel): void {
   }
 }
 
-document.title = t.title;
-find('#title').textContent = t.title;
-find('#code-label').textContent = t.codeLabel;
-find('#name-label').textContent = t.nameLabel;
-find('#waiting-text').textContent = t.waiting;
-joinButton.textContent = t.join;
+const language = createLanguageSetting('phone', () => localStorage);
+let shown: PhoneModel;
 
 const session = createPhoneSession({
   url: wsUrl(location, 'phone'),
   createSocket: (url) => new WebSocket(url),
   search: location.search,
-  onChange: render,
+  onChange: (model) => {
+    shown = model;
+    render(shown, language.current);
+  },
 });
 
+languageButton.addEventListener('click', () => {
+  language.toggle();
+  render(shown, language.current);
+});
 nameInput.addEventListener('input', () => session.typeName(nameInput.value));
 codeInput.addEventListener('input', () => session.typeCode(codeInput.value));
 form.addEventListener('submit', (event) => {

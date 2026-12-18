@@ -155,7 +155,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
       throws, with `getItem` and with `setItem` throwing, nothing is thrown, the start is `pl` and `toggle` still works
       both ways (criterion 10). The browser's language is never read (criterion 1).
       Commit `feat(003): language setting remembered per screen`.
-- [ ] 4. **Phone** — tests: `translations.test.ts` covers the new text; `npm run test:e2e` stays green. The behaviour is
+- [x] 4. **Phone** — tests: `translations.test.ts` covers the new text; `npm run test:e2e` stays green. The behaviour is
       proved in step 6.
       Code: `strings.ts` gets `switchLanguage` (`pl`: "English", `en`: "Polski") and loses `t`. `index.html`: a header
       with `phone-status` and `<button type="button" data-testid="language-button">` above the form. `main.ts`:

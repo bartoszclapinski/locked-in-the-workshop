@@ -1,6 +1,6 @@
 import type { ErrorCode } from '../../shared/protocol';
 
-// Player-facing phone texts. Polish is shown; the format and language choice come with S-29.
+// Player-facing phone texts; `strings[language]` is the table of one language.
 const plErrors: Record<ErrorCode, string> = {
   wrongRoom: 'To nie ten kod. Przepisz 4 litery z telewizora.',
   badName: 'Wpisz imię, najwyżej 12 znaków.',
@@ -27,6 +27,8 @@ const pl = {
   join: 'Dołącz',
   greeting: (name: string) => `Cześć, ${name}!`,
   waiting: 'Jesteś w warsztacie. Patrz na telewizor.',
+  /** The language to switch to, in that language. */
+  switchLanguage: 'English',
   ...plErrors,
 };
 
@@ -40,8 +42,8 @@ const en: typeof pl = {
   join: 'Join',
   greeting: (name: string) => `Hi, ${name}!`,
   waiting: 'You are in the workshop. Look at the TV.',
+  switchLanguage: 'Polski',
   ...enErrors,
 };
 
 export const strings = { pl, en };
-export const t = strings.pl;
