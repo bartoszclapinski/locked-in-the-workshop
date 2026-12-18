@@ -7,6 +7,10 @@ The game is bilingual: every player-facing text exists in Polish and English. Th
 English names; the glossary below gives the in-game names in both languages. Puzzles must work the same
 in both languages (no wordplay, letter counting or rhymes that only work in one of them).
 
+Every phone and the TV has its own language, chosen on that screen: it starts in Polish and the choice is remembered in
+that browser. Two languages may therefore be used at one table, so a puzzle must not require comparing a word on a phone with
+a word on the TV; use a symbol, a digit or a color instead.
+
 ## 0. Glossary (in-game names)
 
 | English                        | Polish                    |
@@ -122,5 +126,3 @@ timer, safe state/progress), "Room complete" screen, route to the sleigh (room t
 - What do the skills do when fewer than 6 people play?
 - How is the host chosen (first phone?) and how is the difficulty changed?
 - Sound: background music only on the TV? Phone vibration for "only you can see this"?
-- Language: is it chosen once for the whole game (TV + all phones), or can each phone pick its own,
-  with the TV following the host? Where is it chosen (lobby, elf choice)? Does it persist between games?

@@ -5,7 +5,7 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby (S-02)** – phones join with the QR code on the TV and the TV lists the players.
+> Status: **lobby (S-02) in Polish and English (S-29)** – phones join with the QR code on the TV and the TV lists the players.
 > No game yet; next is the elf choice (S-03).
 
 ## Getting started
@@ -52,6 +52,9 @@ Locked in the Workshop is running.
 Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `http://<laptop-IP>:3000/` on a phone
 leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
 name, and after **Dołącz** the name appears on the TV.
+
+**Language** – every screen starts in Polish and has its own language, remembered in that browser. On a phone tap **English**
+(or **Polski**) at the top; on the TV press `L` on the laptop or click the label in the top right corner of the lobby.
 
 **If phones cannot connect:**
 

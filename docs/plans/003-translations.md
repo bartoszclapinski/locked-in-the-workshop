@@ -1,7 +1,7 @@
 # Plan 003. Translations: Polish and English
 
 - Spec: `docs/specs/003-translations.md` (story S-29)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/003-translations`)
 
@@ -209,7 +209,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
       Fix what is found. Test: `npm run check` and `npm run test:e2e` after the fixes.
       Commit `fix(003): …` if anything changed, otherwise only the ticked box:
       `docs(003): look checked in both languages`.
-- [ ] 8. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
+- [x] 8. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
       `content/rooms/README.md`: the `{ "pl", "en" }` format with an example, what the check catches and what not (a
       text written as a plain string), where the list of identical texts is.
       `ARCHITECTURE.md`: `src/shared/i18n` in the module table and in the imports of both clients, the language as a
@@ -280,3 +280,15 @@ confirmed by Bartosz.
 
 Needed? **No.** No new dependency, no protocol change and no new module boundary: `src/shared/i18n/` is one more pure
 folder in `src/shared/`, which both clients may already import.
+
+## Deviations
+
+Small ones, made during the implementation; none changes the scope.
+
+- Step 4: the switch with a half-typed name was not tried by hand in `npm run dev`; E2E (a) in step 6 does it on the built
+  game.
+- Step 6: the scenario compares all TV texts in one query instead of one assertion per text. Each assertion waits for a
+  frame of the canvas, and the first version took 16 s of the 30 s limit.
+- Step 7: nothing had to be fixed. One more case was checked: the TV with the wider Verdana font, where the title got
+  smaller and stayed in two lines. The guard works for both languages, so on a laptop with a wide system font the Polish
+  title gets smaller too.

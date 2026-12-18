@@ -112,7 +112,7 @@ describe('stringsProblems', () => {
 
 describe('contentProblems', () => {
   const FILE = 'rooms/packing-room.json';
-  const good = { pl: 'Paczkarnia', en: 'Packing room' };
+  const good = { pl: 'Pakowalnia', en: 'Packing room' };
 
   it('accepts complete texts and data without texts', () => {
     expect(contentProblems(FILE, { name: good, objects: [{ name: good, x: 1, note: null }] }, [])).toEqual(
