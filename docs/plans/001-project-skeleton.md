@@ -221,7 +221,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       → `connected` again within 5 s without creating a new connection object; a phone connection receives a new
       `welcome` after reconnect (criterion 7).
       Commit `test(001): client reconnects after a server restart`.
-- [ ] 11. **Strings and palette** (30 min) — tests: `src/client/tv/strings.test.ts` and
+- [x] 11. **Strings and palette** (30 min) — tests: `src/client/tv/strings.test.ts` and
       `src/client/phone/strings.test.ts` assert both languages have the same keys (runtime, in addition to the type),
       every string value is non-empty after trim, every function returns a non-empty string containing its numeric
       argument, and PL ≠ EN for at least the title (guards against copy-paste). Strings: title, connecting,
