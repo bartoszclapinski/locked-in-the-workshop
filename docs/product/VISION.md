@@ -10,7 +10,7 @@ an elf from their phone and sees something on it that the others do not.
 A family with children around one TV at Christmas. 2–6 players, from about 6 years old (children play
 in a pair with an adult or get easier roles, e.g. Tiny, Strongman).
 
-The game is in Polish (in-game title: „Zamknięci w Warsztacie”).
+The game is available in Polish (title: „Zamknięci w Warsztacie”) and English.
 
 ## Why it works
 
@@ -35,7 +35,7 @@ The game is in Polish (in-game title: „Zamknięci w Warsztacie”).
 
 ## Out of scope (for now)
 
-Online play, player accounts, a shop, competitive mode, skeletal animation, languages other than Polish.
+Online play, player accounts, a shop, competitive mode, skeletal animation, languages other than Polish and English.
 
 ## Measure of success
 

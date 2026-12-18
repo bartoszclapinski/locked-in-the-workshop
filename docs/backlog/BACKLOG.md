@@ -49,7 +49,7 @@ M2 and M3 are for after Christmas or for next Christmas.
 | S-24 | Hall: sleigh parts, finale with levers held at the same time             | Todo   |             |
 | S-25 | Saving and resuming state (pierogi break), "time to midnight" counter    | Todo   |             |
 
-## M4 – Polish
+## M4 – Finishing touches
 
 | No.  | Story                                          | Status | Spec / Plan |
 | ---- | ---------------------------------------------- | ------ | ----------- |

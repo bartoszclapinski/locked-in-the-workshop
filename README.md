@@ -3,7 +3,7 @@
 A cooperative Christmas escape room set in Santa's workshop. The TV shows an isometric room,
 and 2–6 people control elves from their phones. Every phone sees something different, so you have to talk.
 
-The game itself is in Polish (in-game title: „Zamknięci w Warsztacie”); the code and docs are in English.
+The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
 > Status: **docs and configuration are ready, there is no game code yet.** The first step is story S-01.
 

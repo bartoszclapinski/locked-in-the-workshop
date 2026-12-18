@@ -24,7 +24,8 @@
 
 ## Player
 
-- [ ] Player-facing texts in Polish, short, understandable for a 7-year-old
+- [ ] Player-facing texts exist in Polish and English, short, understandable for a 7-year-old
+- [ ] No player-facing text hardcoded outside `content/` and `src/client/**/strings.ts`
 - [ ] Phone buttons at least 56 px, usable with one thumb
 - [ ] TV elements readable from the sofa (text at least 24 px at 1280×720)
 - [ ] The "not for you" message says who can help

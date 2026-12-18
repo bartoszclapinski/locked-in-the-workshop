@@ -3,12 +3,13 @@
 Source: the design in `docs/design/` (files 01–03 and notes in `uploads/`). If this document and the design
 differ, **the design wins** – fix this document.
 
-The game is in Polish. This document uses English names; the glossary below gives the Polish
-in-game names that players see.
+The game is bilingual: every player-facing text exists in Polish and English. This document uses the
+English names; the glossary below gives the in-game names in both languages. Puzzles must work the same
+in both languages (no wordplay, letter counting or rhymes that only work in one of them).
 
-## 0. Glossary (English → in-game Polish)
+## 0. Glossary (in-game names)
 
-| English                        | In-game (Polish)          |
+| English                        | Polish                    |
 | ------------------------------ | ------------------------- |
 | Locked in the Workshop         | Zamknięci w Warsztacie    |
 | Action (button)                | Akcja                     |
@@ -121,3 +122,5 @@ timer, safe state/progress), "Room complete" screen, route to the sleigh (room t
 - What do the skills do when fewer than 6 people play?
 - How is the host chosen (first phone?) and how is the difficulty changed?
 - Sound: background music only on the TV? Phone vibration for "only you can see this"?
+- Language: is it chosen once for the whole game (TV + all phones), or can each phone pick its own,
+  with the TV following the host? Where is it chosen (lobby, elf choice)? Does it persist between games?

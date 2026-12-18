@@ -7,8 +7,10 @@ Instructions for Claude Code in this repository. Read them at the start of every
 - **Everything in the repository is in English**: code, comments, identifiers, docs, specs, plans, reviews,
   commit messages, README files, skills and agent definitions.
 - **Conversation with Bartosz is in Polish.** Reply in Polish in chat, but write files in English.
-- **Exception – player-facing text is Polish.** The game is for a Polish family, so everything a player
-  sees or hears (UI strings, room texts, hints) is Polish. It lives only in `content/` and `src/client/**/strings.ts`.
+- **Exception – the game itself is bilingual: Polish and English.** Everything a player sees or hears
+  (UI strings, room texts, hints) exists in both languages, and neither may be missing. Player-facing text
+  lives only in `content/` and `src/client/**/strings.ts`, never hardcoded in logic or rendering code.
+  Polish is the primary language (the first players are a Polish family); in-game names are in the GDD glossary.
 - `docs/design/` is a read-only copy of the visual design and stays as it is (Polish).
 
 ## What the project is
@@ -84,7 +86,7 @@ tests/e2e/         Playwright
 
 ## Code conventions
 
-- Code, identifiers and comments in English; player-facing text in Polish (in `content/` files and `src/client/**/strings.ts`).
+- Code, identifiers and comments in English; player-facing text in Polish and English (in `content/` files and `src/client/**/strings.ts`).
 - `src/shared/` imports nothing from `server/`, `client/`, Node APIs or Phaser. Enforce this.
 - State is immutable: `reduce` returns a new object. Randomness only through a passed-in seed (testability).
 - Every network message has a type in `src/shared/protocol.ts` and is validated on the server.

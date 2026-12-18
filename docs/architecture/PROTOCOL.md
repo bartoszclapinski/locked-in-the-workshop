@@ -25,7 +25,7 @@ if it changes the rules.
 | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `welcome`   | `playerId`, `sessionToken`, `isHost`                                                                                        |
 | `phoneView` | full `PhoneView`: screen (`lobby`/`chooseElf`/`pad`/`keypad`/`lever`/`done`), elf, "Next to you", open private panel, toast |
-| `error`     | `code`, `message` (in Polish, for the player)                                                                               |
+| `error`     | `code`, `message` (for the player, in their language)                                                                       |
 
 ## Server → TV
 
