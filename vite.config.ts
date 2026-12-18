@@ -9,7 +9,7 @@ export default defineConfig({
     host: true,
     port: 5173,
     proxy: {
-      '/ws': { target: 'ws://localhost:3000', ws: true },
+      '/ws': { target: 'ws://127.0.0.1:3000', ws: true },
     },
   },
   build: {

@@ -192,7 +192,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       interval (no timer leak: Vitest exits, test asserts `close()` resolves and no further pings arrive).
       Code: `heartbeat.ts`, wired into `gameServer.ts` (`heartbeatMs` option, default 5000).
       Commit `feat(001): server heartbeat drops silently disconnected clients`.
-- [ ] 8. **Entry point `main.ts`** (45 min) — test: `src/server/main.test.ts` spawns
+- [x] 8. **Entry point `main.ts`** (45 min) — test: `src/server/main.test.ts` spawns
       `process.execPath` with `['--import', 'tsx', 'src/server/main.ts']` (cross-platform, no shell):
       (a) with a port occupied by a `net` server in the test and `PORT=<that port>` → exit code 1 within 10 s and
       stderr contains the busy-port message; (b) with a free `PORT` in dev mode → stdout contains a "listening" line
