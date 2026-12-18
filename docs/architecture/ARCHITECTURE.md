@@ -30,18 +30,19 @@ viewForPlayer(state: GameState, id: PlayerId): PhoneView  // private: magnifier,
 
 ## Modules
 
-| Module                | Responsibility                                                        | May import                     |
-| --------------------- | --------------------------------------------------------------------- | ------------------------------ |
-| `src/shared/grid`     | tile coordinates, directions, collisions                              | –                              |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                    | grid                           |
-| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                   | grid                           |
-| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                          | rooms                          |
-| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                  | all of shared                  |
-| `src/shared/protocol` | message types + validation                                            | game (types)                   |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving    | shared, `ws`                   |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                               | shared (iso, protocol), common |
-| `src/client/phone`    | phone DOM screens, sending actions                                    | shared (protocol), common      |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, palette | shared (protocol)              |
+| Module                | Responsibility                                                        | May import                            |
+| --------------------- | --------------------------------------------------------------------- | ------------------------------------- |
+| `src/shared/grid`     | tile coordinates, directions, collisions                              | –                                     |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                    | grid                                  |
+| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                   | grid                                  |
+| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                          | rooms                                 |
+| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                  | all of shared                         |
+| `src/shared/lobby`    | room code and name rules, joining and leaving                         | –                                     |
+| `src/shared/protocol` | message types + validation                                            | game, lobby (types)                   |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving    | shared, `ws`                          |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                               | shared (iso, lobby, protocol), common |
+| `src/client/phone`    | phone DOM screens, sending actions                                    | shared (lobby, protocol), common      |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, palette | shared (protocol)                     |
 
 ## Rooms as data
 
@@ -57,7 +58,7 @@ who can interact with it), conditions (`allOf`, `playerOnTile`, `hasItem`, `skil
 
 ## Network
 
-- One WebSocket per client: `/ws?role=tv|phone&room=MROZ`.
+- One WebSocket per client: `/ws?role=tv|phone`. The room code travels in the `join` message, not in this address.
 - A phone gets a `sessionToken` (localStorage) and returns to the same elf after a disconnect.
 - JSON messages, described in `PROTOCOL.md`. Full views (snapshots) instead of diffs – the state is small.
 
@@ -68,6 +69,9 @@ who can interact with it), conditions (`allOf`, `playerOnTile`, `hasItem`, `skil
   and prints the TV and phone addresses. `/` redirects the laptop (loopback) to `/tv/` and other devices to `/phone/`.
   Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
 - Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering.
+
+- At every start the server draws a room code from `content/room-codes.json` and chooses the laptop address for the QR
+  code: typical home addresses first, known virtual adapters last. `LAN_IP` overrides the choice.
 
 ## Saving state
 

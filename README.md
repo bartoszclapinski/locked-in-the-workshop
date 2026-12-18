@@ -5,8 +5,8 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **project skeleton (S-01)** – the server, the TV page and the phone page talk to each other (ping test).
-> No game yet; next is the lobby (S-02).
+> Status: **lobby (S-02)** – phones join with the QR code on the TV and the TV lists the players.
+> No game yet; next is the elf choice (S-03).
 
 ## Getting started
 
@@ -35,25 +35,31 @@ CI in `.github/workflows/ci.yml` runs `npm run check` on every push.
 | `npm run start` | family night: builds the clients into `dist/` and serves everything from the laptop on port 3000 |
 
 **Development** – open `http://localhost:5173/tv/` (TV) and `http://localhost:5173/phone/` (phone) on the laptop.
-A phone on the same Wi‑Fi can open `http://<laptop-IP>:5173/phone/` (Vite prints the address as "Network").
-In dev mode `/` is not redirected.
+A phone on the same Wi‑Fi can scan the QR code on the TV page or open `http://<laptop-IP>:5173/phone/`.
+In dev mode `/` is not redirected, so the short address shown on the TV works only with `npm run start`. Port 5173 must be
+free. Every save in `src/server/` or `src/shared/` restarts the server and draws a new room code, so joined phones ask for it again.
 
 **`npm run start`** – the console prints the addresses, for example:
 
 ```
 Locked in the Workshop is running.
   TV (on this laptop): http://localhost:3000/tv/
-  Phones:              http://192.168.1.20:3000/phone/
+  Phones:              http://192.168.1.20:3000/phone/  <- in the QR code
+  If phones cannot open the QR address, set LAN_IP to another address and start again.
+  Room code:           MRÓZ
 ```
 
 Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `http://<laptop-IP>:3000/` on a phone
-leads to the phone page. Today the screens show a connection test: press **Ping** on a phone and the TV shows
-"Telefon N: ping!".
+leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
+name, and after **Dołącz** the name appears on the TV.
 
 **If phones cannot connect:**
 
 - **Windows firewall** – on the first start Windows asks whether Node.js may use the network. Allow it on
   **private networks**. If you clicked "Cancel", allow Node.js in _Windows Defender Firewall → Allow an app_.
+- **Wrong address in the QR code** – a laptop with a VPN, WSL or VirtualBox has several addresses. The console lists all
+  of them; start with the right one: `LAN_IP=192.168.1.20 npm run start` (in PowerShell:
+  `$env:LAN_IP="192.168.1.20"; npm run start`).
 - **Guest Wi‑Fi** – guest networks often isolate devices from each other. Put the laptop and the phones on the
   normal home network.
 - **Port 3000 is busy** – the server stops with a message. Close the other program (maybe the game is already
@@ -93,6 +99,7 @@ Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review
 | `src/server/`                                                    | Node + WebSocket server                                 |
 | `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) and phone                                 |
 | `content/rooms/`                                                 | rooms as JSON                                           |
+| `content/room-codes.json`                                        | room codes drawn at every start                         |
 | `assets/`                                                        | graphics and sound                                      |
 | `src/client/common/`                                             | code shared by the TV and the phone (connection)        |
 | `tests/e2e/`                                                     | Playwright tests                                        |

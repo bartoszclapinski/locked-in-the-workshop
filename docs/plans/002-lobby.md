@@ -1,7 +1,7 @@
 # Plan 002. Lobby: room code, QR and list of players
 
 - Spec: `docs/specs/002-lobby.md` (story S-02)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/002-lobby`)
 
@@ -388,7 +388,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       network; phones open the path on `baseURL`, not on that address. **Isolation:** the server is shared by all tests
       (one worker), so `afterEach` closes every context and `openTv` first waits for "0 / 6".
       Commit `test(002): e2e lobby with one tv and two phones`.
-- [ ] 14. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
+- [x] 14. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
       `PROTOCOL.md`: the implemented section describes S-02 (`join`, `welcome`, `lobbyInfo`, error codes, order of checks,
       ping messages gone); the target tables match it; `error.message` is technical English, the phone picks the text by
       `code`. `ARCHITECTURE.md`: `/ws?role=tv|phone` without `room`, a `src/shared/lobby` row, clients may import it.
@@ -463,3 +463,15 @@ Answered by Claude in night mode on 2026-12-19, to be confirmed by Bartosz (deta
 Needed? **No.** `qrcode` (1.5.4 installed) is in `dependencies` and `@types/qrcode` (1.5.6) in `devDependencies`; both are in
 `node_modules`, with `create()` available as a named import. The messages follow the `PROTOCOL.md` draft and ADR 0002/0003.
 `content/room-codes.json` follows the idea of ADR 0004 (content is data).
+
+## Deviations
+
+Small ones, made during the implementation; none changes the scope.
+
+- Step 7: `vite.config.ts` imports `./src/server/config.ts` with the extension, so `tsconfig.json` got
+  `allowImportingTsExtensions`. Without the extension Vite 8 prints a warning at every start.
+- Step 8: `waitFor` moved from `reconnect.test.ts` to `tests/integration/waitFor.ts`, because two tests use it.
+- Step 11: before the first `lobbyInfo` the counter is empty, not "0 / 6"; the number is not known yet. The hidden mirror
+  element is created by `main.ts`, not written in `index.html`.
+- Step 12: without a network the TV hides the code together with the address, because nobody could use it. A gray for the
+  elves (`#8b909b`) was added to the palette; the design shows only colored elves.
