@@ -283,7 +283,7 @@ Total estimate: about 12.5 hours.
       a phone sends `'x'.repeat(5000)` → its socket is closed with code 1009, the TV gets `status {phones:0}`, a new
       phone still gets `welcome`. Code: `ws.on('error', …)` in `onConnection`; `PROTOCOL.md` documents 1009.
       Commit `fix(001): websocket frame errors no longer crash the server`.
-- [ ] 18. **Malformed upgrade URL** (15 min, review S1) — test in `ws.test.ts`: a raw TCP upgrade request with target
+- [x] 18. **Malformed upgrade URL** (15 min, review S1) — test in `ws.test.ts`: a raw TCP upgrade request with target
       `http://[/ws` is refused and the server still accepts a valid TV. Code: `try/catch` around `new URL` in the
       `upgrade` handler. Commit `fix(001): malformed upgrade request is refused instead of crashing`.
 - [ ] 19. **Trailing-slash redirect stays on this host** (20 min, review S2) — tests in `http.test.ts`: `GET //tv` →

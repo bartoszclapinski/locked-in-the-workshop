@@ -1,3 +1,4 @@
+import { connect as tcpConnect } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameServer } from './gameServer';
 import { closeAll, startTestServer } from './testServer';
@@ -11,6 +12,28 @@ describe('websocket roles', () => {
     const server = await startTestServer(running);
     const bad = await connect(server.port, query);
     expect(await bad.closed()).toEqual({ code: 1008, reason: 'role must be tv or phone' });
+    const tv = await connect(server.port, '/ws?role=tv');
+    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
+  });
+
+  it('refuses an upgrade request with a malformed target and keeps running', async () => {
+    const server = await startTestServer(running);
+    const ended = await new Promise<boolean>((resolve) => {
+      const socket = tcpConnect(server.port, '127.0.0.1', () => {
+        const lines = [
+          'GET http://[/ws HTTP/1.1',
+          'Host: x',
+          'Connection: Upgrade',
+          'Upgrade: websocket',
+          'Sec-WebSocket-Version: 13',
+          'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==',
+        ];
+        socket.write(`${lines.join('\r\n')}\r\n\r\n`);
+      });
+      socket.on('close', () => resolve(true));
+      socket.on('error', () => resolve(true));
+    });
+    expect(ended).toBe(true);
     const tv = await connect(server.port, '/ws?role=tv');
     expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
   });

@@ -41,8 +41,8 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 
   http.on('upgrade', (req, socket, head) => {
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    if (url.pathname !== '/ws') {
+    const url = parseRequestUrl(req.url);
+    if (url?.pathname !== '/ws') {
       socket.destroy();
       return;
     }
@@ -105,4 +105,13 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
         http.close(() => resolveClose());
       }),
   };
+}
+
+/** `null` for request targets Node accepts but `URL` cannot parse (e.g. `http://[/ws`). */
+function parseRequestUrl(target: string | undefined): URL | null {
+  try {
+    return new URL(target ?? '/', 'http://localhost');
+  } catch {
+    return null;
+  }
 }
