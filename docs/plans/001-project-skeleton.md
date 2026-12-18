@@ -1,7 +1,7 @@
 # Plan 001. Project skeleton and TV↔phone ping
 
 - Spec: `docs/specs/001-project-skeleton.md` (story S-01)
-- Status: Done <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Branch: `feat/001-project-skeleton`
 
 ## Approach
@@ -243,7 +243,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       in code, covered by the test). Code: `tvModel.ts`, `index.html` (body margin 0, full-window container, hidden
       `aria-live` mirror with `data-testid="tv-status" | "tv-phones" | "tv-notice"`), `ConnectionTestScene.ts`
       (title, status, counter, gold notice), `main.ts` (`width: 1280, height: 720, scale: { mode: Phaser.Scale.FIT,
-autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
+    autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
       `localhost:5173` both show connected, ping works (criterion 1); `npm run start` and `http://localhost:3000/`
       lands on `/tv/` (criterion 3, browser side).
       Commit `feat(001): tv connection-test scene in phaser 4`.
@@ -276,6 +276,39 @@ autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm 
       Commit `docs(001): protocol v0 skeleton and how to run`.
 
 Total estimate: about 12.5 hours.
+
+### Review fixes (after `docs/reviews/001-project-skeleton.md`, scope agreed with Bartosz on 2026-12-18)
+
+- [ ] 17. **B1: oversized or malformed frame must not crash the server** (20 min) — test in `src/server/ws.test.ts`:
+      a phone sends `'x'.repeat(5000)` → its socket is closed with code 1009, the TV gets `status {phones:0}`, a new
+      phone still gets `welcome`. Code: `ws.on('error', …)` in `onConnection`; `PROTOCOL.md` documents 1009.
+      Commit `fix(001): websocket frame errors no longer crash the server`.
+- [ ] 18. **Malformed upgrade URL** (15 min, review S1) — test in `ws.test.ts`: a raw TCP upgrade request with target
+      `http://[/ws` is refused and the server still accepts a valid TV. Code: `try/catch` around `new URL` in the
+      `upgrade` handler. Commit `fix(001): malformed upgrade request is refused instead of crashing`.
+- [ ] 19. **Trailing-slash redirect stays on this host** (20 min, review S2) — tests in `http.test.ts`: `GET //tv` →
+      `301 Location: /tv/`; a non-ASCII directory path does not answer 500. Code: location built from the normalised
+      path relative to `distDir`. Commit `fix(001): trailing-slash redirect cannot point to another host`.
+- [ ] 20. **Traversal test proves the guard** (15 min, review S3) — `http.test.ts` puts `secret.txt` next to `dist/`
+      and requests it through `..%2f`, `..%5c` and `%2e%2e/` → 404. Commit `test(001): traversal test reaches a real file`.
+- [ ] 21. **Separator in strings, docs** (15 min, review S5 part, S9) — `tvTexts.test.ts` expects a single
+      `disconnectedReconnecting` string; `strings.ts` (PL/EN) gets it; `ARCHITECTURE.md` TV row lists `common`.
+      Commit `fix(001): reconnecting text comes from strings.ts`.
+
+Not done on purpose (Bartosz): test helpers stay where they are (S6); the phone keeps its last number while
+disconnected until S-06 (S8). S7 and S10 are accepted as they are.
+
+## Deviations from the plan
+
+- `src/client/tv/tvTexts.ts` (+ test) added: the TV texts are computed once and used by both the Phaser scene and
+  the DOM mirror.
+- `src/client/common/stringsTesting.ts` added: shared completeness check for both `strings.ts` files.
+- `connection.ts` uses the global timers and its tests use `vi.useFakeTimers()` instead of injected timers – same
+  coverage, less wiring.
+- `tv-scale.spec.ts` allows 2 px (not 1 px) difference between the top and bottom gaps: Phaser rounds the margin.
+- Step 10 (`reconnect.test.ts`) passed on first run because step 9 had already implemented the logic; it is a
+  confirmation test, not test-first.
+- Build hygiene outside the plan: `chunkSizeWarningLimit: 2000` and `import.meta.dirname` in `vite.config.ts`.
 
 ## Traceability
 
