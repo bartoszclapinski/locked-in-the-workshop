@@ -38,7 +38,8 @@ Set-Location $repo
 # `-File` passes "S-02,S-29" as one string, so split on commas here.
 $Stories = @($Stories | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
-$date = Get-Date -Format 'yyyy-MM-dd'
+# A night is named after its evening: starting or resuming after midnight continues the same night.
+$date = (Get-Date).AddHours(-12).ToString('yyyy-MM-dd')
 $branch = "night/$date"
 $logDir = Join-Path $repo '.night'
 New-Item -ItemType Directory -Force $logDir | Out-Null
