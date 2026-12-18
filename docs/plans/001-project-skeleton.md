@@ -204,7 +204,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Clients
 
-- [ ] 9. **Shared client connection with reconnect** (60 min) — tests in `src/client/common/`:
+- [x] 9. **Shared client connection with reconnect** (60 min) — tests in `src/client/common/`:
       `backoff.test.ts` (0 → 500, 1 → 1000, 2 → 2000, 3 → 3000, 10 → 3000);
       `wsUrl.test.ts` (`http://192.168.1.5:5173` + `phone` → `ws://192.168.1.5:5173/ws?role=phone`; `https:` → `wss:`);
       `connection.test.ts` with a fake socket factory (records created sockets, test triggers open/close/message) and
