@@ -314,7 +314,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Phone
 
-- [ ] 8. **Phone model and session** — tests:
+- [x] 8. **Phone model and session** — tests:
       `phoneModel.test.ts`: `?room=MROZ` → no code field; no, empty or blank `room` → code field; `canSubmit` is false while
       disconnected, joining, with an invalid name or an empty code; `submit` returns the `join` and blocks a second one;
       `welcome` → waiting with the final name, typed name kept; `wrongRoom` → code field, name kept, code cleared;

@@ -3,6 +3,7 @@ import WebSocket from 'ws';
 import { createConnection, type Connection, type ConnectionStatus } from '../../src/client/common/connection';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
 import type { ServerMessage } from '../../src/shared/protocol';
+import { waitFor } from './waitFor';
 
 const options = { host: '127.0.0.1', room: 'MRÓZ', lanAddress: null };
 let server: GameServer | undefined;
@@ -12,21 +13,6 @@ afterEach(async () => {
   connection?.close();
   await server?.close();
 });
-
-function waitFor(check: () => boolean, timeoutMs: number): Promise<void> {
-  const started = Date.now();
-  return new Promise((resolve, reject) => {
-    const poll = setInterval(() => {
-      if (check()) {
-        clearInterval(poll);
-        resolve();
-      } else if (Date.now() - started > timeoutMs) {
-        clearInterval(poll);
-        reject(new Error(`condition not met within ${timeoutMs} ms`));
-      }
-    }, 20);
-  });
-}
 
 describe('client reconnect against the real server', () => {
   it('shows disconnected when the server stops and reconnects when it is back', async () => {

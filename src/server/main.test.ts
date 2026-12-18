@@ -92,6 +92,7 @@ describe('main', () => {
     const run = await runMain({ PORT: '0', LAN_IP: '203.0.113.7' }, /Room code/);
     expect(run.code).toBeNull();
     expect(run.stdout).toContain('listening on port');
-    expect(run.stderr).toContain('LAN_IP=203.0.113.7 is not an address of this laptop');
+    // stderr is a separate pipe, so it may arrive a moment after stdout.
+    await expect.poll(() => run.stderr).toContain('LAN_IP=203.0.113.7 is not an address of this laptop');
   }, 15_000);
 });

@@ -1,6 +1,5 @@
-import { createConnection } from '../common/connection';
 import { wsUrl } from '../common/wsUrl';
-import { applyStatus, initialPhoneModel, type PhoneModel } from './phoneModel';
+import { createPhoneSession } from './phoneSession';
 import { t } from './strings';
 
 function element<T extends HTMLElement>(testId: string): T {
@@ -11,21 +10,13 @@ function element<T extends HTMLElement>(testId: string): T {
 
 const statusEl = element('phone-status');
 
-let model: PhoneModel = initialPhoneModel;
+document.title = t.title;
 
-function render(): void {
-  statusEl.textContent = t[model.status];
-}
-
-createConnection({
+createPhoneSession({
   url: wsUrl(location, 'phone'),
   createSocket: (url) => new WebSocket(url),
-  onStatus: (status) => {
-    model = applyStatus(model, status);
-    render();
+  search: location.search,
+  onChange: (model) => {
+    statusEl.textContent = t[model.status];
   },
-  onMessage: () => {},
 });
-
-document.title = t.title;
-render();
