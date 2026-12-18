@@ -350,7 +350,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `fitName.test.ts` with a fake `measure`: a short name keeps the biggest size; a long one shrinks; one too long at
       the smallest size gets "…"; a trailing number survives (`Maksymil… 2`); an emoji is not cut in half.
       Commit `feat(002): qr matrix and name fitting for the tv`.
-- [ ] 11. **TV model, texts and mirror** — tests: `tvModel.test.ts`: `lobbyInfo` replaces the previous one; `disconnected`
+- [x] 11. **TV model, texts and mirror** — tests: `tvModel.test.ts`: `lobbyInfo` replaces the previous one; `disconnected`
       keeps the last lobby. `lobbyView.test.ts`: before the first message no code and status "connecting"; connected → empty
       status; 0 players → "0 / 6" and 6 `null` tiles; 2 players → names first, 4 `null`; the code letters keep `Ó`;
       address `192.168.1.20:3000`; `joinUrl: null` → the Wi‑Fi request, no address (criterion 15); disconnected → status

@@ -2,17 +2,27 @@
 const pl = {
   title: 'Zamknięci w Warsztacie',
   connecting: 'Łączenie z serwerem…',
-  connected: 'Połączono z serwerem',
   disconnected: 'Brak połączenia z serwerem – ponowne łączenie…',
-  phones: (n: number) => `Połączone telefony: ${n}`,
+  tagline: 'Gra na święta · 2–6 graczy',
+  description: 'Telewizor pokazuje pokój, a telefon jest twoim padem. To, co na nim widzisz, wiesz tylko ty.',
+  goTo: 'Wejdź na',
+  typeCode: 'i wpisz kod',
+  noNetwork: 'Podłącz laptopa do domowego Wi-Fi i uruchom grę jeszcze raz.',
+  elves: 'Elfy w warsztacie',
+  emptyPlace: 'Czekamy na elfa…',
 };
 
 const en: typeof pl = {
   title: 'Locked in the Workshop',
   connecting: 'Connecting to the server…',
-  connected: 'Connected to the server',
   disconnected: 'No connection to the server – reconnecting…',
-  phones: (n: number) => `Connected phones: ${n}`,
+  tagline: 'A Christmas game · 2–6 players',
+  description: 'The TV shows the room and your phone is your gamepad. What you see on it, only you know.',
+  goTo: 'Go to',
+  typeCode: 'and type the code',
+  noNetwork: 'Connect the laptop to the home Wi-Fi and start the game again.',
+  elves: 'Elves in the workshop',
+  emptyPlace: 'Waiting for an elf…',
 };
 
 export const strings = { pl, en };

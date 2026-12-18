@@ -62,7 +62,6 @@ describe('parseServerMessage', () => {
         { id: 'p2', name: 'Kuba' },
       ],
     },
-    { v: 0, t: 'status', phones: 0 },
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
   });
@@ -87,8 +86,8 @@ describe('parseServerMessage', () => {
     ],
     ['error with unknown code', '{"v":0,"t":"error","code":"oops","message":"x"}'],
     ['error without message', '{"v":0,"t":"error","code":"badMessage"}'],
-    ['status with negative phones', '{"v":0,"t":"status","phones":-1}'],
-    ['wrong version', '{"v":1,"t":"status","phones":0}'],
+    ['the removed status', '{"v":0,"t":"status","phones":0}'],
+    ['wrong version', '{"v":1,"t":"welcome","playerId":"p1","name":"Ola"}'],
     ['a phone-only type', '{"v":0,"t":"join","room":"MROZ","name":"Ola"}'],
     ['not JSON', '{'],
   ])('rejects %s', (_name, raw) => {

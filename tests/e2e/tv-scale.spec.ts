@@ -13,7 +13,7 @@ for (const { viewport, expected } of cases) {
     await page.goto('/tv/');
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
-    await expect(page.getByTestId('tv-status')).toHaveText('Połączono z serwerem');
+    await expect(page.getByTestId('tv-room-code')).toHaveText(/^\p{Lu}{4}$/u);
 
     const box = await canvas.boundingBox();
     expect(box?.width).toBeCloseTo(expected.width, 0);

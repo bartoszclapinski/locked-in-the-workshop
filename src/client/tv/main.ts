@@ -2,39 +2,34 @@ import * as Phaser from 'phaser';
 import { createConnection } from '../common/connection';
 import { palette } from '../common/palette';
 import { wsUrl } from '../common/wsUrl';
-import { ConnectionTestScene } from './ConnectionTestScene';
+import { LobbyScene } from './LobbyScene';
+import { lobbyView } from './lobbyView';
+import { renderMirror } from './mirror';
 import { t } from './strings';
 import { applyMessage, applyStatus, initialTvModel, type TvModel } from './tvModel';
-import { tvTexts, type TvTexts } from './tvTexts';
 
-let model: TvModel = initialTvModel;
+const mirror = document.createElement('div');
+mirror.className = 'mirror';
+mirror.ariaLive = 'polite';
+document.body.append(mirror);
 
-const mirror = {
-  status: document.querySelector('[data-testid="tv-status"]'),
-  phones: document.querySelector('[data-testid="tv-phones"]'),
-};
+let model = initialTvModel;
+let view = lobbyView(model);
 
-function readTexts(): TvTexts {
-  const texts = tvTexts(model);
-  for (const key of ['status', 'phones'] as const) {
-    const el = mirror[key];
-    if (el && el.textContent !== texts[key]) el.textContent = texts[key];
-  }
-  return texts;
+function update(next: TvModel): void {
+  model = next;
+  view = lobbyView(model);
+  renderMirror(mirror, view);
 }
+
+document.title = t.title;
 
 createConnection({
   url: wsUrl(location, 'tv'),
   createSocket: (url) => new WebSocket(url),
-  onStatus: (status) => {
-    model = applyStatus(model, status);
-  },
-  onMessage: (msg) => {
-    model = applyMessage(model, msg);
-  },
+  onStatus: (status) => update(applyStatus(model, status)),
+  onMessage: (msg) => update(applyMessage(model, msg)),
 });
-
-document.title = t.title;
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -43,5 +38,5 @@ new Phaser.Game({
   height: 720,
   backgroundColor: palette.night.css,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: new ConnectionTestScene(readTexts),
+  scene: new LobbyScene(() => view),
 });

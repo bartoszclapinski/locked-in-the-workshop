@@ -18,7 +18,6 @@ export type ServerToPhoneMessage =
 
 /** Server → TV. */
 export type ServerToTvMessage =
-  | { v: Version; t: 'status'; phones: number }
   | { v: Version; t: 'lobbyInfo'; room: string; joinUrl: string | null; players: readonly LobbyPlayer[] }
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
@@ -35,10 +34,6 @@ const ERROR_CODES: readonly string[] = [
   'badName',
   'alreadyJoined',
 ] satisfies ErrorCode[];
-
-function isNonNegativeInt(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
@@ -109,9 +104,6 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
       if (typeof m.code !== 'string' || !ERROR_CODES.includes(m.code)) return invalidField(m.t, 'code');
       if (typeof m.message !== 'string') return invalidField(m.t, 'message');
       return { ok: true, msg: { v, t: 'error', code: m.code as ErrorCode, message: m.message } };
-    case 'status':
-      if (!isNonNegativeInt(m.phones)) return invalidField(m.t, 'phones');
-      return { ok: true, msg: { v, t: 'status', phones: m.phones } };
     case 'lobbyInfo': {
       if (!isNonEmptyString(m.room)) return invalidField(m.t, 'room');
       if (m.joinUrl !== null && typeof m.joinUrl !== 'string') return invalidField(m.t, 'joinUrl');
