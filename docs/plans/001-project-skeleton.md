@@ -146,7 +146,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Server
 
-- [ ] 3. **Pure server helpers** (45 min) — tests beside each file:
+- [x] 3. **Pure server helpers** (45 min) — tests beside each file:
       `config.test.ts` (no args → `{prod:false, port:3000, host:'0.0.0.0'}`; `--prod`; `PORT=3100`; invalid `PORT`
       (`abc`, `70000`) → throws readable error; `PORT=0` allowed);
       `loopback.test.ts` (`127.0.0.1`, `127.5.5.5`, `::1`, `::ffff:127.0.0.1` → loopback/`/tv/`;

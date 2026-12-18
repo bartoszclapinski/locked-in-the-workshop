@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { parseConfig } from './config';
+
+describe('parseConfig', () => {
+  it('defaults to dev mode on 0.0.0.0:3000', () => {
+    expect(parseConfig([], {})).toEqual({ prod: false, port: 3000, host: '0.0.0.0' });
+  });
+
+  it('reads --prod', () => {
+    expect(parseConfig(['--prod'], {}).prod).toBe(true);
+  });
+
+  it('reads PORT', () => {
+    expect(parseConfig([], { PORT: '3100' }).port).toBe(3100);
+  });
+
+  it('allows PORT=0 (any free port)', () => {
+    expect(parseConfig([], { PORT: '0' }).port).toBe(0);
+  });
+
+  it.each(['abc', '70000', '-1', '1.5', ''])('rejects PORT=%s with a readable error', (port) => {
+    expect(() => parseConfig([], { PORT: port })).toThrow(/PORT/);
+  });
+});
