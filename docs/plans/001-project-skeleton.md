@@ -1,7 +1,7 @@
 # Plan 001. Project skeleton and TV↔phone ping
 
 - Spec: `docs/specs/001-project-skeleton.md` (story S-01)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Branch: `feat/001-project-skeleton`
 
 ## Approach
@@ -121,7 +121,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Tooling
 
-- [ ] 1. **Module boundaries and test discovery** (30 min) — test: `tests/tooling/module-boundaries.test.ts`
+- [x] 1. **Module boundaries and test discovery** (30 min) — test: `tests/tooling/module-boundaries.test.ts`
       uses `new ESLint()` + `lintText(code, { filePath: 'src/shared/__probe__.ts' })` and asserts
       `no-restricted-imports` errors for `import 'node:fs'`, `import 'fs'`, `import 'path'`, `import 'phaser'`,
       `import 'ws'`, `import '../server/main'`, `import '../client/tv/main'`, and no error for `import './protocol'`;
@@ -135,7 +135,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Shared
 
-- [ ] 2. **Protocol v0** (45 min) — test: `src/shared/protocol.test.ts` table-driven:
+- [x] 2. **Protocol v0** (45 min) — test: `src/shared/protocol.test.ts` table-driven:
       `parsePhoneMessage` accepts `{"v":0,"t":"ping","id":1}`; rejects non-JSON, `null`, arrays, numbers,
       unknown `t`, missing `v`, `v: 1`, `v: "0"`, `id: "1"`, `id: 1.5`, `id: -1`, `id: NaN`-like (`1e400` → Infinity),
       missing `id`; extra fields are ignored. `parseServerMessage` accepts `welcome {phoneNumber}`, `pong {id}`,
@@ -146,7 +146,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Server
 
-- [ ] 3. **Pure server helpers** (45 min) — tests beside each file:
+- [x] 3. **Pure server helpers** (45 min) — tests beside each file:
       `config.test.ts` (no args → `{prod:false, port:3000, host:'0.0.0.0'}`; `--prod`; `PORT=3100`; invalid `PORT`
       (`abc`, `70000`) → throws readable error; `PORT=0` allowed);
       `loopback.test.ts` (`127.0.0.1`, `127.5.5.5`, `::1`, `::ffff:127.0.0.1` → loopback/`/tv/`;
@@ -157,7 +157,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       `phoneNumbers.test.ts` (`{}` → 1, `{1,2}` → 3, `{1,3}` → 2, `{2}` → 1);
       `listenError.test.ts` (`EADDRINUSE` text names the port and suggests `PORT=`; other errors pass through).
       Commit `feat(001): pure server helpers (config, loopback, LAN banner, numbering)`.
-- [ ] 4. **HTTP server: static files and `/` redirect** (60 min) — test: `src/server/http.test.ts` creates a temp
+- [x] 4. **HTTP server: static files and `/` redirect** (60 min) — test: `src/server/http.test.ts` creates a temp
       `distDir` (`fs.mkdtemp`, files `tv/index.html`, `phone/index.html`, `assets/a.js`), starts
       `createGameServer({ port: 0, host: '127.0.0.1', distDir })` and uses `fetch` with `redirect: 'manual'`:
       `GET /` from loopback → `302 Location: /tv/`; with `remoteAddressOf: () => '192.168.1.20'` → `302 /phone/`;
@@ -166,7 +166,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       without `distDir` (dev) `GET /` → 404. `close()` resolves and frees the port.
       Code: `staticFiles.ts`, first version of `gameServer.ts`.
       Commit `feat(001): http server serves dist and redirects / by remote address`.
-- [ ] 5. **WebSocket roles, numbering and TV status** (60 min) — test: `src/server/ws.test.ts` with real `ws`
+- [x] 5. **WebSocket roles, numbering and TV status** (60 min) — test: `src/server/ws.test.ts` with real `ws`
       clients on the server's free port (small helper `nextMessage(socket)` with timeout):
       `/ws` without `role` and with `role=admin` → close code 1008, reason `role must be tv or phone`, and a following
       valid connection still works (criterion 9); a TV gets `status {phones:0}` on connect; phone 1 gets
@@ -175,7 +175,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       messages arrive within 1 s (test timeout per wait).
       Code: `hub.ts`, upgrade handling in `gameServer.ts`, `close()` terminates clients.
       Commit `feat(001): websocket roles, phone numbering and tv status broadcast`.
-- [ ] 6. **Ping and bad messages** (45 min) — test: extend `src/server/ws.test.ts`:
+- [x] 6. **Ping and bad messages** (45 min) — test: extend `src/server/ws.test.ts`:
       phone sends `ping {id:7}` → gets `pong {v:0,id:7}`, every TV gets `pinged {phoneNumber}` of that phone, the other
       phone receives nothing (asserted by a short silence window); no TV connected → phone still gets `pong`;
       6 phones ping concurrently → 6 `pong`s (each to its sender) and 6 `pinged` on the TV;
@@ -183,7 +183,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       frame → each answered with `error {code:"badMessage"}`, the socket stays open (a following valid `ping` gets
       `pong`), the server still accepts new clients; a TV sending anything → `badMessage`.
       Commit `feat(001): ping/pong/pinged and badMessage handling`.
-- [ ] 7. **Server heartbeat** (45 min) — test: `src/server/heartbeat.test.ts` with
+- [x] 7. **Server heartbeat** (45 min) — test: `src/server/heartbeat.test.ts` with
       `createGameServer({ port: 0, host: '127.0.0.1', heartbeatMs: 100 })` and real `ws` clients:
       a TV and two phones connect; phone 1 is created with `autoPong: false` (stops answering protocol pings, socket
       not closed – simulates a locked phone / lost Wi‑Fi); within 500 ms the TV receives `status {phones:1}` and
@@ -192,7 +192,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       interval (no timer leak: Vitest exits, test asserts `close()` resolves and no further pings arrive).
       Code: `heartbeat.ts`, wired into `gameServer.ts` (`heartbeatMs` option, default 5000).
       Commit `feat(001): server heartbeat drops silently disconnected clients`.
-- [ ] 8. **Entry point `main.ts`** (45 min) — test: `src/server/main.test.ts` spawns
+- [x] 8. **Entry point `main.ts`** (45 min) — test: `src/server/main.test.ts` spawns
       `process.execPath` with `['--import', 'tsx', 'src/server/main.ts']` (cross-platform, no shell):
       (a) with a port occupied by a `net` server in the test and `PORT=<that port>` → exit code 1 within 10 s and
       stderr contains the busy-port message; (b) with a free `PORT` in dev mode → stdout contains a "listening" line
@@ -204,7 +204,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Clients
 
-- [ ] 9. **Shared client connection with reconnect** (60 min) — tests in `src/client/common/`:
+- [x] 9. **Shared client connection with reconnect** (60 min) — tests in `src/client/common/`:
       `backoff.test.ts` (0 → 500, 1 → 1000, 2 → 2000, 3 → 3000, 10 → 3000);
       `wsUrl.test.ts` (`http://192.168.1.5:5173` + `phone` → `ws://192.168.1.5:5173/ws?role=phone`; `https:` → `wss:`);
       `connection.test.ts` with a fake socket factory (records created sockets, test triggers open/close/message) and
@@ -215,20 +215,20 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       Code: `backoff.ts`, `wsUrl.ts`, `connection.ts` (depends only on a minimal `SocketLike` interface, timers
       injected, default `globalThis.setTimeout`).
       Commit `feat(001): reconnecting client connection with backoff`.
-- [ ] 10. **Reconnect against the real server** (30 min) — test: `tests/integration/reconnect.test.ts` starts
+- [x] 10. **Reconnect against the real server** (30 min) — test: `tests/integration/reconnect.test.ts` starts
       `createGameServer({ port: 0 })`, creates a connection with `createSocket: (url) => new WebSocket(url)` from `ws`
       (real timers): `connected`; `server.close()` → `disconnected` within 3 s; `createGameServer({ port: samePort })`
       → `connected` again within 5 s without creating a new connection object; a phone connection receives a new
       `welcome` after reconnect (criterion 7).
       Commit `test(001): client reconnects after a server restart`.
-- [ ] 11. **Strings and palette** (30 min) — tests: `src/client/tv/strings.test.ts` and
+- [x] 11. **Strings and palette** (30 min) — tests: `src/client/tv/strings.test.ts` and
       `src/client/phone/strings.test.ts` assert both languages have the same keys (runtime, in addition to the type),
       every string value is non-empty after trim, every function returns a non-empty string containing its numeric
       argument, and PL ≠ EN for at least the title (guards against copy-paste). Strings: title, connecting,
       connected, disconnected, reconnecting, phones counter, ping notice (TV); status texts, phone label, Ping button,
       RTT line, page title (phone). Code: both `strings.ts`, `src/client/common/palette.ts`.
       Commit `feat(001): pl/en strings for tv and phone`.
-- [ ] 12. **Phone page** (60 min) — test: `src/client/phone/phoneModel.test.ts`: initial model `connecting`, no number,
+- [x] 12. **Phone page** (60 min) — test: `src/client/phone/phoneModel.test.ts`: initial model `connecting`, no number,
       button disabled; status `connected` enables, `disconnected` disables and keeps the last RTT;
       `welcome {phoneNumber:2}` sets the label number; `recordPing(model, id, sentAt)` then `pong {id}` at `now`
       → `lastRttMs = round(now − sentAt)` and the pending entry is removed; unknown `pong` id is ignored;
@@ -236,21 +236,21 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       with `data-testid="phone-status" | "phone-label" | "ping-button" | "phone-rtt"`, ids increment, RTT via
       `performance.now()`). Manual: `npm run dev`, open `/phone/` on the laptop and on a real phone.
       Commit `feat(001): phone page with ping and round-trip time`.
-- [ ] 13. **TV page (Phaser 4)** (60 min) — test: `src/client/tv/tvModel.test.ts`: initial `connecting`, 0 phones;
+- [x] 13. **TV page (Phaser 4)** (60 min) — test: `src/client/tv/tvModel.test.ts`: initial `connecting`, 0 phones;
       `status {phones:3}` → 3; `pinged {phoneNumber:2}` at `t` → notice for phone 2 visible until `t + 2000`;
       a later `pinged {phoneNumber:1}` replaces it and restarts the timer; `visibleNotice(model, now)` returns
       `null` after expiry; `disconnected` keeps the last phone count but the UI shows it as stale (or hides it – decide
       in code, covered by the test). Code: `tvModel.ts`, `index.html` (body margin 0, full-window container, hidden
       `aria-live` mirror with `data-testid="tv-status" | "tv-phones" | "tv-notice"`), `ConnectionTestScene.ts`
       (title, status, counter, gold notice), `main.ts` (`width: 1280, height: 720, scale: { mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
+  autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
       `localhost:5173` both show connected, ping works (criterion 1); `npm run start` and `http://localhost:3000/`
       lands on `/tv/` (criterion 3, browser side).
       Commit `feat(001): tv connection-test scene in phaser 4`.
 
 ### E2E
 
-- [ ] 14. **Ping scenario: 1 TV + 2 phones** (60 min) — test: `tests/e2e/ping.spec.ts` (one browser, three contexts:
+- [x] 14. **Ping scenario: 1 TV + 2 phones** (60 min) — test: `tests/e2e/ping.spec.ts` (one browser, three contexts:
       TV 1280×720, two phones with `devices['Pixel 7']`): TV `tv-status` shows the Polish "connected" text; phones show
       "Telefon 1" and "Telefon 2"; TV `tv-phones` shows 2; phone 1 taps Ping → within 1 s `tv-notice` contains
       phone 1's notice and `phone-rtt` on phone 1 matches `/\d+ ms/`; phone 2's `phone-rtt` and label are unchanged
@@ -258,14 +258,14 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       `page.goto('/')` from the TV context ends on `/tv/`. Code: `playwright.config.ts` (E2E port via
       `webServer.env.PORT`, matching `baseURL`, `reuseExistingServer: !process.env.CI`).
       Commit `test(001): e2e ping with one tv and two phones`.
-- [ ] 15. **TV scaling** (30 min) — test: `tests/e2e/tv-scale.spec.ts`: at viewport 1280×720 the canvas bounding box is
+- [x] 15. **TV scaling** (30 min) — test: `tests/e2e/tv-scale.spec.ts`: at viewport 1280×720 the canvas bounding box is
       1280×720; at 1920×1080 it is 1920×1080; at 1000×1000 it is 1000×562.5 (±1 px) and vertically centered; the
       canvas internal size stays 1280×720 (`canvas.width/height`) in all cases.
       Commit `test(001): e2e tv canvas scales to fit at 16:9`.
 
 ### Documents
 
-- [ ] 16. **Docs** (45 min) — test: `npm run check` + `npm run test:e2e` green; `prettier --check` on changed docs.
+- [x] 16. **Docs** (45 min) — test: `npm run check` + `npm run test:e2e` green; `prettier --check` on changed docs.
       `PROTOCOL.md`: section "v0 skeleton (S-01)" with `ping`, `welcome {phoneNumber}`, `pong`, `error`
       (`code: "badMessage"`), `status`, `pinged`, the `v: 0` rule, close code 1008 for a bad role, 4 KiB max payload,
       the heartbeat (protocol-level `ws` ping every 5 s, silent sockets terminated), and a note that `status`/`pinged` are replaced in S-02. `README.md`: replace the status line and add
@@ -276,6 +276,43 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       Commit `docs(001): protocol v0 skeleton and how to run`.
 
 Total estimate: about 12.5 hours.
+
+### Review fixes (after `docs/reviews/001-project-skeleton.md`, scope agreed with Bartosz on 2026-12-18)
+
+- [x] 17. **B1: oversized or malformed frame must not crash the server** (20 min) — test in `src/server/ws.test.ts`:
+      a phone sends `'x'.repeat(5000)` → its socket is closed with code 1009, the TV gets `status {phones:0}`, a new
+      phone still gets `welcome`. Code: `ws.on('error', …)` in `onConnection`; `PROTOCOL.md` documents 1009.
+      Commit `fix(001): websocket frame errors no longer crash the server`.
+- [x] 18. **Malformed upgrade URL** (15 min, review S1) — test in `ws.test.ts`: a raw TCP upgrade request with target
+      `http://[/ws` is refused and the server still accepts a valid TV. Code: `try/catch` around `new URL` in the
+      `upgrade` handler. Commit `fix(001): malformed upgrade request is refused instead of crashing`.
+- [x] 19. **Trailing-slash redirect stays on this host** (20 min, review S2) — tests in `http.test.ts`: `GET //tv` →
+      `301 Location: /tv/`; a non-ASCII directory path does not answer 500. Code: location built from the normalised
+      path relative to `distDir`. Commit `fix(001): trailing-slash redirect cannot point to another host`.
+- [x] 20. **Traversal test proves the guard** (15 min, review S3) — `http.test.ts` puts `secret.txt` next to `dist/`
+      and requests it through `..%2f`, `..%5c` and `%2e%2e/` → 404. Commit `test(001): traversal test reaches a real file`.
+- [x] 21. **Separator in strings, docs** (15 min, review S5 part, S9) — `tvTexts.test.ts` expects one combined
+      "disconnected – reconnecting…" text; the TV `strings.ts` (PL/EN) holds it as `disconnected` and the separate
+      `reconnecting` key is removed; `ARCHITECTURE.md` TV row lists `common`.
+      Commit `fix(001): reconnecting text comes from strings.ts`.
+- [x] 22. **Second review N1, N2** (10 min) — `http.test.ts`: `GET /tv%2f..` (resolves to the `dist` root) → 301
+      `Location: /`, not `//`; the `%2e%2e/` case is dropped because `fetch` normalizes it before sending, so it never
+      reached the guard. Commit `fix(001): redirect to the dist root is /, not //`.
+
+Not done on purpose (Bartosz): test helpers stay where they are (S6); the phone keeps its last number while
+disconnected until S-06 (S8). S7 and S10 are accepted as they are.
+
+## Deviations from the plan
+
+- `src/client/tv/tvTexts.ts` (+ test) added: the TV texts are computed once and used by both the Phaser scene and
+  the DOM mirror.
+- `src/client/common/stringsTesting.ts` added: shared completeness check for both `strings.ts` files.
+- `connection.ts` uses the global timers and its tests use `vi.useFakeTimers()` instead of injected timers – same
+  coverage, less wiring.
+- `tv-scale.spec.ts` allows 2 px (not 1 px) difference between the top and bottom gaps: Phaser rounds the margin.
+- Step 10 (`reconnect.test.ts`) passed on first run because step 9 had already implemented the logic; it is a
+  confirmation test, not test-first.
+- Build hygiene outside the plan: `chunkSizeWarningLimit: 2000` and `import.meta.dirname` in `vite.config.ts`.
 
 ## Traceability
 

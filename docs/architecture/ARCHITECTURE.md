@@ -30,17 +30,18 @@ viewForPlayer(state: GameState, id: PlayerId): PhoneView  // private: magnifier,
 
 ## Modules
 
-| Module                | Responsibility                                                     | May import             |
-| --------------------- | ------------------------------------------------------------------ | ---------------------- |
-| `src/shared/grid`     | tile coordinates, directions, collisions                           | –                      |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                 | grid                   |
-| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                | grid                   |
-| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                       | rooms                  |
-| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels               | all of shared          |
-| `src/shared/protocol` | message types + validation                                         | game (types)           |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving | shared, `ws`           |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                            | shared (iso, protocol) |
-| `src/client/phone`    | phone DOM screens, sending actions, reconnect                      | shared (protocol)      |
+| Module                | Responsibility                                                        | May import                     |
+| --------------------- | --------------------------------------------------------------------- | ------------------------------ |
+| `src/shared/grid`     | tile coordinates, directions, collisions                              | –                              |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                    | grid                           |
+| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                   | grid                           |
+| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                          | rooms                          |
+| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                  | all of shared                  |
+| `src/shared/protocol` | message types + validation                                            | game (types)                   |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving    | shared, `ws`                   |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                               | shared (iso, protocol), common |
+| `src/client/phone`    | phone DOM screens, sending actions                                    | shared (protocol), common      |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, palette | shared (protocol)              |
 
 ## Rooms as data
 
@@ -64,7 +65,9 @@ who can interact with it), conditions (`allOf`, `playerOnTile`, `hasItem`, `skil
 
 - Dev: `npm run dev` – Vite (hot reload of the clients, `/ws` proxied to the server) + `tsx watch` for the server.
 - Family night: `npm run start` – builds the clients into `dist/`, the server serves `dist/` and the WebSocket on `0.0.0.0:3000`,
-  prints the IP address and opens `/tv/`. The TV browser runs in full screen (F11).
+  and prints the TV and phone addresses. `/` redirects the laptop (loopback) to `/tv/` and other devices to `/phone/`.
+  Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
+- Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering.
 
 ## Saving state
 

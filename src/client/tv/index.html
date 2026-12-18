@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0f1624;
+      }
+      #game {
+        width: 100%;
+        height: 100%;
+      }
+      /* Text mirror of the canvas for screen readers and E2E tests; visually hidden. */
+      .mirror {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    </style>
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div class="mirror" aria-live="polite">
+      <p data-testid="tv-status"></p>
+      <p data-testid="tv-phones"></p>
+      <p data-testid="tv-notice"></p>
+    </div>
+  </body>
+</html>

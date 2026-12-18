@@ -1,0 +1,123 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ServerMessage } from '../../shared/protocol';
+import { createConnection, type ConnectionStatus, type SocketLike } from './connection';
+
+class FakeSocket implements SocketLike {
+  readyState = 0;
+  sent: string[] = [];
+  onopen: (() => void) | null = null;
+  onclose: (() => void) | null = null;
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  constructor(readonly url: string) {}
+  send(data: string): void {
+    this.sent.push(data);
+  }
+  close(): void {
+    this.serverClose();
+  }
+  open(): void {
+    this.readyState = 1;
+    this.onopen?.();
+  }
+  serverClose(): void {
+    this.readyState = 3;
+    this.onclose?.();
+  }
+  receive(data: unknown): void {
+    this.onmessage?.({ data });
+  }
+}
+
+let sockets: FakeSocket[];
+let statuses: ConnectionStatus[];
+let messages: ServerMessage[];
+
+function start() {
+  return createConnection({
+    url: 'ws://host/ws?role=phone',
+    createSocket: (url) => {
+      const socket = new FakeSocket(url);
+      sockets.push(socket);
+      return socket;
+    },
+    onStatus: (status) => statuses.push(status),
+    onMessage: (msg) => messages.push(msg),
+  });
+}
+
+const last = () => sockets[sockets.length - 1] as FakeSocket;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  sockets = [];
+  statuses = [];
+  messages = [];
+});
+afterEach(() => vi.useRealTimers());
+
+describe('createConnection', () => {
+  it('starts connecting and becomes connected on open', () => {
+    start();
+    expect(statuses).toEqual(['connecting']);
+    expect(last().url).toBe('ws://host/ws?role=phone');
+    last().open();
+    expect(statuses).toEqual(['connecting', 'connected']);
+  });
+
+  it('reports disconnected at once and retries with backoff while staying disconnected', () => {
+    start();
+    last().open();
+    last().serverClose();
+    expect(statuses.at(-1)).toBe('disconnected');
+
+    for (const delay of [500, 1000, 2000, 3000, 3000]) {
+      const count = sockets.length;
+      vi.advanceTimersByTime(delay - 1);
+      expect(sockets).toHaveLength(count);
+      vi.advanceTimersByTime(1);
+      expect(sockets).toHaveLength(count + 1);
+      last().serverClose();
+    }
+    expect(statuses).toEqual(['connecting', 'connected', 'disconnected']);
+  });
+
+  it('resets the backoff after a successful reconnect', () => {
+    start();
+    last().serverClose();
+    vi.advanceTimersByTime(500);
+    last().serverClose();
+    vi.advanceTimersByTime(1000);
+    last().open();
+    expect(statuses.at(-1)).toBe('connected');
+    last().serverClose();
+    const count = sockets.length;
+    vi.advanceTimersByTime(500);
+    expect(sockets).toHaveLength(count + 1);
+  });
+
+  it('passes valid messages on and drops invalid ones', () => {
+    start();
+    last().open();
+    last().receive('{"v":0,"t":"pong","id":3}');
+    last().receive('garbage');
+    last().receive(new ArrayBuffer(2));
+    expect(messages).toEqual([{ v: 0, t: 'pong', id: 3 }]);
+  });
+
+  it('sends only while connected', () => {
+    const connection = start();
+    expect(connection.send({ v: 0, t: 'ping', id: 1 })).toBe(false);
+    last().open();
+    expect(connection.send({ v: 0, t: 'ping', id: 2 })).toBe(true);
+    expect(last().sent).toEqual(['{"v":0,"t":"ping","id":2}']);
+  });
+
+  it('stops retrying after close()', () => {
+    const connection = start();
+    last().open();
+    connection.close();
+    const count = sockets.length;
+    vi.advanceTimersByTime(10_000);
+    expect(sockets).toHaveLength(count);
+  });
+});
