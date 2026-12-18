@@ -1,4 +1,6 @@
 // Public API of the game logic (pure functions, no I/O).
+export * from './i18n/language';
+export * from './i18n/localizedText';
 export * from './lobby/lobby';
 export * from './lobby/playerName';
 export * from './lobby/roomCode';

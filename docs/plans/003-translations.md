@@ -1,7 +1,7 @@
 # Plan 003. Translations: Polish and English
 
 - Spec: `docs/specs/003-translations.md` (story S-29)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/003-translations`)
 
@@ -122,7 +122,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
 
 ### Shared and the completeness check
 
-- [ ] 1. **Language and content text** — tests:
+- [x] 1. **Language and content text** — tests:
       `language.test.ts`: `pl` and `en` are kept; `null`, `''`, `de`, `EN` and `5` give `pl`; the other one of each.
       `localizedText.test.ts`: `{ pl, en }` is valid; a missing `pl` or `en`, an empty or blank text, a non-string, an
       extra key, an array, `null` and a plain string each give a reason that names the key where there is one;
