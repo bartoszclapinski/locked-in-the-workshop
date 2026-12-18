@@ -376,7 +376,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### E2E and documents
 
-- [ ] 13. **E2E: 1 TV + 2 phones** — test: `tests/e2e/lobby.spec.ts`, with helpers in `pages.ts`:
+- [x] 13. **E2E: 1 TV + 2 phones** — test: `tests/e2e/lobby.spec.ts`, with helpers in `pages.ts`:
       (a) empty lobby: QR address, code, "0 / 6", six empty places, canvas visible; the code is in the content list;
       (b) both phones open the path and query of the TV's `joinUrl`, see no code field, join as "Ola" and "Kuba"; within
       1 s the TV lists both in order, "2 / 6", four empty, with no page or console error; each phone shows its own name and not the other's; one

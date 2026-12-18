@@ -15,7 +15,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'npm run start',
-    env: { PORT: String(E2E_PORT) },
+    // A fixed address for the QR code, so the tests do not depend on the network of this machine.
+    env: { PORT: String(E2E_PORT), LAN_IP: '192.168.1.20' },
     url: `http://localhost:${E2E_PORT}/tv/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
