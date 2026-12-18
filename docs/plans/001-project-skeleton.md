@@ -250,7 +250,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### E2E
 
-- [ ] 14. **Ping scenario: 1 TV + 2 phones** (60 min) — test: `tests/e2e/ping.spec.ts` (one browser, three contexts:
+- [x] 14. **Ping scenario: 1 TV + 2 phones** (60 min) — test: `tests/e2e/ping.spec.ts` (one browser, three contexts:
       TV 1280×720, two phones with `devices['Pixel 7']`): TV `tv-status` shows the Polish "connected" text; phones show
       "Telefon 1" and "Telefon 2"; TV `tv-phones` shows 2; phone 1 taps Ping → within 1 s `tv-notice` contains
       phone 1's notice and `phone-rtt` on phone 1 matches `/\d+ ms/`; phone 2's `phone-rtt` and label are unchanged
