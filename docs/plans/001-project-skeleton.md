@@ -157,7 +157,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       `phoneNumbers.test.ts` (`{}` → 1, `{1,2}` → 3, `{1,3}` → 2, `{2}` → 1);
       `listenError.test.ts` (`EADDRINUSE` text names the port and suggests `PORT=`; other errors pass through).
       Commit `feat(001): pure server helpers (config, loopback, LAN banner, numbering)`.
-- [ ] 4. **HTTP server: static files and `/` redirect** (60 min) — test: `src/server/http.test.ts` creates a temp
+- [x] 4. **HTTP server: static files and `/` redirect** (60 min) — test: `src/server/http.test.ts` creates a temp
       `distDir` (`fs.mkdtemp`, files `tv/index.html`, `phone/index.html`, `assets/a.js`), starts
       `createGameServer({ port: 0, host: '127.0.0.1', distDir })` and uses `fetch` with `redirect: 'manual'`:
       `GET /` from loopback → `302 Location: /tv/`; with `remoteAddressOf: () => '192.168.1.20'` → `302 /phone/`;
