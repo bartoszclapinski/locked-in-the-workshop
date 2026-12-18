@@ -182,7 +182,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
 
 ### E2E, look and documents
 
-- [ ] 6. **E2E: 1 TV + 2 phones** — test: `tests/e2e/language.spec.ts`. In `pages.ts` `openPage` sets `locale: 'en-US'`
+- [x] 6. **E2E: 1 TV + 2 phones** — test: `tests/e2e/language.spec.ts`. In `pages.ts` `openPage` sets `locale: 'en-US'`
       explicitly and registers `page.on('websocket')` **before** `goto`; `socketActivity(page)` returns the number of
       opened sockets and sent frames.
       (a) The form in an `en-US` browser is Polish; with a name and a code typed, "English" changes title, labels,

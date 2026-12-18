@@ -3,19 +3,40 @@ import { devices, expect, type Browser, type Page } from '@playwright/test';
 /** Page errors and console errors collected since the page was opened. */
 const problems = new WeakMap<Page, string[]>();
 
+/** What the page did on the network since it was opened. */
+export interface SocketActivity {
+  opened: number;
+  sent: string[];
+}
+
+const activities = new WeakMap<Page, SocketActivity>();
+
 async function openPage(browser: Browser, options: object, path: string): Promise<Page> {
-  const context = await browser.newContext(options);
+  // An English browser, because the game must start in Polish anyway.
+  const context = await browser.newContext({ ...options, locale: 'en-US' });
   const page = await context.newPage();
   const found: string[] = [];
   problems.set(page, found);
   page.on('pageerror', (err) => found.push(err.message));
   page.on('console', (msg) => msg.type() === 'error' && found.push(msg.text()));
+  const activity: SocketActivity = { opened: 0, sent: [] };
+  activities.set(page, activity);
+  page.on('websocket', (socket) => {
+    activity.opened++;
+    socket.on('framesent', ({ payload }) => activity.sent.push(payload.toString()));
+  });
   await page.goto(path);
   return page;
 }
 
 export function expectNoProblems(page: Page): void {
   expect(problems.get(page)).toEqual([]);
+}
+
+export function socketActivity(page: Page): SocketActivity {
+  const activity = activities.get(page);
+  if (!activity) throw new Error('the page was not opened with openTv or openPhone');
+  return activity;
 }
 
 /** The server is shared by all tests, so this waits until the players of the previous test are gone. */
