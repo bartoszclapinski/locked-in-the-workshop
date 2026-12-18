@@ -10,6 +10,9 @@ for (const { viewport, expected } of cases) {
   test(`tv canvas fits ${viewport.width}×${viewport.height} at 16:9`, async ({ browser }) => {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
+    const problems: string[] = [];
+    page.on('pageerror', (err) => problems.push(err.message));
+    page.on('console', (msg) => msg.type() === 'error' && problems.push(msg.text()));
     await page.goto('/tv/');
     const canvas = page.locator('canvas');
     await expect(canvas).toBeVisible();
@@ -28,6 +31,7 @@ for (const { viewport, expected } of cases) {
       height: el.height,
     }));
     expect(internal).toEqual({ width: 1280, height: 720 });
+    expect(problems).toEqual([]);
     await context.close();
   });
 }

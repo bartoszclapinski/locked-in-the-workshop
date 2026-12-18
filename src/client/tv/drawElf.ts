@@ -1,0 +1,16 @@
+import type * as Phaser from 'phaser';
+import { palette } from '../common/palette';
+
+/** The elf from the design (a 60×78 drawing) with its top-left corner at `x`, `y`. */
+export function drawElf(g: Phaser.GameObjects.Graphics, x: number, y: number, color: number): void {
+  const { cream, skin, tile } = palette;
+  g.fillStyle(0x000000, 0.3).fillEllipse(x + 30, y + 73, 34, 10);
+  g.fillStyle(color).fillRoundedRect(x + 16, y + 40, 28, 33, 12);
+  g.fillStyle(0x000000, 0.22).fillRect(x + 16, y + 55, 28, 5);
+  g.fillStyle(skin.hex).fillCircle(x + 30, y + 31, 12);
+  g.fillStyle(color).fillTriangle(x + 17, y + 27, x + 43, y + 27, x + 35, y + 3);
+  g.fillStyle(cream.hex).fillRoundedRect(x + 15, y + 23, 30, 7, 3.5);
+  g.fillStyle(cream.hex).fillCircle(x + 35, y + 4, 4.5);
+  g.fillStyle(tile.hex).fillCircle(x + 25.5, y + 33, 1.8);
+  g.fillStyle(tile.hex).fillCircle(x + 34.5, y + 33, 1.8);
+}

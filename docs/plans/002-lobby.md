@@ -359,7 +359,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `tv-counter`, `tv-player` per player, `tv-empty` per empty place), `status` removed from the protocol, a first
       plain `LobbyScene` with texts only; `tv-scale.spec.ts` waits for `tv-room-code`.
       Commit `feat(002): tv shows the lobby state`.
-- [ ] 12. **Lobby look** — test: `tv-scale.spec.ts` also fails on any `pageerror` or console error while the lobby is drawn
+- [x] 12. **Lobby look** — test: `tv-scale.spec.ts` also fails on any `pageerror` or console error while the lobby is drawn
       (step 13 checks the same with two players); `npm run test:e2e` green. The look itself is checked by eye: a
       screenshot at 1280×720 and 1920×1080 with 0, 2 and 6 players, 12-character names and no network, compared by eye with
       the design. The screenshots are not committed.
