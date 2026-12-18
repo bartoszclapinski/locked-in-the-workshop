@@ -84,7 +84,15 @@ describe('http server', () => {
     expect(res.headers.get('location')).toBe('/%C5%BC%C3%B3%C5%82w/');
   });
 
-  it.each(['/nope', '/..%2fsecret.txt', '/..%5csecret.txt', '/%2e%2e/secret.txt', '/%zz'])(
+  it('redirects a path that resolves to the root to /', async () => {
+    const server = await startTestServer(running, { distDir });
+    const res = await get(server, '/tv%2f..');
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/');
+  });
+
+  // fetch normalizes a literal `..` or `%2e%2e` before sending, so only encoded separators reach the guard.
+  it.each(['/nope', '/..%2fsecret.txt', '/..%5csecret.txt', '/%zz'])(
     'answers 404 for %s',
     async (path) => {
       const server = await startTestServer(running, { distDir });

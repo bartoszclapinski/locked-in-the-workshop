@@ -50,6 +50,7 @@ function directoryLocation(root: string, target: string): string {
   const segments = relative(root, target)
     .split(sep)
     .filter((part) => part !== '');
+  if (segments.length === 0) return '/';
   return `/${segments.map(encodeURIComponent).join('/')}/`;
 }
 

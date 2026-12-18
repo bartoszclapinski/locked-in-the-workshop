@@ -295,6 +295,9 @@ Total estimate: about 12.5 hours.
       "disconnected – reconnecting…" text; the TV `strings.ts` (PL/EN) holds it as `disconnected` and the separate
       `reconnecting` key is removed; `ARCHITECTURE.md` TV row lists `common`.
       Commit `fix(001): reconnecting text comes from strings.ts`.
+- [x] 22. **Second review N1, N2** (10 min) — `http.test.ts`: `GET /tv%2f..` (resolves to the `dist` root) → 301
+      `Location: /`, not `//`; the `%2e%2e/` case is dropped because `fetch` normalizes it before sending, so it never
+      reached the guard. Commit `fix(001): redirect to the dist root is /, not //`.
 
 Not done on purpose (Bartosz): test helpers stay where they are (S6); the phone keeps its last number while
 disconnected until S-06 (S8). S7 and S10 are accepted as they are.
