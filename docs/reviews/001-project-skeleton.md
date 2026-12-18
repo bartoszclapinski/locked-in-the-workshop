@@ -100,3 +100,53 @@ device on the Wi‑Fi is enough.
   server timeouts). Disconnect/rejoin covered ✅. No dead code; `console` only in `main.ts` ✅. English in code/docs ✅.
 - **Player:** PL + EN, short and clear ✅. Phone button 96 px ✅. TV text 36–72 px ✅.
 - **Process:** Conventional Commits with the spec number ✅. Step 10 not test-first (S4).
+
+---
+
+# Second review (after fixes, steps 17–21)
+
+- Scope: `git diff ba92973..HEAD` (d6c5414, 1b58c68, bd21320, e8aee00, 9c4c2ee) plus a pass over `main...HEAD`
+- Date: 2026-12-18
+
+## Verdict: ✅ done
+
+All agreed fixes are in place, correct and tested; no regressions that block. Criterion 11 still needs the playtest.
+
+## Results
+
+- `npm run check`: ✅ green – Vitest 20 files / 151 tests passed (+4: oversized frame, malformed upgrade, 2 redirects).
+- `npx playwright test`: ✅ green – 6/6 passed.
+
+## Status of first-review findings
+
+| #   | Status                 | Evidence                                                                                                                                                                     |
+| --- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | Fixed                  | `gameServer.ts:57-60` error listener; `ws.test.ts` "closes a phone that sends more than 4 KiB and keeps running" (1009, TV count 0, new phone welcomed); `PROTOCOL.md:13-14` |
+| S1  | Fixed                  | `parseRequestUrl` (`gameServer.ts:110-117`) + `socket.destroy()`; `ws.test.ts` "refuses an upgrade request with a malformed target and keeps running"                        |
+| S2  | Fixed                  | `staticFiles.ts:30,48-54` location from the normalised relative path, encoded; `http.test.ts` `//tv` → `/tv/`, `/żółw` → `/%C5%BC%C3%B3%C5%82w/`                             |
+| S3  | Fixed                  | `secret.txt` next to `dist/`; `..%2f` and `..%5c` would return 200 without the guard (`%5c` proves it on Windows only)                                                       |
+| S4  | Fixed                  | plan steps 17–21 + "Deviations from the plan"; steps 19–20 landed in one commit (e8aee00) – cosmetic                                                                         |
+| S5  | Fixed (agreed part)    | one combined `disconnected` string in TV `strings.ts` (PL/EN), `tvTexts.ts:14` is `t[model.status]`                                                                          |
+| S6  | Not fixed by agreement | test helpers stay in `src/`                                                                                                                                                  |
+| S7  | Accepted as is         | –                                                                                                                                                                            |
+| S8  | Not fixed by agreement | moved to S-06                                                                                                                                                                |
+| S9  | Fixed                  | `ARCHITECTURE.md:42` TV row lists `common`                                                                                                                                   |
+| S10 | Accepted as is         | –                                                                                                                                                                            |
+
+## Acceptance criteria
+
+Criteria 1–7, 9, 10, 12–14: met (as in the first review). **Criterion 8: met now** – an oversized or invalid frame
+closes only that socket (1009/1007) and the server keeps running. Criterion 11: playtest only.
+
+## New blocking issues
+
+None.
+
+## New suggestions
+
+- **N1. Redirect for a path that resolves to the dist root gives `Location: //`** – `staticFiles.ts:49-53`. A raw
+  target like `/tv%2f..` resolves to `root`; `relative(root, root)` is `''`, so the location becomes `//`. Not an open
+  redirect (no host), browsers treat it as invalid. Introduced by the S2 fix (before: `/tv/../`). Fix: return `'/'`
+  for an empty segment list; add a test case.
+- **N2. `/%2e%2e/secret.txt` never reaches the guard** – `http.test.ts:87`. `fetch` normalises `%2e%2e` before
+  sending, so the case 404s even without the guard. Misleading only; drop it or send it raw via `node:http`.
