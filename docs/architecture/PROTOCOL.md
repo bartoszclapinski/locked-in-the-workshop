@@ -4,6 +4,32 @@ All messages are JSON `{ "t": "<type>", ...fields }`. Types live in `src/shared/
 the server validates every incoming message and rejects unknown ones. A protocol change = an update of this file + an ADR
 if it changes the rules.
 
+## v0 skeleton (S-01) – implemented
+
+What `src/shared/protocol.ts` implements today. The tables further down are the target for later stories.
+
+- Connect to `/ws?role=tv` or `/ws?role=phone`. A missing or unknown `role` is accepted and closed at once with
+  code `1008` and reason `role must be tv or phone`. Other paths are refused.
+- Every message has `v: 0`. Messages are text frames, at most 4 KiB.
+- An invalid message (not JSON, not an object, unknown `t`, wrong `v`, wrong field types, binary frame) is answered
+  with `error { code: "badMessage", message }`; the connection stays open. The TV sends nothing in v0, so anything
+  from the TV is `badMessage`.
+- Heartbeat: the server sends a WebSocket protocol-level ping to every client every 5 s (browsers answer
+  automatically). A client that has not answered since the previous ping is terminated, so a silently lost phone
+  disappears within 10 s.
+
+| Direction      | t         | fields                          | when                                                   |
+| -------------- | --------- | ------------------------------- | ------------------------------------------------------ |
+| phone → server | `ping`    | `id` (integer ≥ 0)              | Ping button; the phone measures the round trip by `id` |
+| server → phone | `welcome` | `phoneNumber` (1, 2, …)         | on connect; lowest free number, freed on disconnect    |
+| server → phone | `pong`    | `id`                            | answer to `ping`, only to the sender                   |
+| server → any   | `error`   | `code: "badMessage"`, `message` | invalid message                                        |
+| server → TV    | `status`  | `phones`                        | on connect and whenever a phone connects/disconnects   |
+| server → TV    | `pinged`  | `phoneNumber`                   | a phone sent `ping`                                    |
+
+`status` and `pinged` are skeleton messages, replaced by `lobbyInfo` / `tvView` from S-02. `welcome` gets
+`playerId`, `sessionToken` and `isHost` in S-02/S-06.
+
 ## Phone → server
 
 | t            | fields                          | when                                   |

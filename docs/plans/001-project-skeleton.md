@@ -1,7 +1,7 @@
 # Plan 001. Project skeleton and TV↔phone ping
 
 - Spec: `docs/specs/001-project-skeleton.md` (story S-01)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Branch: `feat/001-project-skeleton`
 
 ## Approach
@@ -243,7 +243,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       in code, covered by the test). Code: `tvModel.ts`, `index.html` (body margin 0, full-window container, hidden
       `aria-live` mirror with `data-testid="tv-status" | "tv-phones" | "tv-notice"`), `ConnectionTestScene.ts`
       (title, status, counter, gold notice), `main.ts` (`width: 1280, height: 720, scale: { mode: Phaser.Scale.FIT,
-  autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
+autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
       `localhost:5173` both show connected, ping works (criterion 1); `npm run start` and `http://localhost:3000/`
       lands on `/tv/` (criterion 3, browser side).
       Commit `feat(001): tv connection-test scene in phaser 4`.
@@ -265,7 +265,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Documents
 
-- [ ] 16. **Docs** (45 min) — test: `npm run check` + `npm run test:e2e` green; `prettier --check` on changed docs.
+- [x] 16. **Docs** (45 min) — test: `npm run check` + `npm run test:e2e` green; `prettier --check` on changed docs.
       `PROTOCOL.md`: section "v0 skeleton (S-01)" with `ping`, `welcome {phoneNumber}`, `pong`, `error`
       (`code: "badMessage"`), `status`, `pinged`, the `v: 0` rule, close code 1008 for a bad role, 4 KiB max payload,
       the heartbeat (protocol-level `ws` ping every 5 s, silent sockets terminated), and a note that `status`/`pinged` are replaced in S-02. `README.md`: replace the status line and add
