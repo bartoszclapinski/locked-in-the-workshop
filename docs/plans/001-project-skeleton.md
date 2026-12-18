@@ -166,7 +166,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       without `distDir` (dev) `GET /` → 404. `close()` resolves and frees the port.
       Code: `staticFiles.ts`, first version of `gameServer.ts`.
       Commit `feat(001): http server serves dist and redirects / by remote address`.
-- [ ] 5. **WebSocket roles, numbering and TV status** (60 min) — test: `src/server/ws.test.ts` with real `ws`
+- [x] 5. **WebSocket roles, numbering and TV status** (60 min) — test: `src/server/ws.test.ts` with real `ws`
       clients on the server's free port (small helper `nextMessage(socket)` with timeout):
       `/ws` without `role` and with `role=admin` → close code 1008, reason `role must be tv or phone`, and a following
       valid connection still works (criterion 9); a TV gets `status {phones:0}` on connect; phone 1 gets

@@ -1,5 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { WebSocketServer, type WebSocket } from 'ws';
+import type { ServerMessage } from '../shared/protocol';
+import { Hub } from './hub';
 import { rootRedirectTarget } from './loopback';
 import { notFound, serveStatic } from './staticFiles';
 
@@ -11,6 +14,9 @@ export interface GameServerOptions {
   /** Remote address of a request; injectable so tests can pretend to be another device. */
   remoteAddressOf?: (req: IncomingMessage) => string | undefined;
 }
+
+const MAX_PAYLOAD_BYTES = 4 * 1024;
+export const BAD_ROLE_CLOSE_CODE = 1008;
 
 export interface GameServer {
   port: number;
@@ -26,6 +32,31 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
       res.end();
     });
   });
+
+  const hub = new Hub();
+  const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
+
+  http.on('upgrade', (req, socket, head) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname !== '/ws') {
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => onConnection(ws, url.searchParams.get('role')));
+  });
+
+  function onConnection(ws: WebSocket, role: string | null): void {
+    const peer = { send: (msg: ServerMessage) => ws.send(JSON.stringify(msg)) };
+    if (role === 'tv') {
+      hub.addTv(peer);
+      ws.on('close', () => hub.removeTv(peer));
+    } else if (role === 'phone') {
+      hub.addPhone(peer);
+      ws.on('close', () => hub.removePhone(peer));
+    } else {
+      ws.close(BAD_ROLE_CLOSE_CODE, 'role must be tv or phone');
+    }
+  }
 
   async function handleHttp(req: IncomingMessage, res: ServerResponse): Promise<void> {
     if (options.distDir === undefined || req.method !== 'GET') {
@@ -51,6 +82,8 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     port: (http.address() as AddressInfo).port,
     close: () =>
       new Promise<void>((resolveClose) => {
+        for (const ws of wss.clients) ws.terminate();
+        wss.close();
         http.closeAllConnections();
         http.close(() => resolveClose());
       }),
