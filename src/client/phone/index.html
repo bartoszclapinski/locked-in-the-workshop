@@ -9,7 +9,47 @@
   </head>
   <body>
     <main class="phone">
-      <p class="status" data-testid="phone-status"></p>
+      <p class="status" data-testid="phone-status" role="status"></p>
+      <form class="screen" data-testid="join-form" autocomplete="off" novalidate>
+        <h1 class="title" id="title"></h1>
+        <div class="field" id="code-field">
+          <label class="label" for="code" id="code-label"></label>
+          <input
+            class="input input-code"
+            id="code"
+            data-testid="code-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-describedby="code-error"
+          />
+          <p class="error" id="code-error" data-testid="code-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="name" id="name-label"></label>
+          <input
+            class="input"
+            id="name"
+            data-testid="name-input"
+            type="text"
+            maxlength="12"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="words"
+            spellcheck="false"
+            aria-describedby="name-error"
+          />
+          <p class="error" id="name-error" data-testid="name-error" role="alert"></p>
+        </div>
+        <p class="error" data-testid="form-error" role="alert"></p>
+        <button class="join" type="submit" data-testid="join-button" disabled></button>
+      </form>
+      <section class="screen waiting" data-testid="waiting" hidden>
+        <h1 class="title" data-testid="waiting-name"></h1>
+        <p class="waiting-text" id="waiting-text"></p>
+      </section>
     </main>
   </body>
 </html>

@@ -327,7 +327,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       "Ola" (criterion 13).
       Code: both files, and `main.ts` moved to the session with only the status on screen (it must compile before step 9).
       Commit `feat(002): phone joins and rejoins by itself`.
-- [ ] 9. **Phone page** — tests: `strings.test.ts` (PL/EN complete, including a text for each `ErrorCode`, also enforced by
+- [x] 9. **Phone page** — tests: `strings.test.ts` (PL/EN complete, including a text for each `ErrorCode`, also enforced by
       the type); `stringsTesting.ts` accepts functions with a text argument.
       Code: a `<form>` (Enter works) with name, code, error texts next to the fields and the pill button (at least
       58 px), the waiting screen, the status on both; `textContent` only. Details that are easy to miss:

@@ -1,22 +1,67 @@
 import { wsUrl } from '../common/wsUrl';
+import { canSubmit, type PhoneModel } from './phoneModel';
 import { createPhoneSession } from './phoneSession';
 import { t } from './strings';
 
-function element<T extends HTMLElement>(testId: string): T {
-  const found = document.querySelector<T>(`[data-testid="${testId}"]`);
-  if (!found) throw new Error(`missing element ${testId}`);
+function find<T extends HTMLElement>(selector: string): T {
+  const found = document.querySelector<T>(selector);
+  if (!found) throw new Error(`missing element ${selector}`);
   return found;
 }
 
-const statusEl = element('phone-status');
+const statusEl = find('[data-testid="phone-status"]');
+const form = find<HTMLFormElement>('[data-testid="join-form"]');
+const codeField = find('#code-field');
+const codeInput = find<HTMLInputElement>('#code');
+const codeError = find('#code-error');
+const nameInput = find<HTMLInputElement>('#name');
+const nameError = find('#name-error');
+const formError = find('[data-testid="form-error"]');
+const joinButton = find<HTMLButtonElement>('[data-testid="join-button"]');
+const waiting = find('[data-testid="waiting"]');
+const waitingName = find('[data-testid="waiting-name"]');
+
+/** Writing an equal value would still move the cursor to the end. */
+function setValue(input: HTMLInputElement, value: string): void {
+  if (input.value !== value) input.value = value;
+}
+
+function render(model: PhoneModel): void {
+  statusEl.textContent = t[model.status];
+
+  form.hidden = model.joinedName !== null;
+  waiting.hidden = model.joinedName === null;
+  waitingName.textContent = model.joinedName === null ? '' : t.greeting(model.joinedName);
+
+  codeField.hidden = !model.askCode;
+  setValue(codeInput, model.code);
+  setValue(nameInput, model.name);
+  joinButton.disabled = !canSubmit(model);
+
+  const { error } = model;
+  const errorPlace = error === 'wrongRoom' ? codeError : error === 'badName' ? nameError : formError;
+  for (const place of [codeError, nameError, formError]) {
+    place.textContent = error !== null && place === errorPlace ? t[error] : '';
+  }
+}
 
 document.title = t.title;
+find('#title').textContent = t.title;
+find('#code-label').textContent = t.codeLabel;
+find('#name-label').textContent = t.nameLabel;
+find('#waiting-text').textContent = t.waiting;
+joinButton.textContent = t.join;
 
-createPhoneSession({
+const session = createPhoneSession({
   url: wsUrl(location, 'phone'),
   createSocket: (url) => new WebSocket(url),
   search: location.search,
-  onChange: (model) => {
-    statusEl.textContent = t[model.status];
-  },
+  onChange: render,
+});
+
+nameInput.addEventListener('input', () => session.typeName(nameInput.value));
+codeInput.addEventListener('input', () => session.typeCode(codeInput.value));
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  session.submit();
 });
