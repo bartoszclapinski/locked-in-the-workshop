@@ -1,7 +1,7 @@
 # 001. Project skeleton and TV↔phone ping
 
 - Story: S-01
-- Status: Approved <!-- Draft → Approved → Implemented -->
+- Status: Implemented <!-- Draft → Approved → Implemented -->
 - Author: Claude Code, approved by: Bartosz
 - Date: 2026-12-18
 

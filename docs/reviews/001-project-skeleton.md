@@ -150,3 +150,5 @@ None.
   for an empty segment list; add a test case.
 - **N2. `/%2e%2e/secret.txt` never reaches the guard** – `http.test.ts:87`. `fetch` normalises `%2e%2e` before
   sending, so the case 404s even without the guard. Misleading only; drop it or send it raw via `node:http`.
+
+Follow-up: N1 and N2 fixed in `fb14125` (`/tv%2f..` → 301 `Location: /`, the `%2e%2e` case dropped).
