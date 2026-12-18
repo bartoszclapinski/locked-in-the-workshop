@@ -49,6 +49,10 @@ export class Hub {
       phone.send(badMessage(parsed.reason));
       return;
     }
+    if (parsed.msg.t === 'join') {
+      phone.send(badMessage('join is not supported yet'));
+      return;
+    }
     phone.send({ v: PROTOCOL_VERSION, t: 'pong', id: parsed.msg.id });
     this.broadcastToTvs({ v: PROTOCOL_VERSION, t: 'pinged', phoneNumber });
   }

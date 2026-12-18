@@ -1,13 +1,16 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
+import type { LobbyPlayer } from './lobby/lobby';
+
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
 
-export type ErrorCode = 'badMessage';
+export type ErrorCode = 'badMessage' | 'wrongRoom' | 'roomFull' | 'badName' | 'alreadyJoined';
 
 /** Phone → server. */
-export type PhoneMessage = { v: Version; t: 'ping'; id: number };
+export type PhoneMessage =
+  { v: Version; t: 'ping'; id: number } | { v: Version; t: 'join'; room: string; name: string };
 
 /** Server → phone. */
 export type ServerToPhoneMessage =
@@ -19,6 +22,7 @@ export type ServerToPhoneMessage =
 export type ServerToTvMessage =
   | { v: Version; t: 'status'; phones: number }
   | { v: Version; t: 'pinged'; phoneNumber: number }
+  | { v: Version; t: 'lobbyInfo'; room: string; joinUrl: string | null; players: readonly LobbyPlayer[] }
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
 export type ServerMessage = ServerToPhoneMessage | ServerToTvMessage;
@@ -27,7 +31,13 @@ export type ParseResult<T> = { ok: true; msg: T } | { ok: false; reason: string 
 
 type Fields = Record<string, unknown>;
 
-const ERROR_CODES: readonly string[] = ['badMessage'] satisfies ErrorCode[];
+const ERROR_CODES: readonly string[] = [
+  'badMessage',
+  'wrongRoom',
+  'roomFull',
+  'badName',
+  'alreadyJoined',
+] satisfies ErrorCode[];
 
 function isNonNegativeInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
@@ -35,6 +45,23 @@ function isNonNegativeInt(value: unknown): value is number {
 
 function isPositiveInt(value: unknown): value is number {
   return isNonNegativeInt(value) && value > 0;
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value !== '';
+}
+
+/** `null` when the value is not a list of `{ id, name }`. */
+function readPlayers(value: unknown): LobbyPlayer[] | null {
+  if (!Array.isArray(value)) return null;
+  const players: LobbyPlayer[] = [];
+  for (const item of value as unknown[]) {
+    if (typeof item !== 'object' || item === null) return null;
+    const { id, name } = item as Fields;
+    if (!isNonEmptyString(id) || !isNonEmptyString(name)) return null;
+    players.push({ id, name });
+  }
+  return players;
 }
 
 function readEnvelope(raw: string): ParseResult<Fields & { t: string }> {
@@ -69,6 +96,10 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
     case 'ping':
       if (!isNonNegativeInt(m.id)) return invalidField(m.t, 'id');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ping', id: m.id } };
+    case 'join':
+      if (typeof m.room !== 'string') return invalidField(m.t, 'room');
+      if (typeof m.name !== 'string') return invalidField(m.t, 'name');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'join', room: m.room, name: m.name } };
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }
@@ -96,6 +127,13 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
     case 'pinged':
       if (!isPositiveInt(m.phoneNumber)) return invalidField(m.t, 'phoneNumber');
       return { ok: true, msg: { v, t: 'pinged', phoneNumber: m.phoneNumber } };
+    case 'lobbyInfo': {
+      if (!isNonEmptyString(m.room)) return invalidField(m.t, 'room');
+      if (m.joinUrl !== null && typeof m.joinUrl !== 'string') return invalidField(m.t, 'joinUrl');
+      const players = readPlayers(m.players);
+      if (players === null) return invalidField(m.t, 'players');
+      return { ok: true, msg: { v, t: 'lobbyInfo', room: m.room, joinUrl: m.joinUrl, players } };
+    }
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }

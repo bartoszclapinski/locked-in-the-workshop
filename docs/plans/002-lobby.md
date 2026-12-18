@@ -257,7 +257,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Protocol and removal of the ping
 
-- [ ] 3. **Protocol: add the lobby messages** — test: `protocol.test.ts`: `join` accepted, extra fields dropped; missing
+- [x] 3. **Protocol: add the lobby messages** — test: `protocol.test.ts`: `join` accepted, extra fields dropped; missing
       or non-string `room` / `name` rejected; an empty `name` **accepted** here (it is `badName`, not `badMessage`);
       `lobbyInfo` with 0 and 2 players and with `joinUrl: null`; wrong `players` shapes rejected; every error code
       accepted, an unknown one rejected.
