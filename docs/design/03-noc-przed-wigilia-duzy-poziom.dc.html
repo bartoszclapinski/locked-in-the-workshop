@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html{background:oklch(0.15 0.02 265)}
+body{margin:0;min-width:max-content;background:oklch(0.15 0.02 265);color:oklch(0.96 0.015 85);font-family:Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:oklch(0.82 0.13 85)}a:hover{color:oklch(0.9 0.1 85)}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+
+<section style="padding:64px 64px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:1000px">
+    <div style="font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:oklch(0.82 0.13 85);font-weight:600">Duży poziom · 30×20 kratek · 30–40 minut</div>
+    <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:56px;line-height:1">Noc przed Wigilią</div>
+    <div style="font-size:18px;line-height:1.5;color:oklch(0.8 0.02 85);text-wrap:pretty">Cała mapa mieści się na jednym ekranie TV. Pośrodku stoi hala z saniami, a wokół niej są cztery skrzydła. Na start otwarte są dwa, reszta wyłania się z ciemności w trakcie gry. Kafelki mają po 44 px, czyli są o połowę mniejsze niż w pakowalni, ale elfy są nadal czytelne.</div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+    <div style="display:flex;gap:8px;padding:6px;border-radius:999px;background:oklch(0.2 0.03 265)">
+      <sc-for list="{{ stages }}" as="s" hint-placeholder-count="4">
+        <button onClick="{{ s.onPick }}" style="border:none;border-radius:999px;padding:10px 20px;background:{{ s.bg }};color:{{ s.fg }};display:flex;flex-direction:column;align-items:flex-start;line-height:1.15">
+          <span style="font-size:16px;font-weight:600">{{ s.label }}</span>
+          <span style="font-size:12px;color:{{ s.subc }}">{{ s.sub }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="flex:1;min-width:320px;max-width:760px;font-size:16px;line-height:1.5;color:oklch(0.82 0.02 85);text-wrap:pretty">{{ desc }}</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:oklch(0.7 0.02 85)">TV · cała mapa · 1280×720 · klawisze 1–4 zmieniają etap</div>
+    <div style="position:relative;width:1280px;height:720px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 75% 70% at 52% 52%, oklch(0.28 0.05 45) 0%, oklch(0.16 0.035 265) 72%);box-shadow:0 30px 80px oklch(0.05 0.02 265 / 0.6), 0 0 0 10px oklch(0.1 0.01 265)">
+      {{ tvScene }}
+      <div style="position:absolute;left:36px;top:28px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.82 0.13 85);font-weight:600">Warsztat Mikołaja</div>
+        <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:36px;line-height:1">Noc przed Wigilią</div>
+        <div style="align-self:flex-start;display:flex;align-items:center;gap:7px;margin-top:4px;padding:5px 12px;border-radius:999px;background:oklch(0.2 0.03 265 / 0.85);font-size:13px;color:oklch(0.82 0.02 85)">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.5 L5 9 L10 3" fill="none" stroke="oklch(0.78 0.15 150)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span>{{ save }}</span>
+        </div>
+      </div>
+      <div style="position:absolute;right:36px;top:28px;display:flex;flex-direction:column;align-items:flex-end;gap:12px">
+        <div style="display:flex;align-items:baseline;gap:10px">
+          <div style="font-size:14px;color:oklch(0.78 0.02 85)">do północy</div>
+          <div style="padding:2px 18px;border-radius:999px;background:oklch(0.96 0.015 85);color:oklch(0.2 0.03 265);font-family:Fredoka,sans-serif;font-weight:600;font-size:32px;font-variant-numeric:tabular-nums">{{ timer }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:oklch(0.78 0.02 85);font-weight:600">Części sań · {{ partsCount }}</div>
+          <div style="display:flex;gap:6px">
+            <sc-for list="{{ parts }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:999px;background:oklch(0.2 0.03 265 / 0.85)">
+                <div style="width:14px;height:14px;border-radius:50%;box-sizing:border-box;background:{{ p.bg }};border:{{ p.border }}"></div>
+                <div style="font-size:13px;font-weight:500;color:{{ p.fg }}">{{ p.name }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{ hasHint }}" hint-placeholder-val="{{ true }}">
+        <div style="position:absolute;left:36px;bottom:28px;width:380px;display:flex;align-items:flex-end;gap:12px">
+          <svg width="54" height="70" viewBox="0 0 60 78" style="flex:none"><ellipse cx="30" cy="73" rx="17" ry="5" fill="oklch(0 0 0 / 0.3)"></ellipse><rect x="16" y="40" width="28" height="33" rx="12" fill="oklch(0.92 0.03 85)"></rect><rect x="16" y="55" width="28" height="5" fill="oklch(0.82 0.13 85)"></rect><circle cx="30" cy="31" r="12" fill="oklch(0.86 0.05 60)"></circle><polygon points="17,27 43,27 35,3" fill="oklch(0.82 0.13 85)"></polygon><rect x="15" y="23" width="30" height="7" rx="3.5" fill="oklch(0.96 0.015 85)"></rect><circle cx="35" cy="4" r="4.5" fill="oklch(0.96 0.015 85)"></circle><circle cx="25.5" cy="33" r="1.8" fill="oklch(0.22 0.03 265)"></circle><circle cx="34.5" cy="33" r="1.8" fill="oklch(0.22 0.03 265)"></circle><path d="M24 38 Q30 42 36 38" fill="none" stroke="oklch(0.95 0.01 85)" stroke-width="3" stroke-linecap="round"></path></svg>
+          <div style="flex:1;padding:12px 16px;border-radius:20px 20px 20px 6px;background:oklch(0.96 0.015 85);color:oklch(0.2 0.03 265);display:flex;flex-direction:column;gap:3px">
+            <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:oklch(0.5 0.12 60)">{{ hintTitle }}</div>
+            <div style="font-size:16px;line-height:1.35;font-weight:500;text-wrap:pretty">{{ hintText }}</div>
+          </div>
+        </div>
+      </sc-if>
+      <div style="position:absolute;right:36px;bottom:28px;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;border-radius:999px;background:oklch(0.2 0.03 265 / 0.85)">
+            <div style="font-size:14px;font-weight:500">{{ g.name }}</div>
+            <div style="display:flex;gap:4px">
+              <sc-for list="{{ g.dots }}" as="d" hint-placeholder-count="3">
+                <div style="width:20px;height:20px;border-radius:50%;background:{{ d.color }}"></div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:80px 64px 0;display:flex;flex-direction:column;gap:24px;max-width:1280px">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:oklch(0.82 0.13 85);font-weight:600">Skrzydła i zależności</div>
+    <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:40px">Każde skrzydło potrzebuje innego</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+    <div style="border-radius:22px;background:oklch(0.21 0.03 265);padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:10px;border-radius:5px;background:oklch(0.6 0.085 62)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Pakowalnia</div><div style="font-size:13px;color:oklch(0.78 0.15 150);font-weight:600">otwarta</div></div>
+      <div style="font-size:15px;line-height:1.45;color:oklch(0.85 0.02 85)">Sejf z kodem, jak w pierwszym prototypie.</div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.75 0.02 85)"><b style="color:oklch(0.82 0.13 85)">Daje:</b> płozę i paczkę z kluczem do kotłowni</div>
+    </div>
+    <div style="border-radius:22px;background:oklch(0.21 0.03 265);padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:10px;border-radius:5px;background:oklch(0.66 0.09 85)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Stajnia</div><div style="font-size:13px;color:oklch(0.78 0.15 150);font-weight:600">otwarta</div></div>
+      <div style="font-size:15px;line-height:1.45;color:oklch(0.85 0.02 85)">Nakarmić 4 renifery we właściwej kolejności. Imiona widać na TV, a co który je, tylko na telefonach.</div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.75 0.02 85)"><b style="color:oklch(0.82 0.13 85)">Daje:</b> latarkę od razu, uprząż na koniec<br><b style="color:oklch(0.82 0.13 85)">Potrzebuje:</b> listu z sortowni</div>
+    </div>
+    <div style="border-radius:22px;background:oklch(0.21 0.03 265);padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:10px;border-radius:5px;background:oklch(0.42 0.04 40)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Kotłownia</div><div style="font-size:13px;color:oklch(0.72 0.16 25);font-weight:600">zamknięta</div></div>
+      <div style="font-size:15px;line-height:1.45;color:oklch(0.85 0.02 85)">Jest ciemno. Trzeba ustawić zawory tak, żeby para doszła do hali.</div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.75 0.02 85)"><b style="color:oklch(0.82 0.13 85)">Potrzebuje:</b> klucza i latarki<br><b style="color:oklch(0.82 0.13 85)">Daje:</b> dzwonki i parę do windy</div>
+    </div>
+    <div style="border-radius:22px;background:oklch(0.21 0.03 265);padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:10px;border-radius:5px;background:oklch(0.58 0.03 240)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Sortownia</div><div style="font-size:13px;color:oklch(0.72 0.16 25);font-weight:600">zamknięta</div></div>
+      <div style="font-size:15px;line-height:1.45;color:oklch(0.85 0.02 85)">Regały z szufladami. Trzeba znaleźć list po wskazówkach zebranych w innych skrzydłach.</div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.75 0.02 85)"><b style="color:oklch(0.82 0.13 85)">Potrzebuje:</b> pary (winda i drzwi)<br><b style="color:oklch(0.82 0.13 85)">Daje:</b> mapę trasy i list do stajni</div>
+    </div>
+    <div style="border-radius:22px;background:oklch(0.21 0.03 265);padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:10px;border-radius:5px;background:oklch(0.74 0.03 80)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:24px">Hala główna</div><div style="font-size:13px;color:oklch(0.82 0.13 85);font-weight:600">zawsze</div></div>
+      <div style="font-size:15px;line-height:1.45;color:oklch(0.85 0.02 85)">Sanie bez czterech części i 6 dźwigni. Cel widać od pierwszej sekundy.</div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.75 0.02 85)"><b style="color:oklch(0.82 0.13 85)">Finał:</b> wszyscy przytrzymują dźwignie jednocześnie</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:80px 64px 96px;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:oklch(0.82 0.13 85);font-weight:600">Telefony w nowych skrzydłach</div>
+    <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:40px">Ten sam pad, nowe sytuacje</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
+
+    <div style="display:flex;flex-direction:column;gap:12px;width:340px">
+      <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:oklch(0.7 0.02 85)">Stajnia · prywatna wskazówka</div>
+      <div style="width:340px;height:700px;box-sizing:border-box;padding:10px;border-radius:50px;background:oklch(0.1 0.01 265);box-shadow:inset 0 0 0 2px oklch(0.3 0.02 265)">
+        <div style="position:relative;height:100%;border-radius:40px;overflow:hidden;background:oklch(0.2 0.03 265);display:flex;flex-direction:column">
+          <div style="position:absolute;top:10px;left:50%;margin-left:-48px;width:96px;height:28px;border-radius:18px;background:oklch(0.08 0.01 265)"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:52px 20px 0">
+            <div style="width:40px;height:40px;border-radius:50%;background:oklch(0.72 0.16 245)"></div>
+            <div style="flex:1;display:flex;flex-direction:column;line-height:1.2"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:19px">Niebieski</div><div style="font-size:13px;color:oklch(0.72 0.16 245);font-weight:500">Tłumacz run · Stajnia</div></div>
+          </div>
+          <div style="flex:1;margin:14px 12px 0;border-radius:26px;background:oklch(0.95 0.025 88);color:oklch(0.25 0.03 265);padding:22px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:oklch(0.5 0.12 60)">Tylko ty to wiesz · 2 z 4</div>
+            <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.15;text-wrap:pretty">Tancerz je zaraz po Komecie. Siano jest dla Błyskawicy.</div>
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:13px;color:oklch(0.45 0.02 265)">Worki w stajni</div>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:14px"><div style="width:16px;height:16px;border-radius:5px;background:oklch(0.68 0.15 50)"></div>Marchew</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:14px"><div style="width:16px;height:16px;border-radius:5px;background:oklch(0.82 0.12 92)"></div>Siano</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:14px"><div style="width:16px;height:16px;border-radius:5px;background:oklch(0.6 0.12 145)"></div>Mech</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:14px"><div style="width:16px;height:16px;border-radius:5px;background:oklch(0.5 0.08 55)"></div>Żołędzie</div>
+              </div>
+            </div>
+          </div>
+          <div style="height:160px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 14px">
+            <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center"><div style="transform:rotate(45deg);display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:4px"><div></div><div style="border-radius:12px 12px 5px 5px;background:oklch(0.33 0.03 265)"></div><div></div><div style="border-radius:12px 5px 5px 12px;background:oklch(0.33 0.03 265)"></div><div style="border-radius:7px;background:oklch(0.28 0.03 265)"></div><div style="border-radius:5px 12px 12px 5px;background:oklch(0.33 0.03 265)"></div><div></div><div style="border-radius:5px 5px 12px 12px;background:oklch(0.33 0.03 265)"></div><div></div></div></div>
+            <div style="position:relative;width:128px;height:130px"><div style="position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;background:oklch(0.96 0.015 85);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:oklch(0.2 0.03 265)">Lupa</div><div style="position:absolute;right:0;bottom:0;width:84px;height:84px;border-radius:50%;background:oklch(0.72 0.16 245);box-shadow:inset 0 -5px 0 oklch(0 0 0 / 0.18);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;color:oklch(0.2 0.03 265)">Nakarm</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.72 0.02 85)">Każdy ma inny kawałek układanki. Przy worku przycisk akcji zmienia się w „Nakarm”.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;width:340px">
+      <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:oklch(0.7 0.02 85)">Kotłownia · elf z latarką</div>
+      <div style="width:340px;height:700px;box-sizing:border-box;padding:10px;border-radius:50px;background:oklch(0.1 0.01 265);box-shadow:inset 0 0 0 2px oklch(0.3 0.02 265)">
+        <div style="position:relative;height:100%;border-radius:40px;overflow:hidden;background:oklch(0.14 0.02 265);display:flex;flex-direction:column">
+          <div style="position:absolute;top:10px;left:50%;margin-left:-48px;width:96px;height:28px;border-radius:18px;background:oklch(0.08 0.01 265)"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:52px 20px 0">
+            <div style="width:40px;height:40px;border-radius:50%;background:oklch(0.72 0.16 150)"></div>
+            <div style="flex:1;display:flex;flex-direction:column;line-height:1.2"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:19px">Zielony</div><div style="font-size:13px;color:oklch(0.72 0.16 150);font-weight:500">Latarka UV · Kotłownia</div></div>
+          </div>
+          <div style="flex:1;margin:14px 12px 0;border-radius:26px;background:radial-gradient(ellipse 80% 55% at 50% 38%, oklch(0.5 0.1 85) 0%, oklch(0.2 0.03 265) 75%);padding:22px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:oklch(0.9 0.12 90)">Latarka włączona</div>
+            <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:26px;line-height:1.15;text-wrap:pretty">Na TV widać tylko to, co oświetlasz. Idź przodem.</div>
+            <div style="margin-top:auto;padding:12px 14px;border-radius:16px;background:oklch(0.14 0.02 265 / 0.8);display:flex;align-items:center;gap:12px">
+              <div style="width:30px;height:30px;border-radius:50%;border:4px solid oklch(0.62 0.15 245);box-sizing:border-box"></div>
+              <div style="display:flex;flex-direction:column;line-height:1.3"><div style="font-size:15px;font-weight:600">Zawór niebieski</div><div style="font-size:13px;color:oklch(0.78 0.02 85)">Na kółku: ᚱ ᛟ ᚾ. Niebieski to przeczyta.</div></div>
+            </div>
+          </div>
+          <div style="height:160px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 14px">
+            <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center"><div style="transform:rotate(45deg);display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:4px"><div></div><div style="border-radius:12px 12px 5px 5px;background:oklch(0.3 0.03 265)"></div><div></div><div style="border-radius:12px 5px 5px 12px;background:oklch(0.3 0.03 265)"></div><div style="border-radius:7px;background:oklch(0.25 0.03 265)"></div><div style="border-radius:5px 12px 12px 5px;background:oklch(0.3 0.03 265)"></div><div></div><div style="border-radius:5px 5px 12px 12px;background:oklch(0.3 0.03 265)"></div><div></div></div></div>
+            <div style="position:relative;width:128px;height:130px"><div style="position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;background:oklch(0.96 0.015 85);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:oklch(0.2 0.03 265)">Lupa</div><div style="position:absolute;right:0;bottom:0;width:84px;height:84px;border-radius:50%;background:oklch(0.88 0.14 95);box-shadow:0 0 30px oklch(0.88 0.14 95 / 0.5), inset 0 -5px 0 oklch(0 0 0 / 0.18);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;color:oklch(0.2 0.03 265)">Świeć</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.72 0.02 85)">Latarka przechodzi z rąk do rąk, więc w kotłowni najważniejsze jest, kto idzie pierwszy.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;width:340px">
+      <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:oklch(0.7 0.02 85)">Sortownia · lupa na szufladzie</div>
+      <div style="width:340px;height:700px;box-sizing:border-box;padding:10px;border-radius:50px;background:oklch(0.1 0.01 265);box-shadow:inset 0 0 0 2px oklch(0.3 0.02 265)">
+        <div style="position:relative;height:100%;border-radius:40px;overflow:hidden;background:oklch(0.2 0.03 265);display:flex;flex-direction:column">
+          <div style="position:absolute;top:10px;left:50%;margin-left:-48px;width:96px;height:28px;border-radius:18px;background:oklch(0.08 0.01 265)"></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:52px 20px 0">
+            <div style="width:40px;height:40px;border-radius:50%;background:oklch(0.72 0.16 95)"></div>
+            <div style="flex:1;display:flex;flex-direction:column;line-height:1.2"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:19px">Żółty</div><div style="font-size:13px;color:oklch(0.72 0.16 95);font-weight:500">Mały · Sortownia</div></div>
+          </div>
+          <div style="flex:1;margin:14px 12px 0;border-radius:26px;background:oklch(0.55 0.03 240);padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:20px">Szuflada 14-C</div><div style="font-size:22px;color:oklch(0.88 0.13 88)">★</div></div>
+            <div style="flex:1;border-radius:6px;background:oklch(0.96 0.02 90);color:oklch(0.28 0.03 265);padding:20px 18px;transform:rotate(-1.5deg);display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 20px oklch(0 0 0 / 0.25)">
+              <div style="font-size:15px">Kochany Mikołaju!</div>
+              <div style="font-size:18px;line-height:1.45;text-wrap:pretty">Mój ulubiony renifer to Rudolf. Je tylko mech, a marchewkę wypluwa.</div>
+              <div style="margin-top:auto;font-size:15px;text-align:right">Zosia, 7 lat</div>
+            </div>
+          </div>
+          <div style="height:160px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 14px">
+            <div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center"><div style="transform:rotate(45deg);display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:4px"><div></div><div style="border-radius:12px 12px 5px 5px;background:oklch(0.33 0.03 265)"></div><div></div><div style="border-radius:12px 5px 5px 12px;background:oklch(0.33 0.03 265)"></div><div style="border-radius:7px;background:oklch(0.28 0.03 265)"></div><div style="border-radius:5px 12px 12px 5px;background:oklch(0.33 0.03 265)"></div><div></div><div style="border-radius:5px 5px 12px 12px;background:oklch(0.33 0.03 265)"></div><div></div></div></div>
+            <div style="position:relative;width:128px;height:130px"><div style="position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;background:oklch(0.96 0.015 85);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:oklch(0.2 0.03 265)">Lupa</div><div style="position:absolute;right:0;bottom:0;width:84px;height:84px;border-radius:50%;background:oklch(0.72 0.16 95);box-shadow:inset 0 -5px 0 oklch(0 0 0 / 0.18);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;color:oklch(0.2 0.03 265)">Zabierz</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.72 0.02 85)">List trzeba zanieść przez halę do stajni. To jedyny przedmiot, który wędruje między skrzydłami.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px;width:340px">
+      <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:oklch(0.7 0.02 85)">Finał · dźwignia</div>
+      <div style="width:340px;height:700px;box-sizing:border-box;padding:10px;border-radius:50px;background:oklch(0.1 0.01 265);box-shadow:inset 0 0 0 2px oklch(0.3 0.02 265)">
+        <div style="position:relative;height:100%;border-radius:40px;overflow:hidden;background:oklch(0.2 0.03 265);display:flex;flex-direction:column;align-items:center;padding:52px 24px 36px;box-sizing:border-box;gap:18px">
+          <div style="position:absolute;top:10px;left:50%;margin-left:-48px;width:96px;height:28px;border-radius:18px;background:oklch(0.08 0.01 265)"></div>
+          <div style="align-self:stretch;display:flex;align-items:center;gap:10px">
+            <div style="width:40px;height:40px;border-radius:50%;background:oklch(0.72 0.16 305)"></div>
+            <div style="flex:1;display:flex;flex-direction:column;line-height:1.2"><div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:19px">Fioletowy</div><div style="font-size:13px;color:oklch(0.72 0.16 305);font-weight:500">Dźwignia 6</div></div>
+          </div>
+          <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:30px;line-height:1.1;text-align:center;margin-top:16px">Trzymaj, aż sanie ruszą</div>
+          <div style="display:flex;gap:8px">
+            <div style="width:24px;height:24px;border-radius:50%;background:oklch(0.72 0.16 25)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:oklch(0.72 0.16 60)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:oklch(0.72 0.16 95)"></div>
+            <div style="width:24px;height:24px;border-radius:50%;border:3px solid oklch(0.72 0.16 150);box-sizing:border-box"></div>
+            <div style="width:24px;height:24px;border-radius:50%;border:3px solid oklch(0.72 0.16 245);box-sizing:border-box"></div>
+            <div style="width:24px;height:24px;border-radius:50%;background:oklch(0.72 0.16 305)"></div>
+          </div>
+          <div style="font-size:15px;color:oklch(0.78 0.02 85)">4 z 6 trzyma</div>
+          <div style="margin-top:auto;width:220px;height:220px;border-radius:50%;background:oklch(0.72 0.16 305);box-shadow:0 0 0 12px oklch(0.72 0.16 305 / 0.25), 0 0 0 26px oklch(0.72 0.16 305 / 0.1), inset 0 6px 0 oklch(0 0 0 / 0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:oklch(0.2 0.03 265)">
+            <div style="font-family:Fredoka,sans-serif;font-weight:600;font-size:34px">Trzymasz</div>
+            <div style="font-size:14px;font-weight:500">nie puszczaj</div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:14px;line-height:1.5;color:oklch(0.72 0.02 85)">Bez krzyżaka. Jeden ogromny przycisk, a kropki pokazują, na kogo jeszcze czekacie.</div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;fogStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ciemnosc&quot;,&quot;zarys&quot;],&quot;default&quot;:&quot;ciemnosc&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;TV&quot;},&quot;hintElf&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;TV&quot;},&quot;showNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;TV&quot;}}">
+const COLS=30,ROWS=20,TW=44,TH=22,OX=530,OY=124,WH=56,IW=16,T=0.16;
+const iso=(x,y,z)=>[OX+(x-y)*TW/2,OY+(x+y)*TH/2-(z||0)];
+const P=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const C=(l,c,h,a)=>'oklch('+(+l).toFixed(3)+' '+c+' '+h+(a!=null?' / '+a:'')+')';
+const GOLD=C(0.82,0.13,85),CREAM=C(0.96,0.015,85),INK=C(0.2,0.03,265),COPPER=[0.6,0.11,50];
+const HUES=[25,60,95,150,245,305];
+const ecol=h=>C(0.72,0.16,h);
+const roomOf=(x,y)=>x<10?(y<10?'pak':'sort'):x<20?'hala':(y<10?'staj':'kotl');
+const RN={pak:'Pakowalnia',staj:'Stajnia',hala:'Hala',kotl:'Kotłownia',sort:'Sortownia'};
+const RB={pak:[0,10,0,10],staj:[20,30,0,10],sort:[0,10,10,20],kotl:[20,30,10,20],hala:[10,20,0,20]};
+const FLOOR={pak:[[0.6,0.085,62],[0.565,0.085,58]],staj:[[0.66,0.09,85],[0.62,0.09,82]],kotl:[[0.42,0.04,40],[0.39,0.04,40]],sort:[[0.58,0.03,240],[0.55,0.03,240]],hala:[[0.74,0.03,80],[0.7,0.03,80]]};
+const WALL={pak:[0.46,0.11,22],hala:[0.44,0.08,155],staj:[0.5,0.07,55],sort:[0.48,0.05,250]};
+const PARTS=['Płoza','Dzwonki','Uprząż','Mapa trasy'];
+const FOOD=[[0.68,0.15,50],[0.82,0.12,92],[0.6,0.12,145],[0.5,0.08,55]];
+const STALLFOOD=[3,0,1,2];
+const DEER=['Kometa','Tancerz','Błyskawica','Rudolf'];
+const LEVERS=[[12.4,8.2],[15,7.3],[17.6,8.2],[17.6,11.8],[15,12.8],[12.4,11.8]];
+const STAGES=[
+  {label:'Start',sub:'00:00',timer:'40:00',save:'Nowa gra',locked:{kotl:1,sort:1},dark:false,steam:false,parts:[0,0,0,0],fed:0,latarka:true,sejf:false,pulled:0,
+   elves:[[3.5,4.5],[5.5,5.6],[7.5,3.5],[22.5,4.5],[24.5,7.5],[26.6,4.5]],
+   hint:['Elf Pomocnik','Sanie nie polecą bez czterech części. Hala jest wspólna, resztę skrzydeł odkryjecie po drodze.'],
+   desc:'Otwarte są dwa skrzydła i hala. Ekipy rozchodzą się same: trzy elfy idą do pakowalni, trzy do stajni. Kotłownia i sortownia są w ciemności, widać tylko zamknięte drzwi.'},
+  {label:'12. minuta',sub:'pakowalnia gotowa',timer:'27:48',save:'Zapisano po pakowalni',locked:{sort:1},dark:true,steam:false,parts:[1,0,0,0],fed:2,latarka:false,sejf:true,pulled:0,flash:3,
+   elves:[[22.5,15.5],[24.5,17.6],[12.5,15.5],[23.6,13.2],[23.5,3.5],[25.5,7.5]],
+   hint:['Psst!','Fioletowy słyszy, który zawór syczy. Przydałby się w kotłowni.'],
+   desc:'Pakowalnia dała płozę i klucz w paczce. Zielony zabrał latarkę ze stajni, więc w kotłowni widać tylko krąg światła wokół niego. Elf Pomocnik odzywa się po 3 minutach bez postępu.'},
+  {label:'25. minuta',sub:'kotłownia gotowa',timer:'14:05',save:'Zapisano po kotłowni',locked:{},dark:false,steam:true,parts:[1,1,0,0],fed:3,latarka:false,sejf:true,pulled:0,
+   elves:[[25.5,4.5],[23.5,16.8],[8.3,15],[27.4,5.6],[4.5,14.8],[17.5,15.5]],
+   hint:['Psst!','Ostatni renifer jest wybredny. Ktoś o nim napisał. Szukajcie szuflady z gwiazdką.'],
+   desc:'Para z kotłowni płynie rurą przez halę do sortowni i uruchamia windę. Cała mapa jest już odkryta. Stajnia czeka na list, w którym ktoś napisał, co lubi ostatni renifer.'},
+  {label:'Finał',sub:'wszystkie części',timer:'03:41',save:'Zapisano przed finałem',locked:{},dark:false,steam:true,parts:[1,1,1,1],fed:4,latarka:false,sejf:true,pulled:4,final:true,
+   elves:LEVERS.map(l=>[l[0]+0.4,l[1]+0.4]),
+   hint:['Finał','Wszyscy do dźwigni! Trzymajcie naraz, aż sanie ruszą. Trzyma 4 z 6.'],
+   desc:'Wszystkie cztery części są na saniach. Każdy elf staje przy swojej dźwigni. Sanie ruszą dopiero wtedy, gdy wszyscy przytrzymają je jednocześnie.'},
+];
+
+class Component extends DCLogic {
+  state={stage:0};
+  componentDidMount(){
+    this.kd=ev=>{const t=ev.target&&ev.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;const n=parseInt(ev.key,10);if(n>=1&&n<=4)this.setState({stage:n-1});};
+    window.addEventListener('keydown',this.kd);
+  }
+  componentWillUnmount(){window.removeEventListener('keydown',this.kd);}
+
+  scene(st,fogMode,showNames){
+    const e=React.createElement;let k=0;const out=[],items=[],over=[];
+    const poly=(pts,fill,x)=>e('polygon',Object.assign({key:k++,points:P(pts),fill},x||{}));
+    const circ=(p,r,fill,x)=>e('circle',Object.assign({key:k++,cx:+p[0].toFixed(1),cy:+p[1].toFixed(1),r,fill},x||{}));
+    const line=(a,b,stroke,w,x)=>e('line',Object.assign({key:k++,x1:+a[0].toFixed(1),y1:+a[1].toFixed(1),x2:+b[0].toFixed(1),y2:+b[1].toFixed(1),stroke,strokeWidth:w||1.5,strokeLinecap:'round'},x||{}));
+    const box=(x,y,w,d,h,z0,b)=>{const [l,c,hu]=b,z1=z0+h,s={stroke:C(Math.max(l-0.18,0.08),c,hu),strokeWidth:0.8,strokeLinejoin:'round'};return [
+      poly([iso(x,y+d,z1),iso(x+w,y+d,z1),iso(x+w,y+d,z0),iso(x,y+d,z0)],C(l,c,hu),s),
+      poly([iso(x+w,y,z1),iso(x+w,y+d,z1),iso(x+w,y+d,z0),iso(x+w,y,z0)],C(Math.max(l-0.08,0.05),c,hu),s),
+      poly([iso(x,y,z1),iso(x+w,y,z1),iso(x+w,y+d,z1),iso(x,y+d,z1)],C(Math.min(l+0.09,0.98),c,hu),s)];};
+    const gift=(x,y,w,d,h,z0,hu)=>[...box(x,y,w,d,h,z0,[0.58,0.16,hu]),...box(x+w/2-0.05,y-0.01,0.1,d+0.02,h+0.6,z0,[0.82,0.13,85]),...box(x-0.01,y+d/2-0.05,w+0.02,0.1,h+0.6,z0,[0.82,0.13,85])];
+    const add=(d,nodes)=>items.push({d,nodes});
+    const hidden=r=>!!st.locked[r]&&fogMode==='ciemnosc';
+    const hex=(r,H)=>{const [x0,x1,y0,y1]=RB[r];return [iso(x0,y0,H),iso(x1,y0,H),iso(x1,y0,0),iso(x1,y1,0),iso(x0,y1,0),iso(x0,y1,H)];};
+    const DARK=C(0.21,0.03,265);
+
+    // back walls
+    for(let i=0;i<COLS;i++){const r=roomOf(i,0),w=WALL[r];out.push(poly([iso(i,0,0),iso(i+1,0,0),iso(i+1,0,WH),iso(i,0,WH)],C(w[0]-(i%2?0:0.03),w[1],w[2])));}
+    for(let j=0;j<ROWS;j++){const r=roomOf(0,j),w=WALL[r];out.push(poly([iso(0,j,0),iso(0,j+1,0),iso(0,j+1,WH),iso(0,j,WH)],hidden(r)?DARK:C(w[0]-0.07-(j%2?0:0.03),w[1],w[2])));}
+    out.push(poly([iso(0,0,0),iso(COLS,0,0),iso(COLS,0,7),iso(0,0,7)],C(0.32,0.04,45)));
+    out.push(poly([iso(0,0,0),iso(0,ROWS,0),iso(0,ROWS,7),iso(0,0,7)],C(0.28,0.04,45)));
+    out.push(poly([iso(0,0,WH-6),iso(COLS,0,WH-6),iso(COLS,0,WH),iso(0,0,WH)],C(0.88,0.035,80)));
+    out.push(poly([iso(0,0,WH-6),iso(0,ROWS,WH-6),iso(0,ROWS,WH),iso(0,0,WH)],C(0.8,0.04,80)));
+    out.push(poly([iso(-T,-T,WH),iso(COLS,-T,WH),iso(COLS,0,WH),iso(0,0,WH),iso(0,ROWS,WH),iso(-T,ROWS,WH)],C(0.92,0.03,80)));
+    out.push(poly([iso(-T,ROWS,0),iso(0,ROWS,0),iso(0,ROWS,WH),iso(-T,ROWS,WH)],C(0.3,0.05,25)));
+    out.push(poly([iso(COLS,-T,0),iso(COLS,0,0),iso(COLS,0,WH),iso(COLS,-T,WH)],C(0.26,0.05,25)));
+    // hall windows
+    [[11.3,13.1],[16.9,18.7]].forEach(([a,b])=>{
+      const W=(x,z)=>iso(x,0,z);
+      out.push(poly([W(a,14),W(b,14),W(b,46),W(a,46)],C(0.86,0.03,80)));
+      out.push(poly([W(a+0.12,17),W(b-0.12,17),W(b-0.12,43),W(a+0.12,43)],C(0.3,0.07,258)));
+      [[0.4,38],[1.1,30],[0.7,24],[1.4,40],[0.3,21]].forEach(s=>out.push(circ(W(a+s[0],s[1]),1.6,C(0.97,0.01,250,0.85))));
+      out.push(poly([W(a+0.12,17),W(b-0.12,17),W(b-0.12,20),W(a+0.12,20)],C(0.97,0.01,250)));
+      out.push(poly([W((a+b)/2-0.04,17),W((a+b)/2+0.04,17),W((a+b)/2+0.04,43),W((a+b)/2-0.04,43)],C(0.86,0.03,80)));
+    });
+    // stall plates + latarka
+    if(!hidden('staj')){
+      DEER.forEach((nm,i)=>{const sx=21+2*i,c=iso(sx+1,0,38);
+        out.push(poly([iso(sx+0.25,0,44),iso(sx+1.75,0,44),iso(sx+1.75,0,32),iso(sx+0.25,0,32)],C(0.93,0.03,85),{stroke:C(0.4,0.06,55),strokeWidth:1}));
+        out.push(e('text',{key:k++,transform:'translate('+c[0].toFixed(1)+','+c[1].toFixed(1)+') skewY(26.57)',x:0,y:4,textAnchor:'middle',fontFamily:'Rubik, sans-serif',fontSize:10.5,fontWeight:600,fill:INK},nm));
+        if(i<st.fed) out.push(circ(iso(sx+1,0,50),4.5,C(0.72,0.17,150),{stroke:CREAM,strokeWidth:1.5}));
+      });
+      if(st.latarka){const p=iso(29.5,0,28);out.push(circ(p,14,C(0.9,0.15,95,0.3)));out.push(poly([[p[0]-3,p[1]-6],[p[0]+3,p[1]-3],[p[0]+3,p[1]+7],[p[0]-3,p[1]+4]],C(0.85,0.14,95),{stroke:INK,strokeWidth:1}));}
+    }
+    // garland
+    const gl=(f,a,b,j0)=>{const pts=[];for(let u=a+0.1;u<=b-0.1;u+=0.1)pts.push(f(u,WH-14-7*Math.sin(Math.PI*((u%2)/2))));
+      out.push(e('polyline',{key:k++,points:P(pts),fill:'none',stroke:C(0.3,0.05,150),strokeWidth:1.2}));
+      let j=j0;for(let u=a+0.4;u<b-0.1;u+=0.6)out.push(circ(f(u,WH-16-7*Math.sin(Math.PI*((u%2)/2))),2.6,C(0.82,0.15,HUES[j++%6])));};
+    gl((x,z)=>iso(x,0,z),0,COLS,0);
+    gl((y,z)=>iso(0,y,z),0,hidden('sort')?10:ROWS,3);
+    // floor
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const r=roomOf(x,y);
+      if(hidden(r)){out.push(poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(x+y)%2?C(0.2,0.03,265):C(0.22,0.03,265),{stroke:C(0.18,0.03,265),strokeWidth:0.8}));continue;}
+      const f=FLOOR[r][(x+y)%2];out.push(poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],C(...f),{stroke:C(f[0]-0.05,f[1],f[2]),strokeWidth:0.8}));}
+    out.push(poly([iso(0,ROWS,0),iso(COLS,ROWS,0),iso(COLS,ROWS,-14),iso(0,ROWS,-14)],C(0.36,0.05,50)));
+    out.push(poly([iso(COLS,0,0),iso(COLS,ROWS,0),iso(COLS,ROWS,-14),iso(COLS,0,-14)],C(0.3,0.05,50)));
+    // hall rug + glow
+    if(st.final) out.push(e('ellipse',{key:k++,cx:iso(15,10)[0],cy:iso(15,10)[1],rx:190,ry:95,fill:C(0.85,0.14,85,0.28)}));
+    out.push(poly([iso(12,7),iso(18,7),iso(18,13),iso(12,13)],C(0.5,0.15,25)));
+    out.push(poly([iso(12.3,7.3),iso(17.7,7.3),iso(17.7,12.7),iso(12.3,12.7)],'none',{stroke:GOLD,strokeWidth:1.5}));
+    if(!hidden('kotl')){out.push(poly([iso(4.1,5.1),iso(4.9,5.1),iso(4.9,5.9),iso(4.1,5.9)],'none'));}
+
+    // inner walls
+    const gap=y=>(y>=4&&y<6)||(y>=14&&y<16);
+    const WC=[0.82,0.03,80];
+    [10,20].forEach(X=>{for(let y=0;y<ROWS;y++){if(gap(y))continue;add(X+y+0.5,box(X-0.08,y,0.16,1,IW,0,WC));}});
+    [0,20].forEach(x0=>{for(let x=x0;x<x0+10;x++)add(x+10.5,box(x,9.92,1,0.16,IW,0,WC));});
+    [['pak',10,4],['sort',10,14],['staj',20,4],['kotl',20,14]].forEach(([r,X,y0])=>{
+      if(st.locked[r]) add(X+y0+1.05,[...box(X-0.07,y0,0.14,2,IW+12,0,[0.48,0.09,50]),circ(iso(X+0.07,y0+1,16),4,C(0.62,0.2,25),{stroke:INK,strokeWidth:1})]);
+    });
+
+    // hall: tree, sleigh, levers
+    add(16.4,[...box(14.85,1.25,0.3,0.3,8,0,[0.38,0.06,50]),...box(14.25,0.65,1.5,1.5,18,8,[0.46,0.12,150]),...box(14.45,0.85,1.1,1.1,16,26,[0.5,0.13,150]),...box(14.65,1.05,0.7,0.7,14,42,[0.54,0.13,150]),...box(14.92,1.32,0.16,0.16,6,56,[0.86,0.14,88]),
+      circ(iso(15,2.15,16),2.5,ecol(25)),circ(iso(15.75,1.4,20),2.5,GOLD),circ(iso(15.2,1.95,34),2.2,ecol(245)),circ(iso(15.55,1.55,48),2,ecol(25))]);
+    const sl=[];
+    sl.push(...box(13.2,9.15,3.6,0.14,4,0,[0.78,0.12,85]));
+    sl.push(...box(13.6,9.15,2.9,1.7,18,5,[0.55,0.18,25]));
+    sl.push(...box(13.6,9.15,0.8,1.7,14,23,[0.5,0.17,25]));
+    sl.push(...box(16.3,9.15,0.35,1.7,10,15,[0.58,0.17,25]));
+    sl.push(line(iso(13.6,10.85,19),iso(16.5,10.85,19),GOLD,1.8));
+    if(st.parts[0]) sl.push(...box(13.2,10.75,3.6,0.14,4,0,[0.78,0.12,85]),...box(16.66,10.75,0.14,0.14,12,0,[0.78,0.12,85]));
+    else sl.push(poly([iso(13.2,10.89,4),iso(16.8,10.89,4),iso(16.8,10.89,0),iso(13.2,10.89,0)],'none',{stroke:GOLD,strokeWidth:1.4,strokeDasharray:'4 3'}));
+    if(st.parts[1]) [15.3,15.75,16.2].forEach(x=>sl.push(circ(iso(x,10.85,11),3,GOLD,{stroke:C(0.5,0.1,70),strokeWidth:0.8})));
+    if(st.parts[2]) [9.6,10.4].forEach(y=>{sl.push(line(iso(16.65,y,14),iso(18.4,y,8),C(0.5,0.17,25),2.5));sl.push(circ(iso(18.4,y,8),2.5,GOLD));});
+    if(st.parts[3]) sl.push(...box(14.7,9.55,0.6,0.8,3,23,[0.92,0.03,85]),...box(14.65,9.5,0.1,0.9,4,23,[0.78,0.12,85]));
+    add(25,sl);
+    LEVERS.forEach(([lx,ly],i)=>{const pulled=i<st.pulled,b=iso(lx,ly,6),t=pulled?iso(lx+0.35,ly+0.35,18):iso(lx-0.1,ly-0.25,24);
+      add(lx+ly,[...box(lx-0.15,ly-0.15,0.3,0.3,6,0,[0.4,0.02,255]),line(b,t,C(0.78,0.02,255),2.5),circ(t,4,ecol(HUES[i]),{stroke:INK,strokeWidth:1})]);});
+
+    // pakowalnia
+    if(!hidden('pak')){
+      add(6.4,[...box(1,1,7,0.9,12,0,[0.42,0.03,250]),...box(1.05,1.05,6.9,0.8,2,12,[0.26,0.01,250]),...gift(1.6,1.15,0.5,0.5,10,14,25),...gift(3.4,1.1,0.6,0.6,12,14,150),...gift(5.6,1.2,0.45,0.45,9,14,245)]);
+      const sf=[...box(0.15,5,0.8,0.8,36,0,[0.4,0.02,255])];
+      if(st.sejf) sf.push(poly([iso(0.95,5.12,30),iso(0.95,5.68,30),iso(0.95,5.68,6),iso(0.95,5.12,6)],C(0.15,0.02,255)));
+      else sf.push(circ(iso(0.95,5.4,20),4.5,GOLD,{stroke:INK,strokeWidth:1}));
+      add(5.95,sf);
+      add(10.8,[...[[5.85,4.05],[7.65,4.05],[5.85,4.65],[7.65,4.65]].flatMap(a=>box(a[0],a[1],0.1,0.1,18,0,[0.45,0.08,55])),...box(5.8,4,2,0.8,4,18,[0.55,0.09,55]),...box(6.4,4.2,0.5,0.35,1,22,[0.94,0.02,90])]);
+      add(10.9,box(3,7,0.9,0.9,26,0,[0.6,0.09,68]));
+      add(11.8,box(4.1,7.3,0.8,0.8,22,0,[0.6,0.09,68]));
+      add(9.6,[...gift(1,8.2,0.8,0.8,20,0,305),...gift(1.2,7,0.6,0.6,14,0,95)]);
+      add(15.6,st.sejf?gift(7.4,7.4,0.9,0.9,18,0,60):box(7.4,7.4,0.9,0.9,18,0,[0.62,0.08,70]));
+    }
+    // stajnia
+    if(!hidden('staj')){
+      [21,23,25,27,29].forEach(px=>add(px+1.2,box(px-0.06,0,0.12,2.4,22,0,[0.45,0.07,55])));
+      DEER.forEach((nm,i)=>{const sx=21+2*i,fed=i<st.fed,BR=[0.5,0.07,55];
+        const d=[...[[0.65,0.5],[1.25,0.5],[0.65,1.45],[1.25,1.45]].flatMap(a=>box(sx+a[0],a[1],0.1,0.1,13,0,[0.4,0.06,55])),...box(sx+0.6,0.45,0.8,1.15,12,13,BR),...box(sx+0.72,1.45,0.56,0.5,11,22,[0.56,0.07,55])];
+        const h=iso(sx+1,1.65,33);
+        d.push(line(h,[h[0]-8,h[1]-14],C(0.72,0.06,70),2),line([h[0]-5,h[1]-8],[h[0]-12,h[1]-10],C(0.72,0.06,70),1.6),line(h,[h[0]+8,h[1]-14],C(0.72,0.06,70),2),line([h[0]+5,h[1]-8],[h[0]+12,h[1]-10],C(0.72,0.06,70),1.6));
+        if(i===3) d.push(circ(iso(sx+1.0,1.95,27),3,C(0.62,0.22,25)));
+        add(sx+2.2,d);
+        add(sx+3.4,box(sx+0.1,2.32,1.8,0.1,9,0,[0.45,0.07,55]));
+        const tr=[...box(sx+0.5,2.6,1,0.4,6,0,[0.4,0.05,55])];
+        if(fed) tr.push(...box(sx+0.56,2.66,0.88,0.28,1.5,6,FOOD[STALLFOOD[i]]));
+        add(sx+3.8,tr);
+      });
+      [22,23.6,25.2,26.8].forEach((x,i)=>add(x+6.9,[...box(x,6.2,0.85,0.85,15,0,FOOD[i]),...box(x+0.3,6.5,0.25,0.25,3,15,[0.4,0.04,60])]));
+      add(36.8,[...box(27.8,7.6,1.4,0.9,12,0,[0.78,0.11,90]),...box(28,7.8,1,0.6,10,12,[0.8,0.11,90])]);
+      add(37.8,box(28.4,8.7,1.2,0.9,12,0,[0.76,0.11,90]));
+    }
+    // kotłownia
+    if(!hidden('kotl')){
+      const fire=st.dark||st.steam?C(0.75,0.18,55):C(0.35,0.06,40);
+      add(41,[...box(25,13.5,2.5,2.5,54,0,[0.34,0.02,40]),
+        line(iso(25,16,18),iso(27.5,16,18),C(0.25,0.02,40),1.5),line(iso(25,16,38),iso(27.5,16,38),C(0.25,0.02,40),1.5),
+        poly([iso(25.6,16,22),iso(26.6,16,22),iso(26.6,16,6),iso(25.6,16,6)],fire,{stroke:C(0.22,0.02,40),strokeWidth:1}),
+        circ(iso(27,16,44),5.5,CREAM,{stroke:INK,strokeWidth:1}),line(iso(27,16,44),iso(27.15,16,47),C(0.6,0.2,25),1.4),
+        ...box(25.9,14.3,0.6,0.6,38,54,[0.3,0.02,40])]);
+      const vp=[...box(21,14.5,4,0.22,5,8,COPPER)];
+      [[21.6,25],[22.6,245],[23.6,150],[24.5,95]].forEach(([vx,h])=>{vp.push(line(iso(vx,14.72,13),iso(vx,14.72,17),C(0.4,0.02,265),1.5));vp.push(circ(iso(vx,14.72,20),5.5,'none',{stroke:C(0.62,0.15,h),strokeWidth:2.5}));});
+      add(37.6,vp);
+      add(43.4,box(26.1,16,0.22,2.4,5,6,COPPER));
+      add(39.9,[...box(27.6,11.2,0.6,0.6,8,0,[0.25,0.01,265]),...box(28.3,11.4,0.7,0.7,10,0,[0.22,0.01,265]),...box(27.9,11.9,0.5,0.5,6,0,[0.27,0.01,265])]);
+      if(st.steam) add(70,[circ(iso(26.2,14.6,100),7,C(0.97,0.01,250,0.45)),circ(iso(26.4,14.4,110),9,C(0.97,0.01,250,0.3))]);
+    }
+    // pipe kotłownia -> sortownia
+    for(let x=9.7;x<26.3;x+=1){const len=Math.min(1,26.32-x),r=roomOf(Math.floor(x),18);if(hidden(r))continue;
+      const n=[...box(x,18.39,len,0.22,5,6,st.steam?[0.68,0.1,55]:COPPER)];
+      if(st.steam&&(Math.abs(x-12.7)<0.01||Math.abs(x-15.7)<0.01||Math.abs(x-18.7)<0.01)) n.push(circ(iso(x+0.5,18.5,18),5,C(0.97,0.01,250,0.5)),circ(iso(x+0.7,18.5,25),3.5,C(0.97,0.01,250,0.35)));
+      add(x+len/2+18.5,n);}
+    // sortownia
+    if(!hidden('sort')){
+      [11.3,13.6,15.9].forEach((yy,ri)=>{const n=[...box(0.8,yy,6,0.6,44,0,[0.5,0.06,60])],F=yy+0.6;
+        [11,22,33].forEach(z=>n.push(line(iso(0.8,F,z),iso(6.8,F,z),C(0.36,0.05,60),1)));
+        for(let c=1;c<8;c++)n.push(line(iso(0.8+c*0.75,F,0),iso(0.8+c*0.75,F,44),C(0.36,0.05,60),1));
+        if(ri===1&&(st.steam||st.final))n.push(poly([iso(4.55,F,33),iso(5.3,F,33),iso(5.3,F,22),iso(4.55,F,22)],GOLD,{stroke:C(0.4,0.1,70),strokeWidth:1}));
+        add(3.8+yy+0.3,n);});
+      add(21.8,[...box(2,17.9,2.4,0.9,16,0,[0.55,0.06,60]),...box(2.3,18.1,0.5,0.35,2,16,[0.95,0.02,90]),...box(3.1,18.2,0.45,0.3,3,16,[0.95,0.02,90]),...box(3.7,18,0.4,0.4,1,16,[0.95,0.02,90])]);
+      add(25,[...box(5.6,18.6,0.8,0.8,13,0,[0.82,0.02,85]),...box(6.5,18.9,0.7,0.7,11,0,[0.8,0.02,85])]);
+      const pz=st.steam?30:0,wi=[];
+      [[7.9,17.1],[9.5,17.1]].forEach(a=>wi.push(...box(a[0],a[1],0.12,0.12,70,0,[0.45,0.02,255])));
+      wi.push(...box(7.95,17.2,1.6,2.1,4,pz,[0.5,0.03,250]),...box(7.9,17.1,1.72,0.12,4,70,[0.45,0.02,255]));
+      [[7.9,19.3],[9.5,19.3]].forEach(a=>wi.push(...box(a[0],a[1],0.12,0.12,70,0,[0.45,0.02,255])));
+      wi.push(circ(iso(8.75,17.1,80),4,st.steam?C(0.78,0.17,150):C(0.5,0.12,25),{stroke:INK,strokeWidth:1}));
+      add(27,wi);
+    }
+    // elves
+    st.elves.forEach((p,i)=>{const c=iso(p[0],p[1]),col=ecol(HUES[i]),sc=0.5;
+      const n=[e('g',{key:k++,transform:'translate('+(c[0]-30*sc).toFixed(1)+','+(c[1]-73*sc).toFixed(1)+') scale('+sc+')'},[
+        e('ellipse',{key:'a',cx:30,cy:73,rx:19,ry:9,fill:'rgba(0,0,0,0.3)'}),
+        e('rect',{key:'b',x:16,y:40,width:28,height:33,rx:12,fill:col}),
+        e('rect',{key:'c',x:16,y:55,width:28,height:5,fill:'rgba(0,0,0,0.22)'}),
+        e('circle',{key:'d',cx:30,cy:31,r:12,fill:C(0.86,0.05,60)}),
+        e('polygon',{key:'e',points:'17,27 43,27 35,3',fill:col}),
+        e('rect',{key:'f',x:15,y:23,width:30,height:7,rx:3.5,fill:CREAM}),
+        e('circle',{key:'g',cx:35,cy:4,r:4.5,fill:CREAM}),
+        e('circle',{key:'h',cx:25.5,cy:33,r:1.8,fill:INK}),
+        e('circle',{key:'i',cx:34.5,cy:33,r:1.8,fill:INK})])];
+      if(st.flash===i) n.push(circ([c[0]+9,c[1]-14],3,C(0.95,0.15,95),{stroke:INK,strokeWidth:0.8}));
+      if(showNames) n.push(e('text',{key:k++,x:c[0],y:c[1]+13,textAnchor:'middle',fontFamily:'Rubik, sans-serif',fontSize:10,fontWeight:600,fill:CREAM,stroke:INK,strokeWidth:2.5,paintOrder:'stroke'},['Cz','Po','Żó','Zi','Ni','Fi'][i]));
+      add(p[0]+p[1],n);});
+    items.sort((a,b)=>a.d-b.d).forEach(it=>out.push(e('g',{key:k++},it.nodes)));
+
+    // fog / darkness
+    const defs=[];
+    const hexB=(x0,x1,y0,y1,H)=>[iso(x0,y0,H),iso(x1,y0,H),iso(x1,y0,0),iso(x1,y1,0),iso(x0,y1,0),iso(x0,y1,H)];
+    const VOL={kotl:[[25,27.5,13.5,16,54],[25.9,26.5,14.3,14.9,92]],sort:[[0.8,6.8,11.3,11.9,44],[0.8,6.8,13.6,14.2,44],[0.8,6.8,15.9,16.5,44],[7.9,9.62,17.1,19.42,74]]};
+    const shade=(r,fill)=>[poly(hex(r,IW),fill),...(VOL[r]||[]).map(v=>poly(hexB(...v),fill))];
+    Object.keys(st.locked).forEach(r=>{
+      if(fogMode!=='ciemnosc') out.push(e('g',{key:k++,opacity:0.8},shade(r,C(0.17,0.035,265))));
+      const [x0,x1,y0,y1]=RB[r],c=iso((x0+x1)/2,(y0+y1)/2);
+      out.push(e('text',{key:k++,x:c[0],y:c[1]+14,textAnchor:'middle',fontFamily:'Fredoka, sans-serif',fontSize:46,fontWeight:600,fill:C(0.42,0.04,265)},'?'));
+    });
+    if(st.dark&&st.flash!=null){
+      const fp=iso(st.elves[st.flash][0],st.elves[st.flash][1],10);
+      defs.push(e('radialGradient',{key:'g',id:'holeG'},[e('stop',{key:1,offset:'0',stopColor:'#000'}),e('stop',{key:2,offset:'0.5',stopColor:'#000'}),e('stop',{key:3,offset:'1',stopColor:'#fff'})]));
+      defs.push(e('mask',{key:'m',id:'kotlMask',maskUnits:'userSpaceOnUse',x:0,y:0,width:1280,height:720},[e('rect',{key:1,x:0,y:0,width:1280,height:720,fill:'#fff'}),e('ellipse',{key:2,cx:fp[0],cy:fp[1],rx:120,ry:66,fill:'url(#holeG)'})]));
+      out.push(e('ellipse',{key:k++,cx:fp[0],cy:fp[1],rx:110,ry:58,fill:C(0.9,0.12,90,0.12)}));
+      out.push(e('g',{key:k++,opacity:0.92,mask:'url(#kotlMask)'},shade('kotl',C(0.1,0.03,265))));
+    }
+    return e('svg',{viewBox:'0 0 1280 720',width:1280,height:720,style:{position:'absolute',left:0,top:0,display:'block'}},[e('defs',{key:'defs'},defs),...out]);
+  }
+
+  renderVals(){
+    const cur=this.state.stage,st=STAGES[cur];
+    const fogMode=this.props.fogStyle ?? 'ciemnosc',showNames=this.props.showNames ?? false,hintOn=this.props.hintElf ?? true;
+    const groups=['pak','staj','hala','kotl','sort'].map(r=>({name:RN[r],dots:st.elves.map((p,i)=>({r:roomOf(Math.floor(p[0]),Math.floor(p[1])),color:ecol(HUES[i])})).filter(d=>d.r===r)})).filter(g=>g.dots.length);
+    return {
+      tvScene:this.scene(st,fogMode,showNames),
+      stages:STAGES.map((s,i)=>({label:s.label,sub:s.sub,onPick:()=>this.setState({stage:i}),bg:i===cur?CREAM:'transparent',fg:i===cur?INK:CREAM,subc:i===cur?C(0.45,0.03,265):C(0.7,0.02,85)})),
+      desc:st.desc,timer:st.timer,save:st.save,
+      parts:PARTS.map((n,i)=>({name:n,bg:st.parts[i]?GOLD:'transparent',border:st.parts[i]?'2px solid '+GOLD:'2px dashed '+C(0.55,0.03,265),fg:st.parts[i]?CREAM:C(0.68,0.02,85)})),
+      partsCount:st.parts.filter(Boolean).length+' / 4',
+      hasHint:hintOn&&!!st.hint,hintTitle:st.hint?st.hint[0]:'',hintText:st.hint?st.hint[1]:'',
+      groups,
+    };
+  }
+}
+</script>
+</body>
+</html>

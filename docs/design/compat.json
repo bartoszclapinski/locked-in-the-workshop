@@ -1,0 +1,45 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "Projekt gry – design",
+  "entry": "Pakowalnia - wersja docelowa.dc.html",
+  "pages": [
+    {
+      "path": "Pakowalnia - wersja docelowa.dc.html",
+      "title": "Pakowalnia - wersja docelowa",
+      "kind": "page"
+    },
+    {
+      "path": "Zamknieci w Warsztacie.dc.html",
+      "title": "Zamknieci w Warsztacie",
+      "kind": "page"
+    },
+    {
+      "path": "Noc przed Wigilia - duzy poziom.dc.html",
+      "title": "Noc przed Wigilia - duzy poziom",
+      "kind": "page"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend 3553246a6512)",
+  "createdAt": "2026-12-06T09:56:43.923Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/582ffa85-5384-4127-8134-505ffbe7885a",
+    "projectId": "582ffa85-5384-4127-8134-505ffbe7885a",
+    "exportedAt": "2026-12-06T09:56:43.923Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 3,
+      "ok": 3,
+      "partial": 0,
+      "notMigrated": 0
+    },
+    "items": [],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}
