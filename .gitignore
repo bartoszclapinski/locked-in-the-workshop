@@ -8,5 +8,6 @@ test-results/
 .env.*
 .claude/settings.local.json
 *.log
+.night/
 .DS_Store
 Thumbs.db

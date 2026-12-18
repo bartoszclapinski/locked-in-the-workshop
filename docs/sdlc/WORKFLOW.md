@@ -84,3 +84,39 @@ Bartosz sets the order. The AI may propose new entries but does not add them wit
 
 One story = one Claude Code session = one branch. Two sessions at once only for stories
 that do not touch the same modules (e.g. TV graphics and the protocol). `git worktree` can be used.
+
+## Night mode (unattended runs)
+
+Bartosz can leave the AI working overnight with `scripts/night-run.ps1`. The script runs every phase
+(spec → plan → implement → review → fixes) as a separate, fresh `claude -p` session, one story after another.
+**This section applies only when the prompt starts with `NIGHT MODE`.** In every other session the normal gates apply.
+
+In night mode these rules override the gates and the steps in the skills about branches, approval and asking Bartosz:
+
+1. **Branch.** All work goes on the branch the script created (`night/YYYY-MM-DD`). Do not create `feat/` branches,
+   do not switch branches. Never push, merge, rebase or reset. Commit after every gate and after every plan step;
+   the working tree must be clean when a phase ends.
+2. **Gates.** You approve your own spec and plan. First answer every open question with the option you would
+   recommend to Bartosz, write the answer next to the question, then set `Status: Approved` and add the line
+   `- Approved by: Claude (night mode, YYYY-MM-DD) – to be confirmed by Bartosz`.
+3. **Decision log.** Every decision Bartosz would normally make goes into `docs/night-log/YYYY-MM-DD.md`
+   (create it if missing, append otherwise): story, phase, question, options, the chosen option, why, and what it
+   would cost to change it later. Also log every deviation from the plan and anything to check in the morning.
+   Mark risky or hard-to-reverse decisions with ⚠️. Bartosz reads this file first in the morning.
+4. **Prefer reversible.** Stay inside the story's scope. When in doubt, pick the smallest option that is easy to
+   change later. A new dependency, a protocol rule change or a structural change is allowed only if the story
+   cannot be done without it: write the ADR with status `Proposed`, continue, and log it with ⚠️.
+5. **Review.** The `reviewer` agent works as usual. Blocking issues are fixed in a fix phase, at most two rounds.
+   Non-blocking suggestions: fix them when they are small and clearly in scope, otherwise list them in the log.
+6. **Playtest is skipped.** After a green review set the backlog status to `Playtest` with the note
+   "night run – needs Bartosz". Never set `Done`.
+7. **When stuck** (a decision that cannot be reasonably made without Bartosz, tests still failing after about three
+   honest attempts, broken tooling): do not hack around it and never skip or weaken a test. Commit what works,
+   restore your own uncommitted changes that do not, write a ⚠️ BLOCKED entry in the log and reply
+   `NIGHT_RESULT: BLOCKED <reason>`. The script then stops the night, because later stories depend on earlier ones.
+8. **Do not edit** `CLAUDE.md`, this section, `scripts/night-run.ps1`, `.claude/` or `docs/design/`.
+9. **Result line.** End the final reply with exactly one line: `NIGHT_RESULT: OK`, `NIGHT_RESULT: FIXES_NEEDED`
+   (review only: blocking issues found) or `NIGHT_RESULT: BLOCKED <reason>`.
+
+In the morning Bartosz reads the decision log, corrections are made on the night branch, and he decides about the
+merge into `main` himself.

@@ -45,6 +45,9 @@ Hard rules:
 - An architectural decision (new library, protocol change, structural change) = a new ADR (`/adr`).
 - Do not push, merge or publish anything without an explicit request from Bartosz.
 - After each plan step: tick it off in the plan file and make a small commit.
+- **Exception: night mode.** When the prompt starts with `NIGHT MODE` (sent by `scripts/night-run.ps1`), follow the
+  "Night mode" section of `docs/sdlc/WORKFLOW.md`: you approve your own gates and log every decision for Bartosz.
+  Without that prompt, night mode does not exist.
 
 ## Stack
 
