@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 // Two pages: /tv/ (Phaser) and /phone/ (pad).
 export default defineConfig({
   root: 'src/client',
-  publicDir: resolve(__dirname, 'assets'),
+  publicDir: resolve(import.meta.dirname, 'assets'),
   server: {
     host: true,
     port: 5173,
@@ -13,14 +13,14 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: resolve(__dirname, 'dist'),
+    outDir: resolve(import.meta.dirname, 'dist'),
     emptyOutDir: true,
     // Phaser alone is ~1.5 MB; it is served from the laptop over the home Wi-Fi, so the default warning is noise.
     chunkSizeWarningLimit: 2000,
     rollupOptions: {
       input: {
-        tv: resolve(__dirname, 'src/client/tv/index.html'),
-        phone: resolve(__dirname, 'src/client/phone/index.html'),
+        tv: resolve(import.meta.dirname, 'src/client/tv/index.html'),
+        phone: resolve(import.meta.dirname, 'src/client/phone/index.html'),
       },
     },
   },
