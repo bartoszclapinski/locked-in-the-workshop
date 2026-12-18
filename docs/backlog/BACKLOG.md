@@ -8,7 +8,7 @@ M2 and M3 are for after Christmas or for next Christmas.
 
 | No.  | Story                                                                                                         | Status | Spec / Plan |
 | ---- | ------------------------------------------------------------------------------------------------------------- | ------ | ----------- |
-| S-01 | Project skeleton: Vite (TV + phone), Node server with `ws`, `npm run dev` and `npm run start`, TV↔phone ping  | Todo   |             |
+| S-01 | Project skeleton: Vite (TV + phone), Node server with `ws`, `npm run dev` and `npm run start`, TV↔phone ping  | Spec   | [001](../specs/001-project-skeleton.md) |
 | S-02 | Lobby: room code, QR with the laptop's IP address, list of joined players on the TV                           | Todo   |             |
 | S-29 | Translations PL/EN: string format in `strings.ts` and room JSON, language choice, completeness check in tests | Todo   |             |
 | S-03 | Elf choice on the phone (6 elves, colors, skills), the host presses Start                                     | Todo   |             |
