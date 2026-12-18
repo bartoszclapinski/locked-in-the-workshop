@@ -5,12 +5,19 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { GameServer } from './gameServer';
 import { closeAll, startTestServer } from './testServer';
 
+let rootDir: string;
 let distDir: string;
 const running: GameServer[] = [];
 
 beforeAll(async () => {
-  distDir = await mkdtemp(join(tmpdir(), 'workshop-dist-'));
+  // rootDir/secret.txt sits next to rootDir/dist, so a traversal bug would actually reach a file.
+  rootDir = await mkdtemp(join(tmpdir(), 'workshop-'));
+  await writeFile(join(rootDir, 'secret.txt'), 'secret');
+  distDir = join(rootDir, 'dist');
+  await mkdir(distDir);
   await mkdir(join(distDir, 'tv'));
+  await mkdir(join(distDir, 'żółw'));
+  await writeFile(join(distDir, 'żółw', 'index.html'), '<p>turtle</p>');
   await mkdir(join(distDir, 'phone'));
   await mkdir(join(distDir, 'assets'));
   await writeFile(join(distDir, 'tv', 'index.html'), '<p>tv</p>');
@@ -19,7 +26,7 @@ beforeAll(async () => {
 });
 
 afterEach(() => closeAll(running));
-afterAll(() => rm(distDir, { recursive: true, force: true }));
+afterAll(() => rm(rootDir, { recursive: true, force: true }));
 
 function get(server: GameServer, path: string): Promise<Response> {
   return fetch(`http://127.0.0.1:${server.port}${path}`, { redirect: 'manual' });
@@ -63,7 +70,21 @@ describe('http server', () => {
     expect(res.headers.get('content-type')).toContain('text/javascript');
   });
 
-  it.each(['/nope', '/..%2f..%2fpackage.json', '/..%5c..%5cpackage.json', '/%2e%2e/package.json', '/%zz'])(
+  it('keeps the trailing-slash redirect on this host', async () => {
+    const server = await startTestServer(running, { distDir });
+    const res = await get(server, '//tv');
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/tv/');
+  });
+
+  it('redirects a non-ASCII directory with an encoded location', async () => {
+    const server = await startTestServer(running, { distDir });
+    const res = await get(server, '/%C5%BC%C3%B3%C5%82w');
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/%C5%BC%C3%B3%C5%82w/');
+  });
+
+  it.each(['/nope', '/..%2fsecret.txt', '/..%5csecret.txt', '/%2e%2e/secret.txt', '/%zz'])(
     'answers 404 for %s',
     async (path) => {
       const server = await startTestServer(running, { distDir });

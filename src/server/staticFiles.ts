@@ -27,7 +27,7 @@ export async function serveStatic(distDir: string, req: IncomingMessage, res: Se
   const info = await stat(target).catch(() => null);
   if (info?.isDirectory()) {
     if (!pathname?.endsWith('/')) {
-      res.writeHead(301, { location: `${pathname}/` }).end();
+      res.writeHead(301, { location: directoryLocation(root, target) }).end();
       return;
     }
     await sendFile(join(target, 'index.html'), res);
@@ -43,6 +43,14 @@ function decodePathname(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** `/a/b/` for a directory inside `root`: always a path on this host, percent-encoded. */
+function directoryLocation(root: string, target: string): string {
+  const segments = relative(root, target)
+    .split(sep)
+    .filter((part) => part !== '');
+  return `/${segments.map(encodeURIComponent).join('/')}/`;
 }
 
 function isInside(root: string, target: string): boolean {

@@ -286,10 +286,10 @@ Total estimate: about 12.5 hours.
 - [x] 18. **Malformed upgrade URL** (15 min, review S1) — test in `ws.test.ts`: a raw TCP upgrade request with target
       `http://[/ws` is refused and the server still accepts a valid TV. Code: `try/catch` around `new URL` in the
       `upgrade` handler. Commit `fix(001): malformed upgrade request is refused instead of crashing`.
-- [ ] 19. **Trailing-slash redirect stays on this host** (20 min, review S2) — tests in `http.test.ts`: `GET //tv` →
+- [x] 19. **Trailing-slash redirect stays on this host** (20 min, review S2) — tests in `http.test.ts`: `GET //tv` →
       `301 Location: /tv/`; a non-ASCII directory path does not answer 500. Code: location built from the normalised
       path relative to `distDir`. Commit `fix(001): trailing-slash redirect cannot point to another host`.
-- [ ] 20. **Traversal test proves the guard** (15 min, review S3) — `http.test.ts` puts `secret.txt` next to `dist/`
+- [x] 20. **Traversal test proves the guard** (15 min, review S3) — `http.test.ts` puts `secret.txt` next to `dist/`
       and requests it through `..%2f`, `..%5c` and `%2e%2e/` → 404. Commit `test(001): traversal test reaches a real file`.
 - [ ] 21. **Separator in strings, docs** (15 min, review S5 part, S9) — `tvTexts.test.ts` expects a single
       `disconnectedReconnecting` string; `strings.ts` (PL/EN) gets it; `ARCHITECTURE.md` TV row lists `common`.
