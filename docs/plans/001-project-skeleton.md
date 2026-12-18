@@ -183,7 +183,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       frame → each answered with `error {code:"badMessage"}`, the socket stays open (a following valid `ping` gets
       `pong`), the server still accepts new clients; a TV sending anything → `badMessage`.
       Commit `feat(001): ping/pong/pinged and badMessage handling`.
-- [ ] 7. **Server heartbeat** (45 min) — test: `src/server/heartbeat.test.ts` with
+- [x] 7. **Server heartbeat** (45 min) — test: `src/server/heartbeat.test.ts` with
       `createGameServer({ port: 0, host: '127.0.0.1', heartbeatMs: 100 })` and real `ws` clients:
       a TV and two phones connect; phone 1 is created with `autoPong: false` (stops answering protocol pings, socket
       not closed – simulates a locked phone / lost Wi‑Fi); within 500 ms the TV receives `status {phones:1}` and

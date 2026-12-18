@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { ServerMessage } from '../shared/protocol';
+import { startHeartbeat } from './heartbeat';
 import { Hub } from './hub';
 import { rootRedirectTarget } from './loopback';
 import { notFound, serveStatic } from './staticFiles';
@@ -13,9 +14,12 @@ export interface GameServerOptions {
   distDir?: string;
   /** Remote address of a request; injectable so tests can pretend to be another device. */
   remoteAddressOf?: (req: IncomingMessage) => string | undefined;
+  /** How often silent clients are detected; a lost phone disappears within 2 × this. */
+  heartbeatMs?: number;
 }
 
 const MAX_PAYLOAD_BYTES = 4 * 1024;
+const DEFAULT_HEARTBEAT_MS = 5000;
 export const BAD_ROLE_CLOSE_CODE = 1008;
 
 export interface GameServer {
@@ -42,7 +46,10 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
       socket.destroy();
       return;
     }
-    wss.handleUpgrade(req, socket, head, (ws) => onConnection(ws, url.searchParams.get('role')));
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+      onConnection(ws, url.searchParams.get('role'));
+    });
   });
 
   function onConnection(ws: WebSocket, role: string | null): void {
@@ -80,10 +87,14 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     });
   });
 
+  // Started only after a successful listen, so a failed start leaves no timer behind.
+  const stopHeartbeat = startHeartbeat(wss, options.heartbeatMs ?? DEFAULT_HEARTBEAT_MS);
+
   return {
     port: (http.address() as AddressInfo).port,
     close: () =>
       new Promise<void>((resolveClose) => {
+        stopHeartbeat();
         for (const ws of wss.clients) ws.terminate();
         wss.close();
         http.closeAllConnections();
