@@ -343,7 +343,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### TV
 
-- [ ] 10. **QR matrix and name fitting** — tests:
+- [x] 10. **QR matrix and name fitting** — tests:
       `qrMatrix.test.ts`: `create(text).segments` joined back give exactly the `joinUrl`; 29 modules for
       `http://192.168.100.200:5173/phone/?room=MROZ`; finder patterns in three corners and not in the fourth; the module
       at row `size - 8`, column 8 is dark (proves rows and columns are not swapped).
