@@ -258,7 +258,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       `page.goto('/')` from the TV context ends on `/tv/`. Code: `playwright.config.ts` (E2E port via
       `webServer.env.PORT`, matching `baseURL`, `reuseExistingServer: !process.env.CI`).
       Commit `test(001): e2e ping with one tv and two phones`.
-- [ ] 15. **TV scaling** (30 min) — test: `tests/e2e/tv-scale.spec.ts`: at viewport 1280×720 the canvas bounding box is
+- [x] 15. **TV scaling** (30 min) — test: `tests/e2e/tv-scale.spec.ts`: at viewport 1280×720 the canvas bounding box is
       1280×720; at 1920×1080 it is 1920×1080; at 1000×1000 it is 1000×562.5 (±1 px) and vertically centered; the
       canvas internal size stays 1280×720 (`canvas.width/height`) in all cases.
       Commit `test(001): e2e tv canvas scales to fit at 16:9`.
