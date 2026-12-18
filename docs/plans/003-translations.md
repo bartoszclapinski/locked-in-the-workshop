@@ -149,7 +149,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
 
 ### Clients
 
-- [ ] 3. **Language setting in the browser** — test: `languageSetting.test.ts` with a fake storage: empty → `pl`; `en`
+- [x] 3. **Language setting in the browser** — test: `languageSetting.test.ts` with a fake storage: empty → `pl`; `en`
       saved → `en`; `de` → `pl`; `toggle` changes `current` and saves only `pl` or `en`; a new setting on the same
       storage reads it back; `tv` and `phone` on one storage do not affect each other; with a storage function that
       throws, with `getItem` and with `setItem` throwing, nothing is thrown, the start is `pl` and `toggle` still works
