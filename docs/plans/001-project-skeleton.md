@@ -121,7 +121,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Tooling
 
-- [ ] 1. **Module boundaries and test discovery** (30 min) — test: `tests/tooling/module-boundaries.test.ts`
+- [x] 1. **Module boundaries and test discovery** (30 min) — test: `tests/tooling/module-boundaries.test.ts`
       uses `new ESLint()` + `lintText(code, { filePath: 'src/shared/__probe__.ts' })` and asserts
       `no-restricted-imports` errors for `import 'node:fs'`, `import 'fs'`, `import 'path'`, `import 'phaser'`,
       `import 'ws'`, `import '../server/main'`, `import '../client/tv/main'`, and no error for `import './protocol'`;

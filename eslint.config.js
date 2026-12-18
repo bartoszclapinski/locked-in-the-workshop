@@ -1,7 +1,14 @@
+import { builtinModules } from 'node:module';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+
+// Bare Node built-ins (`fs`, `path`, …); the `node:` prefix is covered by a pattern.
+const bareBuiltins = builtinModules.filter((name) => !name.startsWith('_') && !name.startsWith('node:'));
+
+const nodePrefix = { group: ['node:*'], message: 'Node APIs are not allowed here.' };
+const nodeBuiltins = bareBuiltins.map((name) => ({ name, message: 'Node APIs are not allowed here.' }));
 
 export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'docs/design', 'playwright-report', 'test-results'] },
@@ -11,21 +18,54 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
   {
-    // Module boundary: game logic knows nothing about the network, Node or Phaser (ADR 0003).
+    // Module boundary: game logic knows nothing about the network, Node, Phaser or tooling (ADR 0003).
     files: ['src/shared/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
+          paths: nodeBuiltins,
           patterns: [
+            nodePrefix,
             {
-              group: ['node:*', 'ws', 'phaser', 'qrcode'],
+              group: ['ws', 'phaser', 'qrcode', 'vite', 'vitest', '@playwright/*', 'eslint'],
               message: 'src/shared must stay pure (ADR 0003).',
             },
             {
               group: ['**/server/**', '**/client/**'],
               message: 'src/shared does not import the server or the clients.',
             },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Clients run in the browser and talk to the server only over the protocol.
+    files: ['src/client/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: nodeBuiltins,
+          patterns: [
+            nodePrefix,
+            { group: ['ws'], message: 'Clients use the browser WebSocket.' },
+            { group: ['**/server/**'], message: 'Clients do not import the server.' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/server/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/client/**'], message: 'The server does not import the clients.' },
+            { group: ['phaser'], message: 'Phaser belongs to the TV client.' },
           ],
         },
       ],
