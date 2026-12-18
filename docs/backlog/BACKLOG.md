@@ -1,19 +1,20 @@
 # Backlog
 
-Bartosz sets the order. Statuses: `Todo` → `Spec` → `Plan` → `In progress` → `Review` → `Playtest` → `Done`.
+Bartosz sets the order: stories are done top to bottom, and the S-NN number is only an ID (new stories get the next free number). Statuses: `Todo` → `Spec` → `Plan` → `In progress` → `Review` → `Playtest` → `Done`.
 There are only a few days left until Christmas Eve, so the minimum goal is **M1: Packing Room (prototype) playable on Christmas Eve**.
 M2 and M3 are for after Christmas or for next Christmas.
 
 ## M0 – Foundation (the game "runs")
 
-| No.  | Story                                                                                                        | Status | Spec / Plan |
-| ---- | ------------------------------------------------------------------------------------------------------------ | ------ | ----------- |
-| S-01 | Project skeleton: Vite (TV + phone), Node server with `ws`, `npm run dev` and `npm run start`, TV↔phone ping | Todo   |             |
-| S-02 | Lobby: room code, QR with the laptop's IP address, list of joined players on the TV                          | Todo   |             |
-| S-03 | Elf choice on the phone (6 elves, colors, skills), the host presses Start                                    | Todo   |             |
-| S-04 | Isometric room on the TV built from tiles (Phaser 4), elves on their starting tiles                          | Todo   |             |
-| S-05 | Phone pad: 45° D-pad, tile movement with collisions, visible on the TV                                       | Todo   |             |
-| S-06 | Returning after a disconnect (sessionToken), same elf                                                        | Todo   |             |
+| No.  | Story                                                                                                         | Status | Spec / Plan |
+| ---- | ------------------------------------------------------------------------------------------------------------- | ------ | ----------- |
+| S-01 | Project skeleton: Vite (TV + phone), Node server with `ws`, `npm run dev` and `npm run start`, TV↔phone ping  | Todo   |             |
+| S-02 | Lobby: room code, QR with the laptop's IP address, list of joined players on the TV                           | Todo   |             |
+| S-29 | Translations PL/EN: string format in `strings.ts` and room JSON, language choice, completeness check in tests | Todo   |             |
+| S-03 | Elf choice on the phone (6 elves, colors, skills), the host presses Start                                     | Todo   |             |
+| S-04 | Isometric room on the TV built from tiles (Phaser 4), elves on their starting tiles                           | Todo   |             |
+| S-05 | Phone pad: 45° D-pad, tile movement with collisions, visible on the TV                                        | Todo   |             |
+| S-06 | Returning after a disconnect (sessionToken), same elf                                                         | Todo   |             |
 
 ## M1 – Packing Room, prototype (file 01) – goal for Christmas Eve
 
