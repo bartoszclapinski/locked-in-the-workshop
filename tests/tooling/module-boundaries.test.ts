@@ -30,6 +30,12 @@ describe('module boundaries', () => {
     it('allows importing its own modules', async () => {
       expect(await restrictedImportErrors(file, "import './protocol';")).toBe(0);
     });
+
+    it('lets unit tests use Vitest but nothing else', async () => {
+      const test = 'src/shared/__probe__.test.ts';
+      expect(await restrictedImportErrors(test, "import 'vitest';")).toBe(0);
+      expect(await restrictedImportErrors(test, "import 'node:fs';")).toBe(1);
+    });
   });
 
   describe('clients do not use the server or Node', () => {

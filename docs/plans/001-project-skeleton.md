@@ -135,7 +135,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
 
 ### Shared
 
-- [ ] 2. **Protocol v0** (45 min) — test: `src/shared/protocol.test.ts` table-driven:
+- [x] 2. **Protocol v0** (45 min) — test: `src/shared/protocol.test.ts` table-driven:
       `parsePhoneMessage` accepts `{"v":0,"t":"ping","id":1}`; rejects non-JSON, `null`, arrays, numbers,
       unknown `t`, missing `v`, `v: 1`, `v: "0"`, `id: "1"`, `id: 1.5`, `id: -1`, `id: NaN`-like (`1e400` → Infinity),
       missing `id`; extra fields are ignored. `parseServerMessage` accepts `welcome {phoneNumber}`, `pong {id}`,
