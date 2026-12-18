@@ -1,7 +1,7 @@
 # Plan 002. Lobby: room code, QR and list of players
 
 - Spec: `docs/specs/002-lobby.md` (story S-02)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/002-lobby`)
 
@@ -238,7 +238,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Shared
 
-- [ ] 1. **Room codes and names** — tests:
+- [x] 1. **Room codes and names** — tests:
       `roomCode.test.ts`: `mroz`, `MROZ`, `Mróz`, `" mróz "` and decomposed `MRO\u0301Z` equal `MRÓZ`; `igla` equals
       `IGŁA`; `zubr` equals `ŻUBR`; `''` and `MROZY` do not match; `parseRoomCodes` rejects a non-array, an empty list, a
       non-string, 3 and 5 letters, lower case, a digit, and `MRÓZ` + `MROZ` together; `pickRoomCode` returns the first
