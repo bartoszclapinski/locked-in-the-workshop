@@ -128,7 +128,7 @@ the workflow's 15–60 minutes is split and noted under "Deviations".
       extra key, an array, `null` and a plain string each give a reason that names the key where there is one;
       `localize` returns the text of the asked language.
       Commit `feat(003): language and bilingual content text in shared`.
-- [ ] 2. **Completeness check** — tests: `translationCheck.test.ts`, with broken examples; each problem must contain the
+- [x] 2. **Completeness check** — tests: `translationCheck.test.ts`, with broken examples; each problem must contain the
       file and the key or place.
       Strings: a key missing in `pl`, and one missing in `en`; an empty and a blank text; a function that ignores its
       value; a function with two values that shows only one; an English function with fewer values than the Polish one

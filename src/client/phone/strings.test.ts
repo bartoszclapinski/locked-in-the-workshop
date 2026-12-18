@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { ErrorCode } from '../../shared/protocol';
-import { expectCompleteTranslations } from '../common/stringsTesting';
 import { strings } from './strings';
 
 const errorCodes: Record<ErrorCode, true> = {
@@ -12,10 +11,6 @@ const errorCodes: Record<ErrorCode, true> = {
 };
 
 describe('phone strings', () => {
-  it('exist in Polish and English', () => {
-    expectCompleteTranslations(strings);
-  });
-
   it.each(Object.keys(errorCodes) as ErrorCode[])('explain the error %s in both languages', (code) => {
     expect(strings.pl[code]).toBeTruthy();
     expect(strings.en[code]).toBeTruthy();
@@ -24,5 +19,6 @@ describe('phone strings', () => {
 
   it('greet the player by name', () => {
     expect(strings.pl.greeting('Ola')).toBe('Cześć, Ola!');
+    expect(strings.en.greeting('Ola')).toBe('Hi, Ola!');
   });
 });
