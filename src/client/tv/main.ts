@@ -12,12 +12,11 @@ let model: TvModel = initialTvModel;
 const mirror = {
   status: document.querySelector('[data-testid="tv-status"]'),
   phones: document.querySelector('[data-testid="tv-phones"]'),
-  notice: document.querySelector('[data-testid="tv-notice"]'),
 };
 
-function readTexts(now: number): TvTexts {
-  const texts = tvTexts(model, now);
-  for (const key of ['status', 'phones', 'notice'] as const) {
+function readTexts(): TvTexts {
+  const texts = tvTexts(model);
+  for (const key of ['status', 'phones'] as const) {
     const el = mirror[key];
     if (el && el.textContent !== texts[key]) el.textContent = texts[key];
   }
@@ -31,7 +30,7 @@ createConnection({
     model = applyStatus(model, status);
   },
   onMessage: (msg) => {
-    model = applyMessage(model, msg, performance.now());
+    model = applyMessage(model, msg);
   },
 });
 

@@ -9,23 +9,19 @@ afterEach(() => closeAll(running));
 const HEARTBEAT_MS = 100;
 
 describe('heartbeat', () => {
-  it('drops a phone that stops answering and frees its number', async () => {
+  it('drops a phone that stops answering and keeps the healthy one', async () => {
     const server = await startTestServer(running, { heartbeatMs: HEARTBEAT_MS });
     const tv = await connect(server.port, '/ws?role=tv');
     await tv.next();
     // autoPong: false = the phone keeps the socket open but no longer answers (locked screen, lost Wi-Fi).
     const silent = await connect(server.port, '/ws?role=phone', { autoPong: false });
     const healthy = await connect(server.port, '/ws?role=phone');
-    expect(await silent.next()).toMatchObject({ t: 'welcome', phoneNumber: 1 });
-    expect(await healthy.next()).toMatchObject({ t: 'welcome', phoneNumber: 2 });
     await tv.next();
     await tv.next();
 
     expect(await tv.next(5 * HEARTBEAT_MS)).toEqual({ v: 0, t: 'status', phones: 1 });
     await expect(silent.closed(5 * HEARTBEAT_MS)).resolves.toBeDefined();
-
-    const next = await connect(server.port, '/ws?role=phone');
-    expect(await next.next()).toMatchObject({ t: 'welcome', phoneNumber: 1 });
+    expect(healthy.socket.readyState).toBe(healthy.socket.OPEN);
   });
 
   it('keeps a phone that answers', async () => {
@@ -33,7 +29,6 @@ describe('heartbeat', () => {
     const tv = await connect(server.port, '/ws?role=tv');
     await tv.next();
     const phone = await connect(server.port, '/ws?role=phone');
-    await phone.next();
     await tv.next();
 
     let pings = 0;

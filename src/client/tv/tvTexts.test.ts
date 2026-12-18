@@ -3,23 +3,17 @@ import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 import { tvTexts } from './tvTexts';
 
 describe('tvTexts', () => {
-  it('shows connecting without a count or notice at first', () => {
-    expect(tvTexts(initialTvModel, 0)).toEqual({ status: 'Łączenie z serwerem…', phones: '', notice: '' });
+  it('shows connecting without a count at first', () => {
+    expect(tvTexts(initialTvModel)).toEqual({ status: 'Łączenie z serwerem…', phones: '' });
   });
 
-  it('shows the count and the ping notice in Polish', () => {
-    let model = applyStatus(initialTvModel, 'connected');
-    model = applyMessage(model, { v: 0, t: 'status', phones: 2 }, 0);
-    model = applyMessage(model, { v: 0, t: 'pinged', phoneNumber: 1 }, 0);
-    expect(tvTexts(model, 100)).toEqual({
-      status: 'Połączono z serwerem',
-      phones: 'Połączone telefony: 2',
-      notice: 'Telefon 1: ping!',
-    });
+  it('shows the count in Polish', () => {
+    const model = applyMessage(applyStatus(initialTvModel, 'connected'), { v: 0, t: 'status', phones: 2 });
+    expect(tvTexts(model)).toEqual({ status: 'Połączono z serwerem', phones: 'Połączone telefony: 2' });
   });
 
   it('says it is reconnecting while disconnected', () => {
-    expect(tvTexts(applyStatus(initialTvModel, 'disconnected'), 0).status).toBe(
+    expect(tvTexts(applyStatus(initialTvModel, 'disconnected')).status).toBe(
       'Brak połączenia z serwerem – ponowne łączenie…',
     );
   });

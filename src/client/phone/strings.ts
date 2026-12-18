@@ -4,9 +4,6 @@ const pl = {
   connecting: 'Łączenie…',
   connected: 'Połączono',
   disconnected: 'Brak połączenia – próbuję ponownie…',
-  phoneLabel: (n: number) => `Telefon ${n}`,
-  ping: 'Ping',
-  rtt: (ms: number) => `Odpowiedź: ${ms} ms`,
 };
 
 const en: typeof pl = {
@@ -14,9 +11,6 @@ const en: typeof pl = {
   connecting: 'Connecting…',
   connected: 'Connected',
   disconnected: 'No connection – retrying…',
-  phoneLabel: (n: number) => `Phone ${n}`,
-  ping: 'Ping',
-  rtt: (ms: number) => `Response: ${ms} ms`,
 };
 
 export const strings = { pl, en };

@@ -5,7 +5,6 @@ const pl = {
   connected: 'Połączono z serwerem',
   disconnected: 'Brak połączenia z serwerem – ponowne łączenie…',
   phones: (n: number) => `Połączone telefony: ${n}`,
-  pinged: (n: number) => `Telefon ${n}: ping!`,
 };
 
 const en: typeof pl = {
@@ -14,7 +13,6 @@ const en: typeof pl = {
   connected: 'Connected to the server',
   disconnected: 'No connection to the server – reconnecting…',
   phones: (n: number) => `Connected phones: ${n}`,
-  pinged: (n: number) => `Phone ${n}: ping!`,
 };
 
 export const strings = { pl, en };

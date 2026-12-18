@@ -32,17 +32,17 @@ describe('client reconnect against the real server', () => {
     server = await createGameServer({ port: 0, host: '127.0.0.1' });
     const { port } = server;
     const statuses: ConnectionStatus[] = [];
-    const welcomes: ServerMessage[] = [];
+    const snapshots: ServerMessage[] = [];
     connection = createConnection({
-      url: `ws://127.0.0.1:${port}/ws?role=phone`,
+      url: `ws://127.0.0.1:${port}/ws?role=tv`,
       createSocket: (url) => new WebSocket(url),
       onStatus: (status) => statuses.push(status),
       onMessage: (msg) => {
-        if (msg.t === 'welcome') welcomes.push(msg);
+        if (msg.t === 'status') snapshots.push(msg);
       },
     });
 
-    await waitFor(() => statuses.at(-1) === 'connected' && welcomes.length === 1, 2000);
+    await waitFor(() => statuses.at(-1) === 'connected' && snapshots.length === 1, 2000);
 
     const stoppedAt = Date.now();
     await server.close();
@@ -51,7 +51,7 @@ describe('client reconnect against the real server', () => {
 
     server = await createGameServer({ port, host: '127.0.0.1' });
     await waitFor(() => statuses.at(-1) === 'connected', 5000);
-    await waitFor(() => welcomes.length === 2, 1000);
+    await waitFor(() => snapshots.length === 2, 1000);
     expect(statuses).toEqual(['connecting', 'connected', 'disconnected', 'connected']);
   }, 15_000);
 });

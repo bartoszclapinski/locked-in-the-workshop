@@ -45,25 +45,18 @@ describe('websocket roles', () => {
 });
 
 describe('phones and the tv', () => {
-  it('numbers phones and tells the tv how many are connected', async () => {
+  it('tells the tv how many phones are connected', async () => {
     const server = await startTestServer(running);
     const tv = await connect(server.port, '/ws?role=tv');
     expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
 
     const phone1 = await connect(server.port, '/ws?role=phone');
-    expect(await phone1.next()).toEqual({ v: 0, t: 'welcome', phoneNumber: 1 });
     expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 1 });
-
-    const phone2 = await connect(server.port, '/ws?role=phone');
-    expect(await phone2.next()).toEqual({ v: 0, t: 'welcome', phoneNumber: 2 });
+    await connect(server.port, '/ws?role=phone');
     expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 2 });
 
     phone1.socket.close();
     expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 1 });
-
-    const phone3 = await connect(server.port, '/ws?role=phone');
-    expect(await phone3.next()).toEqual({ v: 0, t: 'welcome', phoneNumber: 1 });
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 2 });
   });
 
   it('sends the status to every tv', async () => {
@@ -93,71 +86,21 @@ describe('phones and the tv', () => {
   });
 });
 
-describe('ping', () => {
-  it('answers the phone and tells every tv, other phones hear nothing', async () => {
-    const server = await startTestServer(running);
-    const tv = await connect(server.port, '/ws?role=tv');
-    await tv.next();
-    const phone1 = await connect(server.port, '/ws?role=phone');
-    const phone2 = await connect(server.port, '/ws?role=phone');
-    await phone1.next();
-    await phone2.next();
-    await tv.next();
-    await tv.next();
-
-    phone1.socket.send(JSON.stringify({ v: 0, t: 'ping', id: 7 }));
-    expect(await phone1.next()).toEqual({ v: 0, t: 'pong', id: 7 });
-    expect(await tv.next()).toEqual({ v: 0, t: 'pinged', phoneNumber: 1 });
-    await phone2.silence(150);
-  });
-
-  it('works without a tv', async () => {
-    const server = await startTestServer(running);
-    const phone = await connect(server.port, '/ws?role=phone');
-    await phone.next();
-    phone.socket.send(JSON.stringify({ v: 0, t: 'ping', id: 1 }));
-    expect(await phone.next()).toEqual({ v: 0, t: 'pong', id: 1 });
-  });
-
-  it('handles six phones pinging at once', async () => {
-    const server = await startTestServer(running);
-    const tv = await connect(server.port, '/ws?role=tv');
-    await tv.next();
-    const phones = await Promise.all(Array.from({ length: 6 }, () => connect(server.port, '/ws?role=phone')));
-    const numbers = await Promise.all(
-      phones.map(async (p) => {
-        const welcome = await p.next();
-        return welcome.t === 'welcome' ? welcome.phoneNumber : 0;
-      }),
-    );
-    for (let i = 0; i < 6; i++) await tv.next();
-
-    phones.forEach((p, i) => p.socket.send(JSON.stringify({ v: 0, t: 'ping', id: 100 + i })));
-    const pongs = await Promise.all(phones.map((p) => p.next()));
-    expect(pongs).toEqual(phones.map((_, i) => ({ v: 0, t: 'pong', id: 100 + i })));
-    const pinged = await Promise.all(Array.from({ length: 6 }, () => tv.next()));
-    expect(pinged.map((m) => (m.t === 'pinged' ? m.phoneNumber : 0)).sort()).toEqual([...numbers].sort());
-  });
-});
-
 describe('bad messages', () => {
   it.each([
     'not json',
     '{"t":"dance","v":0}',
-    '{"t":"ping"}',
-    '{"t":"ping","v":0,"id":"x"}',
+    '{"t":"join"}',
+    '{"t":"join","v":0,"room":"MROZ","name":5}',
+    '{"t":"ping","v":0,"id":1}',
     Buffer.from([1, 2, 3]),
   ])('answers %s with badMessage and keeps the phone connected', async (raw) => {
     const server = await startTestServer(running);
     const phone = await connect(server.port, '/ws?role=phone');
-    await phone.next();
-    phone.socket.send(raw);
-    const error = await phone.next();
-    expect(error).toMatchObject({ v: 0, t: 'error', code: 'badMessage' });
-    phone.socket.send(JSON.stringify({ v: 0, t: 'ping', id: 2 }));
-    expect(await phone.next()).toEqual({ v: 0, t: 'pong', id: 2 });
-    const other = await connect(server.port, '/ws?role=phone');
-    expect(await other.next()).toMatchObject({ t: 'welcome' });
+    for (let i = 0; i < 2; i++) {
+      phone.socket.send(raw);
+      expect(await phone.next()).toMatchObject({ v: 0, t: 'error', code: 'badMessage' });
+    }
   });
 
   it('closes a phone that sends more than 4 KiB and keeps running', async () => {
@@ -165,21 +108,20 @@ describe('bad messages', () => {
     const tv = await connect(server.port, '/ws?role=tv');
     await tv.next();
     const phone = await connect(server.port, '/ws?role=phone');
-    await phone.next();
     await tv.next();
 
     phone.socket.send('x'.repeat(5000));
     expect((await phone.closed()).code).toBe(1009);
     expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
-    const other = await connect(server.port, '/ws?role=phone');
-    expect(await other.next()).toMatchObject({ t: 'welcome', phoneNumber: 1 });
+    await connect(server.port, '/ws?role=phone');
+    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 1 });
   });
 
   it('answers anything a tv sends with badMessage', async () => {
     const server = await startTestServer(running);
     const tv = await connect(server.port, '/ws?role=tv');
     await tv.next();
-    tv.socket.send(JSON.stringify({ v: 0, t: 'ping', id: 1 }));
+    tv.socket.send(JSON.stringify({ v: 0, t: 'join', room: 'MROZ', name: 'TV' }));
     expect(await tv.next()).toMatchObject({ v: 0, t: 'error', code: 'badMessage' });
   });
 });

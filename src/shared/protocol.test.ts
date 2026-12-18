@@ -8,20 +8,6 @@ import {
 } from './protocol';
 
 describe('parsePhoneMessage', () => {
-  it('accepts a valid ping', () => {
-    expect(parsePhoneMessage('{"v":0,"t":"ping","id":1}')).toEqual({
-      ok: true,
-      msg: { v: 0, t: 'ping', id: 1 },
-    });
-  });
-
-  it('accepts id 0 and ignores extra fields', () => {
-    expect(parsePhoneMessage('{"v":0,"t":"ping","id":0,"extra":true}')).toEqual({
-      ok: true,
-      msg: { v: 0, t: 'ping', id: 0 },
-    });
-  });
-
   it('accepts a join and drops extra fields', () => {
     expect(parsePhoneMessage('{"v":0,"t":"join","room":"mroz","name":"Ola","isHost":true}')).toEqual({
       ok: true,
@@ -42,18 +28,14 @@ describe('parsePhoneMessage', () => {
     ['null', 'null'],
     ['an array', '[1,2]'],
     ['a number', '42'],
-    ['a string', '"ping"'],
+    ['a string', '"join"'],
     ['unknown t', '{"v":0,"t":"dance"}'],
     ['missing t', '{"v":0,"id":1}'],
-    ['missing v', '{"t":"ping","id":1}'],
-    ['v: 1', '{"v":1,"t":"ping","id":1}'],
-    ['v as string', '{"v":"0","t":"ping","id":1}'],
-    ['id as string', '{"v":0,"t":"ping","id":"1"}'],
-    ['fractional id', '{"v":0,"t":"ping","id":1.5}'],
-    ['negative id', '{"v":0,"t":"ping","id":-1}'],
-    ['infinite id', '{"v":0,"t":"ping","id":1e400}'],
-    ['missing id', '{"v":0,"t":"ping"}'],
-    ['a server-only type', '{"v":0,"t":"pong","id":1}'],
+    ['missing v', '{"t":"join","room":"MROZ","name":"Ola"}'],
+    ['v: 1', '{"v":1,"t":"join","room":"MROZ","name":"Ola"}'],
+    ['v as string', '{"v":"0","t":"join","room":"MROZ","name":"Ola"}'],
+    ['the removed ping', '{"v":0,"t":"ping","id":1}'],
+    ['a server-only type', '{"v":0,"t":"welcome","playerId":"p1","name":"Ola"}'],
   ])('rejects %s', (_name, raw) => {
     const result = parsePhoneMessage(raw);
     expect(result.ok).toBe(false);
@@ -63,8 +45,7 @@ describe('parsePhoneMessage', () => {
 
 describe('parseServerMessage', () => {
   it.each<ServerMessage>([
-    { v: 0, t: 'welcome', phoneNumber: 1 },
-    { v: 0, t: 'pong', id: 7 },
+    { v: 0, t: 'welcome', playerId: 'p1', name: 'Ola 2' },
     { v: 0, t: 'error', code: 'badMessage', message: 'unknown message type' },
     { v: 0, t: 'error', code: 'wrongRoom', message: 'x' },
     { v: 0, t: 'error', code: 'roomFull', message: 'x' },
@@ -82,15 +63,16 @@ describe('parseServerMessage', () => {
       ],
     },
     { v: 0, t: 'status', phones: 0 },
-    { v: 0, t: 'pinged', phoneNumber: 3 },
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
   });
 
   it.each([
-    ['welcome with phoneNumber 0', '{"v":0,"t":"welcome","phoneNumber":0}'],
-    ['welcome without phoneNumber', '{"v":0,"t":"welcome"}'],
-    ['pong with string id', '{"v":0,"t":"pong","id":"7"}'],
+    ['welcome without a name', '{"v":0,"t":"welcome","playerId":"p1"}'],
+    ['welcome without a playerId', '{"v":0,"t":"welcome","name":"Ola"}'],
+    ['the old welcome', '{"v":0,"t":"welcome","phoneNumber":1}'],
+    ['the removed pong', '{"v":0,"t":"pong","id":7}'],
+    ['the removed pinged', '{"v":0,"t":"pinged","phoneNumber":1}'],
     ['lobbyInfo with an empty room', '{"v":0,"t":"lobbyInfo","room":"","joinUrl":null,"players":[]}'],
     ['lobbyInfo without joinUrl', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","players":[]}'],
     ['lobbyInfo without players', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null}'],
@@ -106,9 +88,8 @@ describe('parseServerMessage', () => {
     ['error with unknown code', '{"v":0,"t":"error","code":"oops","message":"x"}'],
     ['error without message', '{"v":0,"t":"error","code":"badMessage"}'],
     ['status with negative phones', '{"v":0,"t":"status","phones":-1}'],
-    ['pinged with fractional number', '{"v":0,"t":"pinged","phoneNumber":1.5}'],
     ['wrong version', '{"v":1,"t":"status","phones":0}'],
-    ['a phone-only type', '{"v":0,"t":"ping","id":1}'],
+    ['a phone-only type', '{"v":0,"t":"join","room":"MROZ","name":"Ola"}'],
     ['not JSON', '{'],
   ])('rejects %s', (_name, raw) => {
     expect(parseServerMessage(raw).ok).toBe(false);

@@ -98,18 +98,19 @@ describe('createConnection', () => {
   it('passes valid messages on and drops invalid ones', () => {
     start();
     last().open();
-    last().receive('{"v":0,"t":"pong","id":3}');
+    last().receive('{"v":0,"t":"welcome","playerId":"p1","name":"Ola"}');
     last().receive('garbage');
     last().receive(new ArrayBuffer(2));
-    expect(messages).toEqual([{ v: 0, t: 'pong', id: 3 }]);
+    expect(messages).toEqual([{ v: 0, t: 'welcome', playerId: 'p1', name: 'Ola' }]);
   });
 
   it('sends only while connected', () => {
     const connection = start();
-    expect(connection.send({ v: 0, t: 'ping', id: 1 })).toBe(false);
+    const join = { v: 0, t: 'join', room: 'MROZ', name: 'Ola' } as const;
+    expect(connection.send(join)).toBe(false);
     last().open();
-    expect(connection.send({ v: 0, t: 'ping', id: 2 })).toBe(true);
-    expect(last().sent).toEqual(['{"v":0,"t":"ping","id":2}']);
+    expect(connection.send(join)).toBe(true);
+    expect(last().sent).toEqual(['{"v":0,"t":"join","room":"MROZ","name":"Ola"}']);
   });
 
   it('stops retrying after close()', () => {

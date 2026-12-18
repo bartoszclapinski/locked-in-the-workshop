@@ -4,7 +4,6 @@ import {
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
-import { lowestFreeNumber } from './phoneNumbers';
 
 export interface Peer<M> {
   send(msg: M): void;
@@ -12,10 +11,10 @@ export interface Peer<M> {
 export type TvPeer = Peer<ServerToTvMessage>;
 export type PhonePeer = Peer<ServerToPhoneMessage>;
 
-/** Connection bookkeeping for the skeleton: which TVs and phones are connected and their phone numbers. */
+/** Connection bookkeeping: which TVs and phones are connected. */
 export class Hub {
   private readonly tvs = new Set<TvPeer>();
-  private readonly phones = new Map<PhonePeer, number>();
+  private readonly phones = new Set<PhonePeer>();
 
   addTv(tv: TvPeer): void {
     this.tvs.add(tv);
@@ -27,9 +26,7 @@ export class Hub {
   }
 
   addPhone(phone: PhonePeer): void {
-    const phoneNumber = lowestFreeNumber(new Set(this.phones.values()));
-    this.phones.set(phone, phoneNumber);
-    phone.send({ v: PROTOCOL_VERSION, t: 'welcome', phoneNumber });
+    this.phones.add(phone);
     this.broadcastToTvs(this.status());
   }
 
@@ -39,22 +36,11 @@ export class Hub {
 
   /** A raw text frame from a phone; `null` means a frame that is not text (binary). */
   onPhoneMessage(phone: PhonePeer, raw: string | null): void {
-    const phoneNumber = this.phones.get(phone);
-    if (phoneNumber === undefined) return;
     const parsed =
       raw === null
         ? { ok: false as const, reason: 'binary frames are not supported' }
         : parsePhoneMessage(raw);
-    if (!parsed.ok) {
-      phone.send(badMessage(parsed.reason));
-      return;
-    }
-    if (parsed.msg.t === 'join') {
-      phone.send(badMessage('join is not supported yet'));
-      return;
-    }
-    phone.send({ v: PROTOCOL_VERSION, t: 'pong', id: parsed.msg.id });
-    this.broadcastToTvs({ v: PROTOCOL_VERSION, t: 'pinged', phoneNumber });
+    phone.send(badMessage(parsed.ok ? 'join is not supported yet' : parsed.reason));
   }
 
   /** The TV sends nothing in protocol v0. */

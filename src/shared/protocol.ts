@@ -1,7 +1,7 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
-import type { LobbyPlayer } from './lobby/lobby';
+import type { LobbyPlayer, PlayerId } from './lobby/lobby';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -9,19 +9,16 @@ type Version = typeof PROTOCOL_VERSION;
 export type ErrorCode = 'badMessage' | 'wrongRoom' | 'roomFull' | 'badName' | 'alreadyJoined';
 
 /** Phone → server. */
-export type PhoneMessage =
-  { v: Version; t: 'ping'; id: number } | { v: Version; t: 'join'; room: string; name: string };
+export type PhoneMessage = { v: Version; t: 'join'; room: string; name: string };
 
 /** Server → phone. */
 export type ServerToPhoneMessage =
-  | { v: Version; t: 'welcome'; phoneNumber: number }
-  | { v: Version; t: 'pong'; id: number }
+  | { v: Version; t: 'welcome'; playerId: PlayerId; name: string }
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
-/** Server → TV. Skeleton messages, replaced by `lobbyInfo` / `tvView` in later stories. */
+/** Server → TV. */
 export type ServerToTvMessage =
   | { v: Version; t: 'status'; phones: number }
-  | { v: Version; t: 'pinged'; phoneNumber: number }
   | { v: Version; t: 'lobbyInfo'; room: string; joinUrl: string | null; players: readonly LobbyPlayer[] }
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
@@ -41,10 +38,6 @@ const ERROR_CODES: readonly string[] = [
 
 function isNonNegativeInt(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-}
-
-function isPositiveInt(value: unknown): value is number {
-  return isNonNegativeInt(value) && value > 0;
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -93,9 +86,6 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
   if (!envelope.ok) return envelope;
   const m = envelope.msg;
   switch (m.t) {
-    case 'ping':
-      if (!isNonNegativeInt(m.id)) return invalidField(m.t, 'id');
-      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ping', id: m.id } };
     case 'join':
       if (typeof m.room !== 'string') return invalidField(m.t, 'room');
       if (typeof m.name !== 'string') return invalidField(m.t, 'name');
@@ -112,11 +102,9 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
   const v = PROTOCOL_VERSION;
   switch (m.t) {
     case 'welcome':
-      if (!isPositiveInt(m.phoneNumber)) return invalidField(m.t, 'phoneNumber');
-      return { ok: true, msg: { v, t: 'welcome', phoneNumber: m.phoneNumber } };
-    case 'pong':
-      if (!isNonNegativeInt(m.id)) return invalidField(m.t, 'id');
-      return { ok: true, msg: { v, t: 'pong', id: m.id } };
+      if (!isNonEmptyString(m.playerId)) return invalidField(m.t, 'playerId');
+      if (!isNonEmptyString(m.name)) return invalidField(m.t, 'name');
+      return { ok: true, msg: { v, t: 'welcome', playerId: m.playerId, name: m.name } };
     case 'error':
       if (typeof m.code !== 'string' || !ERROR_CODES.includes(m.code)) return invalidField(m.t, 'code');
       if (typeof m.message !== 'string') return invalidField(m.t, 'message');
@@ -124,9 +112,6 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
     case 'status':
       if (!isNonNegativeInt(m.phones)) return invalidField(m.t, 'phones');
       return { ok: true, msg: { v, t: 'status', phones: m.phones } };
-    case 'pinged':
-      if (!isPositiveInt(m.phoneNumber)) return invalidField(m.t, 'phoneNumber');
-      return { ok: true, msg: { v, t: 'pinged', phoneNumber: m.phoneNumber } };
     case 'lobbyInfo': {
       if (!isNonEmptyString(m.room)) return invalidField(m.t, 'room');
       if (m.joinUrl !== null && typeof m.joinUrl !== 'string') return invalidField(m.t, 'joinUrl');

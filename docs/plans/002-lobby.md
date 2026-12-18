@@ -264,7 +264,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       Code: purely additive; the old messages and the old `welcome` stay. `hub.ts` needs one narrowing branch: until
       step 6 a `join` is answered with `badMessage`.
       Commit `feat(002): lobby messages in the protocol`.
-- [ ] 4. **Remove the ping everywhere** — one commit across layers, because the message types are shared. Tests first:
+- [x] 4. **Remove the ping everywhere** — one commit across layers, because the message types are shared. Tests first:
       `protocol.test.ts`: `ping`, `pong` and `pinged` are now rejected; `welcome` needs `playerId` and `name`.
       `ws.test.ts`: "ping" block deleted; a `ping` joins the list of bad messages; "still connected" is proved by a second
       answered message; numbering cases become `status` counts. `heartbeat.test.ts`: same cases, observed through
