@@ -3,7 +3,7 @@ import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parseConfig, type ServerConfig } from './config';
 import { createGameServer, type GameServer } from './gameServer';
-import { lanIPv4, startupBanner } from './lanAddresses';
+import { rankLanAddresses, startupBanner } from './lanAddresses';
 import { describeListenError } from './listenError';
 
 const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
@@ -33,7 +33,8 @@ async function main(): Promise<void> {
 
   console.log(`Server listening on port ${server.port}.`);
   if (config.prod) {
-    console.log(startupBanner(server.port, lanIPv4(networkInterfaces())));
+    const addresses = rankLanAddresses(networkInterfaces());
+    console.log(startupBanner(server.port, addresses, config.lanIp ?? addresses[0] ?? null));
   } else {
     console.log('Dev mode: open the pages through Vite at http://localhost:5173/tv/ and /phone/.');
   }

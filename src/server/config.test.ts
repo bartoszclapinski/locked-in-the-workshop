@@ -3,7 +3,7 @@ import { parseConfig } from './config';
 
 describe('parseConfig', () => {
   it('defaults to dev mode on 0.0.0.0:3000', () => {
-    expect(parseConfig([], {})).toEqual({ prod: false, port: 3000, host: '0.0.0.0' });
+    expect(parseConfig([], {})).toEqual({ prod: false, port: 3000, host: '0.0.0.0', lanIp: null });
   });
 
   it('reads --prod', () => {
@@ -21,4 +21,15 @@ describe('parseConfig', () => {
   it.each(['abc', '70000', '-1', '1.5', ''])('rejects PORT=%s with a readable error', (port) => {
     expect(() => parseConfig([], { PORT: port })).toThrow(/PORT/);
   });
+
+  it('reads LAN_IP', () => {
+    expect(parseConfig([], { LAN_IP: '192.168.1.20' }).lanIp).toBe('192.168.1.20');
+  });
+
+  it.each(['abc', '', '192.168.1', 'fe80::1', '127.0.0.1', '0.0.0.0'])(
+    'rejects LAN_IP=%s with a readable error',
+    (lanIp) => {
+      expect(() => parseConfig([], { LAN_IP: lanIp })).toThrow(/LAN_IP/);
+    },
+  );
 });

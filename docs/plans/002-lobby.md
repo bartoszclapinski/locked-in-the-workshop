@@ -278,7 +278,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Server
 
-- [ ] 5. **Address and code helpers** — tests:
+- [x] 5. **Address and code helpers** — tests:
       `config.test.ts`: `LAN_IP` missing → `null`; `192.168.1.20` accepted; `abc`, `''`, `192.168.1`, `fe80::1`,
       `127.0.0.1`, `0.0.0.0` throw an error naming `LAN_IP`.
       `lanAddresses.test.ts`: `192.168.1.20` on "Wi-Fi" wins over "vEthernet (WSL)", "VirtualBox Host-Only Network",
