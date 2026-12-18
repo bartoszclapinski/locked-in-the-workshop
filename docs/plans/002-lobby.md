@@ -249,7 +249,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `Ola 2` taken → `Ola`.
       `content/room-codes.test.ts`: the real file passes `parseRoomCodes` and holds the 12 words from the spec.
       Commit `feat(002): room code and player name rules`.
-- [ ] 2. **Lobby state** — test: `lobby.test.ts`: an empty lobby; two joins keep the order and get `p1`, `p2`; each error
+- [x] 2. **Lobby state** — test: `lobby.test.ts`: an empty lobby; two joins keep the order and get `p1`, `p2`; each error
       code; order of checks (wrong room + bad name → `wrongRoom`; full + bad name → `badName`); the seventh gets
       `roomFull` and gets in after one leaves; leaving keeps the order of the rest; ids are not reused; an unknown id
       returns the same state; the input state is not mutated (frozen input).
