@@ -1,7 +1,7 @@
 # Plan 001. Project skeleton and TV↔phone ping
 
 - Spec: `docs/specs/001-project-skeleton.md` (story S-01)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Branch: `feat/001-project-skeleton`
 
 ## Approach
@@ -243,7 +243,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       in code, covered by the test). Code: `tvModel.ts`, `index.html` (body margin 0, full-window container, hidden
       `aria-live` mirror with `data-testid="tv-status" | "tv-phones" | "tv-notice"`), `ConnectionTestScene.ts`
       (title, status, counter, gold notice), `main.ts` (`width: 1280, height: 720, scale: { mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
+  autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
       `localhost:5173` both show connected, ping works (criterion 1); `npm run start` and `http://localhost:3000/`
       lands on `/tv/` (criterion 3, browser side).
       Commit `feat(001): tv connection-test scene in phaser 4`.
@@ -291,8 +291,9 @@ Total estimate: about 12.5 hours.
       path relative to `distDir`. Commit `fix(001): trailing-slash redirect cannot point to another host`.
 - [x] 20. **Traversal test proves the guard** (15 min, review S3) — `http.test.ts` puts `secret.txt` next to `dist/`
       and requests it through `..%2f`, `..%5c` and `%2e%2e/` → 404. Commit `test(001): traversal test reaches a real file`.
-- [ ] 21. **Separator in strings, docs** (15 min, review S5 part, S9) — `tvTexts.test.ts` expects a single
-      `disconnectedReconnecting` string; `strings.ts` (PL/EN) gets it; `ARCHITECTURE.md` TV row lists `common`.
+- [x] 21. **Separator in strings, docs** (15 min, review S5 part, S9) — `tvTexts.test.ts` expects one combined
+      "disconnected – reconnecting…" text; the TV `strings.ts` (PL/EN) holds it as `disconnected` and the separate
+      `reconnecting` key is removed; `ARCHITECTURE.md` TV row lists `common`.
       Commit `fix(001): reconnecting text comes from strings.ts`.
 
 Not done on purpose (Bartosz): test helpers stay where they are (S6); the phone keeps its last number while

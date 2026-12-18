@@ -20,7 +20,7 @@ describe('tvTexts', () => {
 
   it('says it is reconnecting while disconnected', () => {
     expect(tvTexts(applyStatus(initialTvModel, 'disconnected'), 0).status).toBe(
-      'Brak połączenia z serwerem · Ponowne łączenie…',
+      'Brak połączenia z serwerem – ponowne łączenie…',
     );
   });
 });

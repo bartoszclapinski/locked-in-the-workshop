@@ -11,7 +11,7 @@ export interface TvTexts {
 export function tvTexts(model: TvModel, now: number): TvTexts {
   const notice = visibleNotice(model, now);
   return {
-    status: model.status === 'disconnected' ? `${t.disconnected} · ${t.reconnecting}` : t[model.status],
+    status: t[model.status],
     phones: model.phones === null ? '' : t.phones(model.phones),
     notice: notice === null ? '' : t.pinged(notice.phoneNumber),
   };
