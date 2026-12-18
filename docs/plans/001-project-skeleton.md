@@ -175,7 +175,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       messages arrive within 1 s (test timeout per wait).
       Code: `hub.ts`, upgrade handling in `gameServer.ts`, `close()` terminates clients.
       Commit `feat(001): websocket roles, phone numbering and tv status broadcast`.
-- [ ] 6. **Ping and bad messages** (45 min) — test: extend `src/server/ws.test.ts`:
+- [x] 6. **Ping and bad messages** (45 min) — test: extend `src/server/ws.test.ts`:
       phone sends `ping {id:7}` → gets `pong {v:0,id:7}`, every TV gets `pinged {phoneNumber}` of that phone, the other
       phone receives nothing (asserted by a short silence window); no TV connected → phone still gets `pong`;
       6 phones ping concurrently → 6 `pong`s (each to its sender) and 6 `pinged` on the TV;

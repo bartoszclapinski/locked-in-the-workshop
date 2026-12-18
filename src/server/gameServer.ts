@@ -49,9 +49,11 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     const peer = { send: (msg: ServerMessage) => ws.send(JSON.stringify(msg)) };
     if (role === 'tv') {
       hub.addTv(peer);
+      ws.on('message', () => hub.onTvMessage(peer));
       ws.on('close', () => hub.removeTv(peer));
     } else if (role === 'phone') {
       hub.addPhone(peer);
+      ws.on('message', (data, isBinary) => hub.onPhoneMessage(peer, isBinary ? null : String(data)));
       ws.on('close', () => hub.removePhone(peer));
     } else {
       ws.close(BAD_ROLE_CLOSE_CODE, 'role must be tv or phone');

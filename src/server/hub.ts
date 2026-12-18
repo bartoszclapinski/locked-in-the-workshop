@@ -1,4 +1,9 @@
-import { PROTOCOL_VERSION, type ServerToPhoneMessage, type ServerToTvMessage } from '../shared/protocol';
+import {
+  PROTOCOL_VERSION,
+  parsePhoneMessage,
+  type ServerToPhoneMessage,
+  type ServerToTvMessage,
+} from '../shared/protocol';
 import { lowestFreeNumber } from './phoneNumbers';
 
 export interface Peer<M> {
@@ -32,6 +37,27 @@ export class Hub {
     if (this.phones.delete(phone)) this.broadcastToTvs(this.status());
   }
 
+  /** A raw text frame from a phone; `null` means a frame that is not text (binary). */
+  onPhoneMessage(phone: PhonePeer, raw: string | null): void {
+    const phoneNumber = this.phones.get(phone);
+    if (phoneNumber === undefined) return;
+    const parsed =
+      raw === null
+        ? { ok: false as const, reason: 'binary frames are not supported' }
+        : parsePhoneMessage(raw);
+    if (!parsed.ok) {
+      phone.send(badMessage(parsed.reason));
+      return;
+    }
+    phone.send({ v: PROTOCOL_VERSION, t: 'pong', id: parsed.msg.id });
+    this.broadcastToTvs({ v: PROTOCOL_VERSION, t: 'pinged', phoneNumber });
+  }
+
+  /** The TV sends nothing in protocol v0. */
+  onTvMessage(tv: TvPeer): void {
+    tv.send(badMessage('the tv sends no messages in protocol v0'));
+  }
+
   private status(): ServerToTvMessage {
     return { v: PROTOCOL_VERSION, t: 'status', phones: this.phones.size };
   }
@@ -39,4 +65,8 @@ export class Hub {
   private broadcastToTvs(msg: ServerToTvMessage): void {
     for (const tv of this.tvs) tv.send(msg);
   }
+}
+
+function badMessage(message: string): ServerToPhoneMessage & ServerToTvMessage {
+  return { v: PROTOCOL_VERSION, t: 'error', code: 'badMessage', message };
 }
