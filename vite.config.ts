@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-// Two pages: /tv/ (Phaser) and /phone/ (pad). The entry points are created by story S-01.
+// Two pages: /tv/ (Phaser) and /phone/ (pad).
 export default defineConfig({
   root: 'src/client',
   publicDir: resolve(__dirname, 'assets'),
@@ -15,6 +15,8 @@ export default defineConfig({
   build: {
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,
+    // Phaser alone is ~1.5 MB; it is served from the laptop over the home Wi-Fi, so the default warning is noise.
+    chunkSizeWarningLimit: 2000,
     rollupOptions: {
       input: {
         tv: resolve(__dirname, 'src/client/tv/index.html'),

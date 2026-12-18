@@ -236,7 +236,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       with `data-testid="phone-status" | "phone-label" | "ping-button" | "phone-rtt"`, ids increment, RTT via
       `performance.now()`). Manual: `npm run dev`, open `/phone/` on the laptop and on a real phone.
       Commit `feat(001): phone page with ping and round-trip time`.
-- [ ] 13. **TV page (Phaser 4)** (60 min) — test: `src/client/tv/tvModel.test.ts`: initial `connecting`, 0 phones;
+- [x] 13. **TV page (Phaser 4)** (60 min) — test: `src/client/tv/tvModel.test.ts`: initial `connecting`, 0 phones;
       `status {phones:3}` → 3; `pinged {phoneNumber:2}` at `t` → notice for phone 2 visible until `t + 2000`;
       a later `pinged {phoneNumber:1}` replaces it and restarts the timer; `visibleNotice(model, now)` returns
       `null` after expiry; `disconnected` keeps the last phone count but the UI shows it as stale (or hides it – decide
