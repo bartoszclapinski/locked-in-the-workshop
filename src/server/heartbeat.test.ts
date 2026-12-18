@@ -1,34 +1,41 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameServer } from './gameServer';
 import { closeAll, startTestServer } from './testServer';
-import { connect } from './wsTestClient';
+import { connect, type TestClient } from './wsTestClient';
 
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
 
 const HEARTBEAT_MS = 100;
 
+function join(phone: TestClient, name: string): void {
+  phone.socket.send(JSON.stringify({ v: 0, t: 'join', room: 'MROZ', name }));
+}
+
 describe('heartbeat', () => {
-  it('drops a phone that stops answering and keeps the healthy one', async () => {
+  it('takes a joined phone that stops answering off the tv and keeps the healthy one', async () => {
     const server = await startTestServer(running, { heartbeatMs: HEARTBEAT_MS });
-    const tv = await connect(server.port, '/ws?role=tv');
-    await tv.next();
     // autoPong: false = the phone keeps the socket open but no longer answers (locked screen, lost Wi-Fi).
     const silent = await connect(server.port, '/ws?role=phone', { autoPong: false });
     const healthy = await connect(server.port, '/ws?role=phone');
-    await tv.next();
-    await tv.next();
+    join(silent, 'Ola');
+    await silent.next();
+    join(healthy, 'Kuba');
+    await healthy.next();
+    const tv = await connect(server.port, '/ws?role=tv');
+    expect(await tv.next()).toMatchObject({ players: [{ name: 'Ola' }, { name: 'Kuba' }] });
 
-    expect(await tv.next(5 * HEARTBEAT_MS)).toEqual({ v: 0, t: 'status', phones: 1 });
+    expect(await tv.next(5 * HEARTBEAT_MS)).toMatchObject({ t: 'lobbyInfo', players: [{ name: 'Kuba' }] });
     await expect(silent.closed(5 * HEARTBEAT_MS)).resolves.toBeDefined();
     expect(healthy.socket.readyState).toBe(healthy.socket.OPEN);
   });
 
   it('keeps a phone that answers', async () => {
     const server = await startTestServer(running, { heartbeatMs: HEARTBEAT_MS });
-    const tv = await connect(server.port, '/ws?role=tv');
-    await tv.next();
     const phone = await connect(server.port, '/ws?role=phone');
+    join(phone, 'Ola');
+    await phone.next();
+    const tv = await connect(server.port, '/ws?role=tv');
     await tv.next();
 
     let pings = 0;

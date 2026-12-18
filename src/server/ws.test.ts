@@ -13,7 +13,7 @@ describe('websocket roles', () => {
     const bad = await connect(server.port, query);
     expect(await bad.closed()).toEqual({ code: 1008, reason: 'role must be tv or phone' });
     const tv = await connect(server.port, '/ws?role=tv');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
+    expect(await tv.next()).toMatchObject({ t: 'lobbyInfo', players: [] });
   });
 
   it('refuses an upgrade request with a malformed target and keeps running', async () => {
@@ -35,7 +35,7 @@ describe('websocket roles', () => {
     });
     expect(ended).toBe(true);
     const tv = await connect(server.port, '/ws?role=tv');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
+    expect(await tv.next()).toMatchObject({ t: 'lobbyInfo', players: [] });
   });
 
   it('rejects other paths', async () => {
@@ -44,40 +44,7 @@ describe('websocket roles', () => {
   });
 });
 
-describe('phones and the tv', () => {
-  it('tells the tv how many phones are connected', async () => {
-    const server = await startTestServer(running);
-    const tv = await connect(server.port, '/ws?role=tv');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
-
-    const phone1 = await connect(server.port, '/ws?role=phone');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 1 });
-    await connect(server.port, '/ws?role=phone');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 2 });
-
-    phone1.socket.close();
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 1 });
-  });
-
-  it('sends the status to every tv', async () => {
-    const server = await startTestServer(running);
-    const tvA = await connect(server.port, '/ws?role=tv');
-    const tvB = await connect(server.port, '/ws?role=tv');
-    await tvA.next();
-    await tvB.next();
-    await connect(server.port, '/ws?role=phone');
-    expect(await tvA.next()).toEqual({ v: 0, t: 'status', phones: 1 });
-    expect(await tvB.next()).toEqual({ v: 0, t: 'status', phones: 1 });
-  });
-
-  it('a tv joining later sees the current count', async () => {
-    const server = await startTestServer(running);
-    await connect(server.port, '/ws?role=phone');
-    await connect(server.port, '/ws?role=phone');
-    const tv = await connect(server.port, '/ws?role=tv');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 2 });
-  });
-
+describe('closing the server', () => {
   it('close() disconnects clients', async () => {
     const server = await startTestServer(running);
     const phone = await connect(server.port, '/ws?role=phone');
@@ -105,16 +72,15 @@ describe('bad messages', () => {
 
   it('closes a phone that sends more than 4 KiB and keeps running', async () => {
     const server = await startTestServer(running);
-    const tv = await connect(server.port, '/ws?role=tv');
-    await tv.next();
     const phone = await connect(server.port, '/ws?role=phone');
+    phone.socket.send(JSON.stringify({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' }));
+    await phone.next();
+    const tv = await connect(server.port, '/ws?role=tv');
     await tv.next();
 
     phone.socket.send('x'.repeat(5000));
     expect((await phone.closed()).code).toBe(1009);
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
-    await connect(server.port, '/ws?role=phone');
-    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 1 });
+    expect(await tv.next()).toMatchObject({ t: 'lobbyInfo', players: [] });
   });
 
   it('answers anything a tv sends with badMessage', async () => {

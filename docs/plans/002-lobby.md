@@ -291,7 +291,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       address. `roomCodesFile.test.ts`: the default path loads the 12 codes; a missing file, broken JSON and a bad list
       give an error naming the file.
       Commit `feat(002): laptop address choice, join url and room code file`.
-- [ ] 6. **Lobby in the hub** — test: new `lobby.test.ts` in `src/server/` with real `ws` clients:
+- [x] 6. **Lobby in the hub** — test: new `lobby.test.ts` in `src/server/` with real `ws` clients:
       a TV gets `lobbyInfo` with 0 players on connect; joining "Ola" and "Kuba" gives each a `welcome` with their name and
       the TV both in order, each within 1 s; two TVs and a TV opened later see the same; a phone that has not joined is not
       listed; wrong room, bad names (`''`, `'   '`, 13 letters) → the right `error`, no `lobbyInfo`, and a following

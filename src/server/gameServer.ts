@@ -4,12 +4,19 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import type { ServerMessage } from '../shared/protocol';
 import { startHeartbeat } from './heartbeat';
 import { Hub } from './hub';
+import { buildJoinUrl } from './joinUrl';
 import { rootRedirectTarget } from './loopback';
 import { notFound, serveStatic } from './staticFiles';
 
 export interface GameServerOptions {
   port: number;
   host: string;
+  /** Room code with diacritics, e.g. `MRÓZ`. */
+  room: string;
+  /** Laptop address for the QR code; `null` = no network. */
+  lanAddress: string | null;
+  /** Port of the phone page in the QR code; default: the port this server listens on. */
+  clientPort?: number;
   /** Built clients to serve (`--prod`). Without it the server only handles `/ws` (dev, Vite serves the pages). */
   distDir?: string;
   /** Remote address of a request; injectable so tests can pretend to be another device. */
@@ -37,7 +44,32 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     });
   });
 
-  const hub = new Hub();
+  async function handleHttp(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (options.distDir === undefined || req.method !== 'GET') {
+      notFound(res);
+      return;
+    }
+    if ((req.url ?? '/').split('?')[0] === '/') {
+      res.writeHead(302, { location: rootRedirectTarget(remoteAddressOf(req)) }).end();
+      return;
+    }
+    await serveStatic(options.distDir, req, res);
+  }
+
+  await new Promise<void>((resolveListen, rejectListen) => {
+    http.once('error', rejectListen);
+    http.listen(options.port, options.host, () => {
+      http.off('error', rejectListen);
+      resolveListen();
+    });
+  });
+
+  const { port } = http.address() as AddressInfo;
+  // The QR address needs the real port, which is known only now (`PORT=0` in tests).
+  const hub = new Hub(
+    options.room,
+    buildJoinUrl(options.lanAddress, options.clientPort ?? port, options.room),
+  );
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 
   http.on('upgrade', (req, socket, head) => {
@@ -63,7 +95,6 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
       ws.on('message', () => hub.onTvMessage(peer));
       ws.on('close', () => hub.removeTv(peer));
     } else if (role === 'phone') {
-      hub.addPhone(peer);
       ws.on('message', (data, isBinary) => hub.onPhoneMessage(peer, isBinary ? null : String(data)));
       ws.on('close', () => hub.removePhone(peer));
     } else {
@@ -71,31 +102,11 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     }
   }
 
-  async function handleHttp(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    if (options.distDir === undefined || req.method !== 'GET') {
-      notFound(res);
-      return;
-    }
-    if ((req.url ?? '/').split('?')[0] === '/') {
-      res.writeHead(302, { location: rootRedirectTarget(remoteAddressOf(req)) }).end();
-      return;
-    }
-    await serveStatic(options.distDir, req, res);
-  }
-
-  await new Promise<void>((resolveListen, rejectListen) => {
-    http.once('error', rejectListen);
-    http.listen(options.port, options.host, () => {
-      http.off('error', rejectListen);
-      resolveListen();
-    });
-  });
-
   // Started only after a successful listen, so a failed start leaves no timer behind.
   const stopHeartbeat = startHeartbeat(wss, options.heartbeatMs ?? DEFAULT_HEARTBEAT_MS);
 
   return {
-    port: (http.address() as AddressInfo).port,
+    port,
     close: () =>
       new Promise<void>((resolveClose) => {
         stopHeartbeat();

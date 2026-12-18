@@ -4,6 +4,7 @@ import { createConnection, type Connection, type ConnectionStatus } from '../../
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
 import type { ServerMessage } from '../../src/shared/protocol';
 
+const options = { host: '127.0.0.1', room: 'MRÓZ', lanAddress: null };
 let server: GameServer | undefined;
 let connection: Connection | undefined;
 
@@ -29,7 +30,7 @@ function waitFor(check: () => boolean, timeoutMs: number): Promise<void> {
 
 describe('client reconnect against the real server', () => {
   it('shows disconnected when the server stops and reconnects when it is back', async () => {
-    server = await createGameServer({ port: 0, host: '127.0.0.1' });
+    server = await createGameServer({ port: 0, ...options });
     const { port } = server;
     const statuses: ConnectionStatus[] = [];
     const snapshots: ServerMessage[] = [];
@@ -38,7 +39,7 @@ describe('client reconnect against the real server', () => {
       createSocket: (url) => new WebSocket(url),
       onStatus: (status) => statuses.push(status),
       onMessage: (msg) => {
-        if (msg.t === 'status') snapshots.push(msg);
+        if (msg.t === 'lobbyInfo') snapshots.push(msg);
       },
     });
 
@@ -49,7 +50,7 @@ describe('client reconnect against the real server', () => {
     await waitFor(() => statuses.at(-1) === 'disconnected', 3000);
     expect(Date.now() - stoppedAt).toBeLessThan(3000);
 
-    server = await createGameServer({ port, host: '127.0.0.1' });
+    server = await createGameServer({ port, ...options });
     await waitFor(() => statuses.at(-1) === 'connected', 5000);
     await waitFor(() => snapshots.length === 2, 1000);
     expect(statuses).toEqual(['connecting', 'connected', 'disconnected', 'connected']);

@@ -1,6 +1,8 @@
+import { createLobby, joinLobby, leaveLobby, type LobbyState, type PlayerId } from '../shared/lobby/lobby';
 import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
+  type ErrorCode,
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
@@ -11,27 +13,34 @@ export interface Peer<M> {
 export type TvPeer = Peer<ServerToTvMessage>;
 export type PhonePeer = Peer<ServerToPhoneMessage>;
 
-/** Connection bookkeeping: which TVs and phones are connected. */
+/** Holds the lobby state and knows which connection belongs to which player. The rules are in `src/shared/lobby`. */
 export class Hub {
   private readonly tvs = new Set<TvPeer>();
-  private readonly phones = new Set<PhonePeer>();
+  /** Joined phones only. */
+  private readonly players = new Map<PhonePeer, PlayerId>();
+  private lobby: LobbyState;
+
+  constructor(
+    room: string,
+    private readonly joinUrl: string | null,
+  ) {
+    this.lobby = createLobby(room);
+  }
 
   addTv(tv: TvPeer): void {
     this.tvs.add(tv);
-    tv.send(this.status());
+    tv.send(this.lobbyInfo());
   }
 
   removeTv(tv: TvPeer): void {
     this.tvs.delete(tv);
   }
 
-  addPhone(phone: PhonePeer): void {
-    this.phones.add(phone);
-    this.broadcastToTvs(this.status());
-  }
-
   removePhone(phone: PhonePeer): void {
-    if (this.phones.delete(phone)) this.broadcastToTvs(this.status());
+    const id = this.players.get(phone);
+    if (id === undefined) return;
+    this.players.delete(phone);
+    this.updateLobby(leaveLobby(this.lobby, id));
   }
 
   /** A raw text frame from a phone; `null` means a frame that is not text (binary). */
@@ -40,23 +49,47 @@ export class Hub {
       raw === null
         ? { ok: false as const, reason: 'binary frames are not supported' }
         : parsePhoneMessage(raw);
-    phone.send(badMessage(parsed.ok ? 'join is not supported yet' : parsed.reason));
+    if (!parsed.ok) {
+      phone.send(error('badMessage', parsed.reason));
+      return;
+    }
+    this.join(phone, parsed.msg);
   }
 
   /** The TV sends nothing in protocol v0. */
   onTvMessage(tv: TvPeer): void {
-    tv.send(badMessage('the tv sends no messages in protocol v0'));
+    tv.send(error('badMessage', 'the tv sends no messages in protocol v0'));
   }
 
-  private status(): ServerToTvMessage {
-    return { v: PROTOCOL_VERSION, t: 'status', phones: this.phones.size };
+  private join(phone: PhonePeer, request: { room: string; name: string }): void {
+    if (this.players.has(phone)) {
+      phone.send(error('alreadyJoined', 'this connection has already joined'));
+      return;
+    }
+    const result = joinLobby(this.lobby, request);
+    if (!result.ok) {
+      phone.send(error(result.code, `join refused: ${result.code}`));
+      return;
+    }
+    const { id, name } = result.player;
+    this.players.set(phone, id);
+    phone.send({ v: PROTOCOL_VERSION, t: 'welcome', playerId: id, name });
+    this.updateLobby(result.state);
   }
 
-  private broadcastToTvs(msg: ServerToTvMessage): void {
-    for (const tv of this.tvs) tv.send(msg);
+  private updateLobby(next: LobbyState): void {
+    this.lobby = next;
+    const info = this.lobbyInfo();
+    for (const tv of this.tvs) tv.send(info);
+  }
+
+  private lobbyInfo(): ServerToTvMessage {
+    const { room, players } = this.lobby;
+    return { v: PROTOCOL_VERSION, t: 'lobbyInfo', room, joinUrl: this.joinUrl, players };
   }
 }
 
-function badMessage(message: string): ServerToPhoneMessage & ServerToTvMessage {
-  return { v: PROTOCOL_VERSION, t: 'error', code: 'badMessage', message };
+/** `message` is a technical text; the phone picks the player's text by `code`. */
+function error(code: ErrorCode, message: string): ServerToPhoneMessage & ServerToTvMessage {
+  return { v: PROTOCOL_VERSION, t: 'error', code, message };
 }
