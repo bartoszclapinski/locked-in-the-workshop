@@ -279,7 +279,7 @@ Total estimate: about 12.5 hours.
 
 ### Review fixes (after `docs/reviews/001-project-skeleton.md`, scope agreed with Bartosz on 2026-12-18)
 
-- [ ] 17. **B1: oversized or malformed frame must not crash the server** (20 min) — test in `src/server/ws.test.ts`:
+- [x] 17. **B1: oversized or malformed frame must not crash the server** (20 min) — test in `src/server/ws.test.ts`:
       a phone sends `'x'.repeat(5000)` → its socket is closed with code 1009, the TV gets `status {phones:0}`, a new
       phone still gets `welcome`. Code: `ws.on('error', …)` in `onConnection`; `PROTOCOL.md` documents 1009.
       Commit `fix(001): websocket frame errors no longer crash the server`.

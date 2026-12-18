@@ -54,6 +54,10 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
 
   function onConnection(ws: WebSocket, role: string | null): void {
     const peer = { send: (msg: ServerMessage) => ws.send(JSON.stringify(msg)) };
+    // A rejected frame (over 4 KiB, invalid UTF-8, bad opcode) is reported here; `ws` closes the socket itself
+    // (1009 / 1007 / 1002) and the normal `close` handler frees the client. Without a listener the error would
+    // be thrown and stop the whole server.
+    ws.on('error', () => {});
     if (role === 'tv') {
       hub.addTv(peer);
       ws.on('message', () => hub.onTvMessage(peer));

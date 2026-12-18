@@ -137,6 +137,21 @@ describe('bad messages', () => {
     expect(await other.next()).toMatchObject({ t: 'welcome' });
   });
 
+  it('closes a phone that sends more than 4 KiB and keeps running', async () => {
+    const server = await startTestServer(running);
+    const tv = await connect(server.port, '/ws?role=tv');
+    await tv.next();
+    const phone = await connect(server.port, '/ws?role=phone');
+    await phone.next();
+    await tv.next();
+
+    phone.socket.send('x'.repeat(5000));
+    expect((await phone.closed()).code).toBe(1009);
+    expect(await tv.next()).toEqual({ v: 0, t: 'status', phones: 0 });
+    const other = await connect(server.port, '/ws?role=phone');
+    expect(await other.next()).toMatchObject({ t: 'welcome', phoneNumber: 1 });
+  });
+
   it('answers anything a tv sends with badMessage', async () => {
     const server = await startTestServer(running);
     const tv = await connect(server.port, '/ws?role=tv');

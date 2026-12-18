@@ -10,7 +10,8 @@ What `src/shared/protocol.ts` implements today. The tables further down are the 
 
 - Connect to `/ws?role=tv` or `/ws?role=phone`. A missing or unknown `role` is accepted and closed at once with
   code `1008` and reason `role must be tv or phone`. Other paths are refused.
-- Every message has `v: 0`. Messages are text frames, at most 4 KiB.
+- Every message has `v: 0`. Messages are text frames, at most 4 KiB. A larger frame closes the connection with
+  code `1009` (the client reconnects); the server keeps running.
 - An invalid message (not JSON, not an object, unknown `t`, wrong `v`, wrong field types, binary frame) is answered
   with `error { code: "badMessage", message }`; the connection stays open. The TV sends nothing in v0, so anything
   from the TV is `badMessage`.
