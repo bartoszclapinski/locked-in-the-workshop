@@ -59,6 +59,14 @@ const tvView: ServerMessage = {
   ],
 };
 
+const roomDone = {
+  ...tvView,
+  scene: 'roomDone',
+  title: { pl: 'Otwarte!', en: 'It is open!' },
+  seconds: 161,
+  hostId: 'p1',
+} as const;
+
 describe('parsePhoneMessage', () => {
   it('accepts a join and drops extra fields', () => {
     expect(parsePhoneMessage('{"v":0,"t":"join","room":"mroz","name":"Ola","isHost":true}')).toEqual({
@@ -193,7 +201,10 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', closeUp: withKeypad },
     { ...phoneView, screen: 'pad', closeUp: { ...withKeypad, keypad: { length: 6, wrongCodes: 12 } } },
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
+    { ...phoneView, screen: 'done' },
     tvView,
+    roomDone,
+    { ...roomDone, seconds: 0, hostId: null },
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
   });
@@ -505,6 +516,32 @@ describe('tvView', () => {
     { players: [{ ...absent, connected: true }] },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(tvView, changed).ok).toBe(false);
+  });
+});
+
+describe('tvView of a completed room', () => {
+  it('loses extra fields, and the room still has none of the end', () => {
+    expect(parseChanged(roomDone, { durationMs: 161_999 })).toEqual({ ok: true, msg: roomDone });
+    expect(parseChanged(roomDone, { scene: 'room' })).toEqual({ ok: true, msg: tvView });
+  });
+
+  it.each([
+    ['title', undefined],
+    ['title', { pl: 'Otwarte!' }],
+    ['title', 'Otwarte!'],
+    ['seconds', undefined],
+    ['seconds', -1],
+    ['seconds', 1.5],
+    ['seconds', '161'],
+    ['hostId', undefined],
+    ['hostId', ''],
+    ['players', undefined],
+    ['objects', undefined],
+  ])('is rejected with the %s %o', (field, value) => {
+    expect(parseChanged(roomDone, { [field]: value })).toEqual({
+      ok: false,
+      reason: `invalid field ${field} in tvView`,
+    });
   });
 });
 

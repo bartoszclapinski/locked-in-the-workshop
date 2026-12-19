@@ -12,7 +12,7 @@ export interface ElfRow {
 }
 
 /** Always all six, in the order of the GDD. */
-export function elfRows(view: LobbyPhoneView, language: Language): ElfRow[] {
+export function elfRows(view: Pick<LobbyPhoneView, 'elf' | 'takenElves'>, language: Language): ElfRow[] {
   const t = strings[language];
   return ELF_IDS.map((elf) => {
     if (elf === view.elf) return { elf, state: 'mine', owner: t.you };
@@ -22,7 +22,10 @@ export function elfRows(view: LobbyPhoneView, language: Language): ElfRow[] {
 }
 
 /** Why the host cannot press Start; empty when they can. */
-export function startBlocker(view: LobbyPhoneView, language: Language): string {
+export function startBlocker(
+  view: Pick<LobbyPhoneView, 'canStart' | 'waitingFor'>,
+  language: Language,
+): string {
   if (view.canStart) return '';
   const t = strings[language];
   return view.waitingFor.length > 0 ? t.waitingFor(view.waitingFor.join(', ')) : t.tooFewElves;

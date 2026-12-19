@@ -149,4 +149,39 @@ describe('viewForTv', () => {
       { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
     ]);
   });
+
+  describe('of a completed room', () => {
+    const title = { pl: 'Otwarte!', en: 'It is open!' };
+    const overAfter = (durationMs: number): GameState => ({ ...game, completed: { durationMs, title } });
+
+    it('is the room with the title, the time and the host', () => {
+      expect(viewForTv(overAfter(161_999), lobby, room)).toEqual({
+        ...viewForTv(game, lobby, room),
+        ...{ scene: 'roomDone', title, seconds: 161, hostId: 'p2' },
+      });
+    });
+
+    it.each([
+      [0, 0],
+      [999, 0],
+      [1000, 1],
+      [4_530_000, 4530],
+    ])('after %i ms has %i seconds', (durationMs, seconds) => {
+      expect(viewForTv(overAfter(durationMs), lobby, room)).toMatchObject({ seconds });
+    });
+
+    it('keeps the players who are napping, and has no host when all are', () => {
+      const first = markAbsent(lobby, 'p2', 0);
+      const left = gameAfterLobbyChange(overAfter(1000), first, room, 0);
+      if (left === null) throw new Error('the game has ended');
+      const view = viewForTv(left, first, room);
+      expect(view).toMatchObject({ scene: 'roomDone', hostId: 'p3' });
+      expect(view.players.map(({ name, connected }) => [name, connected])).toEqual([
+        ['Kuba', false],
+        ['Ola', true],
+      ]);
+      const nobody = markAbsent(first, 'p3', 0);
+      expect(viewForTv(left, nobody, room)).toMatchObject({ hostId: null });
+    });
+  });
 });

@@ -179,7 +179,12 @@ function readCloseUp(value: unknown): CloseUpView | null | undefined {
   return { look, open, title: title as LocalizedText, lines, digit, helper, keypad };
 }
 
-const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];
+const PHONE_SCREENS: readonly unknown[] = [
+  'chooseElf',
+  'lobby',
+  'pad',
+  'done',
+] satisfies PhoneView['screen'][];
 
 function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMessage> {
   const { screen, elf, isHost, hostName, canStart, waitingFor } = m;
@@ -216,6 +221,23 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       closeUp,
     },
   };
+}
+
+function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
+  const { scene, title, seconds, hostId } = m;
+  if (scene !== 'room' && scene !== 'roomDone') return invalidField(m.t, 'scene');
+  const room = readTvRoom(m.room);
+  if (room === null) return invalidField(m.t, 'room');
+  const players = readList(m.players, (player) => readTvPlayer(player, room));
+  if (players === null) return invalidField(m.t, 'players');
+  const objects = readList(m.objects, (object) => readTvObject(object, room));
+  if (objects === null) return invalidField(m.t, 'objects');
+  const view = { v: PROTOCOL_VERSION, t: 'tvView', room, players, objects } as const;
+  if (scene === 'room') return { ok: true, msg: { ...view, scene } };
+  if (localizedTextProblem(title) !== null) return invalidField(m.t, 'title');
+  if (seconds !== 0 && !isPositiveInteger(seconds)) return invalidField(m.t, 'seconds');
+  if (hostId !== null && !isNonEmptyString(hostId)) return invalidField(m.t, 'hostId');
+  return { ok: true, msg: { ...view, scene, title: title as LocalizedText, seconds, hostId } };
 }
 
 function readEnvelope(raw: string): ParseResult<Fields & { t: string }> {
@@ -316,16 +338,8 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
     }
     case 'phoneView':
       return readPhoneView(m);
-    case 'tvView': {
-      if (m.scene !== 'room') return invalidField(m.t, 'scene');
-      const room = readTvRoom(m.room);
-      if (room === null) return invalidField(m.t, 'room');
-      const players = readList(m.players, (player) => readTvPlayer(player, room));
-      if (players === null) return invalidField(m.t, 'players');
-      const objects = readList(m.objects, (object) => readTvObject(object, room));
-      if (objects === null) return invalidField(m.t, 'objects');
-      return { ok: true, msg: { v, t: 'tvView', scene: 'room', room, players, objects } };
-    }
+    case 'tvView':
+      return readTvView(m);
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }

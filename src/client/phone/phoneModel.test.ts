@@ -127,7 +127,7 @@ describe('the answer', () => {
 
   it('phoneView opens its screen', () => {
     expect(joined('Ola 2')).toMatchObject({ joinedName: 'Ola 2', name: 'Ola', joining: false, view });
-    for (const screen of ['chooseElf', 'lobby', 'pad'] as const) {
+    for (const screen of ['chooseElf', 'lobby', 'pad', 'done'] as const) {
       const model = applyMessage(joined(), phoneView({ screen }));
       expect(screenOf(model)).toBe(screen);
       expect(canAct(model)).toBe(true);

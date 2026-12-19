@@ -99,6 +99,8 @@ const pl = {
   nothingHere: 'Tu nic nie da się zrobić.',
   tryMagnifier: 'Tu nic nie da się zrobić. Spróbuj Lupy.',
   moveCloser: 'Podejdź bliżej czegoś.',
+  doneTitle: 'Brawo, elfy!',
+  doneText: 'Spójrz na telewizor.',
   ...plElves,
   ...plErrors,
 };
@@ -140,6 +142,8 @@ const en: typeof pl = {
   nothingHere: 'There is nothing to do here.',
   tryMagnifier: 'There is nothing to do here. Try the Magnifier.',
   moveCloser: 'Move closer to something.',
+  doneTitle: 'Well done, elves!',
+  doneText: 'Look at the TV.',
   ...enElves,
   ...enErrors,
 };

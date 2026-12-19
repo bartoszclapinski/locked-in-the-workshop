@@ -237,7 +237,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 - [x] 5. **Views of the keypad and of open objects** — tests: `phoneView.test.ts`: length and number; with every flag, elf and wrong code the code is not in the text of the view; the sentence of the Keen Ear only for this elf, and for everybody when nobody plays her (12); `open` after the flag. `tvView.test.ts`: `open`; nothing of the keypad. `protocol.test.ts`: accepts and refuses each new field, extra fields (a `code`!) are dropped.
       Code: `phoneView.ts`, `tvView.ts`, `protocol.ts`; `testPlayers.ts` and the literals of the client tests.
       Commit `feat(011): views know keypads and open objects`.
-- [ ] 6. **Views of the end** — tests: `phoneView.test.ts`: `done` for everybody, also back from a nap, without toast, nearby and close-up. `tvView.test.ts`: `roomDone`, 161 999 ms → 161, host and no host, players also when napping (20). `protocol.test.ts`.
+- [x] 6. **Views of the end** — tests: `phoneView.test.ts`: `done` for everybody, also back from a nap, without toast, nearby and close-up. `tvView.test.ts`: `roomDone`, 161 999 ms → 161, host and no host, players also when napping (20). `protocol.test.ts`.
       Code: `phoneView.ts`, `tvView.ts`, `protocol.ts`. `Record<PhoneScreen, …>` in `main.ts` does not compile without a section, so `index.html`, `strings.ts` and `main.ts` get `done` with „Brawo, elfy!” and „Spójrz na telewizor.” already here, plain. The TV still
       shows the room.
       Commit `feat(011): views of a completed room`.

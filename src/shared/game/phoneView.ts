@@ -25,7 +25,9 @@ export interface CloseUpView extends CloseUpContent {
 }
 
 /** Everything one phone shows after joining. */
-export interface PhoneView extends LobbyPhoneView {
+export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
+  /** `done` = the room is completed. */
+  readonly screen: LobbyPhoneView['screen'] | 'done';
   /** The last message of this player; only this phone gets it. */
   readonly toast: Toast | null;
   /** The name of the object the Magnifier would show. */
@@ -38,7 +40,9 @@ export interface PhoneView extends LobbyPhoneView {
 export function viewForPhone(game: GameState | null, lobby: LobbyState, id: PlayerId, room: Room): PhoneView {
   const view = viewForPlayer(lobby, id);
   const { elf } = view;
-  if (game === null || elf === null) return { ...view, toast: null, nearby: null, closeUp: null };
+  const nothing = { toast: null, nearby: null, closeUp: null };
+  if (game === null || elf === null) return { ...view, ...nothing };
+  if (game.completed !== null) return { ...view, screen: 'done', ...nothing };
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);
   const open = openCloseUp(game, { id, elf }, objects);

@@ -61,6 +61,10 @@ const actionButton = find<HTMLButtonElement>('[data-testid="action-button"]');
 const magnifierButton = find<HTMLButtonElement>('[data-testid="magnifier-button"]');
 const magnifierText = find('#magnifier-text');
 
+const done = find('[data-testid="done"]');
+const doneTitle = find('#done-title');
+const doneText = find('#done-text');
+
 const sections: Record<PhoneScreen, HTMLElement> = {
   form,
   returning,
@@ -68,6 +72,7 @@ const sections: Record<PhoneScreen, HTMLElement> = {
   chooseElf: choose,
   lobby: waiting,
   pad,
+  done,
 };
 
 /** A new screen, except the first, ignores taps for this long, so a double tap does not press what appears there. */
@@ -163,6 +168,9 @@ function renderJoined(model: PhoneModel, language: Language): void {
   setEnabled(actionButton, enabled);
   magnifierText.textContent = t.magnifier;
   setEnabled(magnifierButton, enabled);
+
+  doneTitle.textContent = t.doneTitle;
+  doneText.textContent = t.doneText;
 
   if (elf === null) {
     main.style.removeProperty('--elf');

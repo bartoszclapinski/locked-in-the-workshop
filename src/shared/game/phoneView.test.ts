@@ -162,6 +162,31 @@ describe('viewForPhone', () => {
   });
 });
 
+describe('a completed room', () => {
+  const completed = { durationMs: 161_999, title: { pl: 'Otwarte!', en: 'It is open!' } };
+  /** The message and the close-up can only be left over by mistake. */
+  const over: GameState = { ...game, inspecting: { p1: 'desk' }, completed };
+
+  it('is the end for everybody, with nothing from the room', () => {
+    for (const id of ['p1', 'p2']) {
+      expect(viewForPhone(over, lobby, id, room)).toEqual({
+        ...viewForPlayer(lobby, id),
+        ...NOTHING,
+        screen: 'done',
+      });
+    }
+  });
+
+  it('is the end also for a player who comes back, and the next player is the host until then', () => {
+    const without = markAbsent(lobby, 'p1', 0);
+    const left = gameAfterLobbyChange(over, without, room, 0);
+    expect(viewForPhone(left, without, 'p2', room)).toMatchObject({ screen: 'done', isHost: true });
+    const back = gameAfterLobbyChange(left, lobby, room, 0);
+    expect(viewForPhone(back, lobby, 'p1', room)).toMatchObject({ screen: 'done', isHost: true });
+    expect(viewForPhone(back, lobby, 'p2', room)).toMatchObject({ isHost: false, hostName: 'Ola' });
+  });
+});
+
 describe('a close-up with a keypad', () => {
   const name = { pl: 'Sejf', en: 'Safe' };
   const type = line('Wpisz 3 cyfry.', 'Type 3 digits.');
