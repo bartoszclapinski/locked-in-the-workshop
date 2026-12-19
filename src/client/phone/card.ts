@@ -35,6 +35,8 @@ export function createCard(
     const kind = cardKind(view);
     root.dataset.kind = kind;
     root.dataset.look = view.closeUp?.look ?? '';
+    // The same object has other colors for the one who finds its digit.
+    root.toggleAttribute('data-digit', (view.closeUp?.digit ?? null) !== null);
     around.root.hidden = kind === 'closeUp';
     closeUp.root.hidden = kind !== 'closeUp';
     around.update(view, language);
@@ -86,6 +88,8 @@ function createCloseUp(onClose: () => void) {
   const place = element('p', 'digit-place');
   const placeBox = element('div', 'digit-place-box');
   placeBox.append(dots, place);
+  const digitBox = element('div', 'digit-box');
+  digitBox.append(digit, placeBox);
   const helperColor = element('span', 'helper-color');
   const helper = element('div', 'helper', 'close-up-helper');
   helper.append(elfPicture(), helperColor);
@@ -96,11 +100,11 @@ function createCloseUp(onClose: () => void) {
   closeButton.dataset.keepsEnter = '';
   onPress(closeButton, onClose);
   const bottom = element('div', 'close-up-bottom');
-  bottom.append(digit, placeBox, helper, closeButton);
+  bottom.append(digitBox, helper, closeButton);
   root.append(runes, title, lines, bottom);
 
   const updateDigit = (code: CodeDigit | null, language: Language): void => {
-    digit.hidden = placeBox.hidden = code === null;
+    digitBox.hidden = code === null;
     digit.textContent = code === null ? '' : String(code.value);
     place.textContent = code === null ? '' : strings[language].digitPlace(code.place, code.of);
     dots.replaceChildren(...(code === null ? [] : digitDots(code)));

@@ -438,6 +438,7 @@ body {
 /* The colors of a close-up come from the object, as in the design. */
 .card[data-kind='closeUp'] {
   --line: var(--cream);
+  --digit: #ac3031;
   border-style: solid;
   border-color: transparent;
 }
@@ -449,11 +450,42 @@ body {
 }
 
 .card[data-look='runeBoard'] {
+  --digit: var(--gold);
   background: #492a18;
 }
 
 .card[data-look='present'] {
   background: #a83634;
+}
+
+/* Only the one with the torch sees a digit on the present. */
+.card[data-look='present'][data-digit] {
+  --digit: #81fda0;
+  background: radial-gradient(circle at 50% 55%, #47137c 0%, #0f022c 70%) border-box;
+}
+
+.card[data-look='present'][data-digit] .digit {
+  text-shadow:
+    0 0 24px #3be074,
+    0 0 60px #00bf54;
+}
+
+.card[data-look='shaft'] {
+  background: #21272e;
+}
+
+.card[data-look='shaft'][data-digit] {
+  --digit: #1b2130;
+  background: repeating-linear-gradient(0deg, #21272e 0 22px, #1a2026 22px 26px) border-box;
+}
+
+/* A piece of paper. */
+.card[data-look='shaft'] .digit-box {
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: #f5eedc;
+  color: #1b2130;
+  transform: rotate(3deg);
 }
 
 .card[data-look='safe'] {
@@ -500,12 +532,18 @@ s.close-up-line {
   gap: 12px;
 }
 
+.digit-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .digit {
   margin: 0;
   font-size: 64px;
   font-weight: 700;
   line-height: 1;
-  color: #ac3031;
+  color: var(--digit);
 }
 
 .digit-place {
@@ -528,8 +566,8 @@ s.close-up-line {
 }
 
 .digit-dot-here {
-  border-color: #ac3031;
-  background: #ac3031;
+  border-color: var(--digit);
+  background: var(--digit);
 }
 
 /* Dark, so the color of every elf can be read on every card. */

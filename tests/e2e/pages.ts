@@ -136,29 +136,58 @@ export async function tapReady(phone: Page): Promise<void> {
   await expect(phone.getByTestId('waiting')).toBeVisible();
 }
 
-/** Ola (host, Strongman) and Kuba (Tiny), both ready. */
-export async function readyPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
+export interface Player {
+  name: string;
+  elf: ElfId;
+}
+
+const PAIR: readonly Player[] = [
+  { name: 'Ola', elf: 'strongman' },
+  { name: 'Kuba', elf: 'tiny' },
+];
+
+/** One phone for every player, in this order, all ready. */
+async function readyPlayers(browser: Browser, tv: Page, players: readonly Player[]): Promise<Page[]> {
   const path = await joinPath(tv);
-  const ola = await openPhone(browser, path);
-  await joinAs(ola, 'Ola');
-  await takeElf(ola, 'strongman');
-  await tapReady(ola);
-  const kuba = await openPhone(browser, path);
-  await joinAs(kuba, 'Kuba');
-  await takeElf(kuba, 'tiny');
-  await tapReady(kuba);
+  const phones: Page[] = [];
+  for (const { name, elf } of players) {
+    const phone = await openPhone(browser, path);
+    await joinAs(phone, name);
+    await takeElf(phone, elf);
+    await tapReady(phone);
+    phones.push(phone);
+  }
+  return phones;
+}
+
+function pairOf([ola, kuba]: Page[]): { ola: Page; kuba: Page } {
+  if (!ola || !kuba) throw new Error('a phone is missing');
   return { ola, kuba };
 }
 
-/** The same two after Start, with pads that already take taps. */
-export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
-  const { ola, kuba } = await readyPair(browser, tv);
-  await ola.getByTestId('start-button').tap();
-  for (const phone of [ola, kuba]) {
+/** Ola (host, Strongman) and Kuba (Tiny), both ready. */
+export async function readyPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
+  return pairOf(await readyPlayers(browser, tv, PAIR));
+}
+
+/** These players after Start, with pads that already take taps. The first one is the host. */
+export async function startedPlayers(
+  browser: Browser,
+  tv: Page,
+  players: readonly Player[],
+): Promise<Page[]> {
+  const phones = await readyPlayers(browser, tv, players);
+  await phones[0]?.getByTestId('start-button').tap();
+  for (const phone of phones) {
     await expect(phone.getByTestId('pad')).toBeVisible();
     await expect(phone.getByTestId('pad')).not.toHaveAttribute('inert');
   }
-  return { ola, kuba };
+  return phones;
+}
+
+/** The pair of `readyPair` after Start. */
+export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
+  return pairOf(await startedPlayers(browser, tv, PAIR));
 }
 
 /** A part of the 1280×720 canvas. */

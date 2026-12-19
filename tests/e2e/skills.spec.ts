@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
-import { countPixels, elfPlace, expectNoProblems, openTv, startedPair, type Part } from './pages';
+import {
+  countPixels,
+  elfPlace,
+  expectNoProblems,
+  openTv,
+  startedPair,
+  startedPlayers,
+  type Part,
+} from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
@@ -57,5 +65,66 @@ test('a pushed crate slides to its new tile among the elves, also on a reloaded 
   await tv.reload();
   await expect(crateOnTv(tv)).toHaveAttribute('data-tiles', '4,6');
   await expectOrder();
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+async function walk(phone: Page, ...dirs: string[]): Promise<void> {
+  for (const dir of dirs) await phone.getByTestId(`arrow-${dir}`).tap();
+}
+
+/** Presses the Magnifier and waits for the close-up with this title. */
+async function openCloseUp(phone: Page, title: string): Promise<void> {
+  await phone.getByTestId('magnifier-button').tap();
+  await expect(phone.getByTestId('close-up-title')).toHaveText(title, WITHIN_A_SECOND);
+}
+
+/** The colors of the open close-up. */
+function cardColors(phone: Page) {
+  return phone.getByTestId('card').evaluate((card) => {
+    const digit = card.querySelector('[data-testid="close-up-digit"]');
+    if (!digit?.parentElement) throw new Error('no digit');
+    const { backgroundColor, backgroundImage } = getComputedStyle(card);
+    const { color, textShadow } = getComputedStyle(digit);
+    return {
+      background: backgroundColor,
+      picture: backgroundImage,
+      digit: color,
+      glow: textShadow,
+      paper: getComputedStyle(digit.parentElement).backgroundColor,
+    };
+  });
+}
+
+test('the torch and the shaft have cards in the colors of the design', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const [ola, kuba] = await startedPlayers(browser, tv, [
+    { name: 'Ola', elf: 'uvTorch' },
+    { name: 'Kuba', elf: 'tiny' },
+  ]);
+  if (!ola || !kuba) throw new Error('a phone is missing');
+  await walk(ola, 'sw');
+  await expect(ola.getByTestId('nearby')).toHaveText('Duży prezent');
+  await openCloseUp(ola, 'Latarka UV');
+  const torch = await cardColors(ola);
+  expect(torch.picture).toContain('radial-gradient');
+  for (const color of ['rgb(71, 19, 124)', 'rgb(15, 2, 44)']) expect(torch.picture).toContain(color);
+  expect(torch.digit).toBe('rgb(129, 253, 160)');
+  expect(torch.glow).toContain('rgb(59, 224, 116)');
+
+  // Nobody is the Strongman, so Tiny can push the crate, too.
+  await kuba.getByTestId('action-button').tap();
+  await expect(crateOnTv(tv)).toHaveAttribute('data-tiles', '3,5');
+  await openCloseUp(kuba, 'W szybie');
+  const shaft = await cardColors(kuba);
+  expect(shaft.picture).toContain('repeating-linear-gradient');
+  for (const color of ['rgb(33, 39, 46)', 'rgb(26, 32, 38)']) expect(shaft.picture).toContain(color);
+  expect(shaft).toMatchObject({ digit: 'rgb(27, 33, 48)', paper: 'rgb(245, 238, 220)' });
+
+  // The present of an elf without the torch stays red.
+  await walk(kuba, 'ne', 'nw', 'nw');
+  await expect(kuba.getByTestId('nearby')).toHaveText('Duży prezent');
+  await openCloseUp(kuba, 'Duży prezent');
+  await expect(kuba.getByTestId('close-up-helper')).toHaveText('Zielony');
+  expect(await cardColors(kuba)).toMatchObject({ background: 'rgb(168, 54, 52)', picture: 'none' });
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });

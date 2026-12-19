@@ -294,7 +294,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       Code: `slide.ts`, `objectShapes.ts`, `RoomScene.ts`.
       Commit `feat(010): pushed furniture slides on the tv`.
 
-- [ ] 9. **Colors of the cards** — tests: `card-layout.spec.ts` measures the new cards by itself (27). `skills.spec.ts`: computed background and color of the digit on the torch and shaft cards, and the present of
+- [x] 9. **Colors of the cards** — tests: `card-layout.spec.ts` measures the new cards by itself (27). `skills.spec.ts`: computed background and color of the digit on the torch and shaft cards, and the present of
       somebody without the torch is still red.
       Code: `card.ts`, `styles.css`. Look at the cards next to the design.
       Commit `feat(010): torch and shaft cards`.
