@@ -79,8 +79,8 @@ export interface GameState {
  * The game that belongs to the lobby after its change: none before Start, and the starting tiles when a room opens
  * (`game` is `null`). The elf of an absent player leaves the floor and returns to its tile or the nearest free one, the
  * elf of an ended seat is gone, and the others stay where they are. A player who is away loses the last message and the
- * open close-up. `now` is for the opening of a room and for
- * plates, `seed` only for the opening. The same object when nothing changed.
+ * open close-up. `now` is for the opening of a room and for plates, `seed` only for the
+ * opening. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
   game: GameState | null,

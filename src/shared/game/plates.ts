@@ -82,7 +82,7 @@ function settleGroup(game: GameState, lobby: LobbyState, group: PlateGroup, now:
 
 export function platesForTv(game: GameState, room: Room): TvPlateGroup[] {
   return room.plates.map((group) => {
-    const inUse = isDone(game, group) ? undefined : game.plates[group.id];
+    const inUse = isDone(game, group) ? undefined : inUseOf(game, group.id);
     return {
       plates: group.tiles.map((tile, i) => ({ tile, state: stateOf(game, group, i) })),
       progress:
@@ -96,7 +96,7 @@ export function platesForTv(game: GameState, room: Room): TvPlateGroup[] {
 function stateOf(game: GameState, group: PlateGroup, i: number): PlateState {
   if (isDone(game, group)) return 'done';
   if (i >= shiningTiles(game, group).length) return 'dark';
-  const step = game.plates[group.id]?.steps[i] ?? null;
+  const step = inUseOf(game, group.id)?.steps[i] ?? null;
   if (step === null) return 'shining';
   return step === 'out' ? 'out' : 'occupied';
 }
@@ -105,10 +105,15 @@ function stateOf(game: GameState, group: PlateGroup, i: number): PlateState {
 export function plateUnder(game: GameState, room: Room, tile: Tile): PlateView | null {
   const group = room.plates.find(({ tiles }) => hasTile(tiles, tile));
   if (group === undefined) return null;
-  const inUse = game.plates[group.id];
+  const inUse = inUseOf(game, group.id);
   if (inUse === undefined) return null;
   const i = shiningTiles(game, group).findIndex((shining) => hasTile([shining], tile));
   return i === -1 ? null : { ...countOf(inUse), goneOut: inUse.steps[i] === 'out' };
+}
+
+/** Only an own key, because an id may also be a name that every object has, e.g. `constructor`. */
+function inUseOf({ plates }: GameState, id: string): PlatesInUse | undefined {
+  return Object.hasOwn(plates, id) ? plates[id] : undefined;
 }
 
 function countOf({ steps }: PlatesInUse): PlateCount {
@@ -125,16 +130,16 @@ function shiningTiles({ tiles }: GameState, group: PlateGroup): Tile[] {
 }
 
 function stepsNow(
-  { tiles, plates }: GameState,
+  game: GameState,
   shining: readonly Tile[],
   { id, way }: PlateGroup,
   now: number,
 ): PlateStep[] {
   const isHeld = 'holdSeconds' in way;
-  const before = plates[id];
+  const before = inUseOf(game, id);
   // With another number of plates the time of a hold starts again.
   const known = isHeld && before?.steps.length !== shining.length ? [] : (before?.steps ?? []);
-  const elves = Object.values(tiles);
+  const elves = Object.values(game.tiles);
   return shining.map((tile, i) => {
     if (!hasTile(elves, tile)) return null;
     const since = known[i] ?? now;
@@ -153,7 +158,7 @@ function msLeft(steps: readonly PlateStep[], { way }: PlateGroup, now: number): 
 
 /** `null` = nobody is on a shining plate, or the group is done. The same object when nothing changed. */
 function withPlates(game: GameState, id: string, next: PlatesInUse | null): GameState {
-  const before = game.plates[id];
+  const before = inUseOf(game, id);
   if (next === null) {
     if (before === undefined) return game;
     return {

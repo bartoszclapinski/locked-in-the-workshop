@@ -16,7 +16,7 @@ The hub asks for a new seed at every Start (`newSeed`, by default `seed.ts`); th
 
 `levels.test.ts` plays on every level and checks that no message has a code, or a text that only another level has.
 
-`plates.test.ts` holds plates over real connections: the seconds, lost and returning players, and that no message has the flag of a group. `plateRooms.test.ts` plays both rooms of `tests/adventures/pressure-plates` on every level with 2 and with 6 players, without a network.
+`plates.test.ts` holds plates over real connections: the seconds, lost and returning players, and that no message has the flag of a group. `plateRooms.test.ts` plays both rooms of `tests/adventures/pressure-plates` on every level with 2 to 6 players, without a network.
 
 `ADVENTURE_DIR` starts another adventure, e.g. the three small rooms for tests and playtests (their codes are on the phones). In PowerShell:
 

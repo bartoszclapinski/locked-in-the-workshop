@@ -421,6 +421,22 @@ describe('the plate under an elf', () => {
   });
 });
 
+describe('the id of a group', () => {
+  it.each(['constructor', 'toString', '__proto__'])('may be "%s", a name that every object knows', (id) => {
+    const [held] = room.plates;
+    if (held === undefined) throw new Error('the room has no plates');
+    const odd = { ...room, plates: [{ ...held, id }] };
+    const before = onTiles(two, 0, { x: 0, y: 4 }, { x: 1, y: 4 });
+    expect(platesForTv(before, odd)[0]?.progress).toBeNull();
+    expect(plateUnder(before, odd, A)).toBeNull();
+
+    const onPlates = { ...before, tiles: onTiles(two, 0, A, B).tiles };
+    const holding = settlePlates(onPlates, two, odd, 0);
+    expect(platesForTv(holding, odd)[0]?.progress).toMatchObject({ occupied: 2, needed: 2 });
+    expect(settlePlates(holding, two, odd, 3000).flags).toContain('lightOn');
+  });
+});
+
 describe('settlePlates', () => {
   it('gives the same object back when nothing has changed', () => {
     const idle = onTiles(two, 0);

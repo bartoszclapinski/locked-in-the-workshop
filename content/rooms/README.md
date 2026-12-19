@@ -291,7 +291,7 @@ A finale in which everybody is needed writes 2, 3, 4, 5 and 6.
 - **An elf of an absent player does not count**, so a lost phone can make fewer plates shine. With one elf left, one plate is enough.
 - **At least one tile away from the walls**, because the light of a plate is wider than its tile.
 - **Not next to an object with a close-up**, if possible: the phone then shows „Obok ciebie” instead of the card about the plate, and „Za wcześnie!” is seen only as a gray plate on the TV. It may also be meant: who holds the plate reads a clue to the others.
-- **At most two groups at once in a big room.** Each has two lines on the TV above the strip; for three there is no place next to a 16×12 floor.
+- **At most two groups at once in a big room.** Each has two lines on the TV above the strip; for three there is no place next to a 16×12 floor. In a wider room look at the TV: the lines in the bottom right corner can cover the floor.
 - **The flag belongs to the group.** Another effect or keypad that sets the same flag finishes the group, without its message.
 - Nothing can be pushed onto a plate, also a dark one. Check that a crate has enough other tiles.
 - **On a level** `plates` stands next to the ids of the objects, with the id of the group as the key: `{ "hard": { "plates": { "power": { "way": { "sameTime": true } } } } }`. Every field replaces the whole field of the group. `needed`, `way` and `message` may differ; `id`, `tiles`, `flag` and the number of groups may not.
