@@ -1,10 +1,10 @@
 import * as Phaser from 'phaser';
 import type { Tile } from '../../shared/grid/tile';
-import { inDrawingOrder, tileCentre } from '../../shared/iso/iso';
+import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import type { ElfId } from '../../shared/lobby/elves';
 import { elfColors, palette } from '../common/palette';
 import { drawElf, drawMagnifier } from './drawElf';
-import { flatShapes, standingPieces } from './objectShapes';
+import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
 import { sameTexts, type RoomView, type TvScreen } from './roomView';
 import {
@@ -32,13 +32,18 @@ interface Standing {
   readonly picture: Phaser.GameObjects.Graphics;
 }
 
+interface FurniturePicture {
+  readonly piece: ObjectPiece;
+  readonly graphics: Phaser.GameObjects.Graphics;
+}
+
 interface ElfPicture {
   readonly graphics: Phaser.GameObjects.Graphics;
   /** Whether it is drawn with the magnifier. */
   readonly looking: boolean;
 }
 
-/** The room with the elves. The elves are moved in every frame, the rest is drawn again only when it changes. */
+/** The room with the elves. Elves and furniture are moved in every frame, the rest is drawn again only when it changes. */
 export class RoomScene extends Phaser.Scene {
   /** The floor, the walls and what is flat on them; drawn again only for another room. */
   private empty!: Phaser.GameObjects.Container;
@@ -48,8 +53,10 @@ export class RoomScene extends Phaser.Scene {
   private texts!: Phaser.GameObjects.Container;
   /** One for every elf in the room, drawn again only when its player opens or closes a close-up. */
   private pictures = new Map<ElfId, ElfPicture>();
-  private furniture: Standing[] = [];
-  private slides: Slides = new Map();
+  /** Drawn once for a room; a pushed object only changes the position of its pictures. */
+  private furniture: FurniturePicture[] = [];
+  private elfSlides: Slides<ElfId> = new Map();
+  private objectSlides: Slides<string> = new Map();
   private drawn: RoomView | null = null;
   private drawnRoomId: string | null = null;
 
@@ -68,7 +75,8 @@ export class RoomScene extends Phaser.Scene {
     this.texts = this.add.container();
     this.pictures = new Map();
     this.furniture = [];
-    this.slides = new Map();
+    this.elfSlides = new Map();
+    this.objectSlides = new Map();
     this.drawn = null;
     this.drawnRoomId = null;
   }
@@ -80,12 +88,15 @@ export class RoomScene extends Phaser.Scene {
       return;
     }
     if (view !== this.drawn) this.show(view, time);
-    this.placeElves(view, time);
+    this.placeStanding(view, time);
   }
 
   private show(view: RoomView, time: number): void {
     if (view.room.id !== this.drawnRoomId) this.drawRoom(view);
-    this.slides = slidesAfter(this.slides, view.players, time);
+    const elves = view.players.map(({ elf, tile }) => [elf, tile] as const);
+    this.elfSlides = slidesAfter(this.elfSlides, elves, time);
+    const objects = view.objects.map(({ id, tiles }) => [id, tiles[0] ?? null] as const);
+    this.objectSlides = slidesAfter(this.objectSlides, objects, time);
     this.updatePictures(view);
     // Making text textures takes time, which would be seen in the middle of a slide.
     if (this.drawn === null || !sameTexts(this.drawn, view)) this.drawTexts(view);
@@ -97,12 +108,14 @@ export class RoomScene extends Phaser.Scene {
     const projection = roomProjection(room);
     this.empty.removeAll(true);
     this.empty.add(this.drawShapes([...roomShapes(room), ...flatShapes(objects, projection)]));
-    for (const { picture } of this.furniture) picture.destroy();
-    this.furniture = standingPieces(objects, projection).map(({ tile, shapes }) => ({
-      tile,
-      picture: this.drawShapes(shapes),
+    for (const { graphics } of this.furniture) graphics.destroy();
+    this.furniture = standingPieces(objects, projection).map((piece) => ({
+      piece,
+      graphics: this.drawShapes(piece.shapes),
     }));
-    this.standing.add(this.furniture.map(({ picture }) => picture));
+    this.standing.add(this.furniture.map(({ graphics }) => graphics));
+    // The same id in another room is another object.
+    this.objectSlides = new Map();
   }
 
   private drawShapes(shapes: readonly Shape[]): Phaser.GameObjects.Graphics {
@@ -118,11 +131,11 @@ export class RoomScene extends Phaser.Scene {
   /** Makes pictures of new elves and removes those of elves that are gone. */
   private updatePictures({ players }: RoomView): void {
     for (const [elf, { graphics }] of this.pictures) {
-      if (this.slides.has(elf)) continue;
+      if (this.elfSlides.has(elf)) continue;
       graphics.destroy();
       this.pictures.delete(elf);
     }
-    for (const elf of this.slides.keys()) {
+    for (const elf of this.elfSlides.keys()) {
       const looking = players.some((player) => player.elf === elf && player.looking);
       const picture = this.pictures.get(elf);
       if (picture?.looking === looking) continue;
@@ -134,10 +147,10 @@ export class RoomScene extends Phaser.Scene {
     }
   }
 
-  /** Puts every elf where it is at this moment; elves and furniture closer to the viewer cover the others. */
-  private placeElves({ room }: RoomView, time: number): void {
+  /** Puts everything where it is at this moment; elves and furniture closer to the viewer cover the others. */
+  private placeStanding({ room }: RoomView, time: number): void {
     const projection = roomProjection(room);
-    const elves = [...this.slides].flatMap(([elf, slide]): Standing[] => {
+    const elves = [...this.elfSlides].flatMap(([elf, slide]): Standing[] => {
       const picture = this.pictures.get(elf)?.graphics;
       if (!picture) return [];
       const tile = positionAt(slide, time);
@@ -145,8 +158,16 @@ export class RoomScene extends Phaser.Scene {
       picture.setPosition(x - ELF.feetX * ELF.scale, y - ELF.feetY * ELF.scale);
       return [{ tile, picture }];
     });
-    for (const { picture } of inDrawingOrder([...this.furniture, ...elves]))
-      this.standing.bringToTop(picture);
+    const furniture = this.furniture.map(({ piece, graphics }): Standing => {
+      const slide = this.objectSlides.get(piece.id);
+      const tile = slide ? pieceTile(piece, positionAt(slide, time)) : piece.tile;
+      // The shapes are drawn on the first tile, so only the way from there counts.
+      const from = project(projection, piece.tile.x, piece.tile.y);
+      const to = project(projection, tile.x, tile.y);
+      graphics.setPosition(to.x - from.x, to.y - from.y);
+      return { tile, picture: graphics };
+    });
+    for (const { picture } of inDrawingOrder([...furniture, ...elves])) this.standing.bringToTop(picture);
   }
 
   private drawTexts(view: RoomView): void {

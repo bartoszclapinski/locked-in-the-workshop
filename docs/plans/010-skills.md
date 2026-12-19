@@ -278,7 +278,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Clients
 
-- [ ] 8. **The crate slides on the TV** — tests: `slide.test.ts`: the pairs; an object seen for the first time does not slide. `objectShapes.test.ts`: `pieceTile` of a two-tile object; the order of a crate in ten places
+- [x] 8. **The crate slides on the TV** — tests: `slide.test.ts`: the pairs; an object seen for the first time does not slide. `objectShapes.test.ts`: `pieceTile` of a two-tile object; the order of a crate in ten places
       between every two neighbouring free tiles, against the elves and the furniture. `skills.spec.ts` (new): Ola presses Action, then both walk `sw`: Ola to (4, 5) behind the crate, Kuba to (5, 6) in front of it
       (5). _Measured_ pixels:
 

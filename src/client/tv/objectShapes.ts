@@ -8,6 +8,10 @@ import type { Shape } from './roomShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
 export interface ObjectPiece {
+  /** Of the object. */
+  readonly id: string;
+  /** The first tile of the object when the shapes were made. */
+  readonly origin: Tile;
   readonly tile: Tile;
   readonly shapes: readonly Shape[];
 }
@@ -43,11 +47,17 @@ export function flatShapes(objects: readonly TvObject[], projection: Projection)
 
 /** Everything that can cover an elf, one piece for every tile. */
 export function standingPieces(objects: readonly TvObject[], projection: Projection): ObjectPiece[] {
-  return objects.flatMap(({ look, tiles }) => {
-    if (isFlat(look)) return [];
+  return objects.flatMap(({ id, look, tiles }) => {
+    const [origin] = tiles;
+    if (isFlat(look) || origin === undefined) return [];
     const at = atFirst(tiles, projection);
-    return tiles.map((tile, i) => ({ tile, shapes: STANDING[look](at, i, tiles.length) }));
+    return tiles.map((tile, i) => ({ id, origin, tile, shapes: STANDING[look](at, i, tiles.length) }));
   });
+}
+
+/** The tile of a piece while the first tile of its object is at `first`, also in the middle of a slide. */
+export function pieceTile({ origin, tile }: Pick<ObjectPiece, 'origin' | 'tile'>, first: Tile): Tile {
+  return { x: first.x + tile.x - origin.x, y: first.y + tile.y - origin.y };
 }
 
 function isFlat(look: ObjectLook): look is FlatLook {

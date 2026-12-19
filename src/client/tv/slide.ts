@@ -1,11 +1,9 @@
-import type { TvPlayer } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
-import type { ElfId } from '../../shared/lobby/elves';
 
-/** With the frame the slide waits for, an elf stands on its tile at most 150 ms after the view. */
+/** With the frame the slide waits for, an elf or an object stands on its tile at most 150 ms after the view. */
 export const SLIDE_MS = 130;
 
-/** The way of one elf to its current tile; `from` may have fractions. */
+/** The way of one elf or object to its current tile; `from` may have fractions. */
 export interface Slide {
   readonly from: Tile;
   readonly to: Tile;
@@ -13,21 +11,26 @@ export interface Slide {
   readonly startedAt: number;
 }
 
-export type Slides = ReadonlyMap<ElfId, Slide>;
+/** By the elf, or by the id of the object. */
+export type Slides<K> = ReadonlyMap<K, Slide>;
 
 /**
- * The slides after a new view. A new elf stands on its tile at once, and one that has moved goes straight to the newest
- * tile from where it is now. An elf of an absent player has none. The others keep the same object, so their time does not
- * start again.
+ * The slides after a new view with these places. Something new stands on its tile at once, and what has moved goes
+ * straight to the newest tile from where it is now. Without a tile, like an elf of an absent player, it has none. The
+ * others keep the same object, so their time does not start again.
  */
-export function slidesAfter(slides: Slides, players: readonly TvPlayer[], now: number): Slides {
+export function slidesAfter<K>(
+  slides: Slides<K>,
+  places: readonly (readonly [K, Tile | null])[],
+  now: number,
+): Slides<K> {
   return new Map(
-    players.flatMap(({ elf, tile }): [ElfId, Slide][] => {
+    places.flatMap(([key, tile]): [K, Slide][] => {
       if (tile === null) return [];
-      const slide = slides.get(elf);
-      if (!slide) return [[elf, { from: tile, to: tile, startedAt: now }]];
-      if (slide.to.x === tile.x && slide.to.y === tile.y) return [[elf, slide]];
-      return [[elf, { from: positionAt(slide, now), to: tile, startedAt: now }]];
+      const slide = slides.get(key);
+      if (!slide) return [[key, { from: tile, to: tile, startedAt: now }]];
+      if (slide.to.x === tile.x && slide.to.y === tile.y) return [[key, slide]];
+      return [[key, { from: positionAt(slide, now), to: tile, startedAt: now }]];
     }),
   );
 }

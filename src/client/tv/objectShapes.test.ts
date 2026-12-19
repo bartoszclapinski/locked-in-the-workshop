@@ -8,7 +8,7 @@ import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { OBJECT_LOOKS } from '../../shared/rooms/objects';
 import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom } from '../../shared/rooms/room';
-import { flatShapes, standingPieces, type ObjectPiece } from './objectShapes';
+import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, type Shape } from './roomShapes';
 
 const room = parseRoom('packing-room-v1', data);
@@ -81,24 +81,34 @@ describe('the shapes of the furniture', () => {
   });
 });
 
+const roomTiles = Array.from({ length: room.cols * room.rows }, (_, i) => ({
+  x: i % room.cols,
+  y: Math.floor(i / room.cols),
+}));
+
+/** Where an elf standing here is on the screen. */
+function elfBox(tile: Tile): Box {
+  const { x, y } = tileCentre(projection, tile);
+  return { left: x - 20, right: x + 20, top: y - 70, bottom: y };
+}
+
+const moved = ({ left, right, top, bottom }: Box, x: number, y: number): Box => ({
+  ...{ left: left + x, right: right + x },
+  ...{ top: top + y, bottom: bottom + y },
+});
+
+const overlap = (a: Box, b: Box): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** The whole tile of `a` is farther from the viewer than the one of `b`, along one of the axes. */
+const isBehind = (a: Tile, b: Tile): boolean => a.x + 1 <= b.x || a.y + 1 <= b.y;
+
 describe('an elf among the furniture', () => {
   const pieces = standingPieces(room.objects, projection);
 
-  /** Where an elf standing here is on the screen. */
-  function elfBox(tile: Tile): Box {
-    const { x, y } = tileCentre(projection, tile);
-    return { left: x - 20, right: x + 20, top: y - 70, bottom: y };
-  }
-  const overlap = (a: Box, b: Box): boolean =>
-    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-
   /** All free tiles and ten places on the way between every two neighbours. */
   function places(): Tile[] {
-    const tiles = Array.from({ length: room.cols * room.rows }, (_, i) => ({
-      x: i % room.cols,
-      y: Math.floor(i / room.cols),
-    }));
-    const free = tiles.filter((tile) => isFree({}, roomNow(room, {}), tile));
+    const free = roomTiles.filter((tile) => isFree({}, roomNow(room, {}), tile));
     const ways = free.flatMap((from) =>
       DIRECTIONS.map((dir) => neighbour(from, dir))
         .filter((to) => isFree({}, roomNow(room, {}), to))
@@ -111,9 +121,6 @@ describe('an elf among the furniture', () => {
     );
     return [...free, ...ways];
   }
-
-  /** The whole tile of `a` is farther from the viewer than the one of `b`, along one of the axes. */
-  const isBehind = (a: Tile, b: Tile): boolean => a.x + 1 <= b.x || a.y + 1 <= b.y;
 
   it('covers what is behind it and is covered by what is in front of it, also in the middle of a step', () => {
     const order = { inFront: 0, behind: 0 };
@@ -132,5 +139,72 @@ describe('an elf among the furniture', () => {
     }
     expect(order.inFront).toBeGreaterThan(50);
     expect(order.behind).toBeGreaterThan(50);
+  });
+});
+
+describe('the tile of a piece', () => {
+  const pieces = standingPieces(
+    [{ id: 'bench', look: 'table', tiles: [5, 6].map((x) => ({ x, y: 2 })) }],
+    projection,
+  );
+
+  it('is its own one while the object stands where it was drawn', () => {
+    expect(pieces.map(({ id }) => id)).toEqual(['bench', 'bench']);
+    expect(pieces.map((piece) => pieceTile(piece, { x: 5, y: 2 }))).toEqual([
+      { x: 5, y: 2 },
+      { x: 6, y: 2 },
+    ]);
+  });
+
+  it('moves together with the first tile of the object, also in the middle of a slide', () => {
+    expect(pieces.map((piece) => pieceTile(piece, { x: 5, y: 3.5 }))).toEqual([
+      { x: 5, y: 3.5 },
+      { x: 6, y: 3.5 },
+    ]);
+  });
+});
+
+describe('a crate on its way', () => {
+  const [crate] = piecesOf('crate');
+  if (!crate) throw new Error('no crate');
+  const objects = room.objects.filter(({ look }) => look !== 'crate');
+  const others = standingPieces(objects, projection);
+  const free = roomTiles.filter((tile) => isFree({}, roomNow({ ...room, objects }, {}), tile));
+  const same = (a: Tile, b: Tile): boolean => a.x === b.x && a.y === b.y;
+
+  it('covers what is behind it and is covered by what is in front of it', () => {
+    let compared = 0;
+    for (const from of free) {
+      for (const to of DIRECTIONS.map((dir) => neighbour(from, dir))) {
+        if (!free.some((tile) => same(tile, to))) continue;
+        const elves = free.filter((tile) => !same(tile, from) && !same(tile, to)).map((tile) => ({ tile }));
+        for (let i = 0; i < 10; i++) {
+          const tile = pieceTile(crate, {
+            x: from.x + ((to.x - from.x) * i) / 10,
+            y: from.y + ((to.y - from.y) * i) / 10,
+          });
+          const sliding = { tile };
+          const shift = project(projection, tile.x - crate.tile.x, tile.y - crate.tile.y);
+          const own = moved(
+            bounds(crate.shapes),
+            shift.x - projection.origin.x,
+            shift.y - projection.origin.y,
+          );
+          const drawn = inDrawingOrder<{ tile: Tile }>([...others, ...elves, sliding]);
+          const place = drawn.indexOf(sliding);
+          const compare = (other: { tile: Tile }, box: Box): void => {
+            const isInFront = isBehind(other.tile, tile);
+            // Apart on the screen, or side by side, diagonally: neither covers the other.
+            if (!overlap(own, box) || isInFront === isBehind(tile, other.tile)) return;
+            const name = `crate ${JSON.stringify(tile)}, other ${JSON.stringify(other.tile)}`;
+            if (place > drawn.indexOf(other) !== isInFront) throw new Error(name);
+            compared++;
+          };
+          for (const piece of others) compare(piece, bounds(piece.shapes));
+          for (const elf of elves) compare(elf, elfBox(elf.tile));
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(5000);
   });
 });

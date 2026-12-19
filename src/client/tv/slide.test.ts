@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { TvPlayer } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder } from '../../shared/iso/iso';
 import type { ElfId } from '../../shared/lobby/elves';
@@ -7,24 +6,17 @@ import { SLIDE_MS, positionAt, slidesAfter, type Slide, type Slides } from './sl
 
 const FRAME_MS = 1000 / 60;
 
-const at = (elf: ElfId, x: number, y: number): TvPlayer => ({
-  id: elf,
-  name: elf,
-  elf,
-  connected: true,
-  tile: { x, y },
-  looking: false,
-});
-const absent = (elf: ElfId): TvPlayer => ({ ...at(elf, 0, 0), connected: false, tile: null });
+const at = (elf: ElfId, x: number, y: number): [ElfId, Tile] => [elf, { x, y }];
+const absent = (elf: ElfId): [ElfId, null] => [elf, null];
 
-function slideOf(slides: Slides, elf: ElfId): Slide {
-  const slide = slides.get(elf);
-  if (!slide) throw new Error(`no slide of ${elf}`);
+function slideOf<K>(slides: Slides<K>, key: K): Slide {
+  const slide = slides.get(key);
+  if (!slide) throw new Error(`no slide of ${String(key)}`);
   return slide;
 }
-const place = (slides: Slides, elf: ElfId, now: number): Tile => positionAt(slideOf(slides, elf), now);
+const place = (slides: Slides<ElfId>, elf: ElfId, now: number): Tile => positionAt(slideOf(slides, elf), now);
 
-const standing = slidesAfter(new Map(), [at('strongman', 4, 4), at('tiny', 5, 5)], 1000);
+const standing = slidesAfter<ElfId>(new Map(), [at('strongman', 4, 4), at('tiny', 5, 5)], 1000);
 
 describe('a slide', () => {
   const walking = slidesAfter(standing, [at('strongman', 5, 4), at('tiny', 5, 5)], 2000);
@@ -110,5 +102,19 @@ describe('a new view during a slide', () => {
     const left = slidesAfter(both, [at('strongman', 5, 4)], 2050);
     expect([...left.keys()]).toEqual(['strongman']);
     expect(slideOf(left, 'strongman')).toBe(slideOf(both, 'strongman'));
+  });
+});
+
+describe('a piece of furniture', () => {
+  const placed = slidesAfter(new Map<string, Slide>(), [['crate', { x: 4, y: 5 }]], 1000);
+
+  it('seen for the first time stands on its tile at once', () => {
+    expect(positionAt(slideOf(placed, 'crate'), 1000)).toEqual({ x: 4, y: 5 });
+  });
+
+  it('slides like an elf', () => {
+    const pushed = slidesAfter(placed, [['crate', { x: 4, y: 6 }]], 2000);
+    expect(positionAt(slideOf(pushed, 'crate'), 2000 + SLIDE_MS / 2)).toEqual({ x: 4, y: 5.5 });
+    expect(positionAt(slideOf(pushed, 'crate'), 2000 + SLIDE_MS)).toEqual({ x: 4, y: 6 });
   });
 });
