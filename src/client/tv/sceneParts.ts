@@ -11,8 +11,8 @@ export const PADDING = 72;
 /** Smallest text readable from the sofa. */
 export const SMALL = 24;
 
-/** How visible the tile or the pill of an absent player is. */
-export const NAPPING_ALPHA = 0.45;
+/** How visible the tile or the pill of an absent player is; with less "Napping…" cannot be read from the sofa. */
+export const NAPPING_ALPHA = 0.6;
 
 export function addText(
   scene: Phaser.Scene,

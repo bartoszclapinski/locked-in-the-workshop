@@ -238,7 +238,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       return both are back (8).
       Code: `secondLine.ts`, `lobbyView.ts`, `mirror.ts`, both scenes, `strings.ts`.
       Commit `feat(007): the tv shows who is napping`.
-- [ ] 13. **The whole story and the look** — test: all of `npm run test:e2e`, twice in a row. Screenshots, not committed: lobby and room with a napping player in
+- [x] 13. **The whole story and the look** — test: all of `npm run test:e2e`, twice in a row. Screenshots, not committed: lobby and room with a napping player in
       both languages, six pills with two napping, both phone screens at 360×640. Only alpha and sizes may change here.
       Commit `fix(007): …`, only if something had to change.
 - [ ] 14. **Documents** — check: `npm run check`; every field and code in `PROTOCOL.md` agrees with `protocol.ts`.
