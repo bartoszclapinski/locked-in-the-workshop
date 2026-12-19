@@ -6,7 +6,8 @@ import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
 import { LEVELS, type Level } from '../shared/lobby/level';
 import { objectToInspect, roomNow } from '../shared/rooms/placedRoom';
 import type { Room } from '../shared/rooms/room';
-import { TEST_SEED, codeIn } from '../shared/rooms/testCodes';
+import { MAX_SEED } from '../shared/rooms/drawnCodes';
+import { codeIn } from '../shared/rooms/testCodes';
 import { loadAdventures } from './adventureFile';
 import type { GameServer } from './gameServer';
 import {
@@ -217,6 +218,10 @@ describe('an adventure where only the second room is different on Hard', () => {
 });
 
 describe('what is sent', () => {
+  // So long that it cannot be in a message by chance.
+  const SEED = MAX_SEED;
+  const codeOn = (level: Level): string => codeIn(rooms[level], SEED);
+
   /** Every text and digit of the room as whole JSON values, because a text can be the beginning of another one. */
   function valuesOf(room: Room): Set<string> {
     const values = new Set<string>();
@@ -228,13 +233,13 @@ describe('what is sent', () => {
       } else if (typeof place === 'number') values.add(JSON.stringify(value));
       else Object.values(value).forEach(collect);
     };
-    collect(roomNow(room, { movedTiles: {}, flags: [], seed: TEST_SEED }).objects);
+    collect(roomNow(room, { movedTiles: {}, flags: [], seed: SEED }).objects);
     return values;
   }
 
   /** The shortest way to one of the tiles, around everybody else. */
   function wayTo(goals: readonly Tile[], elf: ElfId, tiles: Record<ElfId, Tile>, room: Room): Direction[] {
-    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: TEST_SEED });
+    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: SEED });
     const others = Object.fromEntries(Object.entries(tiles).filter(([other]) => other !== elf));
     const isGoal = ({ x, y }: Tile): boolean => goals.some((goal) => goal.x === x && goal.y === y);
     const seen = new Set([JSON.stringify(tiles[elf])]);
@@ -254,9 +259,9 @@ describe('what is sent', () => {
     throw new Error(`no way for ${elf}`);
   }
 
-  it.each(LEVELS)('on %s has no code and nothing that only the other levels have', async (level) => {
+  it.each(LEVELS)('on %s has no code, no seed and nothing that only the other levels have', async (level) => {
     // Without the address, which could have the digits of a code.
-    const server = await startTestServer(running, { lanAddress: null });
+    const server = await startTestServer(running, { lanAddress: null, newSeed: () => SEED });
     const tv = await openTv(server);
     const frames = [rawFrames(tv)];
     const phones = new Map<ElfId, TestClient>();
@@ -278,7 +283,7 @@ describe('what is sent', () => {
     action(host);
     await receive(host, 'phoneView', ({ toast }) => toast !== null);
     const room = rooms[level];
-    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: TEST_SEED });
+    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: SEED });
     const tiles = { ...START_TILES };
     for (const [elf, phone] of phones) {
       for (const { id, look, useFrom, closeUps } of now.objects) {
@@ -301,7 +306,7 @@ describe('what is sent', () => {
     const last = phoneOf('keenEar');
     send(last, { t: 'move', dir: 'ne' });
     action(last);
-    type(last, CODES[level]);
+    type(last, codeOn(level));
     await receive(last, 'phoneView', ({ closeUp }) => closeUp?.open === true);
     action(last);
     await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
@@ -315,10 +320,11 @@ describe('what is sent', () => {
     const foreign = LEVELS.flatMap((other) => [...valuesOf(rooms[other])]).filter((value) => !own.has(value));
     expect(new Set(foreign).size).toBeGreaterThan(30);
     expect(sent.length).toBeGreaterThan(100);
-    for (const secret of [...Object.values(CODES), ...foreign]) expect(all).not.toContain(secret);
+    const secrets = [...LEVELS.map(codeOn), String(SEED), '"seed"'];
+    for (const secret of [...secrets, ...foreign]) expect(all).not.toContain(secret);
     // The same search finds what this level has: every digit, and what the elves without the skill see.
     const digits = [...own].filter((value) => value.startsWith('{'));
-    expect(digits).toHaveLength(level === 'normal' ? 4 : CODES[level].length);
+    expect(digits).toHaveLength(codeOn(level).length);
     for (const value of digits) expect(all).toContain(value);
   });
 });

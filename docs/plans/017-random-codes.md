@@ -228,7 +228,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - The raw file has no `"code"` and no `"value"`.
   - `rooms.test.ts`: the checks that depend on digits run for the seeds 1, 2 and 3 (17). _Measured_: 568 tests in 3.8 s; the floor does not depend on the seed and is checked once.
   - Data: `packing-room-v1.json`. In the same step the old text of the runes in `testPackingRoom.ts` and in the test of Easy, `adventureFile.test.ts` and the line of `close-up.spec.ts`. Run that E2E file.
-- [ ] 6. **A whole game over WebSockets** (60 min). Commit `test(017): a game with drawn codes over real connections`.
+- [x] 6. **A whole game over WebSockets** (60 min). Commit `test(017): a game with drawn codes over real connections`.
   - `src/server/drawnCodes.test.ts`, with a list of seeds as `newSeed`, so that drawing again would be noticed: after „Zagraj jeszcze raz” the old code is wrong and the new one opens (5); with one fixed seed both games have the same code (23). Ola returns, Kuba reloads, a TV comes: the same digit on the table, and the same code opens (10). Two rooms made of the data of the Packing Room with different ids: the second one refuses the code of the first (11).
   - `levels.test.ts`, "what is sent": with the seed 4294967295, which is in no message either (12). That a digit goes only to the phone with the open close-up is already in `skills.test.ts` and `inspect.test.ts`.
   - `main.test.ts`: the real server with `GAME_SEED=4294967295`; two phones open the safe, finish and start again. Neither the seed nor the code (7548) is in stdout or stderr; the port is cut out first, because it is random (13). The phones take the room code from the TV, because `joinRoom` always sends `MROZ`.

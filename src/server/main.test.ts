@@ -3,8 +3,12 @@ import { createServer, type Server } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { normalizeRoomCode } from '../shared/lobby/roomCode';
+import { MAX_SEED } from '../shared/rooms/drawnCodes';
+import { codeIn } from '../shared/rooms/testCodes';
 import { loadRoomCodes } from './roomCodesFile';
-import { connect } from './wsTestClient';
+import { loadRoom } from './roomFile';
+import { choose, ready, receive, send, start } from './testPlayers';
+import { connect, type TestClient } from './wsTestClient';
 
 interface Run {
   code: number | null;
@@ -90,6 +94,48 @@ describe('main', () => {
     expect(run.stdout).toContain('Test codes: GAME_SEED is set, so every game has the same codes.');
     expect(run.stdout + run.stderr).not.toContain('4294967295');
   }, 15_000);
+
+  it('prints neither the code nor the seed during a whole game', async () => {
+    const run = await runMain(
+      { PORT: '0', GAME_SEED: String(MAX_SEED) },
+      /listening on port \d+[^]*Room code/,
+    );
+    const port = Number(/listening on port (\d+)/.exec(run.stdout)?.[1]);
+    const code = codeIn(loadRoom('packing-room-v1'), MAX_SEED);
+    const tv = await connect(port, '/ws?role=tv');
+    const { room } = await receive(tv, 'lobbyInfo');
+    const phones: TestClient[] = [];
+    for (const [name, elf] of [
+      ['Ola', 'keenEar'],
+      ['Kuba', 'handyman'],
+    ] as const) {
+      const phone = await connect(port, '/ws?role=phone');
+      send(phone, { t: 'join', room: normalizeRoomCode(room), name });
+      choose(phone, elf);
+      phones.push(phone);
+    }
+    const [ola] = phones;
+    if (!ola) throw new Error('no players');
+    for (let game = 0; game < 2; game++) {
+      for (const phone of phones) ready(phone);
+      await receive(ola, 'phoneView', ({ canStart }) => canStart);
+      start(ola);
+      await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
+      send(ola, { t: 'move', dir: 'ne' });
+      send(ola, { t: 'action' });
+      send(ola, { t: 'keypad', digits: code });
+      await receive(ola, 'phoneView', ({ closeUp }) => closeUp?.open === true);
+      send(ola, { t: 'action' });
+      await receive(ola, 'phoneView', ({ screen }) => screen === 'done');
+      send(ola, { t: 'playAgain' });
+      await receive(tv, 'lobbyInfo');
+    }
+    for (const { socket } of [tv, ...phones]) socket.close();
+    // The port is random, so it could have the digits of the code.
+    const printed = (run.stdout + run.stderr).replaceAll(String(port), '');
+    expect(printed).toContain('Room code');
+    for (const secret of [code, String(MAX_SEED)]) expect(printed).not.toContain(secret);
+  }, 20_000);
 
   it('rejects an invalid GAME_SEED', async () => {
     const run = await runMain({ PORT: '0', GAME_SEED: '4294967296' });
