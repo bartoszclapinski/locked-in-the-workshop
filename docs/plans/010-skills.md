@@ -1,7 +1,7 @@
 # Plan 010. Skills: crate, shaft, runes and UV Torch
 
 - Spec: `docs/specs/010-skills.md` (story S-09)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/010-skills`)
 
