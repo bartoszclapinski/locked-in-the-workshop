@@ -29,3 +29,13 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     players: game.players,
   };
 }
+
+/** Whether the strip, the language label and the status look the same; the tiles do not matter. */
+export function sameTexts(a: RoomView, b: RoomView): boolean {
+  return (
+    a.language === b.language &&
+    a.status === b.status &&
+    a.players.length === b.players.length &&
+    a.players.every(({ name, elf }, i) => name === b.players[i]?.name && elf === b.players[i]?.elf)
+  );
+}

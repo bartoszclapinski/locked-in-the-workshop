@@ -289,7 +289,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
 
 ### TV
 
-- [ ] 8. **Position in time** — tests: `slide.test.ts`: a new elf stands on its tile at once (15); halfway after half of the time, exactly `to` at
+- [x] 8. **Position in time** — tests: `slide.test.ts`: a new elf stands on its tile at once (15); halfway after half of the time, exactly `to` at
       `SLIDE_MS` and later, never outside `from`–`to`, also for a time before the start (14); a new tile in the middle of a slide starts from the
       current position without a jump and ends `SLIDE_MS` after that view; 5 views 20 ms apart end `SLIDE_MS` after the last one (14); the same
       tiles again → the same slide objects, also in the middle of a slide (15); an elf missing in the view is gone and the others keep their

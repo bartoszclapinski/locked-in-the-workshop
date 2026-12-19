@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { LobbyPlayer } from '../../shared/lobby/lobby';
 import { lobbyView } from './lobbyView';
-import { tvScreen } from './roomView';
-
+import { sameTexts, tvScreen, type RoomView } from './roomView';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
@@ -42,5 +41,27 @@ describe('tvScreen', () => {
       room,
       players,
     });
+  });
+});
+
+describe('sameTexts', () => {
+  const [ola, kuba] = players as [TvPlayer, TvPlayer];
+  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players };
+
+  it('is true when the elves only stand somewhere else', () => {
+    const walked = [{ ...ola, tile: { x: 0, y: 0 } }, kuba];
+    expect(sameTexts(view, { ...view, room: { ...room }, players: walked })).toBe(true);
+  });
+
+  it.each<[string, Partial<RoomView>]>([
+    ['another language', { language: 'en' }],
+    ['another status', { status: 'Brak połączenia' }],
+    ['a missing player', { players: [ola] }],
+    ['a new player', { players: [ola, kuba, { ...kuba, name: 'Ala', elf: 'keenEar' }] }],
+    ['another order', { players: [kuba, ola] }],
+    ['another name', { players: [{ ...ola, name: 'Ala' }, kuba] }],
+    ['another elf', { players: [{ ...ola, elf: 'keenEar' }, kuba] }],
+  ])('is false for %s', (_case, change) => {
+    expect(sameTexts(view, { ...view, ...change })).toBe(false);
   });
 });
