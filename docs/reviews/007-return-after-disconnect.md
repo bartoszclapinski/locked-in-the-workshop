@@ -110,3 +110,21 @@ the room. Without `setAlpha` in `LobbyScene` all tests would stay green. Confirm
 1. iPhone and Android: lock and unlock, Wi-Fi off and on, close the page and scan again. Is the player back without a tap?
 2. Does „Drzemie…” flash on the TV at every unlock, and does the host change for a moment (N2)?
 3. Is „Drzemie…” readable from the sofa, and is a napping player clearly different from a playing one?
+
+## Fixes (2026-12-19, round 1)
+
+`npm run check`: 921 tests green. `npm run test:e2e`: 34 scenarios green (one run). Waiting for the next review.
+
+- **B1 – fixed** (`773b258`). A page writes its random id next to the token when it takes the seat: on a page load, „Graj tutaj” or a new token.
+  Before an automatic `join` the session checks the storage; if another page was the last one there, it shows `replaced` and sends nothing. Tests:
+  `rejoin.test.ts` "two pages of one browser" (real server, real sessions, both red before the fix), `phoneModel.test.ts`, `seatStorage.test.ts`.
+  - Wider than recommended: it also applies when the newer page has a **different** seat in the same room. Otherwise the old page would join as
+    "Ola 2" after its seat had ended. „Graj tutaj” then takes the seat that the browser remembers now.
+  - With a blocked storage the old behavior stays, because the pages cannot learn about each other.
+  - Criteria 17 and 22 of the spec, the plan and `ARCHITECTURE.md` mention the page id.
+- **B2 – fixed** (`ee71f39`). The lobby scenario counts the Strongman's red on the first tile: above 700 before the page is closed, 0 while the tile
+  still says „Drzemie…”. Checked by removing the dimming from `LobbyScene`: the test fails.
+- **N1 – fixed**. The "another room code" test checks that the token is forgotten (`773b258`); the `offline` scenario also sends `visibilitychange`
+  and expects a new socket (`ee71f39`).
+- **N2 – not changed**: to be looked at in the playtest, as recommended.
+- **N3 – fixed** (`cfaad49`). The privacy test also reads what both returning phones get.
