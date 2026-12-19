@@ -5,6 +5,8 @@ export interface TestClient {
   socket: WebSocket;
   /** Next message not yet consumed; fails after `timeoutMs`. */
   next(timeoutMs?: number): Promise<ServerMessage>;
+  /** Reads messages until one fits; fails when it does not come within `timeoutMs`. */
+  until(fits: (msg: ServerMessage) => boolean, timeoutMs?: number): Promise<ServerMessage>;
   /** Resolves when no message arrives for `ms`; fails if one does. */
   silence(ms: number): Promise<void>;
   closed(timeoutMs?: number): Promise<{ code: number; reason: string }>;
@@ -32,18 +34,27 @@ export async function connect(
     socket.once('error', reject);
   });
 
+  const next = (timeoutMs = 1000): Promise<ServerMessage> => {
+    const queued = queue.shift();
+    if (queued) return Promise.resolve(queued);
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`no message within ${timeoutMs} ms`)), timeoutMs);
+      waiters.push((msg) => {
+        clearTimeout(timer);
+        resolve(msg);
+      });
+    });
+  };
+
   return {
     socket,
-    next(timeoutMs = 1000) {
-      const queued = queue.shift();
-      if (queued) return Promise.resolve(queued);
-      return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error(`no message within ${timeoutMs} ms`)), timeoutMs);
-        waiters.push((msg) => {
-          clearTimeout(timer);
-          resolve(msg);
-        });
-      });
+    next,
+    async until(fits, timeoutMs = 1000) {
+      const deadline = Date.now() + timeoutMs;
+      for (;;) {
+        const msg = await next(Math.max(0, deadline - Date.now()));
+        if (fits(msg)) return msg;
+      }
     },
     async silence(ms) {
       await new Promise((resolve) => setTimeout(resolve, ms));

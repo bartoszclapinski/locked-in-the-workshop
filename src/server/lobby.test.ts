@@ -26,6 +26,7 @@ async function joinedPhone(server: GameServer, name: string): Promise<TestClient
   const phone = await openPhone(server);
   sendJoin(phone, name);
   expect(await phone.next()).toMatchObject({ t: 'welcome' });
+  expect(await phone.next()).toMatchObject({ t: 'phoneView', screen: 'chooseElf' });
   return phone;
 }
 
@@ -94,6 +95,8 @@ describe('joining', () => {
       hostId: 'p1',
       canStart: false,
     });
+    // One view after her own join and one after Kuba's, nothing else.
+    for (let i = 0; i < 2; i++) expect(await ola.next()).toMatchObject({ t: 'phoneView' });
     await ola.silence(SILENCE_MS);
   });
 

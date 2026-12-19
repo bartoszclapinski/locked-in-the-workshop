@@ -246,7 +246,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
 
 ### Server
 
-- [ ] 4. **The hub** — tests, real `ws` clients: `wsTestClient.ts` gets `until(predicate)`, which reads messages until one fits.
+- [x] 4. **The hub** — tests, real `ws` clients: `wsTestClient.ts` gets `until(predicate)`, which reads messages until one fits.
       `lobby.test.ts`: `joinedPhone` reads `welcome` and then `phoneView`, in this order; the two tests that expect silence or an
       error on a joined phone skip its views.
       New `elfChoice.test.ts`: a choice reaches the other phone and the TV within 1 s (2); changing frees the old elf (3); two

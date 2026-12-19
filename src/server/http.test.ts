@@ -92,13 +92,10 @@ describe('http server', () => {
   });
 
   // fetch normalizes a literal `..` or `%2e%2e` before sending, so only encoded separators reach the guard.
-  it.each(['/nope', '/..%2fsecret.txt', '/..%5csecret.txt', '/%zz'])(
-    'answers 404 for %s',
-    async (path) => {
-      const server = await startTestServer(running, { distDir });
-      expect((await get(server, path)).status).toBe(404);
-    },
-  );
+  it.each(['/nope', '/..%2fsecret.txt', '/..%5csecret.txt', '/%zz'])('answers 404 for %s', async (path) => {
+    const server = await startTestServer(running, { distDir });
+    expect((await get(server, path)).status).toBe(404);
+  });
 
   it('serves no files in dev mode', async () => {
     const server = await startTestServer(running);

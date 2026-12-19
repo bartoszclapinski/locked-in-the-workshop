@@ -7,6 +7,8 @@ import {
   type LobbyState,
   type PlayerId,
 } from '../shared/lobby/lobby';
+import { reduceLobby, type LobbyAction } from '../shared/lobby/reduceLobby';
+import { viewForPlayer, viewForTv } from '../shared/lobby/views';
 import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
@@ -37,7 +39,7 @@ export class Hub {
 
   addTv(tv: TvPeer): void {
     this.tvs.add(tv);
-    tv.send(this.lobbyInfo());
+    tv.send(this.tvMessage());
   }
 
   removeTv(tv: TvPeer): void {
@@ -62,13 +64,8 @@ export class Hub {
       return;
     }
     const { msg } = parsed;
-    switch (msg.t) {
-      case 'join':
-        this.join(phone, msg);
-        break;
-      default:
-        phone.send(error('notAllowed', `${msg.t} is not possible now`));
-    }
+    if (msg.t === 'join') this.join(phone, msg);
+    else this.act(phone, msg);
   }
 
   /** The TV sends nothing in protocol v0. */
@@ -92,13 +89,25 @@ export class Hub {
     this.updateLobby(result.state);
   }
 
-  private updateLobby(next: LobbyState): void {
-    this.lobby = next;
-    const info = this.lobbyInfo();
-    for (const tv of this.tvs) tv.send(info);
+  private act(phone: PhonePeer, action: LobbyAction): void {
+    const result = reduceLobby(this.lobby, this.players.get(phone), action);
+    if (result.ok) this.updateLobby(result.state);
+    else phone.send(error(result.code, `${action.t} refused: ${result.code}`));
   }
 
-  private lobbyInfo(): ServerToTvMessage {
+  /** Sends full snapshots to everybody, unless nothing has changed. */
+  private updateLobby(next: LobbyState): void {
+    if (next === this.lobby) return;
+    this.lobby = next;
+    for (const [phone, id] of this.players) {
+      phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPlayer(next, id) });
+    }
+    const tvMessage = this.tvMessage();
+    for (const tv of this.tvs) tv.send(tvMessage);
+  }
+
+  private tvMessage(): ServerToTvMessage {
+    if (this.lobby.started) return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.lobby) };
     const { room, players } = this.lobby;
     return {
       v: PROTOCOL_VERSION,
