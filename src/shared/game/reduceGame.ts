@@ -7,10 +7,15 @@ import { objectInReach, objectToInspect } from '../rooms/objects';
 import type { Room } from '../rooms/room';
 import type { Effect } from '../rooms/rules';
 import { isFree } from './floor';
-import type { GameState, Toast } from './gameState';
+import { withoutCloseUp, type GameState, type Toast } from './gameState';
 
-/** What a player can do in the room. `action` does not say which object it concerns. */
-export type GameAction = { t: 'move'; dir: Direction } | { t: 'action' };
+/** What a player can do in the room. No action says which object it concerns: it is the one next to the elf. */
+export type GameAction =
+  | { t: 'move'; dir: Direction }
+  | { t: 'action' }
+  /** The Magnifier. */
+  | { t: 'inspect' }
+  | { t: 'closePanel' };
 
 export type GameResult =
   /** The same state object when nothing changed. */
@@ -36,14 +41,35 @@ export function reduceGame(
   if (game === null || player === undefined || elf === null || tile === undefined) {
     return { ok: false, code: 'notAllowed' };
   }
-  const actor = { id: player.id, elf, tile };
-  const state = action.t === 'move' ? step(game, actor, action.dir, room) : use(game, actor, room);
-  return { ok: true, state };
+  return { ok: true, state: play(game, { id: player.id, elf, tile }, action, room) };
 }
 
-function step(game: GameState, { elf, tile }: Actor, dir: Direction, room: Room): GameState {
+function play(game: GameState, actor: Actor, action: GameAction, room: Room): GameState {
+  switch (action.t) {
+    case 'move':
+      return step(game, actor, action.dir, room);
+    case 'action':
+      return use(game, actor, room);
+    case 'inspect':
+      return inspect(game, actor, room);
+    case 'closePanel':
+      return withoutCloseUp(game, actor.id);
+  }
+}
+
+/** A step away closes the close-up; a blocked way changes nothing. */
+function step(game: GameState, { id, elf, tile }: Actor, dir: Direction, room: Room): GameState {
   const target = neighbour(tile, dir);
-  return isFree(game.tiles, room, target) ? { ...game, tiles: { ...game.tiles, [elf]: target } } : game;
+  if (!isFree(game.tiles, room, target)) return game;
+  return withoutCloseUp({ ...game, tiles: { ...game.tiles, [elf]: target } }, id);
+}
+
+/** A second quick press, sent before the answer to the first one, leaves the close-up open. */
+function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
+  if (game.inspecting[id] !== undefined) return game;
+  const object = objectToInspect(room.objects, tile);
+  if (object === null) return withToast(game, id, 'moveCloser');
+  return { ...game, inspecting: { ...game.inspecting, [id]: object.id } };
 }
 
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */

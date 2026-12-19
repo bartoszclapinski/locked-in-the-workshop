@@ -6,7 +6,7 @@ import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from 
 import { isBlocked } from '../rooms/objects';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState, type Toast } from './gameState';
-import { reduceGame } from './reduceGame';
+import { reduceGame, type GameAction } from './reduceGame';
 
 const room: Room = {
   id: 'test-room',
@@ -43,6 +43,7 @@ function withTiles(tiles: GameState['tiles']): GameState {
     absentTiles: {},
     flags: Object.freeze([]),
     toasts: Object.freeze({}),
+    inspecting: Object.freeze({}),
   });
 }
 
@@ -69,6 +70,7 @@ describe('a move', () => {
       absentTiles: {},
       flags: [],
       toasts: {},
+      inspecting: {},
     });
     expect(game.tiles.strongman).toEqual({ x: 4, y: 4 });
   });
@@ -327,19 +329,95 @@ describe('Action', () => {
   });
 });
 
-describe.each([{ t: 'move', dir: 'ne' }, { t: 'action' }] as const)('notAllowed for $t', (action) => {
-  const game = withTiles({ strongman: { x: 4, y: 4 } });
-  const refused = { ok: false, code: 'notAllowed' };
+describe('the Magnifier', () => {
+  const text = { pl: 'Coś', en: 'Something' };
+  const lookable = { name: text, closeUps: [{ conditions: [], title: text, lines: [{ text }] }] };
+  const gallery = parseRoom('gallery', {
+    cols: room.cols,
+    rows: room.rows,
+    tileWidth: room.tileWidth,
+    startTiles: room.startTiles,
+    objects: [
+      { id: 'table', look: 'table', tiles: [{ x: 2, y: 2 }], blocks: true, ...lookable },
+      { id: 'vase', look: 'crate', tiles: [{ x: 7, y: 6 }], blocks: true },
+    ],
+  });
+  const take = (game: GameState, id: string, action: GameAction): GameState => {
+    const result = reduceGame(game, pair, id, action, gallery);
+    if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
+    return result.state;
+  };
+  const inspect = (game: GameState, id = 'p1'): GameState => take(game, id, { t: 'inspect' });
+  const close = (game: GameState, id = 'p1'): GameState => take(game, id, { t: 'closePanel' });
+  /** Both at the table: p1 above it, p2 on its left. */
+  const atTheTable = withTiles({ strongman: { x: 2, y: 1 }, tiny: { x: 1, y: 2 } });
 
-  it('is the answer before Start', () => {
-    expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room)).toEqual(refused);
+  it('opens the object next to the elf and changes nothing else', () => {
+    expect(inspect(atTheTable)).toEqual({ ...atTheTable, inspecting: { p1: 'table' } });
+    expect(atTheTable.inspecting).toEqual({});
   });
 
-  it.each([['p9'], [undefined]])('is the answer for the player %s', (id) => {
-    expect(reduceGame(game, pair, id, action, room)).toEqual(refused);
+  it('pressed again before the answer leaves it open', () => {
+    const open = inspect(atTheTable);
+    expect(inspect(open)).toBe(open);
   });
 
-  it('is the answer for an elf without a tile', () => {
-    expect(reduceGame(game, pair, 'p2', action, room)).toEqual(refused);
+  it.each([
+    ['nothing', { x: 5, y: 5 }],
+    ['an object without close-ups', { x: 7, y: 5 }],
+  ])('next to %s only says to move closer', (_case, strongman) => {
+    const game = withTiles({ strongman, tiny: { x: 0, y: 0 } });
+    expect(inspect(game)).toEqual({ ...game, toasts: { p1: { number: 1, text: 'moveCloser' } } });
+  });
+
+  it('works for two elves at one object, and each closes only the own close-up', () => {
+    const both = inspect(inspect(atTheTable), 'p2');
+    expect(both.inspecting).toEqual({ p1: 'table', p2: 'table' });
+    expect(close(both).inspecting).toEqual({ p2: 'table' });
+    expect(close(close(both), 'p2')).toEqual(atTheTable);
+  });
+
+  it('closing nothing changes nothing', () => {
+    const open = inspect(atTheTable, 'p2');
+    expect(close(open)).toBe(open);
+  });
+
+  it('a step closes only the own close-up, also when the elf stays next to the object', () => {
+    const both = inspect(inspect(atTheTable), 'p2');
+    const walked = take(both, 'p1', { t: 'move', dir: 'se' });
+    expect(walked.tiles.strongman).toEqual({ x: 3, y: 1 });
+    expect(walked.inspecting).toEqual({ p2: 'table' });
+  });
+
+  it('a blocked way leaves it open', () => {
+    const open = inspect(atTheTable);
+    expect(take(open, 'p1', { t: 'move', dir: 'sw' })).toBe(open);
+  });
+
+  it('Action leaves it open', () => {
+    expect(take(inspect(atTheTable), 'p1', { t: 'action' })).toMatchObject({
+      inspecting: { p1: 'table' },
+      toasts: { p1: { text: 'tryMagnifier' } },
+    });
   });
 });
+
+describe.each([{ t: 'move', dir: 'ne' }, { t: 'action' }, { t: 'inspect' }, { t: 'closePanel' }] as const)(
+  'notAllowed for $t',
+  (action) => {
+    const game = withTiles({ strongman: { x: 4, y: 4 } });
+    const refused = { ok: false, code: 'notAllowed' };
+
+    it('is the answer before Start', () => {
+      expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room)).toEqual(refused);
+    });
+
+    it.each([['p9'], [undefined]])('is the answer for the player %s', (id) => {
+      expect(reduceGame(game, pair, id, action, room)).toEqual(refused);
+    });
+
+    it('is the answer for an elf without a tile', () => {
+      expect(reduceGame(game, pair, 'p2', action, room)).toEqual(refused);
+    });
+  },
+);

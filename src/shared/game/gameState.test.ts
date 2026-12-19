@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import type { Room } from '../rooms/room';
-import { gameAfterLobbyChange, withoutToast, type GameState } from './gameState';
+import { gameAfterLobbyChange, withoutPrivate, type GameState } from './gameState';
 
 const room: Room = {
   id: 'test-room',
@@ -51,6 +51,7 @@ describe('gameAfterLobbyChange', () => {
       absentTiles: {},
       flags: [],
       toasts: {},
+      inspecting: {},
     });
   });
 
@@ -69,6 +70,7 @@ describe('gameAfterLobbyChange', () => {
       absentTiles: {},
       flags: [],
       toasts: {},
+      inspecting: {},
     };
     expect(gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room)).toEqual({
       roomId: 'test-room',
@@ -76,6 +78,7 @@ describe('gameAfterLobbyChange', () => {
       absentTiles: {},
       flags: [],
       toasts: {},
+      inspecting: {},
     });
   });
 
@@ -87,6 +90,7 @@ describe('gameAfterLobbyChange', () => {
       absentTiles: {},
       flags: [],
       toasts: {},
+      inspecting: {},
     };
     const ended = gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room);
     expect(ended).toBeNull();
@@ -120,6 +124,7 @@ describe('an absent player', () => {
     absentTiles: {},
     flags: [],
     toasts: {},
+    inspecting: {},
   };
   const absent = (state: LobbyState, ...ids: string[]): LobbyState =>
     ids.reduce((current, id) => markAbsent(current, id, 0), state);
@@ -143,6 +148,7 @@ describe('an absent player', () => {
       absentTiles: { strongman: { x: 2, y: 2 } },
       flags: [],
       toasts: {},
+      inspecting: {},
     });
   });
 
@@ -159,6 +165,7 @@ describe('an absent player', () => {
       absentTiles: {},
       flags: [],
       toasts: {},
+      inspecting: {},
     });
   });
 
@@ -193,6 +200,7 @@ describe('an absent player', () => {
       absentTiles: { tiny: { x: 0, y: 6 } },
       flags: [],
       toasts: {},
+      inspecting: {},
     });
     const ended = after(after(walked, first), back(leaveLobby(first, 'p2'), 'p1'));
     expect(ended.tiles).toEqual({ strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } });
@@ -206,6 +214,7 @@ describe('an absent player', () => {
       absentTiles: { strongman: { x: 2, y: 2 }, tiny: { x: 2, y: 2 } },
       flags: [],
       toasts: {},
+      inspecting: {},
     };
     expect(after(game, lobby).tiles).toEqual({
       keenEar: { x: 2, y: 2 },
@@ -230,6 +239,7 @@ describe('an absent player', () => {
       absentTiles: walked.tiles,
       flags: [],
       toasts: {},
+      inspecting: {},
     });
     expect(after(empty, back(nobody, 'p2'))).toEqual({
       roomId: 'test-room',
@@ -237,6 +247,7 @@ describe('an absent player', () => {
       absentTiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       flags: [],
       toasts: {},
+      inspecting: {},
     });
   });
 
@@ -279,13 +290,45 @@ describe('messages and flags after a change of the lobby', () => {
     expect(gameAfterLobbyChange(ended, lobby, room)).toMatchObject({ flags: [], toasts: {} });
   });
 
-  it('withoutToast takes away one message and nothing else', () => {
-    expect(withoutToast(game, 'p1')).toEqual({ ...game, toasts: { p2: kuba } });
+  it('withoutPrivate takes away the message and the close-up of one player and nothing else', () => {
+    const inspecting = { p1: 'table', p2: 'crate' };
+    expect(withoutPrivate({ ...game, inspecting }, 'p1')).toEqual({
+      ...game,
+      toasts: { p2: kuba },
+      inspecting: { p2: 'crate' },
+    });
     expect(game.toasts.p1).toBe(ola);
   });
 
-  it('withoutToast gives back the same object when there is none', () => {
-    expect(withoutToast(game, 'p9')).toBe(game);
-    expect(withoutToast(null, 'p1')).toBeNull();
+  it('withoutPrivate takes away a close-up without a message', () => {
+    const onlyLooking = { ...game, toasts: {}, inspecting: { p1: 'table' } };
+    expect(withoutPrivate(onlyLooking, 'p1')).toEqual({ ...game, toasts: {}, inspecting: {} });
+  });
+
+  it('withoutPrivate gives back the same object when there is none', () => {
+    expect(withoutPrivate(game, 'p9')).toBe(game);
+    expect(withoutPrivate(null, 'p1')).toBeNull();
+  });
+});
+
+describe('an open close-up after a change of the lobby', () => {
+  const lobby = playing('strongman', 'tiny');
+  const game: GameState = { ...started(lobby), inspecting: { p1: 'table', p2: 'crate' } };
+
+  it.each([
+    ['becomes absent', markAbsent(lobby, 'p1', 0)],
+    ['leaves', leaveLobby(lobby, 'p1')],
+  ])('closes only for the player who %s', (_case, changed) => {
+    expect(gameAfterLobbyChange(game, changed, room)?.inspecting).toEqual({ p2: 'crate' });
+  });
+
+  it('closes also when no tile changes', () => {
+    const withoutTile = { ...game, tiles: {}, absentTiles: game.tiles };
+    const nobody = markAbsent(markAbsent(lobby, 'p1', 0), 'p2', 0);
+    expect(gameAfterLobbyChange(withoutTile, nobody, room)?.inspecting).toEqual({});
+  });
+
+  it('stays in the same object when nothing changes', () => {
+    expect(gameAfterLobbyChange(game, lobby, room)).toBe(game);
   });
 });

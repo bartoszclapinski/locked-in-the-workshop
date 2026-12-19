@@ -33,6 +33,7 @@ const game: GameState = {
   absentTiles: {},
   flags: [],
   toasts: {},
+  inspecting: {},
 };
 
 describe('viewForTv', () => {

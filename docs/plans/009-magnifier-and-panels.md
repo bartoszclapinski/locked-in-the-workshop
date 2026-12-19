@@ -259,7 +259,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       accepted, another one is refused. `strings.test.ts`: the three texts in both languages.
       Code: `ToastCode`, `use`, `readToast`, `strings.ts` of the phone. All in one step, or the phone would refuse the view.
       Commit `feat(009): action sends to the magnifier`.
-- [ ] 4. **Opening and closing in the game** — tests: `reduceGame.test.ts`: `inspect` opens; again → the same state (15); nothing near → `moveCloser` and nothing open (7); two players at one object, one closes
+- [x] 4. **Opening and closing in the game** — tests: `reduceGame.test.ts`: `inspect` opens; again → the same state (15); nothing near → `moveCloser` and nothing open (7); two players at one object, one closes
       (8); `closePanel` with nothing open → the same state; a step closes only the own one, a blocked way returns the same state (13); `notAllowed` for both actions (19). `gameState.test.ts`: an absent or
       ended player has nothing open, the others keep theirs; `withoutPrivate`. `packing-room-v1.test.ts`: the playthrough walks to the table and opens the note.
       Code: `gameState.ts`, `reduceGame.ts`; in the hub the new name `withoutPrivate` and both cases next to `action` in `onPhoneMessage`, or it does not compile. No phone can send them yet.

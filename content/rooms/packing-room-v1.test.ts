@@ -37,6 +37,11 @@ function play(...elves: ElfId[]) {
       take(elf, { t: 'action' });
       return game.toasts[elf]?.text;
     },
+    /** The object that is open after the Magnifier. */
+    inspect(elf: ElfId) {
+      take(elf, { t: 'inspect' });
+      return game.inspecting[elf];
+    },
   };
 }
 
@@ -77,6 +82,12 @@ describe('the packing room', () => {
     expect(act('strongman')).toEqual(safe);
     expect(walk('keenEar', 'se')).toEqual({ x: 7, y: 1 });
     expect(act('keenEar')).toEqual(safe);
+  });
+
+  it('has a note on the table, two steps from the Strongman', () => {
+    const { walk, inspect } = play('strongman', 'tiny');
+    expect(walk('strongman', 'ne', 'ne')).toEqual({ x: 4, y: 2 });
+    expect(inspect('strongman')).toBe('table');
   });
 
   it('has nothing to do in the middle of the floor', () => {

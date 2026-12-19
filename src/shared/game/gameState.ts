@@ -36,12 +36,15 @@ export interface GameState {
   readonly flags: readonly string[];
   /** The last message of every connected player who has got one. */
   readonly toasts: Readonly<Record<PlayerId, Toast>>;
+  /** The id of the object whose close-up the player has open. */
+  readonly inspecting: Readonly<Record<PlayerId, string>>;
 }
 
 /**
  * The game that belongs to the lobby after its change: none before Start, and the starting tiles at Start. The elf of
  * an absent player leaves the floor and returns to its tile or the nearest free one, the elf of an ended seat is gone,
- * and the others stay where they are. A player who is away loses the last message. The same object when nothing changed.
+ * and the others stay where they are. A player who is away loses the last message and the
+ * open close-up. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
   game: GameState | null,
@@ -64,27 +67,49 @@ export function gameAfterLobbyChange(
   // Only now, when all the elves that stay have their tiles.
   for (const [elf, lastTile] of returning) tiles[elf] = nearestFreeTile(tiles, room, lastTile);
 
-  if (game === null) return { roomId: room.id, tiles, absentTiles, flags: [], toasts: {} };
-  const toasts = toastsOfConnected(game.toasts, lobby);
+  if (game === null) return { roomId: room.id, tiles, absentTiles, flags: [], toasts: {}, inspecting: {} };
+  const toasts = ofConnected(game.toasts, lobby);
+  const inspecting = ofConnected(game.inspecting, lobby);
   const isSame =
-    sameTiles(game.tiles, tiles) && sameTiles(game.absentTiles, absentTiles) && toasts === game.toasts;
-  return isSame ? game : { ...game, tiles, absentTiles, toasts };
+    sameTiles(game.tiles, tiles) &&
+    sameTiles(game.absentTiles, absentTiles) &&
+    toasts === game.toasts &&
+    inspecting === game.inspecting;
+  return isSame ? game : { ...game, tiles, absentTiles, toasts, inspecting };
 }
 
-/** For a player who comes back although the loss of the connection was not noticed. The same object without a message. */
-export function withoutToast(game: GameState | null, id: PlayerId): GameState | null {
-  if (game === null || game.toasts[id] === undefined) return game;
-  const others = Object.entries(game.toasts).filter(([other]) => other !== id);
-  return { ...game, toasts: Object.fromEntries(others) };
+/**
+ * For a player who comes back although the loss of the connection was not noticed: without the last message and the
+ * open close-up. The same object when there is neither.
+ */
+export function withoutPrivate(game: GameState | null, id: PlayerId): GameState | null {
+  if (game === null) return null;
+  const closed = withoutCloseUp(game, id);
+  const toasts = withoutPlayer(closed.toasts, id);
+  return toasts === closed.toasts ? closed : { ...closed, toasts };
 }
 
-/** The same object when nobody loses a message. */
-function toastsOfConnected(toasts: GameState['toasts'], { players }: LobbyState): GameState['toasts'] {
-  const isConnected = (id: PlayerId): boolean =>
-    players.some((player) => player.id === id && player.absentSince === null);
-  const all = Object.entries(toasts);
-  const kept = all.filter(([id]) => isConnected(id));
-  return kept.length === all.length ? toasts : Object.fromEntries(kept);
+/** The same object when the player has no close-up open. */
+export function withoutCloseUp(game: GameState, id: PlayerId): GameState {
+  const inspecting = withoutPlayer(game.inspecting, id);
+  return inspecting === game.inspecting ? game : { ...game, inspecting };
+}
+
+type OfPlayers<T> = Readonly<Record<PlayerId, T>>;
+
+function withoutPlayer<T>(all: OfPlayers<T>, id: PlayerId): OfPlayers<T> {
+  return only(all, (other) => other !== id);
+}
+
+function ofConnected<T>(all: OfPlayers<T>, { players }: LobbyState): OfPlayers<T> {
+  return only(all, (id) => players.some((player) => player.id === id && player.absentSince === null));
+}
+
+/** The same object when nobody is left out. */
+function only<T>(all: OfPlayers<T>, isKept: (id: PlayerId) => boolean): OfPlayers<T> {
+  const entries = Object.entries(all);
+  const kept = entries.filter(([id]) => isKept(id));
+  return kept.length === entries.length ? all : Object.fromEntries(kept);
 }
 
 /** Tiles that did not change are the same objects. */

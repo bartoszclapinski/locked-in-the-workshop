@@ -174,6 +174,7 @@ describe('packing-room-v1', () => {
     absentTiles: {},
     flags: [],
     toasts: {},
+    inspecting: {},
   });
 
   const walls = room.objects

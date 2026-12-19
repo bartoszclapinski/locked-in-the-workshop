@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { gameAfterLobbyChange, withoutToast, type GameState } from '../shared/game/gameState';
+import { gameAfterLobbyChange, withoutPrivate, type GameState } from '../shared/game/gameState';
 import { viewForPhone } from '../shared/game/phoneView';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
@@ -97,6 +97,8 @@ export class Hub {
         break;
       case 'move':
       case 'action':
+      case 'inspect':
+      case 'closePanel':
         this.play(phone, msg);
         break;
       default:
@@ -134,7 +136,8 @@ export class Hub {
       sessionToken: token,
     });
     // An old message would appear again, because the page does not know that it has already shown it.
-    this.game = withoutToast(this.game, player.id);
+    // A close-up belongs to the page that has opened it.
+    this.game = withoutPrivate(this.game, player.id);
     // Nothing has changed for the others when the loss of the older connection was not noticed.
     if (state === this.lobby) this.sendPhoneView(phone, player.id);
     else this.updateLobby(state);

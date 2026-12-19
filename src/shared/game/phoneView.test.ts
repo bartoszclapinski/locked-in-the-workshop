@@ -19,6 +19,7 @@ const game: GameState = {
   absentTiles: {},
   flags: ['lampOn'],
   toasts: { p1: toast },
+  inspecting: {},
 };
 
 describe('viewForPhone', () => {
