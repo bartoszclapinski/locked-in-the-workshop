@@ -16,7 +16,13 @@ export default defineConfig({
   webServer: {
     command: 'npm run start',
     // A fixed address for the QR code, so the tests do not depend on the network of this machine.
-    env: { PORT: String(E2E_PORT), LAN_IP: '192.168.1.20' },
+    // Short waiting times, because every scenario waits until the seats of the previous one end.
+    env: {
+      PORT: String(E2E_PORT),
+      LAN_IP: '192.168.1.20',
+      LOBBY_SEAT_MS: '4000',
+      GAME_SEATS_MS: '4000',
+    },
     url: `http://localhost:${E2E_PORT}/tv/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -40,10 +40,10 @@ export function socketActivity(page: Page): SocketActivity {
   return activity;
 }
 
-/** The server is shared by all tests, so this waits until the players of the previous test are gone. */
+/** The server is shared by all tests, so this waits until the seats of the previous test end (4 s). */
 export async function openTv(browser: Browser): Promise<Page> {
   const tv = await openPage(browser, { viewport: { width: 1280, height: 720 } }, '/tv/');
-  await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6');
+  await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', { timeout: 10_000 });
   return tv;
 }
 

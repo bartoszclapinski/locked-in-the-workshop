@@ -1,4 +1,5 @@
 import { isIPv4 } from 'node:net';
+import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
 
 export interface ServerConfig {
   /** Serve the built clients from `dist/` (family night). Without it only `/ws` is served (dev). */
@@ -7,10 +8,9 @@ export interface ServerConfig {
   host: string;
   /** Laptop address for the QR code, set by the host in `LAN_IP`; `null` = choose automatically. */
   lanIp: string | null;
+  /** How long seats wait for absent players; the variables that change it are meant for tests. */
+  seatLimits: SeatLimits;
 }
-
-/** Vite serves the pages here in dev (see `vite.config.ts`). */
-export const DEV_CLIENT_PORT = 5173;
 
 const DEFAULT_PORT = 3000;
 
@@ -23,6 +23,10 @@ export function parseConfig(
     port: parsePort(env.PORT),
     host: '0.0.0.0',
     lanIp: parseLanIp(env.LAN_IP),
+    seatLimits: {
+      lobbyMs: parseMs('LOBBY_SEAT_MS', env.LOBBY_SEAT_MS, SEAT_LIMITS.lobbyMs),
+      gameMs: parseMs('GAME_SEATS_MS', env.GAME_SEATS_MS, SEAT_LIMITS.gameMs),
+    },
   };
 }
 
@@ -33,6 +37,15 @@ function parsePort(raw: string | undefined): number {
     throw new Error(`PORT must be a whole number from 0 to 65535, got "${raw}".`);
   }
   return port;
+}
+
+function parseMs(name: string, raw: string | undefined, defaultMs: number): number {
+  if (raw === undefined) return defaultMs;
+  const ms = Number(raw);
+  if (!Number.isInteger(ms) || ms <= 0) {
+    throw new Error(`${name} must be a whole number of milliseconds above 0, got "${raw}".`);
+  }
+  return ms;
 }
 
 function parseLanIp(raw: string | undefined): string | null {

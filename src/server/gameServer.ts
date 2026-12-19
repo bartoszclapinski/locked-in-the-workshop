@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
 import type { ServerMessage } from '../shared/protocol';
 import type { Room } from '../shared/rooms/room';
 import { startHeartbeat } from './heartbeat';
@@ -26,10 +27,14 @@ export interface GameServerOptions {
   remoteAddressOf?: (req: IncomingMessage) => string | undefined;
   /** How often silent clients are detected; a lost phone disappears within 2 × this. */
   heartbeatMs?: number;
+  /** How long seats wait for absent players; shorter in tests. */
+  seatLimits?: SeatLimits;
 }
 
 const MAX_PAYLOAD_BYTES = 4 * 1024;
 const DEFAULT_HEARTBEAT_MS = 5000;
+/** How often the server checks what the passing of time has changed. */
+const TICK_MS = 250;
 export const BAD_ROLE_CLOSE_CODE = 1008;
 
 export interface GameServer {
@@ -73,6 +78,7 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     options.room,
     buildJoinUrl(options.lanAddress, options.clientPort ?? port, options.room),
     options.gameRoom,
+    options.seatLimits ?? SEAT_LIMITS,
   );
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 
@@ -106,14 +112,16 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     }
   }
 
-  // Started only after a successful listen, so a failed start leaves no timer behind.
+  // Started only after a successful listen, so a failed start leaves no timers behind.
   const stopHeartbeat = startHeartbeat(wss, options.heartbeatMs ?? DEFAULT_HEARTBEAT_MS);
+  const ticking = setInterval(() => hub.tick(), TICK_MS);
 
   return {
     port,
     close: () =>
       new Promise<void>((resolveClose) => {
         stopHeartbeat();
+        clearInterval(ticking);
         for (const ws of wss.clients) ws.terminate();
         wss.close();
         http.closeAllConnections();

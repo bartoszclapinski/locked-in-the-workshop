@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
-import { DEV_CLIENT_PORT } from './src/server/config.ts';
+import { DEV_CLIENT_PORT } from './src/server/devClientPort.ts';
 
 // Two pages: /tv/ (Phaser) and /phone/ (pad).
 export default defineConfig({

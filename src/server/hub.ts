@@ -2,7 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
-import { createLobby, joinLobby, leaveLobby, type LobbyState, type PlayerId } from '../shared/lobby/lobby';
+import {
+  createLobby,
+  dropExpiredSeats,
+  joinLobby,
+  leaveLobby,
+  type LobbyState,
+  type PlayerId,
+  type SeatLimits,
+} from '../shared/lobby/lobby';
 import { reduceLobby, type LobbyAction } from '../shared/lobby/reduceLobby';
 import { lobbyForTv, viewForPlayer } from '../shared/lobby/views';
 import {
@@ -44,6 +52,7 @@ export class Hub {
     room: string,
     private readonly joinUrl: string | null,
     private readonly gameRoom: Room,
+    private readonly seatLimits: SeatLimits,
   ) {
     this.lobby = createLobby(room);
   }
@@ -62,6 +71,11 @@ export class Hub {
     if (id === undefined) return;
     this.players.delete(phone);
     this.updateLobby(leaveLobby(this.lobby, id));
+  }
+
+  /** Called regularly; ends the seats that have waited too long. */
+  tick(): void {
+    this.updateLobby(dropExpiredSeats(this.lobby, performance.now(), this.seatLimits));
   }
 
   /** A raw text frame from a phone; `null` means a frame that is not text (binary). */

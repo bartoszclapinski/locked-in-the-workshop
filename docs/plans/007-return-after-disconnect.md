@@ -193,7 +193,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       field; every refused join forgets it.
       Code: `token` in `phoneModel.ts`.
       Commit `feat(007): phone shows its token when it joins again`.
-- [ ] 7. **Limits and the tick** — test: `config.test.ts`: defaults, both variables, a readable error for `abc`, `0`, `-1`, `1.5` and an empty value.
+- [x] 7. **Limits and the tick** — test: `config.test.ts`: defaults, both variables, a readable error for `abc`, `0`, `-1`, `1.5` and an empty value.
       Code: `config.ts`, `main.ts`, `seatLimits`, `Hub.tick()`, the timer and its stop in `close()`. `playwright.config.ts`: both limits 4000 ms;
       `openTv` waits up to 10 s for `0 / 6`, because all scenarios share one server. Nobody is absent yet.
       Commit `feat(007): server counts how long a seat waits`.

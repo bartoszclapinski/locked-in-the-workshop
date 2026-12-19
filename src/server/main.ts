@@ -3,7 +3,8 @@ import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pickRoomCode } from '../shared/lobby/roomCode';
 import type { Room } from '../shared/rooms/room';
-import { DEV_CLIENT_PORT, parseConfig, type ServerConfig } from './config';
+import { parseConfig, type ServerConfig } from './config';
+import { DEV_CLIENT_PORT } from './devClientPort';
 import { createGameServer, type GameServer } from './gameServer';
 import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
 import { describeListenError } from './listenError';
@@ -40,6 +41,7 @@ async function main(): Promise<void> {
       room,
       gameRoom,
       lanAddress: qrAddress,
+      seatLimits: config.seatLimits,
       ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
     });
   } catch (err) {

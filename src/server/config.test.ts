@@ -3,7 +3,13 @@ import { parseConfig } from './config';
 
 describe('parseConfig', () => {
   it('defaults to dev mode on 0.0.0.0:3000', () => {
-    expect(parseConfig([], {})).toEqual({ prod: false, port: 3000, host: '0.0.0.0', lanIp: null });
+    expect(parseConfig([], {})).toEqual({
+      prod: false,
+      port: 3000,
+      host: '0.0.0.0',
+      lanIp: null,
+      seatLimits: { lobbyMs: 60_000, gameMs: 600_000 },
+    });
   });
 
   it('reads --prod', () => {
@@ -20,6 +26,19 @@ describe('parseConfig', () => {
 
   it.each(['abc', '70000', '-1', '1.5', ''])('rejects PORT=%s with a readable error', (port) => {
     expect(() => parseConfig([], { PORT: port })).toThrow(/PORT/);
+  });
+
+  it('reads how long seats wait', () => {
+    expect(parseConfig([], { LOBBY_SEAT_MS: '4000', GAME_SEATS_MS: '5000' }).seatLimits).toEqual({
+      lobbyMs: 4000,
+      gameMs: 5000,
+    });
+  });
+
+  describe.each(['LOBBY_SEAT_MS', 'GAME_SEATS_MS'])('%s', (name) => {
+    it.each(['abc', '0', '-1', '1.5', ''])('=%s is rejected with a readable error', (value) => {
+      expect(() => parseConfig([], { [name]: value })).toThrow(new RegExp(`${name}.*"${value}"`));
+    });
   });
 
   it('reads LAN_IP', () => {
