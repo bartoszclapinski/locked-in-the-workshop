@@ -121,8 +121,16 @@ describe('going on to the next room', () => {
     expect(opened(end, pair, 9000)).toEqual({
       ...{ roomId: 'second', startedAt: 9000, completed: null, earlierSeconds: [5] },
       tiles: { strongman: { x: 1, y: 3 }, tiny: { x: 6, y: 3 } },
-      ...{ absentTiles: {}, movedTiles: {}, flags: [], toasts: {}, inspecting: {}, wrongCodes: {}, seed: 0 },
+      ...{ absentTiles: {}, movedTiles: {}, flags: [], plates: {}, toasts: {}, inspecting: {} },
+      ...{ wrongCodes: {}, seed: 0 },
     });
+  });
+
+  it('leaves nothing of the plates, neither in progress nor done', () => {
+    const inUse = { bell: { steps: [4000, null], secondsLeft: null } };
+    const next = opened({ ...over, flags: ['open', 'lightOn'], plates: inUse }, pair, 9000);
+    expect(next).toMatchObject({ flags: [], plates: {} });
+    expect(next.plates).toEqual({});
   });
 
   it('keeps the seed of the game', () => {

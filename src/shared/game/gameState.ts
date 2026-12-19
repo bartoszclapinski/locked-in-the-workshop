@@ -5,6 +5,7 @@ import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { roomNow, type MovedTiles } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { nearestFreeTile } from './floor';
+import { settlePlates, type PlatesInUse } from './plates';
 
 type ElfTiles = Partial<Record<ElfId, Tile>>;
 
@@ -62,6 +63,8 @@ export interface GameState {
   readonly movedTiles: MovedTiles;
   /** Set by the rules of the objects; they stay until the next room opens. */
   readonly flags: readonly string[];
+  /** Plates that elves stand on, by the id of the group; what is done is in `flags`. */
+  readonly plates: Readonly<Record<string, PlatesInUse>>;
   /** The last message of every connected player who has got one. */
   readonly toasts: Readonly<Record<PlayerId, Toast>>;
   /** The id of the object whose close-up the player has open. */
@@ -76,7 +79,8 @@ export interface GameState {
  * The game that belongs to the lobby after its change: none before Start, and the starting tiles when a room opens
  * (`game` is `null`). The elf of an absent player leaves the floor and returns to its tile or the nearest free one, the
  * elf of an ended seat is gone, and the others stay where they are. A player who is away loses the last message and the
- * open close-up. `now` and `seed` are only needed when a room opens. The same object when nothing changed.
+ * open close-up. `now` is for the opening of a room and for
+ * plates, `seed` only for the opening. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
   game: GameState | null,
@@ -107,7 +111,8 @@ export function gameAfterLobbyChange(
   if (game === null)
     return {
       ...{ roomId: room.id, startedAt: now, earlierSeconds: [], completed: null },
-      ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {}, wrongCodes: {}, seed },
+      ...{ tiles, absentTiles, movedTiles, flags, plates: {}, toasts: {}, inspecting: {}, wrongCodes: {} },
+      seed,
     };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
@@ -116,7 +121,7 @@ export function gameAfterLobbyChange(
     sameTiles(game.absentTiles, absentTiles) &&
     toasts === game.toasts &&
     inspecting === game.inspecting;
-  return isSame ? game : { ...game, tiles, absentTiles, toasts, inspecting };
+  return isSame ? game : settlePlates({ ...game, tiles, absentTiles, toasts, inspecting }, lobby, room, now);
 }
 
 /**

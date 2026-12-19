@@ -1,10 +1,12 @@
 // Public API of the game logic (pure functions, no I/O).
+export * from './game/changes';
 export * from './game/finder';
 export * from './game/floor';
 export * from './game/gameState';
 export * from './game/nextRoom';
 export * from './game/openCloseUp';
 export * from './game/phoneView';
+export * from './game/plates';
 export * from './game/playAgain';
 export * from './game/push';
 export * from './game/reduceGame';

@@ -7,10 +7,12 @@ import { firstMet } from '../rooms/conditions';
 import { objectInReach, objectToInspect, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import type { Effect } from '../rooms/rules';
+import { withFlag, withToast } from './changes';
 import { finderOf } from './finder';
 import { isFree } from './floor';
-import { withCloseUp, withoutCloseUp, type GameState, type Toast } from './gameState';
+import { withCloseUp, withoutCloseUp, type GameState } from './gameState';
 import { openCloseUp } from './openCloseUp';
+import { settlePlates } from './plates';
 import { pushObject } from './push';
 
 /** What a player can do in the room. No action says which object it concerns: it is the one next to the elf. */
@@ -59,7 +61,8 @@ export function reduceGame(
   if (game === null || player === undefined || elf === null || tile === undefined) {
     return { ok: false, code: 'notAllowed' };
   }
-  return { ok: true, state: play(game, { id: player.id, elf, tile }, action, { lobby, room, now }) };
+  const state = play(game, { id: player.id, elf, tile }, action, { lobby, room, now });
+  return { ok: true, state: settlePlates(state, lobby, room, now) };
 }
 
 function play(game: GameState, actor: Actor, action: GameAction, around: Surroundings): GameState {
@@ -143,13 +146,4 @@ function applyEffect(game: GameState, id: PlayerId, objectId: string, effect: Si
     case 'showCloseUp':
       return game.inspecting[id] === objectId ? game : withCloseUp(game, id, objectId);
   }
-}
-
-function withFlag(game: GameState, flag: string): GameState {
-  return game.flags.includes(flag) ? game : { ...game, flags: [...game.flags, flag] };
-}
-
-function withToast(game: GameState, id: PlayerId, text: Toast['text']): GameState {
-  const number = (game.toasts[id]?.number ?? 0) + 1;
-  return { ...game, toasts: { ...game.toasts, [id]: { number, text } } };
 }

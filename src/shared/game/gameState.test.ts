@@ -52,6 +52,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 5, y: 5 }, keenEar: { x: 6, y: 1 } },
@@ -120,6 +121,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -134,6 +136,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -152,6 +155,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 0 } },
@@ -192,6 +196,7 @@ describe('an absent player', () => {
     startedAt: 0,
     completed: null,
     wrongCodes: {},
+    plates: {},
     seed: 0,
     earlierSeconds: [],
     tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -222,6 +227,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -245,6 +251,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
@@ -310,6 +317,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
@@ -330,6 +338,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { keenEar: { x: 2, y: 2 } },
@@ -361,6 +370,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: {},
@@ -375,6 +385,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      plates: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 } },
@@ -468,6 +479,35 @@ describe('moved objects after a change of the lobby', () => {
     const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room, 0);
     expect(ended).toBeNull();
     expect(gameAfterLobbyChange(ended, lobby, room, 0)?.movedTiles).toEqual({});
+  });
+});
+
+describe('plates after a change of the lobby', () => {
+  const lobby = playing('strongman', 'tiny', 'keenEar');
+  const plates = [
+    { x: 4, y: 4 },
+    { x: 5, y: 5 },
+  ];
+  const withPlates: Room = {
+    ...room,
+    plates: [
+      {
+        ...{ id: 'power', tiles: plates, needed: { 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 } },
+        ...{ way: { holdSeconds: 3 }, flag: 'lightOn', message: { pl: 'Jest!', en: 'It is!' } },
+      },
+    ],
+  };
+  const game: GameState = { ...started(lobby), plates: { power: { steps: [0, 100], secondsLeft: 3 } } };
+
+  it('are the same object when nothing changes, however much time has passed', () => {
+    expect(gameAfterLobbyChange(game, lobby, withPlates, 2000)).toBe(game);
+  });
+
+  it('are looked at with the new tiles and the new time', () => {
+    const after = gameAfterLobbyChange(game, markAbsent(lobby, 'p3', 0), withPlates, 1200);
+    expect(after?.plates).toEqual({ power: { steps: [0, 100], secondsLeft: 2 } });
+    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p2', 0), withPlates, 1200);
+    expect(without?.plates).toEqual({ power: { steps: [0, null], secondsLeft: null } });
   });
 });
 
