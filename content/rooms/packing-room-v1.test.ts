@@ -53,7 +53,7 @@ function play(...elves: ElfId[]) {
       return digit ? `${digit.value} at ${digit.place}` : null;
     },
     /** Where the crate is now. */
-    crate: () => roomNow(room, game.movedTiles).objects.find(({ id }) => id === 'crate')?.tiles,
+    crate: () => roomNow(room, game).objects.find(({ id }) => id === 'crate')?.tiles,
   };
 }
 

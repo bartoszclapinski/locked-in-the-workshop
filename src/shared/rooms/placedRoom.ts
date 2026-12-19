@@ -5,21 +5,30 @@ import type { Room } from './room';
 /** Current tiles of the objects that were moved, by the id of the object. */
 export type MovedTiles = Readonly<Record<string, Tile>>;
 
+/** What has changed since Start; a `GameState` has it all. */
+export interface RoomChanges {
+  readonly movedTiles: MovedTiles;
+  readonly flags: readonly string[];
+}
+
 /** An object where it stands now. */
 export interface PlacedObject extends RoomObject {
   /** Other blocking objects stand on all its tiles: it can be neither used nor looked at. */
   readonly isCovered: boolean;
+  readonly isOpen: boolean;
+  /** Action and the Magnifier take it only when no other object is in reach. */
+  readonly isLast: boolean;
 }
 
-/** A room with its objects where they stand now; `Room` has their starting tiles. */
+/** A room with its objects where they stand now, in the order of the file; `Room` has their starting tiles. */
 export interface PlacedRoom extends Omit<Room, 'objects'> {
   readonly objects: readonly PlacedObject[];
 }
 
 /** The room at this moment. The only place that reads the starting tiles of objects during a game. */
-export function roomNow(room: Room, moved: MovedTiles): PlacedRoom {
+export function roomNow(room: Room, { movedTiles, flags }: RoomChanges): PlacedRoom {
   const objects = room.objects.map((object): RoomObject => {
-    const tile = moved[object.id];
+    const tile = movedTiles[object.id];
     // Only an object on one tile and without its own `useFrom` can be moved.
     return tile === undefined ? object : { ...object, tiles: [tile], useFrom: tilesNextTo([tile], room) };
   });
@@ -27,7 +36,16 @@ export function roomNow(room: Room, moved: MovedTiles): PlacedRoom {
     object.tiles.every((tile) =>
       objects.some((other) => other !== object && other.blocks && hasTile(other.tiles, tile)),
     );
-  return { ...room, objects: objects.map((object) => ({ ...object, isCovered: isCovered(object) })) };
+  const isSet = (flag: string | null): boolean => flag !== null && flags.includes(flag);
+  return {
+    ...room,
+    objects: objects.map((object) => ({
+      ...object,
+      isCovered: isCovered(object),
+      isOpen: isSet(object.openWhen),
+      isLast: isSet(object.lastWhen),
+    })),
+  };
 }
 
 export function isBlocked(objects: readonly PlacedObject[], tile: Tile): boolean {
@@ -39,12 +57,22 @@ export function canUse({ isCovered, useFrom }: PlacedObject, tile: Tile): boolea
   return !isCovered && hasTile(useFrom, tile);
 }
 
+/** The first one in reach that fits; those that are last only when there is no other. */
+function firstInReach(
+  objects: readonly PlacedObject[],
+  tile: Tile,
+  fits: (object: PlacedObject) => boolean,
+): PlacedObject | null {
+  const inReach = objects.filter((object) => fits(object) && canUse(object, tile));
+  return inReach.find(({ isLast }) => !isLast) ?? inReach[0] ?? null;
+}
+
 /** The first object with rules that can be used from the tile. */
 export function objectInReach(objects: readonly PlacedObject[], tile: Tile): PlacedObject | null {
-  return objects.find((object) => object.rules.length > 0 && canUse(object, tile)) ?? null;
+  return firstInReach(objects, tile, ({ rules }) => rules.length > 0);
 }
 
 /** The first object with close-ups that can be used from the tile. */
 export function objectToInspect(objects: readonly PlacedObject[], tile: Tile): PlacedObject | null {
-  return objects.find((object) => object.closeUps.length > 0 && canUse(object, tile)) ?? null;
+  return firstInReach(objects, tile, ({ closeUps }) => closeUps.length > 0);
 }

@@ -76,7 +76,7 @@ describe.each(ids)('the room %s', (id) => {
 
   it('lets every elf walk from its starting tile to every object', () => {
     for (const elf of ELF_IDS) {
-      const places = reachable(roomNow(room, {}), room.startTiles[elf]);
+      const places = reachable(roomNow(room, { movedTiles: {}, flags: [] }), room.startTiles[elf]);
       for (const object of room.objects) {
         expect(
           object.useFrom.some((tile) => places.has(nameOf(tile))),
@@ -87,7 +87,7 @@ describe.each(ids)('the room %s', (id) => {
   });
 
   it('is not cut in two by one elf standing still', () => {
-    const now = roomNow(room, {});
+    const now = roomNow(room, { movedTiles: {}, flags: [] });
     const free = freeTiles(now);
     for (const occupied of free) {
       const others = free.filter((tile) => tile !== occupied);
@@ -175,7 +175,7 @@ describe('packing-room-v1', () => {
       ...{ '6,0': 'safe', '7,1': 'safe', '5,0': 'door' },
       ...{ '3,5': 'crate', '4,4': 'crate', '4,6': 'crate', '5,5': 'crate' },
     };
-    const now = roomNow(room, {});
+    const now = roomNow(room, { movedTiles: {}, flags: [] });
     const tiles = allTiles(now);
     expect(tiles).toHaveLength(56);
     const found = tiles.flatMap((tile) => {
@@ -207,7 +207,9 @@ describe('packing-room-v1', () => {
   it.each(walls)('no elf can enter %s from any side', (_name, tile) => {
     let tried = 0;
     for (const dir of DIRECTIONS) {
-      const from = freeTiles(roomNow(room, {})).find((free) => nameOf(neighbour(free, dir)) === nameOf(tile));
+      const from = freeTiles(roomNow(room, { movedTiles: {}, flags: [] })).find(
+        (free) => nameOf(neighbour(free, dir)) === nameOf(tile),
+      );
       if (from === undefined) continue;
       const game = gameAt(from);
       expect(reduceGame(game, lobby, 'p1', { t: 'move', dir }, room)).toEqual({ ok: true, state: game });
@@ -263,7 +265,7 @@ describe('in packing-room-v1 there is no dead end', () => {
   function allPushes(): Map<string, { tile: Tile; pushes: number }> {
     const found = new Map([[nameOf(CRATE_AT_START), { tile: CRATE_AT_START, pushes: 0 }]]);
     for (const entry of found.values()) {
-      for (const from of freeTiles(roomNow(room, { crate: entry.tile }))) {
+      for (const from of freeTiles(roomNow(room, { movedTiles: { crate: entry.tile }, flags: [] }))) {
         const { state } = takeAt(from, 'strongman', ['strongman'], entry.tile, { t: 'action' });
         const to = state.movedTiles.crate;
         if (to === undefined || nameOf(to) === nameOf(entry.tile)) continue;
@@ -283,7 +285,7 @@ describe('in packing-room-v1 there is no dead end', () => {
     expect(stuck.sort()).toEqual(['0,1', '0,6', '7,1', '7,6']);
 
     for (const { tile } of places) {
-      const now = roomNow(room, { crate: tile });
+      const now = roomNow(room, { movedTiles: { crate: tile }, flags: [] });
       const free = freeTiles(now);
       const [start] = free;
       if (start === undefined) throw new Error('no free tile');
@@ -305,7 +307,7 @@ describe('in packing-room-v1 there is no dead end', () => {
     expect(movers).not.toEqual([]);
 
     const crate = { x: 4, y: 6 };
-    const now = roomNow(room, { crate });
+    const now = roomNow(room, { movedTiles: { crate }, flags: [] });
     const digits = now.objects.flatMap(({ useFrom }) => {
       const tile = useFrom.find((from) => isFree({}, now, from));
       if (tile === undefined) return [];

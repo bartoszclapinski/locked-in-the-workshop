@@ -108,10 +108,10 @@ describe('an elf among the furniture', () => {
 
   /** All free tiles and ten places on the way between every two neighbours. */
   function places(): Tile[] {
-    const free = roomTiles.filter((tile) => isFree({}, roomNow(room, {}), tile));
+    const free = roomTiles.filter((tile) => isFree({}, roomNow(room, { movedTiles: {}, flags: [] }), tile));
     const ways = free.flatMap((from) =>
       DIRECTIONS.map((dir) => neighbour(from, dir))
-        .filter((to) => isFree({}, roomNow(room, {}), to))
+        .filter((to) => isFree({}, roomNow(room, { movedTiles: {}, flags: [] }), to))
         .flatMap((to) =>
           Array.from({ length: 10 }, (_, i) => ({
             x: from.x + ((to.x - from.x) * i) / 10,
@@ -169,7 +169,9 @@ describe('a crate on its way', () => {
   if (!crate) throw new Error('no crate');
   const objects = room.objects.filter(({ look }) => look !== 'crate');
   const others = standingPieces(objects, projection);
-  const free = roomTiles.filter((tile) => isFree({}, roomNow({ ...room, objects }, {}), tile));
+  const free = roomTiles.filter((tile) =>
+    isFree({}, roomNow({ ...room, objects }, { movedTiles: {}, flags: [] }), tile),
+  );
   const same = (a: Tile, b: Tile): boolean => a.x === b.x && a.y === b.y;
 
   it('covers what is behind it and is covered by what is in front of it', () => {

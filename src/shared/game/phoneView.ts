@@ -31,7 +31,7 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
   const { elf } = view;
   if (game === null || elf === null) return { ...view, toast: null, nearby: null, closeUp: null };
   const tile = game.tiles[elf];
-  const { objects } = roomNow(room, game.movedTiles);
+  const { objects } = roomNow(room, game);
   return {
     ...view,
     toast: game.toasts[id] ?? null,

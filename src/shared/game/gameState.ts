@@ -68,12 +68,13 @@ export function gameAfterLobbyChange(
     else returning.push([elf, lastTile]);
   }
   const movedTiles = game?.movedTiles ?? {};
-  const floor = roomNow(room, movedTiles);
+  const flags = game?.flags ?? [];
+  const floor = roomNow(room, { movedTiles, flags });
   // Only now, when all the elves that stay have their tiles.
   for (const [elf, lastTile] of returning) tiles[elf] = nearestFreeTile(tiles, floor, lastTile);
 
   if (game === null)
-    return { roomId: room.id, tiles, absentTiles, movedTiles, flags: [], toasts: {}, inspecting: {} };
+    return { roomId: room.id, tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {} };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
   const isSame =

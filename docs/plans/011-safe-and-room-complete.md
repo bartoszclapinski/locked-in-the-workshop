@@ -221,7 +221,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `closeUps.test.ts`, `room.test.ts`, `roomFile.test.ts`: the rows of "Checks of the room file" marked 1; a flag set by a keypad is good for conditions, `openWhen` and `lastWhen`.
       Code: `keypad.ts`, `closeUps.ts`, `objects.ts`. Nothing uses the fields yet, and no room has them.
       Commit `feat(011): keypads and opening objects in the room file`.
-- [ ] 2. **Open and last objects** — tests: `placedRoom.test.ts`: `isOpen` and `isLast` with and without the flag; the list keeps the order of the file; both searches take the second object once the first one is last, and still take the
+- [x] 2. **Open and last objects** — tests: `placedRoom.test.ts`: `isOpen` and `isLast` with and without the flag; the list keeps the order of the file; both searches take the second object once the first one is last, and still take the
       last one where it is alone (15); two last ones keep their order; a covered one is still passed over.
       Code: `placedRoom.ts` and the callers of `roomNow`.
       Commit `feat(011): objects open and go last by a flag`.

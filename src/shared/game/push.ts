@@ -17,7 +17,7 @@ export function pushObject(
   lobby: LobbyState,
   room: Room,
 ): GameState | null {
-  const now = roomNow(room, game.movedTiles);
+  const now = roomNow(room, game);
   // The parser lets a rule push only an object on one tile.
   const from = now.objects.find(({ id }) => id === objectId)?.tiles[0];
   const dir = DIRECTIONS.find((other) => {
@@ -33,7 +33,7 @@ export function pushObject(
 
 /** Closes the close-up of every player whose elf can no longer use the object from its tile. */
 function withoutUnreachable(game: GameState, { players }: LobbyState, room: Room): GameState {
-  const { objects } = roomNow(room, game.movedTiles);
+  const { objects } = roomNow(room, game);
   return keepCloseUps(game, (id, objectId) => {
     const elf = players.find((player) => player.id === id)?.elf ?? null;
     const tile = elf === null ? undefined : game.tiles[elf];

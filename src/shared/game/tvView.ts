@@ -52,7 +52,7 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvVie
       const looking = game.inspecting[id] !== undefined;
       return [{ id, name, elf, connected: absentSince === null, tile, looking }];
     }),
-    objects: roomNow(room, game.movedTiles).objects.map(tvObject),
+    objects: roomNow(room, game).objects.map(tvObject),
   };
 }
 

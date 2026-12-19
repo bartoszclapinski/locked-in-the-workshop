@@ -27,8 +27,11 @@ function roomWith(objects: object[]): Room {
   return { id: 'test-room', ...size, tileWidth: 96, startTiles, objects: readObjects(objects, size) };
 }
 
-const placed = (objects: object[], moved: MovedTiles = {}): readonly PlacedObject[] =>
-  roomNow(roomWith(objects), moved).objects;
+const placed = (
+  objects: object[],
+  movedTiles: MovedTiles = {},
+  flags: readonly string[] = [],
+): readonly PlacedObject[] => roomNow(roomWith(objects), { movedTiles, flags }).objects;
 
 const names = (tiles: readonly Tile[] = []): string[] => tiles.map(({ x, y }) => `${x},${y}`).sort();
 
@@ -47,16 +50,21 @@ describe('roomNow', () => {
   };
   const crate = { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], blocks: true };
   const room = roomWith([shaft, board, crate]);
-  const find = (id: string, moved: MovedTiles): PlacedObject => {
-    const object = roomNow(room, moved).objects.find((other) => other.id === id);
+  const find = (id: string, movedTiles: MovedTiles): PlacedObject => {
+    const object = roomNow(room, { movedTiles, flags: [] }).objects.find((other) => other.id === id);
     if (!object) throw new Error(`no object ${id}`);
     return object;
   };
 
   it('is the room of the file before anything moves', () => {
-    const { objects, ...rest } = roomNow(room, {});
+    const { objects, ...rest } = roomNow(room, { movedTiles: {}, flags: [] });
     expect({ ...rest, objects: room.objects }).toEqual(room);
-    expect(objects).toEqual(room.objects.map((object) => ({ ...object, isCovered: object.id === 'shaft' })));
+    expect(objects).toEqual(
+      room.objects.map((object) => ({
+        ...object,
+        ...{ isCovered: object.id === 'shaft', isOpen: false, isLast: false },
+      })),
+    );
   });
 
   it.each([
@@ -67,14 +75,17 @@ describe('roomNow', () => {
     const object = find('crate', { crate: tile });
     expect(object.tiles).toEqual([tile]);
     expect(names(object.useFrom)).toEqual(useFrom);
-    expect(object).toEqual({ ...room.objects[2], tiles: [tile], useFrom: object.useFrom, isCovered: false });
+    expect(object).toEqual({
+      ...room.objects[2],
+      ...{ tiles: [tile], useFrom: object.useFrom, isCovered: false, isOpen: false, isLast: false },
+    });
   });
 
   it('leaves the other objects where they are, and the room of the file as it was', () => {
     const before = JSON.stringify(room);
     for (const id of ['shaft', 'board']) {
-      const { isCovered, ...object } = find(id, { crate: { x: 4, y: 3 } });
-      expect(isCovered).toBe(false);
+      const { isCovered, isOpen, isLast, ...object } = find(id, { crate: { x: 4, y: 3 } });
+      expect([isCovered, isOpen, isLast]).toEqual([false, false, false]);
       expect(object).toEqual(room.objects.find((other) => other.id === id));
     }
     expect(JSON.stringify(room)).toBe(before);
@@ -102,16 +113,74 @@ describe('roomNow', () => {
 
   it('a covered object is passed over, and can be used when it is free', () => {
     const next = { x: 3, y: 5 };
-    const under = roomNow(room, {}).objects;
+    const under = roomNow(room, { movedTiles: {}, flags: [] }).objects;
     expect(objectInReach(under, next)).toBeNull();
     expect(objectToInspect(under, next)).toBeNull();
     expect(canUse(find('shaft', {}), next)).toBe(false);
 
-    const free = roomNow(room, { crate: { x: 4, y: 3 } }).objects;
+    const free = roomNow(room, { movedTiles: { crate: { x: 4, y: 3 } }, flags: [] }).objects;
     expect(objectInReach(free, next)?.id).toBe('shaft');
     expect(objectToInspect(free, next)?.id).toBe('shaft');
     expect(canUse(find('shaft', { crate: { x: 4, y: 3 } }), next)).toBe(true);
     expect(canUse(find('shaft', { crate: { x: 4, y: 3 } }), { x: 4, y: 6 })).toBe(false);
+  });
+});
+
+describe('an object that opens or goes last with a flag', () => {
+  const text = { pl: 'Coś', en: 'Something' };
+  const usable = {
+    rules: ['opened', 'late', 'other'].map((flag) => ({
+      conditions: [],
+      effects: [{ type: 'setFlag', flag }],
+    })),
+    ...{ name: text, closeUps: [{ conditions: [], title: text, lines: [{ text }] }] },
+  };
+  const at = (id: string, x: number, y: number, more: object = {}): object => ({
+    ...{ id, look: 'safe', tiles: [{ x, y }], blocks: true, ...usable },
+    ...more,
+  });
+  /** Both next to (2, 1). */
+  const first = at('first', 3, 1, { openWhen: 'opened', lastWhen: 'late' });
+  const second = at('second', 2, 2);
+  const between = { x: 2, y: 1 };
+
+  it.each<[string[], boolean, boolean]>([
+    [[], false, false],
+    [['other'], false, false],
+    [['opened'], true, false],
+    [['late'], false, true],
+    [['opened', 'late'], true, true],
+  ])('with the flags %o: open %s, last %s', (flags, isOpen, isLast) => {
+    const [object, other] = placed([first, second], {}, flags);
+    expect(object).toMatchObject({ isOpen, isLast });
+    expect(other).toMatchObject({ isOpen: false, isLast: false });
+  });
+
+  it('keeps its place on the list', () => {
+    expect(placed([first, second], {}, ['late']).map(({ id }) => id)).toEqual(['first', 'second']);
+  });
+
+  it('is found after the other ones once it is last, and still where it is alone', () => {
+    for (const search of [objectInReach, objectToInspect]) {
+      expect(search(placed([first, second]), between)?.id).toBe('first');
+      const late = placed([first, second], {}, ['late']);
+      expect(search(late, between)?.id).toBe('second');
+      expect(search(late, { x: 3, y: 0 })?.id).toBe('first');
+    }
+  });
+
+  it('keeps the order of the file among the last ones', () => {
+    const both = placed([first, at('second', 2, 2, { lastWhen: 'late' })], {}, ['late']);
+    expect(objectInReach(both, between)?.id).toBe('first');
+    expect(objectToInspect(both, between)?.id).toBe('first');
+  });
+
+  it('is taken when the other one is covered', () => {
+    const lid = { id: 'lid', look: 'crate', tiles: [{ x: 2, y: 2 }], blocks: true };
+    const hole = at('second', 2, 2, { blocks: false, useFrom: [between] });
+    const objects = placed([first, hole, lid], {}, ['late']);
+    expect(objectInReach(objects, between)?.id).toBe('first');
+    expect(objectToInspect(objects, between)?.id).toBe('first');
   });
 });
 

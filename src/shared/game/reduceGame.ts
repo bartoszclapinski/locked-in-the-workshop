@@ -62,21 +62,21 @@ function play(game: GameState, actor: Actor, action: GameAction, lobby: LobbySta
 /** A step away closes the close-up; a blocked way changes nothing. */
 function step(game: GameState, { id, elf, tile }: Actor, dir: Direction, room: Room): GameState {
   const target = neighbour(tile, dir);
-  if (!isFree(game.tiles, roomNow(room, game.movedTiles), target)) return game;
+  if (!isFree(game.tiles, roomNow(room, game), target)) return game;
   return withoutCloseUp({ ...game, tiles: { ...game.tiles, [elf]: target } }, id);
 }
 
 /** A second quick press, sent before the answer to the first one, leaves the close-up open. */
 function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
   if (game.inspecting[id] !== undefined) return game;
-  const object = objectToInspect(roomNow(room, game.movedTiles).objects, tile);
+  const object = objectToInspect(roomNow(room, game).objects, tile);
   if (object === null) return withToast(game, id, 'moveCloser');
   return { ...game, inspecting: { ...game.inspecting, [id]: object.id } };
 }
 
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
 function use(game: GameState, { id, elf, tile }: Actor, lobby: LobbyState, room: Room): GameState {
-  const { objects } = roomNow(room, game.movedTiles);
+  const { objects } = roomNow(room, game);
   const object = objectInReach(objects, tile);
   const rule = object && firstMet(object.rules, finderOf(game, elf));
   if (!rule) {

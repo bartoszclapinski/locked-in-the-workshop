@@ -195,7 +195,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
   it.each(places.flatMap(([name, moved]) => [1, 24, 2026].map((seed) => [seed, name, moved] as const)))(
     'keep all elves in the room, on different tiles and off the objects (seed %i, the crate is %s)',
     (seed, _name, movedTiles) => {
-      const { objects } = roomNow(furnished, movedTiles);
+      const { objects } = roomNow(furnished, { movedTiles, flags: [] });
       const random = randomFrom(seed);
       const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
       let lobby = playing(...ELF_IDS);
@@ -551,7 +551,7 @@ describe('a push', () => {
     const back = push(away);
     expect(back.movedTiles).toEqual({ gift: start });
     const isHoleCovered = ({ movedTiles }: GameState) =>
-      roomNow(playground, movedTiles).objects.find(({ id }) => id === 'hole')?.isCovered;
+      roomNow(playground, { movedTiles, flags: [] }).objects.find(({ id }) => id === 'hole')?.isCovered;
     expect([isHoleCovered(away), isHoleCovered(back)]).toEqual([false, true]);
   });
 });
