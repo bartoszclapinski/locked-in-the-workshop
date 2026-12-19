@@ -113,6 +113,19 @@ export function leaveLobby(state: LobbyState, id: PlayerId): LobbyState {
   return { ...state, players, started: state.started && players.length > 0 };
 }
 
+/**
+ * After a game everybody chooses an elf again: the players keep their seats and elves, but nobody is ready. An absent
+ * player has the whole time for the return from `now`.
+ */
+export function reopenLobby(state: LobbyState, now: number): LobbyState {
+  const players = state.players.map((player) => ({
+    ...player,
+    ready: false,
+    absentSince: player.absentSince === null ? null : now,
+  }));
+  return { ...state, players, started: false };
+}
+
 /** The player who joined first among those connected; `null` when nobody is. */
 export function hostOf(state: LobbyState): LobbyPlayer | null {
   return state.players.find(({ absentSince }) => absentSince === null) ?? null;

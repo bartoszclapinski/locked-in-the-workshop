@@ -9,6 +9,7 @@ import {
   joinLobby,
   leaveLobby,
   markAbsent,
+  reopenLobby,
   type LobbyState,
 } from './lobby';
 
@@ -211,6 +212,40 @@ describe('dropExpiredSeats', () => {
       players: [],
       nextPlayerNumber: 3,
       started: false,
+    });
+  });
+});
+
+describe('reopenLobby', () => {
+  const NOW = LOST_AT + 50_000;
+  const played = (): LobbyState => {
+    const state = started(lobbyOf('Ola', 'Kuba', 'Ala'));
+    const elves = ['strongman', 'tiny', 'keenEar'] as const;
+    const players = state.players.map((player, i) => ({ ...player, elf: elves[i] ?? null, ready: true }));
+    return { ...state, players };
+  };
+
+  it('keeps the players with their elves in the same order, but nobody is ready', () => {
+    expect(reopenLobby(played(), NOW)).toEqual({
+      ...{ room, nextPlayerNumber: 4, started: false },
+      players: [
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: false, absentSince: null },
+        { id: 'p2', name: 'Kuba', elf: 'tiny', ready: false, absentSince: null },
+        { id: 'p3', name: 'Ala', elf: 'keenEar', ready: false, absentSince: null },
+      ],
+    });
+  });
+
+  it('lets new players join', () => {
+    expect(names(join(reopenLobby(played(), NOW), 'Babcia'))).toEqual(['Ola', 'Kuba', 'Ala', 'Babcia']);
+  });
+
+  it('gives an absent player 60 seconds from now', () => {
+    const state = reopenLobby(absent(played(), 'p2'), NOW);
+    expect(dropExpiredSeats(state, NOW + MINUTE - 1, SEAT_LIMITS)).toBe(state);
+    expect(names(dropExpiredSeats(state, NOW + MINUTE, SEAT_LIMITS))).toEqual(['Ola', 'Ala']);
+    expect(back(state, 'p2').players[1]).toEqual({
+      ...{ id: 'p2', name: 'Kuba', elf: 'tiny', ready: false, absentSince: null },
     });
   });
 });

@@ -37,7 +37,9 @@ export type PhoneMessage =
   /** With the token of an existing seat the name does not matter. */
   | { v: Version; t: 'join'; room: string; name: string; sessionToken?: string }
   | ({ v: Version } & LobbyAction)
-  | ({ v: Version } & GameAction);
+  | ({ v: Version } & GameAction)
+  /** Only from the host after the end. */
+  | { v: Version; t: 'playAgain' };
 
 /** Server → phone. */
 export type ServerToPhoneMessage =
@@ -292,7 +294,8 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
       if (typeof m.ready !== 'boolean') return invalidField(m.t, 'ready');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ready', ready: m.ready } };
     case 'start':
-      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'start' } };
+    case 'playAgain':
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: m.t } };
     case 'move':
       if (!isDirection(m.dir)) return invalidField(m.t, 'dir');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'move', dir: m.dir } };

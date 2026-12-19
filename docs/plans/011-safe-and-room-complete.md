@@ -241,7 +241,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       Code: `phoneView.ts`, `tvView.ts`, `protocol.ts`. `Record<PhoneScreen, …>` in `main.ts` does not compile without a section, so `index.html`, `strings.ts` and `main.ts` get `done` with „Brawo, elfy!” and „Spójrz na telewizor.” already here, plain. The TV still
       shows the room.
       Commit `feat(011): views of a completed room`.
-- [ ] 7. **Play again** — tests: `lobby.test.ts`: `reopenLobby` keeps ids, names, elves and order; a seat absent for 50 s waits 60 more, not 10, and ends at exactly 60 000 ms; a return before that gives the same id, name and elf (27). `playAgain.test.ts` (new): host yes; another player, a stranger, a game that is on, no
+- [x] 7. **Play again** — tests: `lobby.test.ts`: `reopenLobby` keeps ids, names, elves and order; a seat absent for 50 s waits 60 more, not 10, and ends at exactly 60 000 ms; a return before that gives the same id, name and elf (27). `playAgain.test.ts` (new): host yes; another player, a stranger, a game that is on, no
       game: `notAllowed`; the next player after the host is gone yes. `gameState.test.ts`: Start after it has no flags, moved tiles, wrong codes, and `startedAt` is new (26). `protocol.test.ts`.
       Code: `lobby.ts`, `playAgain.ts`, `protocol.ts`, `hub.ts`.
       Commit `feat(011): the host can play again`.

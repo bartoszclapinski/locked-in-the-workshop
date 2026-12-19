@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, withoutPrivate, type GameState } from '../shared/game/gameState';
 import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
+import { playAgain } from '../shared/game/playAgain';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
 import {
@@ -102,6 +103,9 @@ export class Hub {
       case 'keypad':
         this.play(phone, msg);
         break;
+      case 'playAgain':
+        this.playAgain(phone);
+        break;
       default:
         this.act(phone, msg);
     }
@@ -164,6 +168,12 @@ export class Hub {
     const result = reduceLobby(this.lobby, this.players.get(phone), action);
     if (result.ok) this.updateLobby(result.state);
     else phone.send(error(result.code, `${action.t} refused: ${result.code}`));
+  }
+
+  private playAgain(phone: PhonePeer): void {
+    const result = playAgain(this.game, this.lobby, this.players.get(phone), performance.now());
+    if (result.ok) this.updateLobby(result.state);
+    else phone.send(error(result.code, `playAgain refused: ${result.code}`));
   }
 
   /** Only the TVs and the phones whose view has changed get a message. */

@@ -104,6 +104,7 @@ describe('parsePhoneMessage', () => {
     { v: 0, t: 'action' },
     { v: 0, t: 'inspect' },
     { v: 0, t: 'closePanel' },
+    { v: 0, t: 'playAgain' },
     { v: 0, t: 'keypad', digits: '4719' },
     { v: 0, t: 'keypad', digits: '0' },
     { v: 0, t: 'keypad', digits: '012345' },
