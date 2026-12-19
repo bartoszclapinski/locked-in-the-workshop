@@ -94,11 +94,22 @@ export async function readyPlayer(server: GameServer, name: string, elf: string)
   return phone;
 }
 
+const NAMES = ['Ola', 'Kuba', 'Zosia', 'Staś', 'Hania', 'Tomek'];
+
+/** One player for every elf, in this order, after Start. */
+export async function startedPlayers(server: GameServer, ...elves: ElfId[]): Promise<TestClient[]> {
+  const phones: TestClient[] = [];
+  for (const [i, elf] of elves.entries()) phones.push(await readyPlayer(server, NAMES[i] ?? elf, elf));
+  const [host] = phones;
+  if (!host) throw new Error('no players');
+  start(host);
+  for (const phone of phones) await receive(phone, 'phoneView', (view) => view.screen === 'pad');
+  return phones;
+}
+
 export async function startedPair(server: GameServer): Promise<{ ola: TestClient; kuba: TestClient }> {
-  const ola = await readyPlayer(server, 'Ola', 'strongman');
-  const kuba = await readyPlayer(server, 'Kuba', 'tiny');
-  start(ola);
-  for (const phone of [ola, kuba]) await receive(phone, 'phoneView', (view) => view.screen === 'pad');
+  const [ola, kuba] = await startedPlayers(server, 'strongman', 'tiny');
+  if (!ola || !kuba) throw new Error('a player is missing');
   return { ola, kuba };
 }
 

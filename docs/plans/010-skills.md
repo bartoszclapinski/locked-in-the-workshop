@@ -267,7 +267,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Server
 
-- [ ] 7. **Over a real connection** — tests, `skills.test.ts` (new), with `startedPlayers(server, ...elves: ElfId[]): Promise<TestClient[]>` in `testPlayers.ts`:
+- [x] 7. **Over a real connection** — tests, `skills.test.ts` (new), with `startedPlayers(server, ...elves: ElfId[]): Promise<TestClient[]>` in `testPlayers.ts`:
       a push: Ola gets the message and „Szyb wentylacyjny”, Kuba on (5, 5) the same name without a message,
       the Keen Ear on (6, 1) nothing, and each TV one view (1, 22); Ola can step onto (4, 5), and Kuba cannot
       enter (4, 6) (3); a TV opened afterwards gets the new tile first (6). Raw frames: until the push nobody gets the name, texts or digit of the shaft; the TV never does (10). The Handyman plays all of the
