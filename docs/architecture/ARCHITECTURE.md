@@ -90,6 +90,13 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
   is on the screen is decided by the TV (`roomShapes.ts`).
 - The 45°-rotated D-pad maps 1:1 onto the grid axes (↗ = −y, ↘ = +x, ↙ = +y, ↖ = −x), in `src/shared/grid/direction.ts`.
 
+## Size of the TV picture
+
+- **The layout** is always 1280×720: every position and size in the scenes and in `docs/design/`. **The drawing** has the physical pixels of the place on the screen, from 1280×720 to 3840×2160 (`src/client/tv/pictureSize.ts`).
+- The camera of a scene enlarges the layout to the drawing, so shapes are sharp by themselves. Texts and the dashed empty place are textures, so they are made again for every new size.
+- The page compares the window with the drawing every 200 ms, so F11, another window, the zoom and another screen need nothing more. The server does not know the size.
+- `/tv/?picture=1080` and `/tv/?picture=720` limit the drawing on a slow computer.
+
 ## Network
 
 - One WebSocket per client: `/ws?role=tv|phone`. The room code travels in the `join` message, not in this address.

@@ -99,7 +99,7 @@ Each step: test first, then code, `npm run check`, commit `…(012): …`.
 - [x] 5. **E2E: a running game.** `sharp-picture.spec.ts` — test for criterion 5: elves moved, safe open (the helpers of `safe.spec.ts` that are needed move to `pages.ts`), a napping player in the strip; 1280 → 1920 → 1280. Size within 1 s, `data-tile` unchanged, blurred pixels of a name at 1920×1080 fewer than
       with `?picture=720`, at the end `changedPixels` as in the existing tests, TV socket opened once, phones with the same screen and no new messages. A second test closes the socket of the TV with `routeWebSocket` and checks that the status pill keeps its place and is sharp after the change.
 - [x] 6. **E2E: label, QR, second game.** `sharp-picture.spec.ts` — tests: the click of criterion 7 at both sizes; criterion 8 reads 3 points in every module and the quiet zone and compares them with `qrMatrix(tv-join-url)`; criterion 10 plays to the end at 1920×1080, plays again, starts, and checks blur in both scenes and `expectNoProblems`.
-- [ ] 7. **Smoothness, once.** A script in the scratchpad, not in the repo (criterion 11):
+- [x] 7. **Smoothness, once.** A script in the scratchpad, not in the repo (criterion 11):
   - `npm run start` on a free port, headed Chromium with `--enable-gpu`; first write down the graphics card (`UNMASKED_RENDERER_WEBGL`) and the refresh rate. A software renderer (SwiftShader) or a hidden window makes the result invalid.
   - 6 phones in **another** browser process, two of them walking back and forth on a path without obstacles; check with `data-tile` that both keep changing tiles.
   - 10 s of `requestAnimationFrame` intervals at 1920×1080 and 3840×2160, one TV page at a time: average, share over 34 ms, longest, time of the game step.
