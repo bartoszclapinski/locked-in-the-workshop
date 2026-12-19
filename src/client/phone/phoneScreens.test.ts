@@ -58,7 +58,15 @@ describe('startBlocker', () => {
 describe('cardKind', () => {
   const name = { pl: 'Stół', en: 'Table' };
   const lines = [{ text: name, crossedOut: false }];
-  const closeUp = { look: 'table', title: name, lines, digit: null, helper: null } as const;
+  const closeUp = {
+    look: 'table',
+    open: false,
+    title: name,
+    lines,
+    digit: null,
+    helper: null,
+    keypad: null,
+  } as const;
 
   it.each([
     ['empty', { nearby: null, closeUp: null }],

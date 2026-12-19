@@ -2,7 +2,7 @@
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
 import { TOAST_CODES, type Toast, type ToastCode } from './game/gameState';
-import type { CloseUpView, PhoneView } from './game/phoneView';
+import type { CloseUpView, KeypadView, PhoneView } from './game/phoneView';
 import type { GameAction } from './game/reduceGame';
 import type { TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
@@ -13,7 +13,7 @@ import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
 import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
-import { isDigits } from './rooms/keypad';
+import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
 import { isObjectLook } from './rooms/objects';
 
 export const PROTOCOL_VERSION = 0;
@@ -116,13 +116,13 @@ function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
   return tile !== null && isInside(tile, room) ? { id, name, elf, connected, tile, looking } : null;
 }
 
-function readTvObject({ id, look, tiles }: Fields, room: TvRoom): TvObject | null {
-  if (!isNonEmptyString(id) || !isObjectLook(look)) return null;
+function readTvObject({ id, look, tiles, open }: Fields, room: TvRoom): TvObject | null {
+  if (!isNonEmptyString(id) || !isObjectLook(look) || typeof open !== 'boolean') return null;
   const places = readList(tiles, (item) => {
     const tile = readTile(item);
     return tile !== null && isInside(tile, room) ? tile : null;
   });
-  return places === null || places.length === 0 ? null : { id, look, tiles: places };
+  return places === null || places.length === 0 ? null : { id, look, tiles: places, open };
 }
 
 /** `undefined` = not a toast; `null` is a valid value: no message. */
@@ -154,17 +154,29 @@ function readDigit(value: unknown): CodeDigit | null | undefined {
   return { value: digit, place, of };
 }
 
+/** `undefined` = not a keypad; `null` is a valid value: no keypad. */
+function readKeypadView(value: unknown): KeypadView | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'object') return undefined;
+  const { length, wrongCodes } = value as Fields;
+  if (!isPositiveInteger(length) || length > MAX_CODE_LENGTH) return undefined;
+  return wrongCodes === 0 || isPositiveInteger(wrongCodes) ? { length, wrongCodes } : undefined;
+}
+
 /** `undefined` = not a close-up; `null` is a valid value: none is open. */
 function readCloseUp(value: unknown): CloseUpView | null | undefined {
   if (value === null) return null;
   if (typeof value !== 'object') return undefined;
-  const { look, title, helper, ...rest } = value as Fields;
-  if (!isObjectLook(look) || localizedTextProblem(title) !== null) return undefined;
+  const { look, open, title, helper, ...rest } = value as Fields;
+  if (!isObjectLook(look) || typeof open !== 'boolean') return undefined;
+  if (localizedTextProblem(title) !== null) return undefined;
   const lines = readList(rest.lines, readCloseUpLine);
   if (lines === null || lines.length === 0) return undefined;
   const digit = readDigit(rest.digit);
   if (digit === undefined || (helper !== null && !isElfId(helper))) return undefined;
-  return { look, title: title as LocalizedText, lines, digit, helper };
+  const keypad = readKeypadView(rest.keypad);
+  if (keypad === undefined) return undefined;
+  return { look, open, title: title as LocalizedText, lines, digit, helper, keypad };
 }
 
 const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];

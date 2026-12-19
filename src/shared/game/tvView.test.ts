@@ -84,7 +84,7 @@ describe('viewForTv', () => {
     const played: GameState = { ...game, flags: ['read'], toasts: { p2: { number: 1, text } } };
     const view = viewForTv(played, lobby, furnished);
     expect(view.objects).toEqual([
-      { id: 'shaft', look: 'shaft', tiles: [{ x: 2, y: 2 }] },
+      { id: 'shaft', look: 'shaft', tiles: [{ x: 2, y: 2 }], open: false },
       {
         id: 'table',
         look: 'table',
@@ -92,6 +92,7 @@ describe('viewForTv', () => {
           { x: 2, y: 5 },
           { x: 3, y: 5 },
         ],
+        open: false,
       },
     ]);
     expect(Object.keys(view).sort()).toEqual(['objects', 'players', 'room', 'scene']);
@@ -103,9 +104,33 @@ describe('viewForTv', () => {
     const furnished = parseRoom(id, { ...file, objects: [at('crate', 2), at('other', 5)] });
     const moved = { ...game, movedTiles: { crate: { x: 2, y: 4 } } };
     expect(viewForTv(moved, lobby, furnished).objects).toEqual([
-      { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 4 }] },
-      { id: 'other', look: 'crate', tiles: [{ x: 5, y: 3 }] },
+      { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 4 }], open: false },
+      { id: 'other', look: 'crate', tiles: [{ x: 5, y: 3 }], open: false },
     ]);
+  });
+
+  it('says which objects are open, and nothing about a keypad', () => {
+    const { id, ...file } = room;
+    const name = { pl: 'Sejf', en: 'Safe' };
+    const keypad = { code: '4719', flag: 'safeOpen', message: name };
+    const at = (id: string, look: string, x: number, more: object = {}): object => ({
+      ...{ id, look, tiles: [{ x, y: 3 }], blocks: true },
+      ...more,
+    });
+    const closeUps = [{ conditions: [], title: name, lines: [{ text: name }], keypad }];
+    const furnished = parseRoom(id, {
+      ...file,
+      objects: [
+        at('safe', 'safe', 2, { name, closeUps, openWhen: 'safeOpen', lastWhen: 'safeOpen' }),
+        at('other', 'safe', 5),
+      ],
+    });
+    const objectsWith = (more: Partial<GameState>) =>
+      viewForTv({ ...game, wrongCodes: { p2: 3 }, ...more }, lobby, furnished).objects;
+    const safe = { id: 'safe', look: 'safe', tiles: [{ x: 2, y: 3 }] };
+    const other = { id: 'other', look: 'safe', tiles: [{ x: 5, y: 3 }], open: false };
+    expect(objectsWith({})).toEqual([{ ...safe, open: false }, other]);
+    expect(objectsWith({ flags: ['safeOpen'] })).toEqual([{ ...safe, open: true }, other]);
   });
 
   it('says only that a player is looking at something', () => {

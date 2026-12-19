@@ -10,7 +10,7 @@ const players: TvPlayer[] = [
   { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 }, looking: false },
   { id: 'p2', name: 'Kuba', elf: 'tiny', connected: true, tile: { x: 5, y: 5 }, looking: false },
 ];
-const objects: TvObject[] = [{ id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }] }];
+const objects: TvObject[] = [{ id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], open: false }];
 const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({
   id,
   name,

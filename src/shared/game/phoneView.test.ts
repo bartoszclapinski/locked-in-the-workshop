@@ -116,7 +116,7 @@ describe('viewForPhone', () => {
       ...viewForPlayer(lobby, 'p1'),
       toast,
       nearby: tableName,
-      closeUp: { look: 'table', ...note, helper: null },
+      closeUp: { look: 'table', open: false, ...note, helper: null, keypad: null },
     });
   });
 
@@ -129,7 +129,7 @@ describe('viewForPhone', () => {
     const tiles = { strongman: { x: 6, y: 6 }, tiny: { x: 7, y: 5 } };
     const looking: GameState = { ...game, tiles, inspecting: { p1: 'lamp', p2: 'lamp' } };
     const shown = (state: GameState, id: string) => viewForPhone(state, lobby, id, room).closeUp;
-    const look = { look: 'safe', digit: null };
+    const look = { look: 'safe', open: false, digit: null, keypad: null };
     expect(shown(looking, 'p1')).toEqual({ ...look, ...onlyTiny });
     expect(shown(looking, 'p2')).toEqual({ ...look, ...dark, helper: null });
     const lit = { ...looking, flags: ['lampOn'] };
@@ -140,7 +140,7 @@ describe('viewForPhone', () => {
   it('changes an open "not for you" while the elf with the skill is away', () => {
     const tiles = { strongman: { x: 6, y: 6 }, tiny: { x: 7, y: 5 } };
     const looking: GameState = { ...game, tiles, inspecting: { p1: 'lamp' } };
-    const look = { look: 'safe', digit: null };
+    const look = { look: 'safe', open: false, digit: null, keypad: null };
     expect(viewForPhone(looking, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
 
     const without = markAbsent(lobby, 'p2', 0);
@@ -159,5 +159,80 @@ describe('viewForPhone', () => {
 
   it('has nothing private before Start', () => {
     expect(viewForPhone(null, { ...lobby, started: false }, 'p1', room)).toMatchObject(NOTHING);
+  });
+});
+
+describe('a close-up with a keypad', () => {
+  const name = { pl: 'Sejf', en: 'Safe' };
+  const type = line('Wpisz 3 cyfry.', 'Type 3 digits.');
+  const hears = line('Słyszysz 3 zapadki.', 'You hear 3 clicks.');
+  const keypad = { code: '071', flag: 'safeOpen', message: { pl: 'Klik!', en: 'Click!' } };
+  const { id, ...file } = room;
+  const vault = parseRoom(id, {
+    ...file,
+    objects: [
+      {
+        ...{ id: 'box', look: 'safe', tiles: [{ x: 2, y: 2 }], blocks: true, name },
+        openWhen: 'safeOpen',
+        closeUps: [
+          {
+            conditions: [{ type: 'flag', flag: 'safeOpen' }],
+            title: name,
+            lines: [line('Pusty.', 'Empty.')],
+          },
+          { conditions: [{ type: 'skill', elf: 'keenEar' }], title: name, lines: [type, hears], keypad },
+          { conditions: [], title: name, lines: [type], keypad },
+        ],
+      },
+    ],
+  });
+  const typing: GameState = {
+    ...game,
+    toasts: {},
+    tiles: { strongman: { x: 2, y: 1 }, keenEar: { x: 1, y: 2 } },
+    inspecting: { p1: 'box', p2: 'box' },
+    wrongCodes: { p2: 2 },
+  };
+  const withEar: LobbyState = {
+    ...lobby,
+    players: lobby.players.map((player) => (player.id === 'p2' ? { ...player, elf: 'keenEar' } : player)),
+  };
+
+  it('says how many digits it takes and how many codes of this player were wrong', () => {
+    expect(viewForPhone(typing, withEar, 'p1', vault).closeUp).toEqual({
+      ...{ look: 'safe', open: false, title: name, lines: [type], digit: null, helper: null },
+      keypad: { length: 3, wrongCodes: 0 },
+    });
+    expect(viewForPhone(typing, withEar, 'p2', vault).closeUp?.keypad).toEqual({ length: 3, wrongCodes: 2 });
+  });
+
+  it('has the sentence of the Keen Ear only for this elf, and for everybody when nobody plays her', () => {
+    const linesOf = (state: GameState, players: LobbyState, id: string) =>
+      viewForPhone(state, players, id, vault).closeUp?.lines;
+    expect(linesOf(typing, withEar, 'p1')).toEqual([type]);
+    expect(linesOf(typing, withEar, 'p2')).toEqual([type, hears]);
+    const { strongman } = typing.tiles;
+    const withoutEar = { ...typing, tiles: { ...(strongman && { strongman }), tiny: { x: 1, y: 2 } } };
+    for (const id of ['p1', 'p2']) expect(linesOf(withoutEar, lobby, id)).toEqual([type, hears]);
+  });
+
+  it('is open and without a keypad after the flag', () => {
+    const opened = { ...typing, flags: ['safeOpen'] };
+    for (const id of ['p1', 'p2']) {
+      expect(viewForPhone(opened, withEar, id, vault).closeUp).toMatchObject({ open: true, keypad: null });
+    }
+  });
+
+  it('never has the code, whatever the flags, the elf and the wrong codes are', () => {
+    for (const flags of [[], ['safeOpen']]) {
+      for (const players of [lobby, withEar]) {
+        for (const wrongCodes of [{}, { p1: 1, p2: 5 }]) {
+          for (const id of ['p1', 'p2']) {
+            const sent = JSON.stringify(viewForPhone({ ...typing, flags, wrongCodes }, players, id, vault));
+            for (const secret of ['071', '"code"', 'safeOpen', 'Klik']) expect(sent).not.toContain(secret);
+          }
+        }
+      }
+    }
   });
 });

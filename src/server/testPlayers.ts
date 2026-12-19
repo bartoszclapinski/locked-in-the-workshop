@@ -24,15 +24,15 @@ export const START_TILES: Record<ElfId, Tile> = {
 
 /** The objects of the room as the TV gets them. */
 export const FURNITURE = [
-  { id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }] },
-  { id: 'conveyor', look: 'conveyor', tiles: [1, 2, 3, 4].map((x) => ({ x, y: 0 })) },
-  { id: 'table', look: 'table', tiles: [5, 6].map((x) => ({ x, y: 2 })) },
-  { id: 'runeBoard', look: 'runeBoard', tiles: [2, 3].map((y) => ({ x: 0, y })) },
-  { id: 'present', look: 'present', tiles: [{ x: 2, y: 4 }] },
-  { id: 'shaft', look: 'shaft', tiles: [{ x: 4, y: 5 }] },
-  { id: 'safe', look: 'safe', tiles: [{ x: 7, y: 0 }] },
-  { id: 'door', look: 'door', tiles: [5, 6].map((x) => ({ x, y: 0 })) },
-  { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }] },
+  { id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], open: false },
+  { id: 'conveyor', look: 'conveyor', tiles: [1, 2, 3, 4].map((x) => ({ x, y: 0 })), open: false },
+  { id: 'table', look: 'table', tiles: [5, 6].map((x) => ({ x, y: 2 })), open: false },
+  { id: 'runeBoard', look: 'runeBoard', tiles: [2, 3].map((y) => ({ x: 0, y })), open: false },
+  { id: 'present', look: 'present', tiles: [{ x: 2, y: 4 }], open: false },
+  { id: 'shaft', look: 'shaft', tiles: [{ x: 4, y: 5 }], open: false },
+  { id: 'safe', look: 'safe', tiles: [{ x: 7, y: 0 }], open: false },
+  { id: 'door', look: 'door', tiles: [5, 6].map((x) => ({ x, y: 0 })), open: false },
+  { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], open: false },
 ];
 
 /** Skips messages until one of type `t` fits; fails after 1 second. */

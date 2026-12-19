@@ -8,9 +8,20 @@ import type { Room } from '../rooms/room';
 import type { GameState, Toast } from './gameState';
 import { openCloseUp, type OpenCloseUp } from './openCloseUp';
 
+/** A keypad without its code. */
+export interface KeypadView {
+  /** The number of digits. */
+  readonly length: number;
+  /** Of this player since the close-up was opened; a new number = the code just sent was wrong. */
+  readonly wrongCodes: number;
+}
+
 export interface CloseUpView extends CloseUpContent {
   /** Of the object; decides the colors and the drawing. */
   readonly look: ObjectLook;
+  /** Whether the object is open. */
+  readonly open: boolean;
+  readonly keypad: KeypadView | null;
 }
 
 /** Everything one phone shows after joining. */
@@ -35,12 +46,13 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
     ...view,
     toast: game.toasts[id] ?? null,
     nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
-    closeUp: open === null ? null : viewOf(open),
+    closeUp: open === null ? null : viewOf(open, game.wrongCodes[id] ?? 0),
   };
 }
 
 /** Picks the fields one by one, so that nothing secret from the room file gets to the phone. */
-function viewOf({ object, closeUp }: OpenCloseUp): CloseUpView {
+function viewOf({ object, closeUp }: OpenCloseUp, wrongCodes: number): CloseUpView {
   const { title, lines, digit, helper } = closeUp;
-  return { look: object.look, title, lines, digit, helper };
+  const keypad = closeUp.keypad && { length: closeUp.keypad.code.length, wrongCodes };
+  return { look: object.look, open: object.isOpen, title, lines, digit, helper, keypad };
 }

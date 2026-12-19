@@ -75,7 +75,7 @@ const cases: Case[] = [
     closeUps.map(({ title, lines, digit, helper }, i): Case => {
       const last = lines.at(-1);
       if (!last) throw new Error('a close-up without lines');
-      const closeUp = { look, title, lines, digit, helper };
+      const closeUp = { look, open: false, title, lines, digit, helper, keypad: null };
       return {
         name: `close-up ${i} of ${id}`,
         view: { ...onPad, nearby: name, closeUp },

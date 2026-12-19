@@ -25,6 +25,7 @@ const phoneView: ServerMessage = {
 const tableName = { pl: 'Stół z kartką', en: 'Table with a note' };
 const closeUp = {
   look: 'table',
+  open: false,
   title: { pl: 'Lista na dziś', en: 'To do today' },
   lines: [
     { text: { pl: '1. Zapakować', en: '1. Wrap' }, crossedOut: true },
@@ -32,7 +33,9 @@ const closeUp = {
   ],
   digit: { value: 4, place: 1, of: 4 },
   helper: null,
+  keypad: null,
 } as const;
+const withKeypad = { ...closeUp, look: 'safe', digit: null, keypad: { length: 4, wrongCodes: 0 } } as const;
 
 const tvView: ServerMessage = {
   v: 0,
@@ -51,6 +54,7 @@ const tvView: ServerMessage = {
         { x: 5, y: 2 },
         { x: 6, y: 2 },
       ],
+      open: false,
     },
   ],
 };
@@ -185,6 +189,9 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', nearby: tableName },
     { ...phoneView, screen: 'pad', nearby: tableName, closeUp },
     { ...phoneView, screen: 'pad', closeUp: { ...closeUp, digit: null, helper: 'tiny' } },
+    { ...phoneView, screen: 'pad', closeUp: { ...closeUp, open: true } },
+    { ...phoneView, screen: 'pad', closeUp: withKeypad },
+    { ...phoneView, screen: 'pad', closeUp: { ...withKeypad, keypad: { length: 6, wrongCodes: 12 } } },
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     tvView,
   ])('accepts %o', (msg) => {
@@ -284,6 +291,11 @@ describe('phoneView', () => {
       ok: true,
       msg: { ...phoneView, closeUp },
     });
+    const careless = { ...withKeypad, keypad: { ...withKeypad.keypad, code: '4719', flag: 'safeOpen' } };
+    expect(parseChanged(phoneView, { closeUp: careless })).toEqual({
+      ok: true,
+      msg: { ...phoneView, closeUp: withKeypad },
+    });
   });
 
   it.each([undefined, 'Stół', {}, { pl: 'Stół' }, { pl: 'Stół', en: '' }])(
@@ -314,6 +326,16 @@ describe('phoneView', () => {
     { ...closeUp, digit: 4 },
     { ...closeUp, digit: { value: 10, place: 1, of: 4 } },
     { ...closeUp, digit: { value: 4, place: 5, of: 4 } },
+    { ...closeUp, open: undefined },
+    { ...closeUp, open: 'yes' },
+    { ...closeUp, keypad: undefined },
+    { ...closeUp, keypad: 4 },
+    { ...closeUp, keypad: { wrongCodes: 0 } },
+    { ...closeUp, keypad: { length: 0, wrongCodes: 0 } },
+    { ...closeUp, keypad: { length: 7, wrongCodes: 0 } },
+    { ...closeUp, keypad: { length: 4 } },
+    { ...closeUp, keypad: { length: 4, wrongCodes: -1 } },
+    { ...closeUp, keypad: { length: 4, wrongCodes: 0.5 } },
     { ...closeUp, helper: undefined },
     { ...closeUp, helper: 'santa' },
   ])('is rejected with the close-up %o', (value) => {
@@ -385,6 +407,7 @@ describe('tvView', () => {
       { x: 5, y: 2 },
       { x: 6, y: 2 },
     ],
+    open: false,
   };
 
   it('can have a player who is looking at a close-up', () => {
@@ -399,7 +422,9 @@ describe('tvView', () => {
         { ...player, tile: { x: 4, y: 0, secret: 1 }, ready: true },
         { ...absent, absentSince: 5 },
       ],
-      objects: [{ ...table, blocks: true, useFrom: [], rules: [{ conditions: [], effects: [] }] }],
+      objects: [
+        { ...table, blocks: true, openWhen: 'x', useFrom: [], rules: [{ conditions: [], effects: [] }] },
+      ],
       secret: 1,
     };
     expect(parseChanged(tvView, changed)).toEqual({ ok: true, msg: tvView });
@@ -449,6 +474,8 @@ describe('tvView', () => {
     [{ ...table, id: undefined }],
     [{ ...table, look: 'box' }],
     [{ ...table, look: 'toString' }],
+    [{ ...table, open: undefined }],
+    [{ ...table, open: 'yes' }],
     [{ ...table, tiles: undefined }],
     [{ ...table, tiles: [] }],
     [{ ...table, tiles: [{ x: 5 }] }],

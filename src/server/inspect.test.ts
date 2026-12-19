@@ -63,6 +63,7 @@ describe('the object next to the elf', () => {
 
 const NOTE = {
   look: 'table',
+  open: false,
   title: { pl: 'Lista na dziś', en: 'To do today' },
   lines: [
     { text: { pl: '1. Zapakować 300 kolejek', en: '1. Wrap 300 toy trains' }, crossedOut: true },
@@ -77,6 +78,7 @@ const NOTE = {
   ],
   digit: { value: 4, place: 1, of: 4 },
   helper: null,
+  keypad: null,
 };
 const SECRETS = [NOTE.title, ...NOTE.lines.map(({ text }) => text)].flatMap(({ pl, en }) => [pl, en]);
 

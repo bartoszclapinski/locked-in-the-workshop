@@ -13,6 +13,8 @@ import { roomProjection, type Shape } from './roomShapes';
 
 const room = parseRoom('packing-room-v1', data);
 const projection = roomProjection(room);
+/** As the TV gets it at Start. */
+const furniture = room.objects.map((object) => ({ ...object, open: false }));
 
 interface Box {
   left: number;
@@ -30,13 +32,13 @@ function bounds(shapes: readonly Shape[]): Box {
 
 const piecesOf = (look: string): ObjectPiece[] =>
   standingPieces(
-    room.objects.filter((object) => object.look === look),
+    furniture.filter((object) => object.look === look),
     projection,
   );
 
 describe('the shapes of the furniture', () => {
   it.each(OBJECT_LOOKS)('%s is either flat or standing', (look) => {
-    const object: TvObject = { id: 'thing', look, tiles: [{ x: 2, y: 3 }] };
+    const object: TvObject = { id: 'thing', look, tiles: [{ x: 2, y: 3 }], open: false };
     const flat = flatShapes([object], projection);
     const standing = standingPieces([object], projection);
     expect(flat.length > 0).toBe(['runeBoard', 'shaft', 'door'].includes(look));
@@ -46,11 +48,11 @@ describe('the shapes of the furniture', () => {
 
   it('are cut into one piece for every tile of a blocking object', () => {
     const tiles = room.objects.filter(({ blocks }) => blocks).flatMap((object) => object.tiles);
-    expect(standingPieces(room.objects, projection).map(({ tile }) => tile)).toEqual(tiles);
+    expect(standingPieces(furniture, projection).map(({ tile }) => tile)).toEqual(tiles);
   });
 
   it('stay in the columns of their tile', () => {
-    for (const { tile, shapes } of standingPieces(room.objects, projection)) {
+    for (const { tile, shapes } of standingPieces(furniture, projection)) {
       const { left, right } = bounds(shapes);
       const name = JSON.stringify(tile);
       expect(left, name).toBeGreaterThanOrEqual(project(projection, tile.x, tile.y + 1).x);
@@ -59,8 +61,8 @@ describe('the shapes of the furniture', () => {
   });
 
   it('stay on the screen', () => {
-    const all = standingPieces(room.objects, projection).flatMap(({ shapes }) => shapes);
-    const { left, right, top, bottom } = bounds([...all, ...flatShapes(room.objects, projection)]);
+    const all = standingPieces(furniture, projection).flatMap(({ shapes }) => shapes);
+    const { left, right, top, bottom } = bounds([...all, ...flatShapes(furniture, projection)]);
     expect(left).toBeGreaterThan(0);
     expect(right).toBeLessThan(1280);
     expect(top).toBeGreaterThan(0);
@@ -104,7 +106,7 @@ const overlap = (a: Box, b: Box): boolean =>
 const isBehind = (a: Tile, b: Tile): boolean => a.x + 1 <= b.x || a.y + 1 <= b.y;
 
 describe('an elf among the furniture', () => {
-  const pieces = standingPieces(room.objects, projection);
+  const pieces = standingPieces(furniture, projection);
 
   /** All free tiles and ten places on the way between every two neighbours. */
   function places(): Tile[] {
@@ -144,7 +146,7 @@ describe('an elf among the furniture', () => {
 
 describe('the tile of a piece', () => {
   const pieces = standingPieces(
-    [{ id: 'bench', look: 'table', tiles: [5, 6].map((x) => ({ x, y: 2 })) }],
+    [{ id: 'bench', look: 'table', tiles: [5, 6].map((x) => ({ x, y: 2 })), open: false }],
     projection,
   );
 
@@ -168,7 +170,10 @@ describe('a crate on its way', () => {
   const [crate] = piecesOf('crate');
   if (!crate) throw new Error('no crate');
   const objects = room.objects.filter(({ look }) => look !== 'crate');
-  const others = standingPieces(objects, projection);
+  const others = standingPieces(
+    furniture.filter(({ look }) => look !== 'crate'),
+    projection,
+  );
   const free = roomTiles.filter((tile) =>
     isFree({}, roomNow({ ...room, objects }, { movedTiles: {}, flags: [] }), tile),
   );

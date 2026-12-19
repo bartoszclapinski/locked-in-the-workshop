@@ -220,7 +220,15 @@ describe('Action', () => {
 describe('the Magnifier', () => {
   const text = { pl: 'Stół', en: 'Table' };
   const lines = [{ text, crossedOut: false }];
-  const closeUp = { look: 'table', title: text, lines, digit: null, helper: null } as const;
+  const closeUp = {
+    look: 'table',
+    open: false,
+    title: text,
+    lines,
+    digit: null,
+    helper: null,
+    keypad: null,
+  } as const;
   const onPad = (open: PhoneView['closeUp'] = null): PhoneModel =>
     applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny', nearby: text, closeUp: open }));
   const looking = onPad(closeUp);

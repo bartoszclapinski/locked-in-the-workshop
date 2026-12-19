@@ -29,6 +29,7 @@ export interface TvObject {
   readonly look: ObjectLook;
   /** Where it stands now. */
   readonly tiles: readonly Tile[];
+  readonly open: boolean;
 }
 
 /** Everything the TV shows after Start. */
@@ -56,6 +57,6 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvVie
   };
 }
 
-function tvObject({ id, look, tiles }: PlacedObject): TvObject {
-  return { id, look, tiles };
+function tvObject({ id, look, tiles, isOpen }: PlacedObject): TvObject {
+  return { id, look, tiles, open: isOpen };
 }

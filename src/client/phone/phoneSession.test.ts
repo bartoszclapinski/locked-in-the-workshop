@@ -139,8 +139,9 @@ describe('Action', () => {
 });
 
 describe('the Magnifier', () => {
-  const closeUp = { look: 'safe', title: text, lines: [{ text, crossedOut: false }] } as const;
-  const receiveCloseUp = (): void => receiveView(null, { ...closeUp, digit: null, helper: null });
+  const closeUp = { look: 'safe', open: false, title: text, lines: [{ text, crossedOut: false }] } as const;
+  const receiveCloseUp = (): void =>
+    receiveView(null, { ...closeUp, digit: null, helper: null, keypad: null });
 
   it('opens and closes by what the server has shown', () => {
     const before = last().sent.length;
