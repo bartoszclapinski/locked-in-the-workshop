@@ -34,6 +34,9 @@ const formError = find('[data-testid="form-error"]');
 const joinButton = find<HTMLButtonElement>('[data-testid="join-button"]');
 const returning = find('[data-testid="returning"]');
 const returningText = find('#returning-text');
+const replaced = find('[data-testid="replaced"]');
+const replacedText = find('#replaced-text');
+const playHereButton = find<HTMLButtonElement>('[data-testid="play-here-button"]');
 const choose = find('[data-testid="choose"]');
 const chooseTitle = find('#choose-title');
 const chooseText = find('#choose-text');
@@ -55,6 +58,7 @@ const padText = find('#pad-text');
 const sections: Record<PhoneScreen, HTMLElement> = {
   form,
   returning,
+  replaced,
   chooseElf: choose,
   lobby: waiting,
   pad,
@@ -98,6 +102,9 @@ function render(model: PhoneModel, language: Language): void {
   joinButton.textContent = t.join;
   statusEl.textContent = t[model.status];
   returningText.textContent = t.returning;
+  replacedText.textContent = t.replaced;
+  playHereButton.textContent = t.playHere;
+  playHereButton.disabled = model.status !== 'connected';
 
   renderForm(model, t);
   renderJoined(model, language);
@@ -185,6 +192,7 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   session.submit();
 });
+playHereButton.addEventListener('click', () => session.playHere());
 readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 startButton.addEventListener('click', () => session.start());

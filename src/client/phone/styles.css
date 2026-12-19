@@ -97,6 +97,10 @@ body {
   text-align: center;
 }
 
+.message .main-button {
+  margin-top: 0;
+}
+
 .field {
   display: flex;
   flex-direction: column;

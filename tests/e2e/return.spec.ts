@@ -91,3 +91,53 @@ test('a phone that typed the code returns too, and its browser does not remember
   expect(JSON.stringify(saved)).not.toContain('Maksymiliana');
   for (const page of [tv, phone]) expectNoProblems(page);
 });
+
+const SMALL_PHONE = { width: 360, height: 640 };
+const MIN_TAP_HEIGHT = 56;
+
+test('a second tab takes the seat, and the first one can take it back with a tap', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const path = await joinPath(tv);
+  const first = await openPhone(browser, path, SMALL_PHONE);
+  await joinAs(first, 'Ola');
+  await takeElf(first, 'strongman');
+  await expect(tv.getByTestId('tv-player')).toHaveText(['Ola']);
+  // Writes down every list of players the TV shows from now on.
+  await tv.evaluate(() => {
+    const lists = new Set<string>();
+    const note = (): void => {
+      const players = document.querySelectorAll<HTMLElement>('[data-testid="tv-player"]');
+      lists.add([...players].map((el) => `${el.textContent} ${el.dataset.connected}`).join());
+      document.documentElement.dataset.lists = [...lists].join(' | ');
+    };
+    note();
+    new MutationObserver(note).observe(document.body, { subtree: true, childList: true });
+  });
+
+  const second = await openTab(first, path);
+  await expect(second.getByTestId('elf-strongman')).toHaveAttribute('aria-pressed', 'true');
+  const replaced = first.getByTestId('replaced');
+  await expect(replaced).toContainText('Grasz już w innej karcie.');
+  const playHere = first.getByTestId('play-here-button');
+  await expect(playHere).toHaveText('Graj tutaj');
+  await expect(playHere).toBeEnabled();
+  const box = await playHere.boundingBox();
+  if (!box) throw new Error('the button is not visible');
+  expect(box.height).toBeGreaterThanOrEqual(MIN_TAP_HEIGHT);
+  expect(box.y + box.height).toBeLessThanOrEqual(SMALL_PHONE.height);
+  expect(box.x + box.width).toBeLessThanOrEqual(SMALL_PHONE.width);
+
+  await first.waitForTimeout(1000);
+  await expect(replaced).toBeVisible();
+  await expect(second.getByTestId('choose')).toBeVisible();
+
+  await playHere.tap();
+  await expect(first.getByTestId('elf-strongman')).toHaveAttribute('aria-pressed', 'true');
+  await expect(second.getByTestId('replaced')).toBeVisible();
+  await second.getByTestId('language-button').tap();
+  await expect(second.getByTestId('replaced')).toContainText('You are already playing in another tab.');
+  await expect(second.getByTestId('play-here-button')).toHaveText('Play here');
+
+  await expect(tv.locator('html')).toHaveAttribute('data-lists', 'Ola true');
+  for (const page of [tv, first, second]) expectNoProblems(page);
+});

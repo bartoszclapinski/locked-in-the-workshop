@@ -28,8 +28,11 @@ export interface PhoneModel {
   readonly joining: boolean;
   /** The secret that gives the seat back; `null` = no seat. */
   readonly token: string | null;
-  /** Shown instead of the form: `returning` = this page has a seat and waits for its first view. */
-  readonly cover: 'returning' | null;
+  /**
+   * Shown instead of the form: `returning` = this page has a seat and waits for its first view, `replaced` = a newer page
+   * has taken the seat.
+   */
+  readonly cover: 'returning' | 'replaced' | null;
   /** The final name; `null` = not joined. */
   readonly joinedName: string | null;
   /** The last one from the server; stays on screen while disconnected and joining again. */
@@ -65,7 +68,7 @@ export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel
   };
 }
 
-/** A phone that has a seat asks for it by itself when the connection comes. */
+/** A phone that has a seat asks for it by itself when the connection comes, but not from a newer page. */
 export function applyStatus(model: PhoneModel, status: ConnectionStatus): PhoneStep {
   const next = { ...model, status, joining: false };
   const hasSeat = model.joinedName !== null || model.cover === 'returning';
@@ -79,6 +82,10 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
     case 'phoneView':
       return { ...model, joining: false, cover: null, view: msg };
     case 'error': {
+      // The token stays for "play here".
+      if (msg.code === 'replaced') {
+        return { ...model, joining: false, cover: 'replaced', joinedName: null, view: null, error: null };
+      }
       if (!model.joining) {
         // The other codes answer a tap that came too late; the next `phoneView` explains the situation.
         return msg.code === 'elfTaken' ? { ...model, error: msg.code } : model;
@@ -127,7 +134,13 @@ export function submit(model: PhoneModel): PhoneStep {
   return canSubmit(model) ? join({ ...model, error: null }) : { model, send: null };
 }
 
-export type PhoneScreen = 'form' | 'returning' | PhoneView['screen'];
+/** An older page takes the seat back from the newer one; never without a tap. */
+export function playHere(model: PhoneModel): PhoneStep {
+  if (model.cover !== 'replaced' || model.status !== 'connected') return { model, send: null };
+  return join({ ...model, cover: 'returning' });
+}
+
+export type PhoneScreen = 'form' | 'returning' | 'replaced' | PhoneView['screen'];
 
 /** The form also covers the moment between `welcome` and the first `phoneView`. */
 export function screenOf({ cover, joinedName, view }: PhoneModel): PhoneScreen {

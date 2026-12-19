@@ -7,6 +7,7 @@ import {
   chooseElf,
   initialPhoneModel,
   move,
+  playHere,
   setReady,
   start,
   submit,
@@ -32,6 +33,7 @@ export interface PhoneSession {
   typeName(name: string): void;
   typeCode(code: string): void;
   submit(): void;
+  playHere(): void;
   chooseElf(elf: ElfId): void;
   setReady(ready: boolean): void;
   start(): void;
@@ -68,6 +70,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     typeName: (name) => update(typeName(model, name)),
     typeCode: (code) => update(typeCode(model, code)),
     submit: () => take(submit(model)),
+    playHere: () => take(playHere(model)),
     chooseElf: (elf) => take(chooseElf(model, elf)),
     setReady: (ready) => take(setReady(model, ready)),
     start: () => take(start(model)),

@@ -218,7 +218,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       Code: `seatStorage.ts`, model, session (a storage option, also in `rejoin.test.ts`), `strings.ts`, `index.html`, `styles.css`, `main.ts`;
       `openTab(phone, path)` in `pages.ts`, a page in the same context.
       Commit `feat(007): a reloaded phone returns to its elf`.
-- [ ] 10. **A second page** — tests: `phoneModel.test.ts`: after `replaced` a new connection sends nothing; `playHere` joins with the token, and does nothing
+- [x] 10. **A second page** — tests: `phoneModel.test.ts`: after `replaced` a new connection sends nothing; `playHere` joins with the token, and does nothing
       without a connection (17). `return.spec.ts`: a second tab takes the seat, the first shows the text and the button and stays so for 1 s; after
       „Graj tutaj” the roles change; the TV has one Ola all the time (17). At 360×640 the button is at least 56 px high and inside the screen.
       Code: `cover: 'replaced'`, `playHere`, the screen.

@@ -9,6 +9,7 @@ import {
   chooseElf,
   initialPhoneModel,
   move,
+  playHere,
   screenOf,
   setReady,
   start,
@@ -341,5 +342,52 @@ describe('a page that was just loaded', () => {
     const model = applyMessage(asking(), error('gameStarted'));
     expect(model).toMatchObject({ cover: null, token: null, error: 'gameStarted' });
     expect(screenOf(model)).toBe('form');
+  });
+});
+
+describe('a page whose seat was taken by a newer one', () => {
+  const onPad = (): PhoneModel => applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }));
+  const replaced = (model = onPad()): PhoneModel => applyMessage(model, error('replaced'));
+
+  it('says so and can do nothing in the game', () => {
+    const model = replaced();
+    expect(screenOf(model)).toBe('replaced');
+    expect(model).toMatchObject({ joinedName: null, view: null, token: TOKEN, joining: false, error: null });
+    expect(canAct(model)).toBe(false);
+    expect(canSubmit(model)).toBe(false);
+    expect(move(model, 'ne').send).toBeNull();
+  });
+
+  it('steps back also while it is joining', () => {
+    expect(screenOf(replaced(rejoining()))).toBe('replaced');
+  });
+
+  it('does not take the seat back when the connection comes back', () => {
+    const dropped = applyStatus(replaced(), 'disconnected').model;
+    const back = applyStatus(dropped, 'connected');
+    expect(back.send).toBeNull();
+    expect(screenOf(back.model)).toBe('replaced');
+  });
+
+  it('ignores the answer to a late move', () => {
+    const model = replaced();
+    expect(applyMessage(model, error('notAllowed'))).toBe(model);
+  });
+
+  it('takes the seat back after a tap', () => {
+    const { model, send } = playHere(replaced());
+    expect(send).toEqual(joinAgain);
+    expect(screenOf(model)).toBe('returning');
+    expect(playHere(model)).toEqual({ model, send: null });
+    const back = applyMessage(applyMessage(model, welcome('Ola')), phoneView({ screen: 'pad', elf: 'tiny' }));
+    expect(screenOf(back)).toBe('pad');
+  });
+
+  it.each([
+    ['without a connection', applyStatus(replaced(), 'disconnected').model],
+    ['when it has the seat', onPad()],
+    ['on the form', ready()],
+  ])('"play here" does nothing %s', (_case, model) => {
+    expect(playHere(model)).toEqual({ model, send: null });
   });
 });
