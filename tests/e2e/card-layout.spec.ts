@@ -74,6 +74,7 @@ const onPad: PhoneView = {
   toast: null,
   nearby: null,
   closeUp: null,
+  plate: null,
   hasNextRoom: false,
 };
 

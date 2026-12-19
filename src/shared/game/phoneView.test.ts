@@ -80,7 +80,7 @@ const game: GameState = {
   toasts: { p1: toast },
   inspecting: {},
 };
-const NOTHING = { toast: null, nearby: null, closeUp: null, hasNextRoom: false };
+const NOTHING = { toast: null, nearby: null, closeUp: null, plate: null, hasNextRoom: false };
 
 describe('viewForPhone', () => {
   it('says only after the end that there is a next room', () => {
@@ -209,6 +209,48 @@ describe('a completed room', () => {
     const back = gameAfterLobbyChange(left, lobby, room, 0);
     expect(viewForPhone(back, lobby, 'p1', room)).toMatchObject({ screen: 'done', isHost: true });
     expect(viewForPhone(back, lobby, 'p2', room)).toMatchObject({ isHost: false, hostName: 'Ola' });
+  });
+});
+
+describe('a plate under the elf', () => {
+  const { id, ...file } = room;
+  const withPlates = parseRoom(id, {
+    ...{ ...file, drawnCodes: {} },
+    objects: [
+      {
+        ...{ id: 'desk', look: 'table', tiles: [{ x: 2, y: 2 }], blocks: true, name: tableName },
+        closeUps: [{ conditions: [], ...note }],
+      },
+    ],
+    plates: [
+      {
+        ...{ id: 'power', way: { holdSeconds: 3 }, flag: 'lightOn', message: lampName },
+        // The first one is next to the desk.
+        tiles: [
+          { x: 2, y: 1 },
+          { x: 7, y: 3 },
+        ],
+        needed: { 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 },
+      },
+    ],
+  });
+  const onPlate: GameState = { ...game, plates: { power: { steps: [0, null], secondsLeft: null } } };
+  const plate = { occupied: 1, needed: 2, goneOut: false };
+
+  it('is there together with the object next to the elf, only for this player', () => {
+    expect(viewForPhone(onPlate, lobby, 'p1', withPlates)).toEqual({
+      ...viewForPlayer(lobby, 'p1'),
+      ...{ ...NOTHING, toast, nearby: tableName, plate },
+    });
+    expect(viewForPhone(onPlate, lobby, 'p2', withPlates).plate).toBeNull();
+  });
+
+  it('is not there after the end and on the way', () => {
+    const completed = { durationMs: 0, title: tableName, walkingSince: null };
+    for (const walkingSince of [null, 9000]) {
+      const over = { ...onPlate, completed: { ...completed, walkingSince } };
+      expect(viewForPhone(over, lobby, 'p1', withPlates).plate).toBeNull();
+    }
   });
 });
 

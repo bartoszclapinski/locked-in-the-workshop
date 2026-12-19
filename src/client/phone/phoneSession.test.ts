@@ -53,6 +53,7 @@ const receiveView = (
     level: 'normal',
     nearby: null,
     closeUp,
+    plate: null,
     hasNextRoom: screen === 'done',
     toast,
   });

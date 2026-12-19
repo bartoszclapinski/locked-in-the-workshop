@@ -6,7 +6,7 @@ import { createLobby, joinLobby, markAbsent, type LobbyState } from '../lobby/lo
 import { roomNow } from '../rooms/placedRoom';
 import { parseRoom } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
-import { SAME_TIME_MS, settlePlates } from './plates';
+import { SAME_TIME_MS, plateUnder, platesForTv, settlePlates } from './plates';
 import { reduceGame, type GameAction } from './reduceGame';
 
 const both = (text: string) => ({ pl: `${text} (pl)`, en: `${text} (en)` });
@@ -339,6 +339,85 @@ describe('two groups', () => {
       power: { steps: [0, 0, null], secondsLeft: null },
       bell: { steps: [0, 0, null], secondsLeft: null },
     });
+  });
+});
+
+describe('what the TV gets', () => {
+  const tv = (game: GameState) =>
+    platesForTv(game, room).map(({ plates, progress }) => ({
+      states: plates.map(({ state }) => state),
+      progress,
+    }));
+  const unused = { states: ['shining', 'shining', 'shining'], progress: null };
+
+  it('has all plates in the order of the file with their tiles, and nothing else of the groups', () => {
+    const [power, bell] = platesForTv(onTiles(two, 0), room);
+    expect(power).toEqual({
+      plates: [
+        { tile: A, state: 'shining' },
+        { tile: B, state: 'shining' },
+        { tile: C, state: 'dark' },
+        { tile: D, state: 'dark' },
+      ],
+      progress: null,
+    });
+    expect(bell?.plates.map(({ tile }) => tile)).toEqual([E, F, G]);
+  });
+
+  it('says how holding goes', () => {
+    const waiting = { occupied: 2, needed: 3, sameTime: false, secondsLeft: null };
+    expect(tv(onTiles(four, 0, A, B))).toEqual([
+      { states: ['occupied', 'occupied', 'shining', 'dark'], progress: waiting },
+      unused,
+    ]);
+    const held = tick(onTiles(four, 0, A, B, C), four, 1500);
+    expect(tv(held)[0]).toEqual({
+      states: ['occupied', 'occupied', 'occupied', 'dark'],
+      progress: { ...waiting, occupied: 3, secondsLeft: 2 },
+    });
+  });
+
+  it('does not count a plate that has gone out as occupied', () => {
+    const game = put(tick(onTiles(four, 0, E), four, 1001), four, 1100, E, F);
+    expect(tv(game)[1]).toEqual({
+      states: ['out', 'occupied', 'shining'],
+      progress: { occupied: 1, needed: 3, sameTime: true, secondsLeft: null },
+    });
+  });
+
+  it('has all plates of a done group as done, also those that were not needed', () => {
+    const done = tick(onTiles(two, 0, A, B), two, 3000);
+    expect(tv(done)[0]).toEqual({ states: ['done', 'done', 'done', 'done'], progress: null });
+    expect(tv(done)[1]?.states).toEqual(['shining', 'shining', 'dark']);
+  });
+
+  it('has no progress in a completed room', () => {
+    const completed = { durationMs: 1, title: both('Out!'), walkingSince: null };
+    const [power] = tv({ ...onTiles(two, 0, A, B), completed });
+    expect(power).toEqual({ states: ['occupied', 'occupied', 'dark', 'dark'], progress: null });
+  });
+});
+
+describe('the plate under an elf', () => {
+  it('says how many are occupied and needed', () => {
+    const game = onTiles(four, 0, A, B, D);
+    const plate = { occupied: 2, needed: 3, goneOut: false };
+    expect(plateUnder(game, room, A)).toEqual(plate);
+    expect(plateUnder(game, room, B)).toEqual(plate);
+  });
+
+  it('is not there on a dark plate, on a done one and on the floor', () => {
+    const game = onTiles(four, 0, A, B, D);
+    expect(plateUnder(game, room, D)).toBeNull();
+    expect(plateUnder(game, room, { x: 2, y: 1 })).toBeNull();
+    const done = tick(onTiles(two, 0, A, B), two, 3000);
+    expect(plateUnder(done, room, A)).toBeNull();
+  });
+
+  it('says when it has gone out, and only under the elf who was too early', () => {
+    const game = put(tick(onTiles(four, 0, E), four, 1001), four, 1100, E, F);
+    expect(plateUnder(game, room, E)).toEqual({ occupied: 1, needed: 3, goneOut: true });
+    expect(plateUnder(game, room, F)).toEqual({ occupied: 1, needed: 3, goneOut: false });
   });
 });
 

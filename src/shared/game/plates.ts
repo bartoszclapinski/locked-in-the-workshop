@@ -20,6 +20,38 @@ export interface PlatesInUse {
   readonly secondsLeft: number | null;
 }
 
+export const PLATE_STATES = ['shining', 'occupied', 'out', 'dark', 'done'] as const;
+/** `shining` waits for an elf, `out` was stepped on too early, `dark` is not needed now. */
+export type PlateState = (typeof PLATE_STATES)[number];
+
+/** A plate that has gone out is needed, but it does not count as occupied. */
+interface PlateCount {
+  readonly occupied: number;
+  /** How many shine now, with those that have gone out. */
+  readonly needed: number;
+}
+
+export interface PlateProgress extends PlateCount {
+  /** They must be stepped on together; otherwise they are held. */
+  readonly sameTime: boolean;
+  /** Only while all plates are held. */
+  readonly secondsLeft: number | null;
+}
+
+/** The public part of a group; its id, flag and message stay on the server. */
+export interface TvPlateGroup {
+  /** In the order of the room file. */
+  readonly plates: readonly { readonly tile: Tile; readonly state: PlateState }[];
+  /** While an elf is on a shining plate and the group is not done. */
+  readonly progress: PlateProgress | null;
+}
+
+/** The shining plate under the elf of this player. */
+export interface PlateView extends PlateCount {
+  /** The player was too early and must step on it again. */
+  readonly goneOut: boolean;
+}
+
 /**
  * Brings the plates up to date: who has stepped on and off, what has gone out, how many seconds are left and which group
  * is done. It must see the game after every change of `tiles`, and regularly, because time passes without any request.
@@ -46,6 +78,41 @@ function settleGroup(game: GameState, lobby: LobbyState, group: PlateGroup, now:
     const tile = elf === null ? undefined : game.tiles[elf];
     return tile !== undefined && hasTile(shining, tile) ? withToast(state, id, group.message) : state;
   }, done);
+}
+
+export function platesForTv(game: GameState, room: Room): TvPlateGroup[] {
+  return room.plates.map((group) => {
+    const inUse = isDone(game, group) ? undefined : game.plates[group.id];
+    return {
+      plates: group.tiles.map((tile, i) => ({ tile, state: stateOf(game, group, i) })),
+      progress:
+        inUse === undefined || game.completed !== null
+          ? null
+          : { ...countOf(inUse), sameTime: 'sameTime' in group.way, secondsLeft: inUse.secondsLeft },
+    };
+  });
+}
+
+function stateOf(game: GameState, group: PlateGroup, i: number): PlateState {
+  if (isDone(game, group)) return 'done';
+  if (i >= shiningTiles(game, group).length) return 'dark';
+  const step = game.plates[group.id]?.steps[i] ?? null;
+  if (step === null) return 'shining';
+  return step === 'out' ? 'out' : 'occupied';
+}
+
+/** `null` = there is none, or it is dark or done. */
+export function plateUnder(game: GameState, room: Room, tile: Tile): PlateView | null {
+  const group = room.plates.find(({ tiles }) => hasTile(tiles, tile));
+  if (group === undefined) return null;
+  const inUse = game.plates[group.id];
+  if (inUse === undefined) return null;
+  const i = shiningTiles(game, group).findIndex((shining) => hasTile([shining], tile));
+  return i === -1 ? null : { ...countOf(inUse), goneOut: inUse.steps[i] === 'out' };
+}
+
+function countOf({ steps }: PlatesInUse): PlateCount {
+  return { occupied: steps.filter((step) => typeof step === 'number').length, needed: steps.length };
 }
 
 function isDone({ flags }: GameState, { flag }: PlateGroup): boolean {

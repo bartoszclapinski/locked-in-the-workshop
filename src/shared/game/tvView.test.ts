@@ -55,6 +55,7 @@ describe('viewForTv', () => {
         { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
       ],
       objects: [],
+      plates: [],
     });
   });
 
@@ -101,7 +102,7 @@ describe('viewForTv', () => {
         open: false,
       },
     ]);
-    expect(Object.keys(view).sort()).toEqual(['objects', 'players', 'room', 'scene']);
+    expect(Object.keys(view).sort()).toEqual(['objects', 'plates', 'players', 'room', 'scene']);
     const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, true);
     expect(before).toEqual(view);
   });

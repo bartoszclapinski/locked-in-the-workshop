@@ -41,6 +41,7 @@ describe('tv model', () => {
         { id: 'p1', name: 'Ola', elf: 'tiny', connected: true, tile: { x: 5, y: 5 }, looking: false },
       ],
       objects: [],
+      plates: [],
     } as const;
     const playing = applyMessage(applyMessage(initialTvModel, lobby([ola])), tvView);
     expect(playing.game?.players).toEqual(tvView.players);
@@ -64,6 +65,7 @@ describe('tv model', () => {
       scene: 'room',
       players: [],
       objects: [],
+      plates: [],
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
     } as const;
     const walking = applyMessage(applyMessage(initialTvModel, room), map);

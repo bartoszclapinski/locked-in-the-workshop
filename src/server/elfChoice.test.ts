@@ -156,6 +156,7 @@ describe('start', () => {
       room: ROOM,
       players,
       objects: FURNITURE,
+      plates: [],
     });
     for (const [i, phone] of phones.entries()) {
       const view = await receive(phone, 'phoneView', ({ screen }) => screen === 'pad');

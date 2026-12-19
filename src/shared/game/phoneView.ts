@@ -7,6 +7,7 @@ import { objectToInspect, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { isWalking, type GameState, type Toast } from './gameState';
 import { openCloseUp, type OpenCloseUp } from './openCloseUp';
+import { plateUnder, type PlateView } from './plates';
 
 /** A keypad without its code. */
 export interface KeypadView {
@@ -34,6 +35,8 @@ export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
   readonly nearby: LocalizedText | null;
   /** The open close-up; its content leaves the server only after `inspect`. */
   readonly closeUp: CloseUpView | null;
+  /** The shining plate that the elf stands on. */
+  readonly plate: PlateView | null;
   /** Only on `done`: whether the host can go on; otherwise the host can play again. */
   readonly hasNextRoom: boolean;
 }
@@ -51,7 +54,7 @@ export function viewForPhone(
 ): PhoneView {
   const view = viewForPlayer(lobby, id);
   const { elf } = view;
-  const nothing = { toast: null, nearby: null, closeUp: null, hasNextRoom: false };
+  const nothing = { toast: null, nearby: null, closeUp: null, plate: null, hasNextRoom: false };
   if (game === null || elf === null) return { ...view, ...nothing };
   if (isWalking(game)) return { ...view, screen: 'onTheWay', ...nothing };
   if (game.completed !== null) return { ...view, screen: 'done', ...nothing, hasNextRoom };
@@ -63,6 +66,7 @@ export function viewForPhone(
     toast: game.toasts[id] ?? null,
     nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
     closeUp: open === null ? null : viewOf(open, game.wrongCodes[id] ?? 0),
+    plate: tile === undefined ? null : plateUnder(game, room, tile),
     hasNextRoom: false,
   };
 }

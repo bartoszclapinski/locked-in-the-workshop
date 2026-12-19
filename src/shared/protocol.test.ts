@@ -21,6 +21,7 @@ const phoneView: ServerMessage = {
   toast: null,
   nearby: null,
   closeUp: null,
+  plate: null,
   hasNextRoom: false,
 };
 
@@ -59,7 +60,18 @@ const tvView: ServerMessage = {
       open: false,
     },
   ],
+  plates: [],
 };
+
+const tvPlates = {
+  plates: [
+    { tile: { x: 1, y: 2 }, state: 'occupied' },
+    { tile: { x: 6, y: 2 }, state: 'occupied' },
+    { tile: { x: 6, y: 5 }, state: 'dark' },
+  ],
+  progress: { occupied: 2, needed: 2, sameTime: false, secondsLeft: 3 },
+} as const;
+const phonePlate = { occupied: 1, needed: 2, goneOut: false };
 
 const roomDone = {
   ...tvView,
@@ -243,10 +255,25 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', closeUp: withKeypad },
     { ...phoneView, screen: 'pad', closeUp: { ...withKeypad, keypad: { length: 6, wrongCodes: 12 } } },
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
+    { ...phoneView, screen: 'pad', plate: phonePlate },
+    { ...phoneView, screen: 'pad', plate: { occupied: 0, needed: 6, goneOut: true } },
     { ...phoneView, screen: 'done' },
     { ...phoneView, screen: 'done', hasNextRoom: true },
     { ...phoneView, screen: 'onTheWay' },
     tvView,
+    {
+      ...tvView,
+      plates: [tvPlates, { plates: [{ tile: { x: 0, y: 0 }, state: 'shining' }], progress: null }],
+    },
+    {
+      ...tvView,
+      plates: [
+        {
+          plates: (['out', 'done', 'dark'] as const).map((state, x) => ({ tile: { x, y: 0 }, state })),
+          progress: { occupied: 0, needed: 1, sameTime: true, secondsLeft: null },
+        },
+      ],
+    },
     roomDone,
     { ...roomDone, seconds: 0, hostId: null },
     { ...roomDone, hasNextRoom: true, totalSeconds: 361 },
@@ -358,6 +385,27 @@ describe('phoneView', () => {
     expect(parseChanged(phoneView, { closeUp: careless })).toEqual({
       ok: true,
       msg: { ...phoneView, closeUp: withKeypad },
+    });
+  });
+
+  it.each([
+    undefined,
+    'plate',
+    {},
+    { ...phonePlate, occupied: undefined },
+    { ...phonePlate, occupied: -1 },
+    { ...phonePlate, occupied: 3 },
+    { ...phonePlate, occupied: 0.5 },
+    { ...phonePlate, needed: undefined },
+    { ...phonePlate, occupied: 0, needed: 0 },
+    { ...phonePlate, needed: 7 },
+    { ...phonePlate, needed: '2' },
+    { ...phonePlate, goneOut: undefined },
+    { ...phonePlate, goneOut: null },
+  ])('is rejected with the plate %o', (plate) => {
+    expect(parseChanged(phoneView, { plate })).toEqual({
+      ok: false,
+      reason: 'invalid field plate in phoneView',
     });
   });
 
@@ -552,6 +600,43 @@ describe('tvView', () => {
     expect(parseChanged(tvView, { objects })).toEqual({
       ok: false,
       reason: 'invalid field objects in tvView',
+    });
+  });
+
+  const { plates, progress } = tvPlates;
+  it.each([
+    undefined,
+    null,
+    [null],
+    [{ ...tvPlates, plates: undefined }],
+    [{ ...tvPlates, plates: [] }],
+    [{ ...tvPlates, plates: [{ state: 'dark' }] }],
+    [{ ...tvPlates, plates: [{ tile: { x: 8, y: 2 }, state: 'dark' }] }],
+    [{ ...tvPlates, plates: [{ tile: { x: 1, y: 2 } }] }],
+    [{ ...tvPlates, plates: [...plates, { tile: { x: 1, y: 2 }, state: 'broken' }] }],
+    [{ plates }],
+    [{ ...tvPlates, progress: 'held' }],
+    [{ ...tvPlates, progress: { ...progress, occupied: 3 } }],
+    [{ ...tvPlates, progress: { ...progress, occupied: -1 } }],
+    [{ ...tvPlates, progress: { ...progress, needed: 7 } }],
+    [{ ...tvPlates, progress: { ...progress, occupied: 0, needed: 0 } }],
+    [{ ...tvPlates, progress: { ...progress, sameTime: undefined } }],
+    [{ ...tvPlates, progress: { ...progress, secondsLeft: undefined } }],
+    [{ ...tvPlates, progress: { ...progress, secondsLeft: 0 } }],
+    [{ ...tvPlates, progress: { ...progress, secondsLeft: 11 } }],
+    [{ ...tvPlates, progress: { ...progress, secondsLeft: 2.5 } }],
+  ])('is rejected with the plates %o', (wrong) => {
+    expect(parseChanged(tvView, { plates: wrong })).toEqual({
+      ok: false,
+      reason: 'invalid field plates in tvView',
+    });
+  });
+
+  it('loses the id and the flag of a group of plates', () => {
+    const careless = { ...tvPlates, id: 'power', flag: 'lightOn', progress: { ...progress, steps: [0, 0] } };
+    expect(parseChanged(tvView, { plates: [careless] })).toEqual({
+      ok: true,
+      msg: { ...tvView, plates: [tvPlates] },
     });
   });
 

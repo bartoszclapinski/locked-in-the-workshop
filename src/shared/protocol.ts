@@ -3,6 +3,13 @@
 
 import { TOAST_CODES, type Toast, type ToastCode } from './game/gameState';
 import type { CloseUpView, KeypadView, PhoneView } from './game/phoneView';
+import {
+  PLATE_STATES,
+  type PlateProgress,
+  type PlateState,
+  type PlateView,
+  type TvPlateGroup,
+} from './game/plates';
 import type { GameAction } from './game/reduceGame';
 import type { TvMapView } from './game/tvMap';
 import type { TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
@@ -17,6 +24,7 @@ import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
 import { isObjectLook } from './rooms/objects';
+import { MAX_HOLD_SECONDS, MAX_PLATES } from './rooms/plates';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -131,6 +139,44 @@ function readTvObject({ id, look, tiles, open }: Fields, room: TvRoom): TvObject
   return places === null || places.length === 0 ? null : { id, look, tiles: places, open };
 }
 
+function readPlateCount({ occupied, needed }: Fields): Pick<PlateView, 'occupied' | 'needed'> | null {
+  if (!isPositiveInteger(needed) || needed > MAX_PLATES) return null;
+  if (occupied !== 0 && !isPositiveInteger(occupied)) return null;
+  return occupied <= needed ? { occupied, needed } : null;
+}
+
+/** `undefined` = not a progress; `null` is a valid value: none. */
+function readPlateProgress(value: unknown): PlateProgress | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'object') return undefined;
+  const { sameTime, secondsLeft, ...rest } = value as Fields;
+  const count = readPlateCount(rest);
+  if (count === null || typeof sameTime !== 'boolean') return undefined;
+  if (secondsLeft !== null && (!isPositiveInteger(secondsLeft) || secondsLeft > MAX_HOLD_SECONDS)) {
+    return undefined;
+  }
+  return { ...count, sameTime, secondsLeft };
+}
+
+function readTvPlateGroup(fields: Fields, room: TvRoom): TvPlateGroup | null {
+  const plates = readList(fields.plates, ({ tile: place, state }) => {
+    const tile = readTile(place);
+    if (tile === null || !isInside(tile, room)) return null;
+    return (PLATE_STATES as readonly unknown[]).includes(state) ? { tile, state: state as PlateState } : null;
+  });
+  const progress = readPlateProgress(fields.progress);
+  return plates === null || plates.length === 0 || progress === undefined ? null : { plates, progress };
+}
+
+/** `undefined` = not a plate; `null` is a valid value: none. */
+function readPlateView(value: unknown): PlateView | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'object') return undefined;
+  const { goneOut, ...rest } = value as Fields;
+  const count = readPlateCount(rest);
+  return count === null || typeof goneOut !== 'boolean' ? undefined : { ...count, goneOut };
+}
+
 /** `undefined` = not a toast; `null` is a valid value: no message. */
 function readToast(value: unknown): Toast | null | undefined {
   if (value === null) return null;
@@ -212,6 +258,8 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   if (nearby === undefined) return invalidField(m.t, 'nearby');
   const closeUp = readCloseUp(m.closeUp);
   if (closeUp === undefined) return invalidField(m.t, 'closeUp');
+  const plate = readPlateView(m.plate);
+  if (plate === undefined) return invalidField(m.t, 'plate');
   if (typeof m.hasNextRoom !== 'boolean') return invalidField(m.t, 'hasNextRoom');
   return {
     ok: true,
@@ -229,6 +277,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       toast,
       nearby,
       closeUp,
+      plate,
       hasNextRoom: m.hasNextRoom,
     },
   };
@@ -267,7 +316,9 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   if (players === null) return invalidField(m.t, 'players');
   const objects = readList(m.objects, (object) => readTvObject(object, room));
   if (objects === null) return invalidField(m.t, 'objects');
-  const view = { v: PROTOCOL_VERSION, t: 'tvView', room, players, objects } as const;
+  const plates = readList(m.plates, (group) => readTvPlateGroup(group, room));
+  if (plates === null) return invalidField(m.t, 'plates');
+  const view = { v: PROTOCOL_VERSION, t: 'tvView', room, players, objects, plates } as const;
   if (scene === 'room') return { ok: true, msg: { ...view, scene } };
   if (localizedTextProblem(title) !== null) return invalidField(m.t, 'title');
   if (seconds !== 0 && !isPositiveInteger(seconds)) return invalidField(m.t, 'seconds');

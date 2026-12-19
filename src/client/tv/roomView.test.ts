@@ -41,7 +41,15 @@ const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   canStart: true,
   level: 'normal',
 });
-const playing = applyMessage(inLobby, { v: 0, t: 'tvView', scene: 'room', room, players, objects });
+const playing = applyMessage(inLobby, {
+  v: 0,
+  t: 'tvView',
+  scene: 'room',
+  room,
+  players,
+  objects,
+  plates: [],
+});
 
 describe('tvScreen', () => {
   it('is the lobby before start and before the first message', () => {
@@ -107,6 +115,7 @@ describe('the end', () => {
     room,
     players,
     objects,
+    plates: [],
     ...end,
   });
 

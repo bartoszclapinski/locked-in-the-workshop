@@ -298,7 +298,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Also: times with fractions of a millisecond never show more seconds than the file; the same object comes back when nothing changed; a number of elves that changes without changing the number of plates does not stop the hold; a returning elf that gets a shining plate; a plate that starts to shine under an elf.
   - `gameState.test.ts`: nothing changed = the same object, also with plates in use; a new game has `plates: {}`. `nextRoom.test.ts`: nothing is left in the next room (17).
   - Code: `changes.ts`, `plates.ts` (without the views), `gameState.ts`, `reduceGame.ts`, `push.ts`.
-- [ ] 3. **Views and the protocol** (45 min). Both in one step, because the messages are made of the types of the views. Commit `feat(018): the tv and the phones are told about plates`.
+- [x] 3. **Views and the protocol** (45 min). Both in one step, because the messages are made of the types of the views. Commit `feat(018): the tv and the phones are told about plates`.
   - `plates.test.ts`: the five states; plates that were not needed are `done`, too; `progress` with a hold, "same time", gone out, done and a completed room; `plateUnder` on a shining, gone out, dark and done plate, and next to it. `phoneView.test.ts`: `plate` next to `nearby`; `null` on `done` and `onTheWay`.
   - `protocol.test.ts`: both messages go through unchanged; every wrong value from "What is sent" is refused.
   - Code: the views in `plates.ts`, `tvView.ts`, `phoneView.ts`, `protocol.ts`.
