@@ -4,7 +4,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { WALK_MS } from '../shared/game/nextRoom';
 import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
 import type { ServerMessage } from '../shared/protocol';
-import type { Adventure } from '../shared/rooms/adventure';
+import type { Adventures } from '../shared/rooms/adventure';
 import { startHeartbeat } from './heartbeat';
 import { Hub } from './hub';
 import { buildJoinUrl } from './joinUrl';
@@ -16,8 +16,8 @@ export interface GameServerOptions {
   host: string;
   /** Room code with diacritics, e.g. `MRÓZ`. */
   room: string;
-  /** The rooms to play; the first one opens after Start. */
-  adventure: Adventure;
+  /** The rooms to play on every level; the first one opens after Start. */
+  adventures: Adventures;
   /** Laptop address for the QR code; `null` = no network. */
   lanAddress: string | null;
   /** Port of the phone page in the QR code; default: the port this server listens on. */
@@ -80,7 +80,7 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
   const hub = new Hub(
     options.room,
     buildJoinUrl(options.lanAddress, options.clientPort ?? port, options.room),
-    options.adventure,
+    options.adventures,
     options.seatLimits ?? SEAT_LIMITS,
     options.walkMs ?? WALK_MS,
   );

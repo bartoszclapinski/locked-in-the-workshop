@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { LocalizedText } from '../shared/i18n/localizedText';
 import type { Room } from '../shared/rooms/room';
-import { onOneFloor } from '../shared/rooms/testAdventure';
+import { onEveryLevel, onOneFloor } from '../shared/rooms/testAdventure';
 import { loadAdventure } from './adventureFile';
 import type { GameServer, GameServerOptions } from './gameServer';
 import {
@@ -45,7 +45,7 @@ const LONG_WALK_MS = 600;
 /** The server looks at the clock every 250 ms; the rest is for a slow machine. */
 const LATE_MS = 500;
 const startAdventure = (options: Partial<GameServerOptions> = {}): Promise<GameServer> =>
-  startTestServer(running, { adventure, walkMs: SHORT_WALK_MS, ...options });
+  startTestServer(running, { adventures: onEveryLevel(adventure), walkMs: SHORT_WALK_MS, ...options });
 
 const action = (phone: TestClient): void => send(phone, { t: 'action' });
 const type = (phone: TestClient, digits: string): void => send(phone, { t: 'keypad', digits });
@@ -184,7 +184,7 @@ describe('the way through three rooms', () => {
   });
 
   it('tells the phones at the end of a room whether there is a next one', async () => {
-    const server = await startAdventure({ adventure: onOneFloor(cellar, hall) });
+    const server = await startAdventure({ adventures: onEveryLevel(onOneFloor(cellar, hall)) });
     const pair = await startedPair(server);
     await finish(pair, cellar);
     const views = async (): Promise<boolean[]> => {
@@ -201,7 +201,7 @@ describe('the way through three rooms', () => {
 
 describe('a request that is not allowed', () => {
   it('to go on changes nothing for anybody', async () => {
-    const server = await startAdventure({ adventure: onOneFloor(cellar, hall) });
+    const server = await startAdventure({ adventures: onEveryLevel(onOneFloor(cellar, hall)) });
     const stranger = await openPhone(server);
     await expectRefused(stranger, nextRoom);
     const early = await readyPlayer(server, 'Ola', 'strongman');
@@ -253,7 +253,7 @@ describe('a request that is not allowed', () => {
 describe('coming back', () => {
   it('to the second room puts the elf on its starting tile there', async () => {
     // The tile of the Strongman in the attic is outside the cellar, so the first room cannot be used by mistake.
-    const server = await startAdventure({ adventure: onOneFloor(cellar, attic) });
+    const server = await startAdventure({ adventures: onEveryLevel(onOneFloor(cellar, attic)) });
     const pair = await startedPair(server);
     await finish(pair, cellar);
     const tv = await watchingTv(server);

@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { loadAdventure } from '../../src/server/adventureFile';
+import { loadAdventures } from '../../src/server/adventureFile';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
 import { elfColors } from '../../src/client/common/palette';
 import { TEST_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM } from '../../src/server/testServer';
@@ -39,7 +39,7 @@ let server: GameServer;
 test.beforeAll(async () => {
   server = await createGameServer({
     ...{ port: PORT, host: '0.0.0.0', room: TEST_ROOM, lanAddress: TEST_LAN_ADDRESS, distDir: DIST_DIR },
-    adventure: loadAdventure(TEST_ADVENTURE_DIR),
+    adventures: loadAdventures(TEST_ADVENTURE_DIR),
     seatLimits: { lobbyMs: SEAT_MS, gameMs: SEAT_MS },
   });
 });

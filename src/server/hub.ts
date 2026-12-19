@@ -25,7 +25,7 @@ import {
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
-import { roomAfter, roomOf, type Adventure } from '../shared/rooms/adventure';
+import { roomAfter, roomOf, type Adventure, type Adventures } from '../shared/rooms/adventure';
 import type { Room } from '../shared/rooms/room';
 
 export interface Peer<M> {
@@ -56,11 +56,19 @@ export class Hub {
   constructor(
     room: string,
     private readonly joinUrl: string | null,
-    private readonly adventure: Adventure,
+    private readonly adventures: Adventures,
     private readonly seatLimits: SeatLimits,
     private readonly walkMs: number,
   ) {
     this.lobby = createLobby(room);
+  }
+
+  /**
+   * On the chosen level. After the last seat it is Normal again while the game is being closed; that is safe, because
+   * every level has the same ids of rooms.
+   */
+  private get adventure(): Adventure {
+    return this.adventures[this.lobby.level];
   }
 
   /** The one that is played now; before Start the first one. */

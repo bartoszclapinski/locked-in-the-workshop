@@ -208,7 +208,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `reduceLobby.test.ts`: every level; nobody stops being ready, and `canStart` stays (2); the same level gives the same object (3); not joined, also after Start → `notAllowed`; started → `gameStarted`, also for a player who is not the host; not the host → `notAllowed` (4); the new host can change it (5).
   - `views.test.ts`: `level` for the TV, the host and the others. `protocol.test.ts`: `chooseLevel` is accepted with the three levels and refused with anything else (4); `lobbyInfo` and `phoneView` without a valid `level` are refused.
   - Code: `lobby.ts`, `reduceLobby.ts`, `views.ts`, `protocol.ts`.
-- [ ] 4. **The server** (60 min). Commit `feat(016): the server plays the chosen level`.
+- [x] 4. **The server** (60 min). Commit `feat(016): the server plays the chosen level`.
   - `src/server/levels.test.ts` over real WebSockets:
     - Hard reaches the TV and both phones within 1 s, nobody stops being ready (2); the same level again: silence for everybody (3); all refusals, then silence on the TV (4); a new TV and a returning phone in the lobby have Hard (6);
     - `chooseLevel` and `start` sent at once, for each level: the safe asks for 3, 4 and 5 digits (9, 10); after a return in the game the phone and the TV have the same room as before (12);

@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pickRoomCode } from '../shared/lobby/roomCode';
-import type { Adventure } from '../shared/rooms/adventure';
-import { CONTENT_DIR, loadAdventure } from './adventureFile';
+import type { Adventures } from '../shared/rooms/adventure';
+import { CONTENT_DIR, loadAdventures } from './adventureFile';
 import { parseConfig, type ServerConfig } from './config';
 import { DEV_CLIENT_PORT } from './devClientPort';
 import { createGameServer, type GameServer } from './gameServer';
@@ -16,11 +16,11 @@ const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 async function main(): Promise<void> {
   let config: ServerConfig;
   let room: string;
-  let adventure: Adventure;
+  let adventures: Adventures;
   try {
     config = parseConfig(process.argv.slice(2), process.env);
     room = pickRoomCode(loadRoomCodes(), Math.random);
-    adventure = loadAdventure(config.adventureDir ?? CONTENT_DIR);
+    adventures = loadAdventures(config.adventureDir ?? CONTENT_DIR);
   } catch (err) {
     fail((err as Error).message);
   }
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
       port: config.port,
       host: config.host,
       room,
-      adventure,
+      adventures,
       lanAddress: qrAddress,
       seatLimits: config.seatLimits,
       walkMs: config.walkMs,
