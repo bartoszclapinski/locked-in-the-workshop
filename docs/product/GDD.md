@@ -69,9 +69,13 @@ next room / wing → finale: everyone holds a lever and the sleigh takes off.
 | Blue   | Rune Reader | Reads old elf runes                | 245           |
 | Purple | Keen Ear    | Hears what ticks inside mechanisms | 305           |
 
-Every elf belongs to at most one player, and all six can always be chosen. The **host** is the player who joined first; when they
-leave, the next one takes over. The host starts the game once at least 2 players have joined and everybody is ready.
-After Start nobody can join until all players have left.
+Every elf belongs to at most one player, and all six can always be chosen. The **host** is the connected player who joined first; when they
+disappear, the next one takes over, and they get the role back when they return before Start. The host starts the game once at least 2 players have
+joined and everybody is ready. After Start nobody new can join until the game ends.
+
+A player whose phone loses the connection is **napping** („Drzemie…”): dimmed on the TV, and after Start their elf is not on the floor, so it neither stands in
+the way nor holds anything. The phone returns by itself to the same elf, on the same tile or the nearest free one. Before Start the place waits 60
+seconds. After Start it waits as long as anybody is connected; 10 minutes after the last phone is gone the game ends and the lobby opens again.
 
 With fewer than 6 players, the skills of unchosen elves must be unnecessary or taken over
 (to be decided in the scaling spec).

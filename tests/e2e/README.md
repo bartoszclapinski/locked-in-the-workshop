@@ -1,5 +1,6 @@
 # tests/e2e
 
 Playwright scenarios: one context as the TV (1280×720), at least two as phones. Selectors via `data-testid`.
-Helpers are in `pages.ts`. All tests share one server, so each test closes its phones and `openTv` waits for an empty lobby
-(a started game also ends only when all its phones are closed).
+Helpers are in `pages.ts`. All tests share one server, so each test closes its phones and `openTv` waits for an empty lobby.
+Seats outlive their phones, so `playwright.config.ts` shortens the waiting times from 60 s and 10 min to 4 s. A test that reloads a phone in the lobby must be quicker than that.
+`openTab` opens another page in the browser of a phone: it has the same storage, so it takes over the seat.

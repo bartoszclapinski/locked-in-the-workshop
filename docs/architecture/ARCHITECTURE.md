@@ -31,20 +31,20 @@ viewForPlayer(state: GameState, id: PlayerId): PhoneView  // private: magnifier,
 
 ## Modules
 
-| Module                | Responsibility                                                                                     | May import                                                       |
-| --------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `src/shared/grid`     | tile coordinates, size of a room, directions                                                       | –                                                                |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                 | grid                                                             |
-| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                                                | grid, lobby (elf ids)                                            |
-| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                       | rooms                                                            |
-| `src/shared/game`     | `GameState`, `reduceGame` (movement, collisions), `viewFor*`, difficulty levels                    | all of shared                                                    |
-| `src/shared/lobby`    | room code and name rules, joining and leaving, elves, ready, host and Start, views of the lobby    | –                                                                |
-| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                    | –                                                                |
-| `src/shared/protocol` | message types + validation                                                                         | game, grid, lobby (types and the checks `isElfId`, `readTile`…)  |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                 | shared, `ws`                                                     |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                            | shared (game and grid types, iso, i18n, lobby, protocol), common |
-| `src/client/phone`    | phone DOM screens, sending actions                                                                 | shared (game and grid types, i18n, lobby, protocol), common      |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names | shared (i18n, lobby, protocol)                                   |
+| Module                | Responsibility                                                                                             | May import                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `src/shared/grid`     | tile coordinates, size of a room, directions                                                               | –                                                                |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                         | grid                                                             |
+| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                                                        | grid, lobby (elf ids)                                            |
+| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                               | rooms                                                            |
+| `src/shared/game`     | `GameState`, `reduceGame` (movement, collisions), `viewFor*`, difficulty levels                            | all of shared                                                    |
+| `src/shared/lobby`    | room code and name rules, joining, absence and returning, elves, ready, host and Start, views of the lobby | –                                                                |
+| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                            | –                                                                |
+| `src/shared/protocol` | message types + validation                                                                                 | game, grid, lobby (types and the checks `isElfId`, `readTile`…)  |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                         | shared, `ws`                                                     |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                    | shared (game and grid types, iso, i18n, lobby, protocol), common |
+| `src/client/phone`    | phone DOM screens, sending actions                                                                         | shared (game and grid types, i18n, lobby, protocol), common      |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names         | shared (i18n, lobby, protocol)                                   |
 
 ## Rooms as data
 
@@ -73,7 +73,14 @@ who can interact with it), starting tiles of the elves, conditions (`allOf`, `pl
 ## Network
 
 - One WebSocket per client: `/ws?role=tv|phone`. The room code travels in the `join` message, not in this address.
-- A phone gets a `sessionToken` (localStorage) and returns to the same elf after a disconnect.
+- A player has a **seat** (`LobbyPlayer`) that outlives the connection. The rules are pure functions in `src/shared/lobby` (who is absent, who
+  returns, when a seat ends) and `src/shared/game` (the elf of an absent player leaves the floor and its tile is remembered). They get the time as an argument.
+- A phone gets a secret `sessionToken`, keeps it in `localStorage` with the room code and returns to the same elf after a disconnect or a page load. On
+  the server the tokens are only in the hub, apart from the state that views are made of.
+- The newest connection with a token gets the seat, because the server cannot tell a second tab from a phone whose old connection has silently died.
+- The hub has a `tick` every 250 ms, which ends the seats that have waited too long.
+- The phone also listens to the browser (`offline`, `online`, the page visible again) and then replaces its socket at once. The TV does not: it runs on
+  the laptop itself.
 - JSON messages, described in `PROTOCOL.md`. Full views (snapshots) instead of diffs – the state is small.
 
 ## Running
@@ -82,7 +89,7 @@ who can interact with it), starting tiles of the elves, conditions (`allOf`, `pl
 - Family night: `npm run start` – builds the clients into `dist/`, the server serves `dist/` and the WebSocket on `0.0.0.0:3000`,
   and prints the TV and phone addresses. `/` redirects the laptop (loopback) to `/tv/` and other devices to `/phone/`.
   Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
-- Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering.
+- Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering. Their seats wait.
 
 - At every start the server draws a room code from `content/room-codes.json` and chooses the laptop address for the QR
   code: typical home addresses first, known virtual adapters last. `LAN_IP` overrides the choice.

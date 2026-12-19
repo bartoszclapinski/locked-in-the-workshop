@@ -1,7 +1,7 @@
 # Plan 007. Returning after a disconnect
 
 - Spec: `docs/specs/007-return-after-disconnect.md` (story S-06)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/007-return-after-disconnect`)
 
@@ -147,6 +147,11 @@ Nothing is skipped or weakened: the old expectation contradicts the spec or lack
 Unchanged on purpose: `rejoin.test.ts` "joins the same room again" (a restarted server knows no tokens; only its comment changes) and
 `elfChoice.test.ts` "is replaced by the next player, who can start at once", which proves a part of (10).
 
+### Changes during the implementation
+
+- `DEV_CLIENT_PORT` moved to `src/server/devClientPort.ts`, because `config.ts` now imports the lobby rules and the Vite config must not.
+- The dimming is alpha 0.6, not 0.45: on the screenshots „Drzemie…” in the strip was too pale (step 13).
+
 ## Steps
 
 Each step: test first (red), then code (green), `npm run check`, tick the box, commit. From step 4 on `npm run test:e2e` is green after every
@@ -241,7 +246,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
 - [x] 13. **The whole story and the look** — test: all of `npm run test:e2e`, twice in a row. Screenshots, not committed: lobby and room with a napping player in
       both languages, six pills with two napping, both phone screens at 360×640. Only alpha and sizes may change here.
       Commit `fix(007): …`, only if something had to change.
-- [ ] 14. **Documents** — check: `npm run check`; every field and code in `PROTOCOL.md` agrees with `protocol.ts`.
+- [x] 14. **Documents** — check: `npm run check`; every field and code in `PROTOCOL.md` agrees with `protocol.ts`.
       `PROTOCOL.md`: fields, checks of `join`, `replaced`, "Who gets what", limits; "Until S-06" goes. `ARCHITECTURE.md`: seats, the token, the tick,
       phone events. `GDD.md`: host, napping, when a game ends. `README.md`: **two tabs of one browser share a seat**, so use a private window or a
       second browser; the two variables. READMEs of `server`, `common`, `phone`, `tv` and `tests/e2e` (why the limits are short).

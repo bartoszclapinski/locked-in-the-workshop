@@ -4,7 +4,7 @@ All messages are JSON `{ "t": "<type>", ...fields }`. Types live in `src/shared/
 the server validates every incoming message and rejects unknown ones. A protocol change = an update of this file + an ADR
 if it changes the rules.
 
-## Implemented today (S-05, lobby, elf choice, Start, the room and movement)
+## Implemented today (S-06, lobby, elf choice, Start, the room, movement and returning after a disconnect)
 
 What `src/shared/protocol.ts` implements. The tables further down are the target for later stories.
 
@@ -18,67 +18,78 @@ What `src/shared/protocol.ts` implements. The tables further down are the target
   from the TV is `badMessage`.
 - Heartbeat: the server sends a WebSocket protocol-level ping to every client every 5 s (browsers answer
   automatically). A client that has not answered since the previous ping is terminated, so a silently lost phone
-  disappears within 10 s.
+  counts as absent within 10 s.
 
-| Direction      | t           | fields                                                                                      | when                                                |
-| -------------- | ----------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| phone → server | `join`      | `room`, `name` (strings)                                                                    | Join button; again by itself after a reconnect      |
-| phone → server | `chooseElf` | `elf` (elf id)                                                                              | tap on an elf                                       |
-| phone → server | `ready`     | `ready` (boolean)                                                                           | Ready button; `false` = back to the choice          |
-| phone → server | `start`     | –                                                                                           | Start button of the host                            |
-| phone → server | `move`      | `dir`: `ne`, `se`, `sw` or `nw`                                                             | arrow on the pad; one message = one tile            |
-| server → phone | `welcome`   | `playerId` (`p1`, `p2`…), `name` (final name)                                               | answer to a successful `join`                       |
-| server → phone | `phoneView` | see below                                                                                   | after `welcome` and after every change of the lobby |
-| server → any   | `error`     | `code`, `message`                                                                           | refused request or invalid message                  |
-| server → TV    | `lobbyInfo` | `room`, `joinUrl` or `null`, `players[{id,name,elf,ready}]`, `hostId` or `null`, `canStart` | before Start: on connect and after every change     |
-| server → TV    | `tvView`    | `scene: "room"`, `room{id,cols,rows,tileWidth}`, `players[{id,name,elf,tile{x,y}}]`         | after Start: on connect and after every change      |
+| Direction      | t           | fields                                                                                                | when                                                                        |
+| -------------- | ----------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| phone → server | `join`      | `room`, `name`, `sessionToken?` (strings)                                                             | Join button; again by itself after a reconnect or a page load; „Graj tutaj” |
+| phone → server | `chooseElf` | `elf` (elf id)                                                                                        | tap on an elf                                                               |
+| phone → server | `ready`     | `ready` (boolean)                                                                                     | Ready button; `false` = back to the choice                                  |
+| phone → server | `start`     | –                                                                                                     | Start button of the host                                                    |
+| phone → server | `move`      | `dir`: `ne`, `se`, `sw` or `nw`                                                                       | arrow on the pad; one message = one tile                                    |
+| server → phone | `welcome`   | `playerId` (`p1`, `p2`…), `name` (final name), `sessionToken`                                         | answer to a successful `join`                                               |
+| server → phone | `phoneView` | see below                                                                                             | after `welcome` and after every change of the lobby                         |
+| server → any   | `error`     | `code`, `message`                                                                                     | refused request or invalid message                                          |
+| server → TV    | `lobbyInfo` | `room`, `joinUrl` or `null`, `players[{id,name,elf,ready,connected}]`, `hostId` or `null`, `canStart` | before Start: on connect and after every change                             |
+| server → TV    | `tvView`    | `scene: "room"`, `room{id,cols,rows,tileWidth}`, `players[{id,name,elf,connected,tile{x,y} or null}]` | after Start: on connect and after every change                              |
 
-In `tvView` `players` is in joining order, `tile` is the current tile of the elf and is always inside `room`. The TV gets only these
+In `tvView` `players` is in joining order, `tile` is the current tile of the elf and is always inside `room`; it is `null` exactly when
+`connected` is `false`, because the elf of an absent player is not on the floor. The TV gets only these
 fields of a room, because the room file will also hold codes and solutions.
 
 Elf ids: `strongman`, `handyman`, `tiny`, `uvTorch`, `runeReader`, `keenEar`; `elf: null` = not chosen yet.
 
 **`phoneView`** is everything one phone shows:
 
-| field        | meaning                                                                                      |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| `screen`     | `chooseElf` (not ready), `lobby` (ready) or `pad` (after Start)                              |
-| `elf`        | the player's own elf or `null`                                                               |
-| `takenElves` | `[{elf,name}]`, elves of the others                                                          |
-| `isHost`     | the host is the player who joined first among those present, so it can change                |
-| `hostName`   | name of the host                                                                             |
-| `canStart`   | at least 2 players and all of them ready                                                     |
-| `waitingFor` | names of players who are not ready; empty while `canStart` is `false` = fewer than 2 players |
+| field        | meaning                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `screen`     | `chooseElf` (not ready), `lobby` (ready) or `pad` (after Start)                                                        |
+| `elf`        | the player's own elf or `null`                                                                                         |
+| `takenElves` | `[{elf,name}]`, elves of the others                                                                                    |
+| `isHost`     | the host is the **connected** player who joined first, so it can change and come back; the same for `hostId` on the TV |
+| `hostName`   | name of the host                                                                                                       |
+| `canStart`   | at least 2 players and all of them ready                                                                               |
+| `waitingFor` | names of players who are not ready, also absent ones; empty while `canStart` is `false` = fewer than 2 players         |
 
 **`move`** takes the elf of the player to the next tile: `ne` = y − 1, `se` = x + 1, `sw` = y + 1, `nw` = x − 1. At the edge of the
 room and next to another elf the move is accepted, but nothing changes. Moves are handled in the order they arrive.
 
-**Who gets what.** After an accepted lobby request that changes something, and after a player leaves: `phoneView` to every joined phone,
+**Returning.** A player has a seat that outlives the connection: name, elf, ready, place in the joining order and, after Start, the tile.
+
+- `welcome.sessionToken` is the secret of the seat (128 random bits in base64url). It goes only to this phone, never to the TV, to other phones or
+  to the log. The phone remembers it together with the room code and sends it in every later `join`.
+- A `join` with the token of an existing seat gives the seat back, also after Start and in a full lobby. `name` is ignored, and the token stays the
+  same. An unknown token is ignored, so the ordinary checks follow. A page that was just loaded sends an empty `name`; the resulting `badName`
+  only means that the seat is gone.
+- If another connection still has the seat, the newest one gets it. The older one gets `error { code: "replaced" }` and counts as not joined:
+  its late messages get `notAllowed`, and its end changes nothing. It may send `join` again.
+- A player whose connection has ended is **absent** (`connected: false`). Before Start the seat waits 60 s. After Start it waits as long as anybody is
+  connected; 10 minutes after the last connection is lost all seats end, and the lobby opens again with the same code.
+- After Start the tile of an absent elf is free to enter. On return the elf stands on the same tile or the nearest free one.
+
+**Who gets what.** After an accepted lobby request that changes something, and after a player becomes absent, returns or loses the seat: `phoneView` to every joined phone,
 then `lobbyInfo` or `tvView` to every TV. After a move that changes something: only `tvView` to every TV, because `phoneView` has no positions.
-After a `join` the new phone gets `welcome` before its `phoneView`. A request that changes nothing (a repeated tap, a blocked move) gets no answer. A refused request: one `error` to the sender, nothing to the others.
+After a `join` the new phone gets `welcome` before its `phoneView`; when nothing has changed for the others (the loss was not noticed), only this phone gets them. A request that changes nothing (a repeated tap, a blocked move) gets no answer. A refused request: one `error` to the sender, nothing to the others.
 
 **Order of checks.** The first problem is the answer, and the state does not change:
 
-| Request     | Checks                                                                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `join`      | wrong field type → `badMessage`; joined already → `alreadyJoined`; `wrongRoom`; after Start → `gameStarted`; `badName`; `roomFull`                   |
-| `chooseElf` | unknown elf → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; player is ready → `notAllowed`; somebody else's elf → `elfTaken` |
-| `ready`     | not a boolean → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; `true` without an elf → `notAllowed`                           |
-| `start`     | not joined → `notAllowed`; after Start → `gameStarted`; not the host → `notAllowed`; fewer than 2 players or somebody not ready → `cannotStart`      |
-| `move`      | missing or unknown `dir` → `badMessage`; not joined → `notAllowed`; before Start → `notAllowed`                                                      |
+| Request     | Checks                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `join`      | wrong field type → `badMessage`; joined already → `alreadyJoined`; `wrongRoom`; known `sessionToken` → the seat; after Start → `gameStarted`; `badName`; `roomFull` |
+| `chooseElf` | unknown elf → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; player is ready → `notAllowed`; somebody else's elf → `elfTaken`                |
+| `ready`     | not a boolean → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; `true` without an elf → `notAllowed`                                          |
+| `start`     | not joined → `notAllowed`; after Start → `gameStarted`; not the host → `notAllowed`; fewer than 2 players or somebody not ready → `cannotStart`                     |
+| `move`      | missing or unknown `dir` → `badMessage`; not joined → `notAllowed`; before Start → `notAllowed`                                                                     |
 
 - `wrongRoom`: letter case, surrounding spaces and diacritics are ignored (`mroz` = `MRÓZ`). `badName`: empty, blank, longer than
   12 characters after trimming, or with control characters. `roomFull`: 6 players have already joined.
-- When the last player leaves after Start, the lobby opens again with the same code. Until S-06 a phone that comes back is a
-  new player: without an elf, at the end of the list, and refused with `gameStarted` while the others play.
-
 - A taken name gets a number: the second "Ola" becomes "Ola 2", so `welcome.name` can differ from the typed name
   (and be longer than 12 characters).
 - `error.message` is a technical text in English. The phone picks the text for the player by `code` from its `strings.ts`,
   because the server does not know the player's language.
 - `joinUrl` is the address in the QR code, with the code without diacritics: `http://192.168.1.20:3000/phone/?room=MROZ`.
   It is `null` when the laptop has no network address. `players` is in joining order.
-- `playerId` is public. The secret for returning to the same seat is `sessionToken` (S-06).
+- `playerId` is public. The secret for returning to the same seat is `sessionToken`.
 
 ## Phone → server
 
@@ -105,10 +116,10 @@ After a `join` the new phone gets `welcome` before its `phoneView`. A request th
 
 ## Server → TV
 
-| t           | fields                                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| `tvView`    | full `TvView`: scene (`room`/`roomDone`/`route`/`finale`), room, elf positions, objects, HUD, hint |
-| `lobbyInfo` | `room`, `joinUrl`, `players` (`id`, `name`, `elf`, `ready`) in joining order, `hostId`, `canStart` |
+| t           | fields                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `tvView`    | full `TvView`: scene (`room`/`roomDone`/`route`/`finale`), room, elf positions, objects, HUD, hint              |
+| `lobbyInfo` | `room`, `joinUrl`, `players` (`id`, `name`, `elf`, `ready`, `connected`) in joining order, `hostId`, `canStart` |
 
 ## Rules
 
