@@ -8,6 +8,10 @@ const errorCodes: Record<ErrorCode, true> = {
   roomFull: true,
   badName: true,
   alreadyJoined: true,
+  elfTaken: true,
+  cannotStart: true,
+  gameStarted: true,
+  notAllowed: true,
 };
 
 describe('phone strings', () => {

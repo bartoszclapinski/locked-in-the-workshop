@@ -7,7 +7,16 @@ import type { LobbyPlayer, PlayerId } from './lobby/lobby';
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
 
-export type ErrorCode = 'badMessage' | 'wrongRoom' | 'roomFull' | 'badName' | 'alreadyJoined';
+export type ErrorCode =
+  | 'badMessage'
+  | 'wrongRoom'
+  | 'roomFull'
+  | 'badName'
+  | 'alreadyJoined'
+  | 'elfTaken'
+  | 'cannotStart'
+  | 'gameStarted'
+  | 'notAllowed';
 
 /** Phone → server. */
 export type PhoneMessage = { v: Version; t: 'join'; room: string; name: string };
@@ -34,6 +43,10 @@ const ERROR_CODES: readonly string[] = [
   'roomFull',
   'badName',
   'alreadyJoined',
+  'elfTaken',
+  'cannotStart',
+  'gameStarted',
+  'notAllowed',
 ] satisfies ErrorCode[];
 
 function isNonEmptyString(value: unknown): value is string {

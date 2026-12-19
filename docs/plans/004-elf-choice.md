@@ -224,7 +224,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       Code: `elves.ts`, `LobbyPlayer`, `joinLobby`, `readPlayers`. The wider type breaks the fixtures in `protocol.test.ts`,
       `lobbyView.test.ts` and `tvModel.test.ts`; they are fixed here. The hub passes the players on unchanged.
       Commit `feat(004): players have an elf and a ready state`.
-- [ ] 2. **Rules** — tests: `lobby.test.ts`: `hostOf` is the first player, the next one after they leave, `null` in an
+- [x] 2. **Rules** — tests: `lobby.test.ts`: `hostOf` is the first player, the next one after they leave, `null` in an
       empty lobby (criteria 6, 7); `canStart` with 0, 1, 2 and 6 players; after Start a join gives `gameStarted`, also with a bad
       name or 6 players, but a wrong code still gives `wrongRoom`; one of two leaves → still started, the last one →
       `started: false`, same room, and a join works (criterion 14).

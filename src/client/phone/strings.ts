@@ -7,6 +7,10 @@ const plErrors: Record<ErrorCode, string> = {
   roomFull: 'W warsztacie nie ma już miejsca. Gdy ktoś wyjdzie, spróbuj jeszcze raz.',
   alreadyJoined: 'Ten telefon jest już w warsztacie.',
   badMessage: 'Coś poszło nie tak. Odśwież stronę i spróbuj jeszcze raz.',
+  elfTaken: 'Ktoś był szybszy. Wybierz innego elfa.',
+  cannotStart: 'Jeszcze nie wszyscy są gotowi.',
+  gameStarted: 'Elfy już grają. Gdy skończą, spróbuj jeszcze raz.',
+  notAllowed: 'Teraz nie można tego zrobić.',
 };
 
 const enErrors: Record<ErrorCode, string> = {
@@ -15,6 +19,10 @@ const enErrors: Record<ErrorCode, string> = {
   roomFull: 'The workshop is full. When someone leaves, try again.',
   alreadyJoined: 'This phone is already in the workshop.',
   badMessage: 'Something went wrong. Reload the page and try again.',
+  elfTaken: 'Somebody was faster. Choose another elf.',
+  cannotStart: 'Not everyone is ready yet.',
+  gameStarted: 'The elves are already playing. When they finish, try again.',
+  notAllowed: 'You cannot do that right now.',
 };
 
 const pl = {

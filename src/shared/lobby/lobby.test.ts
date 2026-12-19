@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PLAYERS, createLobby, joinLobby, leaveLobby, type LobbyState } from './lobby';
+import { MAX_PLAYERS, canStart, createLobby, hostOf, joinLobby, leaveLobby, type LobbyState } from './lobby';
 
 const room = 'MRÓZ';
 
@@ -14,11 +14,12 @@ function lobbyOf(...names: string[]): LobbyState {
 }
 
 const full = () => lobbyOf('A', 'B', 'C', 'D', 'E', 'F');
+const started = (state: LobbyState): LobbyState => ({ ...state, started: true });
 const names = (state: LobbyState) => state.players.map((p) => p.name);
 
 describe('joinLobby', () => {
   it('starts empty', () => {
-    expect(createLobby(room)).toEqual({ room, players: [], nextPlayerNumber: 1 });
+    expect(createLobby(room)).toEqual({ room, players: [], nextPlayerNumber: 1, started: false });
   });
 
   it('keeps the joining order and gives ids', () => {
@@ -40,6 +41,10 @@ describe('joinLobby', () => {
     ['a full lobby', full(), { room, name: 'Ola' }, 'roomFull'],
     ['a wrong room before a bad name', lobbyOf(), { room: '', name: '' }, 'wrongRoom'],
     ['a bad name before a full lobby', full(), { room, name: '' }, 'badName'],
+    ['a started game', started(lobbyOf('Ola')), { room, name: 'Kuba' }, 'gameStarted'],
+    ['a started game before a bad name', started(lobbyOf('Ola')), { room, name: '' }, 'gameStarted'],
+    ['a started game before a full lobby', started(full()), { room, name: 'Ola' }, 'gameStarted'],
+    ['a wrong room before a started game', started(full()), { room: 'ZIMA', name: 'Ola' }, 'wrongRoom'],
   ])('refuses %s', (_name, state, request, code) => {
     expect(joinLobby(state, request)).toEqual({ ok: false, code });
   });
@@ -71,5 +76,45 @@ describe('leaveLobby', () => {
   it('returns the same state for an unknown id', () => {
     const state = lobbyOf('A');
     expect(leaveLobby(state, 'p9')).toBe(state);
+  });
+
+  it('keeps the game going until the last player leaves, then opens the lobby again', () => {
+    const one = leaveLobby(started(lobbyOf('Ola', 'Kuba')), 'p1');
+    expect(one.started).toBe(true);
+    const empty = leaveLobby(one, 'p2');
+    expect(empty).toEqual({ room, players: [], nextPlayerNumber: 3, started: false });
+    expect(names(join(empty, 'Ala'))).toEqual(['Ala']);
+  });
+});
+
+describe('hostOf', () => {
+  it('is the one who joined first among those present', () => {
+    const state = lobbyOf('Ola', 'Kuba', 'Ala');
+    expect(hostOf(state)?.name).toBe('Ola');
+    expect(hostOf(leaveLobby(state, 'p2'))?.name).toBe('Ola');
+    expect(hostOf(leaveLobby(state, 'p1'))?.name).toBe('Kuba');
+    expect(hostOf(join(leaveLobby(state, 'p1'), 'Ola'))?.name).toBe('Kuba');
+  });
+
+  it('is nobody in an empty lobby', () => {
+    expect(hostOf(createLobby(room))).toBeNull();
+  });
+});
+
+describe('canStart', () => {
+  const allReady = (state: LobbyState): LobbyState => ({
+    ...state,
+    players: state.players.map((player) => ({ ...player, ready: true })),
+  });
+
+  it.each([
+    ['nobody', createLobby(room), false],
+    ['one ready player', allReady(lobbyOf('A')), false],
+    ['two ready players', allReady(lobbyOf('A', 'B')), true],
+    ['six ready players', allReady(full()), true],
+    ['one of three not ready', join(allReady(lobbyOf('A', 'B')), 'C'), false],
+    ['a started game', started(allReady(lobbyOf('A', 'B'))), false],
+  ])('with %s', (_case, state, expected) => {
+    expect(canStart(state)).toBe(expected);
   });
 });

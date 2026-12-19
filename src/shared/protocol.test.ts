@@ -51,6 +51,10 @@ describe('parseServerMessage', () => {
     { v: 0, t: 'error', code: 'roomFull', message: 'x' },
     { v: 0, t: 'error', code: 'badName', message: 'x' },
     { v: 0, t: 'error', code: 'alreadyJoined', message: 'x' },
+    { v: 0, t: 'error', code: 'elfTaken', message: 'x' },
+    { v: 0, t: 'error', code: 'cannotStart', message: 'x' },
+    { v: 0, t: 'error', code: 'gameStarted', message: 'x' },
+    { v: 0, t: 'error', code: 'notAllowed', message: 'x' },
     { v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [] },
     {
       v: 0,

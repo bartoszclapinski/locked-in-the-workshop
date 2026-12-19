@@ -4,5 +4,6 @@ export * from './i18n/localizedText';
 export * from './lobby/elves';
 export * from './lobby/lobby';
 export * from './lobby/playerName';
+export * from './lobby/reduceLobby';
 export * from './lobby/roomCode';
 export * from './protocol';
