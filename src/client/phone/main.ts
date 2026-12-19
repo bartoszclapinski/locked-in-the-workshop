@@ -174,7 +174,7 @@ function renderJoined(model: PhoneModel, language: Language): void {
   levelsTitle.textContent = t.levelHeading;
   for (const [level, button] of levelButtons) {
     button.textContent = commonStrings[language][level];
-    button.ariaPressed = String(level === view.level);
+    button.setAttribute('aria-pressed', String(level === view.level));
     button.disabled = !enabled;
   }
   levelText.textContent = commonStrings[language].levelIs(commonStrings[language][view.level]);

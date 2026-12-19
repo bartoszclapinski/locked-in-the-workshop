@@ -294,6 +294,12 @@ describe('on Hard', () => {
     expect(crate()).toEqual([{ x: 4, y: 5 }]);
   });
 
+  it('the crate moves for the Strongman with the same texts as on Normal', () => {
+    const pushRule = (level: Level) => onLevel(level).objects.find(({ id }) => id === 'crate')?.rules[0];
+    expect(pushRule('hard')?.effects.map(({ type }) => type)).toEqual(['push', 'message']);
+    expect(pushRule('hard')).toEqual(pushRule('normal'));
+  });
+
   const conveyorFor = (elf: ElfId, onFloor: readonly ElfId[]): CloseUp | null => {
     const tiles = Object.fromEntries(onFloor.map((other) => [other, room.startTiles[other]]));
     const conveyor = objects.find(({ id }) => id === 'conveyor');

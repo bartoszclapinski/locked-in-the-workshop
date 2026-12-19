@@ -170,6 +170,17 @@ describe('the Packing Room on the chosen level', () => {
     });
     chooseLevel(ola, 'easy');
     expect(await receive(tv, 'lobbyInfo')).toMatchObject({ level: 'easy' });
+
+    choose(ola, 'keenEar');
+    choose(kuba, 'handyman');
+    for (const phone of [ola, kuba]) ready(phone);
+    await receive(ola, 'phoneView', ({ screen, canStart }) => screen === 'lobby' && canStart);
+    start(ola);
+    await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
+    send(ola, { t: 'move', dir: 'ne' });
+    action(ola);
+    const { closeUp } = await receive(ola, 'phoneView', (view) => view.closeUp !== null);
+    expect(closeUp?.keypad?.length).toBe(CODES.easy.length);
   });
 });
 

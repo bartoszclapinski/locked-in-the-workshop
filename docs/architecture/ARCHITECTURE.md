@@ -51,7 +51,7 @@ playAgain(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, a
 | `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                                                | shared, `ws`                                                                                 |
 | `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                                           | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
 | `src/client/phone`    | phone DOM screens, sending actions                                                                                                | shared (game and grid types, i18n, lobby, protocol), common                                  |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names                                | shared (i18n, lobby, protocol)                                                               |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, names of elves and levels                | shared (i18n, lobby, protocol)                                                               |
 
 ## Rooms as data
 
@@ -98,7 +98,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 - The language (`pl` or `en`) is a setting of one screen: every phone and the TV page has its own. It starts as Polish
   and is remembered in that browser (`src/client/common/languageSetting.ts`). The server, `GameState` and the protocol
   do not know it.
-- Texts of the interface are in `strings.ts` of each client and of `common` (elf names), as `strings.pl` and `strings.en` with the same keys. Texts of rooms
+- Texts of the interface are in `strings.ts` of each client and of `common` (names of elves and levels), as `strings.pl` and `strings.en` with the same keys. Texts of rooms
   are `{ "pl": "…", "en": "…" }` objects in `content/`.
 - `tests/tooling/translations.test.ts` finds every `strings.ts` and every JSON file in `content/` and fails when a text is
   missing, empty, identical in both languages or does not show its value.
