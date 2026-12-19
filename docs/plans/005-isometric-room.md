@@ -325,7 +325,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
       `tv-player`, Ola on the same tile, no yellow left on the canvas (9); (c) the TV page is reloaded: the room with Ola at once (11);
       (d) Ola leaves: the lobby with the same code (10); no console errors.
       Commit `test(005): e2e room, language and leaving`.
-- [ ] 9. **Look at the screenshots** (criteria 5, 7) — a throwaway Playwright script outside the repository with made-up messages
+- [x] 9. **Look at the screenshots** (criteria 5, 7) — a throwaway Playwright script outside the repository with made-up messages
       (`page.routeWebSocket`), both languages, 1280×720 and 1920×1080: 2 players; 6 with 12-character names ("Maksymiliana",
       "Wilhelmina M", 12 × "W", "Bartłomiej 2"); without a connection. Compare with the design by eye: walls, planks, joints, shadows, Tiny in
       front of the Strongman, nothing overlapping.
@@ -403,3 +403,9 @@ Small ones, made during the implementation; none changes the scope.
 
 - Step 5: `WIDTH` and `HEIGHT` moved from `sceneParts.ts` to a new `screen.ts`, because `roomShapes.ts` and `stripLayout.ts` need them and
   may not import a file that needs a DOM.
+- Step 6: `countPixels` and the new `picture` in `pages.ts` share the type `Part`. The number of pixels of one color is smaller than first
+  guessed: a whole elf has 687, the Strongman behind Tiny 500. The limits in the tests are 600 and 400.
+- Step 8: the scenario was green on the first run, because steps 4 to 7 had already implemented everything; it is a confirmation
+  test, not test-first.
+- Step 9: 12 screenshots (2 and 6 players, no connection; both languages; 1280×720 and 1920×1080) compared with the design. Nothing
+  overlaps, no lines show between the polygons, nothing had to be fixed. Of the long names only 12 × "W" is cut.
