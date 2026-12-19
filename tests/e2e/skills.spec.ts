@@ -128,3 +128,49 @@ test('the torch and the shaft have cards in the colors of the design', async ({ 
   expect(await cardColors(kuba)).toMatchObject({ background: 'rgb(168, 54, 52)', picture: 'none' });
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
+
+test('four phones find a digit each, and only the own one', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const tv = await openTv(browser);
+  const [ola, kuba, zosia, stas] = await startedPlayers(browser, tv, [
+    { name: 'Ola', elf: 'strongman' },
+    { name: 'Kuba', elf: 'tiny' },
+    { name: 'Zosia', elf: 'runeReader' },
+    { name: 'Staś', elf: 'uvTorch' },
+  ]);
+  if (!ola || !kuba || !zosia || !stas) throw new Error('a phone is missing');
+  await ola.getByTestId('action-button').tap();
+  await expect(ola.getByTestId('toast')).toHaveText('Skrzynia przesunięta!', WITHIN_A_SECOND);
+  await expect(kuba.getByTestId('nearby')).toHaveText('Szyb wentylacyjny');
+  await walk(zosia, 'sw', 'nw');
+  await expect(zosia.getByTestId('nearby')).toHaveText('Ściana z runami');
+  await walk(stas, 'sw');
+  await expect(stas.getByTestId('nearby')).toHaveText('Duży prezent');
+
+  const finds = [
+    { phone: kuba, title: 'W szybie', digit: '9', place: 'cyfra 4 z 4' },
+    { phone: zosia, title: 'Runy elfów', digit: '7', place: 'cyfra 2 z 4' },
+    { phone: stas, title: 'Latarka UV', digit: '1', place: 'cyfra 3 z 4' },
+  ];
+  for (const { phone, title, digit, place } of finds) {
+    await openCloseUp(phone, title);
+    await expect(phone.getByTestId('close-up-digit')).toHaveText(digit);
+    await expect(phone.getByTestId('close-up')).toContainText(place);
+    await expect(phone.getByTestId('close-up-helper')).toBeHidden();
+  }
+
+  await openCloseUp(ola, 'Za wąsko');
+  await expect(ola.getByTestId('close-up-helper')).toHaveText('Żółty');
+  await expect(ola.getByTestId('close-up-helper').locator('svg')).toBeVisible();
+  await expect(ola.getByTestId('close-up-digit')).toBeHidden();
+
+  // All four close-ups are open now.
+  for (const { title, place, phone: owner } of finds) {
+    for (const page of [tv, ola, kuba, zosia, stas]) {
+      if (page === owner) continue;
+      await expect(page.locator('body')).not.toContainText(place);
+      await expect(page.getByTestId('close-up-title').filter({ hasText: title })).toHaveCount(0);
+    }
+  }
+  for (const page of [tv, ola, kuba, zosia, stas]) expectNoProblems(page);
+});

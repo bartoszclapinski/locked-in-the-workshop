@@ -301,7 +301,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### E2E and documents
 
-- [ ] 10. **Four phones find the digits** — test, `skills.spec.ts`, with `startedPlayers(browser, tv, { name, elf }[])` in `pages.ts` (`startedPair` uses it): Strongman, Tiny, Rune Reader and UV Torch. Push → 9 and „cyfra 4
+- [x] 10. **Four phones find the digits** — test, `skills.spec.ts`, with `startedPlayers(browser, tv, { name, elf }[])` in `pages.ts` (`startedPair` uses it): Strongman, Tiny, Rune Reader and UV Torch. Push → 9 and „cyfra 4
       z 4”, 7 and „cyfra 2 z 4”, 1 and „cyfra 3 z 4”, each only on its own phone (11, 13, 14); the Strongman at the shaft sees „Za wąsko” and „Żółty” with the picture. Then all E2E tests twice in a row.
       Commit `test(010): four players find the digits`.
 - [ ] 11. **Documents** — check: `npm run check`; the example in the README of the rooms goes through the parser.
@@ -381,3 +381,13 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 ## ADR
 
 Needed? No. ADR 0003 (authoritative server, pure functions) and ADR 0004 (a new block type comes with a spec and a test) cover it, and the protocol has no new message or field.
+
+## Deviations
+
+- **Full E2E runs**: after steps 1, 5 and 8 as planned, and after step 10 until two runs in a row were green (52 tests each). The first run after step 10 had one failure:
+  "the tv switches its language with a key and with a click" passed the limit of 30 s while the laptop was 3–4 times slower for a few minutes. It then passed 6 times out of 6 alone. The test was not changed. After step 9 only `card-layout.spec.ts` and the new color test ran; both runs at the end cover that step.
+- **`startedPlayers` of `pages.ts`** came in step 9 instead of 10, because the color test needs a game with the UV Torch.
+- **`keepCloseUps`** is a small new function in `gameState.ts`, so that `push.ts` does not repeat how the close-ups are stored.
+- **Not seen red first**: the tests of steps 6, 7 and 10, which need no new code. Those of step 7 were checked by breaking `roomNow` in `viewForTv` and `finderOf`, as planned: 3 and 2 of 6 failed.
+  In step 8 the E2E test was written after the code; its unit tests were red first.
+- **Crate in `skills.spec.ts`**: the picture is checked 300 ms after the TV knows the new tile, once and without polling. Making a screenshot takes longer than a second here, so "within 1 s" is not measured with a clock.
