@@ -4,30 +4,36 @@ import { localize } from '../../shared/i18n/localizedText';
 import type { ElfId } from '../../shared/lobby/elves';
 import { strings } from './strings';
 
-/** The texts of the card "Room complete". */
+/** The texts of the card "Room complete", and of the one at the end of the adventure. */
 export interface DoneView {
   readonly heading: string;
   readonly title: string;
   readonly result: string;
-  /** Who can play again; empty when nobody is connected. */
+  /** The time of all rooms so far; empty in the first one, where it would be the same. */
+  readonly total: string;
+  /** Who can go on or play again; empty when nobody is connected. */
   readonly again: string;
   /** One dot for each, in joining order, also for those who are napping. */
   readonly elves: readonly ElfId[];
 }
 
-/** `null` before the end. */
+/** `null` before the end of the room. */
 export function doneView(game: TvView, language: Language): DoneView | null {
   if (game.scene !== 'roomDone') return null;
-  const { title, seconds, hostId, players } = game;
+  const { title, seconds, hostId, players, hasNextRoom, totalSeconds } = game;
   const t = strings[language];
   const count = String(players.length);
   const elves = players.length < 5 ? t.upTo4Elves(count) : t.from5Elves(count);
   const host = players.find(({ id }) => id === hostId);
+  // A room that is the whole adventure only says that it is complete.
+  const isEndOfMany = !hasNextRoom && totalSeconds !== null;
+  const again = hasNextRoom ? t.nextRoom : t.playAgain;
   return {
-    heading: t.roomComplete,
+    heading: isEndOfMany ? t.adventureComplete : t.roomComplete,
     title: localize(title, language),
     result: t.result(timeText(seconds), elves),
-    again: host === undefined ? '' : t.playAgain(host.name),
+    total: totalSeconds === null ? '' : t.total(timeText(totalSeconds)),
+    again: host === undefined ? '' : again(host.name),
     elves: players.map(({ elf }) => elf),
   };
 }
@@ -41,5 +47,6 @@ export function timeText(seconds: number): string {
 /** Whether both look the same; the elves follow from the players. */
 export function sameDone(a: DoneView | null, b: DoneView | null): boolean {
   if (a === null || b === null) return a === b;
-  return a.heading === b.heading && a.title === b.title && a.result === b.result && a.again === b.again;
+  const parts = ['heading', 'title', 'result', 'total', 'again'] as const;
+  return parts.every((part) => a[part] === b[part]);
 }

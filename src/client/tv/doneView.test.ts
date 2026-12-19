@@ -14,7 +14,13 @@ const players = (count: number): TvPlayer[] =>
     looking: false,
   }));
 
-const finished = (count: number, changes: { seconds?: number; hostId?: string | null } = {}): TvView => ({
+interface Changes {
+  seconds?: number;
+  hostId?: string | null;
+  hasNextRoom?: boolean;
+  totalSeconds?: number | null;
+}
+const finished = (count: number, changes: Changes = {}): TvView => ({
   scene: 'roomDone',
   room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
   players: players(count),
@@ -48,6 +54,7 @@ describe('the card at the end', () => {
       heading: 'Pokój ukończony',
       title: 'Pakowalnia otwarta!',
       result: 'Czas 02:41 · 2 elfy',
+      total: '',
       again: 'Jeszcze raz? Ola naciska Zagraj jeszcze raz',
       elves,
     });
@@ -55,9 +62,43 @@ describe('the card at the end', () => {
       heading: 'Room complete',
       title: 'The Packing Room is open!',
       result: 'Time 02:41 · 2 elves',
+      total: '',
       again: 'Once more? Ola presses Play again',
       elves,
     });
+  });
+
+  it('between rooms names the button that opens the next one, and has a total from the second room on', () => {
+    const first = finished(2, { hasNextRoom: true });
+    expect(doneView(first, 'pl')).toMatchObject({
+      ...{ heading: 'Pokój ukończony', total: '' },
+      again: 'Idziemy dalej? Ola naciska Następny pokój',
+    });
+    const second = finished(2, { hasNextRoom: true, seconds: 200, totalSeconds: 361 });
+    expect(doneView(second, 'pl')).toMatchObject({
+      ...{ heading: 'Pokój ukończony', result: 'Czas 03:20 · 2 elfy', total: 'Razem 06:01' },
+      again: 'Idziemy dalej? Ola naciska Następny pokój',
+    });
+    expect(doneView(second, 'en')).toMatchObject({
+      ...{ heading: 'Room complete', result: 'Time 03:20 · 2 elves', total: 'In total 06:01' },
+      again: 'Shall we go on? Ola presses Next room',
+    });
+  });
+
+  it('is the end of the adventure after the last of many rooms', () => {
+    const last = finished(2, { totalSeconds: 4530 });
+    expect(doneView(last, 'pl')).toMatchObject({
+      ...{ heading: 'Koniec przygody', title: 'Pakowalnia otwarta!', total: 'Razem 75:30' },
+      again: 'Jeszcze raz? Ola naciska Zagraj jeszcze raz',
+    });
+    expect(doneView(last, 'en')).toMatchObject({
+      ...{ heading: 'The end of the adventure', total: 'In total 75:30' },
+      again: 'Once more? Ola presses Play again',
+    });
+  });
+
+  it('has a total also after rooms of 0 seconds', () => {
+    expect(doneView(finished(2, { seconds: 0, totalSeconds: 0 }), 'pl')?.total).toBe('Razem 00:00');
   });
 
   it.each([
@@ -74,7 +115,9 @@ describe('the card at the end', () => {
 
   it('names the host, and nobody when there is none', () => {
     expect(doneView(finished(2, { hostId: 'p2' }), 'pl')?.again).toContain('Kuba');
-    expect(doneView(finished(2, { hostId: null }), 'pl')?.again).toBe('');
+    for (const hasNextRoom of [true, false]) {
+      expect(doneView(finished(2, { hostId: null, hasNextRoom }), 'pl')?.again).toBe('');
+    }
   });
 
   it('is not there before the end', () => {
@@ -86,6 +129,12 @@ describe('the card at the end', () => {
 describe('sameDone', () => {
   const card = doneView(finished(2), 'pl');
 
+  it('notices only another total', () => {
+    const withTotal = (totalSeconds: number) => doneView(finished(2, { totalSeconds }), 'pl');
+    expect(sameDone(withTotal(361), withTotal(361))).toBe(true);
+    expect(sameDone(withTotal(361), withTotal(362))).toBe(false);
+  });
+
   it('is true for the same texts', () => {
     expect(sameDone(null, null)).toBe(true);
     expect(sameDone(card, doneView(finished(2), 'pl'))).toBe(true);
@@ -94,6 +143,7 @@ describe('sameDone', () => {
   it.each([
     ['nothing', null],
     ['another host', doneView(finished(2, { hostId: 'p2' }), 'pl')],
+    ['another total', doneView(finished(2, { hasNextRoom: true, totalSeconds: 361 }), 'pl')],
     ['another time', doneView(finished(2, { seconds: 162 }), 'pl')],
     ['another language', doneView(finished(2), 'en')],
   ])('is false for %s', (_case, other) => {

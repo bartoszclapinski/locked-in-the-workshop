@@ -214,7 +214,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
       `phoneSession.test.ts`: that message is shown for its whole 4 s. Code: the model, the session, two elements (`next-room-button`, `next-room-hint`), the texts `nextRoom` and `hostCanOpenNextRoom`.
       `card-layout.spec.ts`: the end screen also with `hasNextRoom`: the same limits for both buttons, one of them visible (25); run this file.
       Commit `feat(014): the next room button on the phone`.
-- [ ] 7. **The TV.** Commit `feat(014): the tv shows the total time and the end of the adventure`.
+- [x] 7. **The TV.** Commit `feat(014): the tv shows the total time and the end of the adventure`.
   - `roomSlides.test.ts`: the same room slides; another room with the same elves and object ids stands at once (6); a first view; an absent elf has no slide.
   - `doneView.test.ts`: between rooms, in the first and the second room, at the end of three and of one room, in both languages; `03:20` and `06:01` (16); no total in the first room (18, 21); no sentence when nobody is connected. `sameDone` notices another total.
   - `doneLayout.test.ts`: 2 and 6 elves, both languages, the longest name, „Razem 100:00”, both headings and both sentences (24). `mirror.ts` gets `tv-done-total`.

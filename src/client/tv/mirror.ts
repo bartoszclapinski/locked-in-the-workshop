@@ -58,7 +58,7 @@ function objectElement({ id, look, tiles, open }: TvObject): HTMLElement {
   return object;
 }
 
-function doneElements({ heading, title, result, again, elves }: DoneView): HTMLElement[] {
+function doneElements({ heading, title, result, total, again, elves }: DoneView): HTMLElement[] {
   const dots = elves.map((elf) => {
     const dot = textElement('tv-done-dot', '');
     dot.dataset.elf = elf;
@@ -68,6 +68,7 @@ function doneElements({ heading, title, result, again, elves }: DoneView): HTMLE
     textElement('tv-done-heading', heading),
     textElement('tv-done-title', title),
     textElement('tv-done-result', result),
+    ...(total === '' ? [] : [textElement('tv-done-total', total)]),
     ...dots,
     textElement('tv-done-again', again),
   ];

@@ -20,7 +20,14 @@ const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({
   connected: true,
 }));
 
-const DONE: DoneView = { heading: 'Koniec', title: 'Otwarte!', result: '01:01', again: 'Ola', elves: [] };
+const DONE: DoneView = {
+  heading: 'Koniec',
+  title: 'Otwarte!',
+  result: '01:01',
+  total: '',
+  again: 'Ola',
+  elves: [],
+};
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   v: 0,
@@ -86,6 +93,7 @@ describe('the end', () => {
         heading: 'Pokój ukończony',
         title: 'Otwarte!',
         result: 'Czas 01:01 · 2 elfy',
+        total: '',
         again: 'Jeszcze raz? Kuba naciska Zagraj jeszcze raz',
         elves: ['strongman', 'tiny'],
       },

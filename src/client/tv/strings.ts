@@ -20,7 +20,11 @@ const pl = {
   upTo4Elves: (count: string) => `${count} elfy`,
   from5Elves: (count: string) => `${count} elfów`,
   result: (time: string, elves: string) => `Czas ${time} · ${elves}`,
-  /** The last words are on the host's button. */
+  /** The time of all finished rooms together. */
+  total: (time: string) => `Razem ${time}`,
+  adventureComplete: 'Koniec przygody',
+  /** The last words of this and the next one are on the host's button. */
+  nextRoom: (host: string) => `Idziemy dalej? ${host} naciska Następny pokój`,
   playAgain: (host: string) => `Jeszcze raz? ${host} naciska Zagraj jeszcze raz`,
   /** The language to switch to, in that language, and the key that does it. */
   switchLanguage: 'English · L',
@@ -45,6 +49,9 @@ const en: typeof pl = {
   upTo4Elves: (count: string) => `${count} elves`,
   from5Elves: (count: string) => `${count} elves`,
   result: (time: string, elves: string) => `Time ${time} · ${elves}`,
+  total: (time: string) => `In total ${time}`,
+  adventureComplete: 'The end of the adventure',
+  nextRoom: (host: string) => `Shall we go on? ${host} presses Next room`,
   playAgain: (host: string) => `Once more? ${host} presses Play again`,
   switchLanguage: 'Polski · L',
 };

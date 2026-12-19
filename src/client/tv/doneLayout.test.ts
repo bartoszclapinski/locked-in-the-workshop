@@ -22,7 +22,19 @@ if (!title) throw new Error('the room has no end');
 /** The longest name the server gives. */
 const HOST = 'WWWWWWWWWWWW 2';
 
-function view(count: number, language: 'pl' | 'en', hostId: string | null = 'p1') {
+/** Where the room is in the adventure; alone, unless the test says something else. */
+interface Place {
+  readonly hasNextRoom: boolean;
+  readonly totalSeconds: number | null;
+}
+const ALONE: Place = { hasNextRoom: false, totalSeconds: null };
+
+function view(
+  count: number,
+  language: 'pl' | 'en',
+  hostId: string | null = 'p1',
+  { hasNextRoom, totalSeconds }: Place = ALONE,
+) {
   const players = ELF_IDS.slice(0, count).map((elf, i): TvPlayer => ({
     id: `p${i + 1}`,
     name: HOST,
@@ -33,10 +45,7 @@ function view(count: number, language: 'pl' | 'en', hostId: string | null = 'p1'
   }));
   const room = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
   const parts = { room, players, objects: [], title: title ?? { pl: '', en: '' }, seconds: 5999 };
-  const done = doneView(
-    { scene: 'roomDone', ...parts, hostId, hasNextRoom: false, totalSeconds: null },
-    language,
-  );
+  const done = doneView({ scene: 'roomDone', ...parts, hostId, hasNextRoom, totalSeconds }, language);
   if (!done) throw new Error('no card');
   return done;
 }
@@ -78,6 +87,27 @@ describe('the card at the end', () => {
     expect(layout.texts.map(({ part }) => part)).toEqual(['heading', 'title', 'result', 'again']);
     expect(layout.texts[1]?.size).toBe(60);
     expect(layout.dots).toHaveLength(count);
+    expectFits(layout, 0.6);
+  });
+
+  it.each(
+    [2, 6].flatMap((count) =>
+      (['pl', 'en'] as const).flatMap((language) =>
+        [true, false].map((hasNextRoom) => ({ count, language, hasNextRoom })),
+      ),
+    ),
+  )('fits with a total of over an hour: %o', ({ count, language, hasNextRoom }) => {
+    const done = view(count, language, 'p1', { hasNextRoom, totalSeconds: 6000 });
+    expect(done.total).toContain('100:00');
+    const layout = doneLayout(done, letters(0.6));
+    expect(layout.texts.map(({ part }) => part)).toEqual(['heading', 'title', 'result', 'total', 'again']);
+    expect(layout.texts[1]?.size).toBe(60);
+    expectFits(layout, 0.6);
+  });
+
+  it('fits between rooms without a total', () => {
+    const layout = doneLayout(view(6, 'pl', 'p1', { hasNextRoom: true, totalSeconds: null }), letters(0.6));
+    expect(layout.texts.map(({ part }) => part)).toEqual(['heading', 'title', 'result', 'again']);
     expectFits(layout, 0.6);
   });
 
