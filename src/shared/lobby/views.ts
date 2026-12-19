@@ -47,7 +47,7 @@ export function lobbyForTv(state: LobbyState): TvLobby {
   };
 }
 
-/** Throws for a player who is not in the lobby. */
+/** Throws for a player who is not in the lobby, and when nobody is connected. */
 export function viewForPlayer(state: LobbyState, id: PlayerId): PhoneView {
   const player = state.players.find((other) => other.id === id);
   const host = hostOf(state);

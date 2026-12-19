@@ -158,7 +158,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       when the state has an extra field; `hostId` is `null` in an empty lobby.
       Code: `lobbyForTv`, its types in `protocol.ts` and in the TV tests, the hub uses it. No behavior changes.
       Commit `refactor(007): the tv gets chosen fields of a player`.
-- [ ] 2. **Seats** — tests: `lobby.test.ts`: `markAbsent` changes nothing else and keeps the first time of the loss; a return gives the same id, name,
+- [x] 2. **Seats** — tests: `lobby.test.ts`: `markAbsent` changes nothing else and keeps the first time of the loss; a return gives the same id, name,
       elf, `ready` and place, also after Start, in a full lobby and with an empty name, and the same object if nobody was absent; a wrong room is
       refused before the seat; an unknown `seat` gets the ordinary checks. `dropExpiredSeats`: a lobby seat ends at 60 s, not 1 ms earlier; after
       Start nobody leaves in an hour while one is connected (9); all leave 10 min after the last loss, not the first (13). Host: the next

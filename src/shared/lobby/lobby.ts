@@ -9,13 +9,26 @@ export const MAX_PLAYERS = 6;
 /** Fewer cannot start the game. */
 export const MIN_PLAYERS = 2;
 
+/** A seat in the workshop; it outlives the connection of its player. */
 export interface LobbyPlayer {
   readonly id: PlayerId;
   readonly name: string;
   /** At most one player has a given elf. */
   readonly elf: ElfId | null;
   readonly ready: boolean;
+  /** When the connection was lost, in milliseconds of the clock of the server; `null` = connected. */
+  readonly absentSince: number | null;
 }
+
+/** How long seats wait for their players, in milliseconds. */
+export interface SeatLimits {
+  /** Before Start, for each seat. */
+  readonly lobbyMs: number;
+  /** After Start, for all seats together, since the last connection was lost. */
+  readonly gameMs: number;
+}
+
+export const SEAT_LIMITS: SeatLimits = { lobbyMs: 60_000, gameMs: 600_000 };
 
 export interface LobbyState {
   /** Room code with diacritics, as shown on the TV. */
@@ -23,7 +36,7 @@ export interface LobbyState {
   /** In joining order. */
   readonly players: readonly LobbyPlayer[];
   readonly nextPlayerNumber: number;
-  /** The game is on: nobody can join until the last player leaves. */
+  /** The game is on: nobody new can join until all seats end. */
   readonly started: boolean;
 }
 
@@ -35,8 +48,14 @@ export function createLobby(room: string): LobbyState {
   return { room, players: [], nextPlayerNumber: 1, started: false };
 }
 
-export function joinLobby(state: LobbyState, request: { room: string; name: string }): JoinResult {
+/** A known `seat` is given back whatever the name is, also after Start; an unknown one is ignored. */
+export function joinLobby(
+  state: LobbyState,
+  request: { room: string; name: string; seat?: PlayerId | undefined },
+): JoinResult {
   if (!sameRoomCode(request.room, state.room)) return { ok: false, code: 'wrongRoom' };
+  const seated = state.players.find(({ id }) => id === request.seat);
+  if (seated) return returnTo(state, seated);
   if (state.started) return { ok: false, code: 'gameStarted' };
   const typedName = normalizePlayerName(request.name);
   if (typedName === null) return { ok: false, code: 'badName' };
@@ -48,6 +67,7 @@ export function joinLobby(state: LobbyState, request: { room: string; name: stri
     name: uniquePlayerName(typedName, takenNames),
     elf: null,
     ready: false,
+    absentSince: null,
   };
   return {
     ok: true,
@@ -56,16 +76,46 @@ export function joinLobby(state: LobbyState, request: { room: string; name: stri
   };
 }
 
-/** An unknown id gives back the same state object. When the last player leaves, the lobby opens again. */
+/** The same state object when the loss of the connection was not noticed. */
+function returnTo(state: LobbyState, seated: LobbyPlayer): JoinResult {
+  if (seated.absentSince === null) return { ok: true, state, player: seated };
+  const player = { ...seated, absentSince: null };
+  return { ok: true, state: withSeat(state, seated, player), player };
+}
+
+/** The player has lost the connection. The same state object for an unknown id or a player already absent. */
+export function markAbsent(state: LobbyState, id: PlayerId, now: number): LobbyState {
+  const player = state.players.find((other) => other.id === id);
+  if (!player || player.absentSince !== null) return state;
+  return withSeat(state, player, { ...player, absentSince: now });
+}
+
+function withSeat(state: LobbyState, old: LobbyPlayer, next: LobbyPlayer): LobbyState {
+  return { ...state, players: state.players.map((other) => (other === old ? next : other)) };
+}
+
+/**
+ * Ends the seats that have waited too long: one by one before Start, and after Start all together once nobody has been
+ * connected for long enough. The same state object when nothing changed.
+ */
+export function dropExpiredSeats(state: LobbyState, now: number, limits: SeatLimits): LobbyState {
+  const { players, started } = state;
+  const isOver = ({ absentSince }: LobbyPlayer): boolean =>
+    absentSince !== null && now - absentSince >= (started ? limits.gameMs : limits.lobbyMs);
+  if (started && !players.every(isOver)) return state;
+  return players.filter(isOver).reduce((left, { id }) => leaveLobby(left, id), state);
+}
+
+/** The seat ends. An unknown id gives back the same state object. After the last seat the lobby opens again. */
 export function leaveLobby(state: LobbyState, id: PlayerId): LobbyState {
   const players = state.players.filter((player) => player.id !== id);
   if (players.length === state.players.length) return state;
   return { ...state, players, started: state.started && players.length > 0 };
 }
 
-/** The player who joined first among those present; `null` in an empty lobby. */
+/** The player who joined first among those connected; `null` when nobody is. */
 export function hostOf(state: LobbyState): LobbyPlayer | null {
-  return state.players[0] ?? null;
+  return state.players.find(({ absentSince }) => absentSince === null) ?? null;
 }
 
 export function canStart(state: LobbyState): boolean {

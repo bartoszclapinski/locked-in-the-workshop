@@ -24,7 +24,13 @@ const room: Room = {
 
 /** Players p1, p2, … after Start. */
 function playing(...elves: ElfId[]): LobbyState {
-  const players = elves.map((elf, i) => ({ id: `p${i + 1}`, name: `Elf ${i + 1}`, elf, ready: true }));
+  const players = elves.map((elf, i) => ({
+    id: `p${i + 1}`,
+    name: `Elf ${i + 1}`,
+    elf,
+    ready: true,
+    absentSince: null,
+  }));
   return { ...createLobby('MRÓZ'), players, started: true };
 }
 

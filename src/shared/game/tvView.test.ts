@@ -21,8 +21,8 @@ const room: Room = {
 const lobby: LobbyState = {
   ...createLobby('MRÓZ'),
   players: [
-    { id: 'p2', name: 'Kuba', elf: 'keenEar', ready: true },
-    { id: 'p3', name: 'Ola', elf: 'strongman', ready: true },
+    { id: 'p2', name: 'Kuba', elf: 'keenEar', ready: true, absentSince: null },
+    { id: 'p3', name: 'Ola', elf: 'strongman', ready: true, absentSince: null },
   ],
   started: true,
 };

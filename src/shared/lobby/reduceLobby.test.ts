@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS, type ElfId } from './elves';
-import { createLobby, joinLobby, leaveLobby, type LobbyState } from './lobby';
+import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from './lobby';
 import { reduceLobby, type LobbyAction } from './reduceLobby';
 
 const room = 'MRÓZ';
@@ -49,7 +49,13 @@ const started = (): LobbyState => run(bothReady(), ['p1', start]);
 describe('chooseElf', () => {
   it('gives a free elf', () => {
     const state = run(lobbyOf('Ola', 'Kuba'), ['p2', choose('tiny')]);
-    expect(player(state, 'p2')).toEqual({ id: 'p2', name: 'Kuba', elf: 'tiny', ready: false });
+    expect(player(state, 'p2')).toEqual({
+      id: 'p2',
+      name: 'Kuba',
+      elf: 'tiny',
+      ready: false,
+      absentSince: null,
+    });
     expect(player(state, 'p1')?.elf).toBeNull();
   });
 
@@ -66,6 +72,11 @@ describe('chooseElf', () => {
     }
     expect(player(state, 'p2')?.elf).toBe('tiny');
     expect(player(state, 'p3')?.elf).toBeNull();
+  });
+
+  it('refuses the elf of an absent player', () => {
+    const state = run(lobbyOf('Ola', 'Kuba'), ['p1', choose('strongman')]);
+    expect(code(markAbsent(state, 'p1', 0), 'p2', choose('strongman'))).toBe('elfTaken');
   });
 
   it('lets six players take all six elves', () => {
@@ -109,6 +120,13 @@ describe('start', () => {
     const three = run(join(bothReady(), 'Ala'), ['p3', choose('keenEar')], ['p3', ready]);
     expect(code(three, 'p2', start)).toBe('notAllowed');
     expect(code(leaveLobby(three, 'p1'), 'p2', start)).toBe('ok');
+    expect(code(markAbsent(three, 'p1', 0), 'p2', start)).toBe('ok');
+  });
+
+  it('is possible with an absent player only when they are ready', () => {
+    expect(code(markAbsent(bothReady(), 'p2', 0), 'p1', start)).toBe('ok');
+    const notReadyKuba = run(bothReady(), ['p2', notReady]);
+    expect(code(markAbsent(notReadyKuba, 'p2', 0), 'p1', start)).toBe('cannotStart');
   });
 });
 

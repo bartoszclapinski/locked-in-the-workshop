@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { ElfId } from './elves';
-import { createLobby, leaveLobby, type LobbyState } from './lobby';
+import { createLobby, leaveLobby, markAbsent, type LobbyState } from './lobby';
 import { lobbyForTv, viewForPlayer } from './views';
 
 /** Players p1, p2, … with a given elf and ready state. */
 function lobby(...players: [name: string, elf: ElfId | null, ready: boolean][]): LobbyState {
   return {
     ...createLobby('MRÓZ'),
-    players: players.map(([name, elf, ready], i) => ({ id: `p${i + 1}`, name, elf, ready })),
+    players: players.map(([name, elf, ready], i) => ({
+      id: `p${i + 1}`,
+      name,
+      elf,
+      ready,
+      absentSince: null,
+    })),
   };
 }
 
@@ -49,6 +55,20 @@ describe('viewForPlayer', () => {
     expect(viewForPlayer(pair, 'p1')).toMatchObject({ isHost: true, hostName: 'Ola', canStart: true });
     expect(viewForPlayer(pair, 'p2')).toMatchObject({ isHost: false, hostName: 'Ola', canStart: true });
     expect(viewForPlayer(leaveLobby(pair, 'p1'), 'p2')).toMatchObject({ isHost: true, hostName: 'Kuba' });
+  });
+
+  it('still waits for an absent player and keeps their elf', () => {
+    const view = viewForPlayer(markAbsent(three, 'p3', 0), 'p2');
+    expect(view).toMatchObject({ waitingFor: ['Kuba', 'Ala'], canStart: false });
+    expect(view.takenElves).toContainEqual({ elf: 'tiny', name: 'Ala' });
+  });
+
+  it('names a connected host', () => {
+    expect(viewForPlayer(markAbsent(pair, 'p1', 0), 'p2')).toMatchObject({
+      isHost: true,
+      hostName: 'Kuba',
+      canStart: true,
+    });
   });
 
   it('waits for nobody when the ready host is alone, but cannot start', () => {

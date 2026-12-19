@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_PLAYERS, canStart, createLobby, hostOf, joinLobby, leaveLobby, type LobbyState } from './lobby';
+import {
+  MAX_PLAYERS,
+  SEAT_LIMITS,
+  canStart,
+  createLobby,
+  dropExpiredSeats,
+  hostOf,
+  joinLobby,
+  leaveLobby,
+  markAbsent,
+  type LobbyState,
+} from './lobby';
 
 const room = 'MRÓZ';
 
@@ -26,8 +37,8 @@ describe('joinLobby', () => {
     const first = joinLobby(createLobby(room), { room: 'mroz', name: ' Ola ' });
     expect(first).toMatchObject({ ok: true, player: { id: 'p1', name: 'Ola' } });
     expect(lobbyOf('Ola', 'Kuba').players).toEqual([
-      { id: 'p1', name: 'Ola', elf: null, ready: false },
-      { id: 'p2', name: 'Kuba', elf: null, ready: false },
+      { id: 'p1', name: 'Ola', elf: null, ready: false, absentSince: null },
+      { id: 'p2', name: 'Kuba', elf: null, ready: false, absentSince: null },
     ]);
   });
 
@@ -87,6 +98,123 @@ describe('leaveLobby', () => {
   });
 });
 
+const LOST_AT = 5000;
+const MINUTE = 60_000;
+const absent = (state: LobbyState, id: string, now = LOST_AT): LobbyState => markAbsent(state, id, now);
+
+/** The player comes back to their seat; a page that was just loaded does not know the name. */
+function back(state: LobbyState, seat: string, name = ''): LobbyState {
+  const result = joinLobby(state, { room, name, seat });
+  if (!result.ok) throw new Error(`return refused: ${result.code}`);
+  return result.state;
+}
+
+/** Ola with an elf and ready, then Kuba and Ala. */
+function withReadyOla(): LobbyState {
+  const state = lobbyOf('Ola', 'Kuba', 'Ala');
+  const players = state.players.map((player) =>
+    player.id === 'p1' ? { ...player, elf: 'tiny' as const, ready: true } : player,
+  );
+  return { ...state, players };
+}
+
+describe('markAbsent', () => {
+  it('only writes down the time of the loss', () => {
+    const state = withReadyOla();
+    const [ola, ...others] = state.players;
+    expect(absent(state, 'p1')).toEqual({ ...state, players: [{ ...ola, absentSince: LOST_AT }, ...others] });
+    expect(ola?.absentSince).toBeNull();
+  });
+
+  it('keeps the first time, and ignores an unknown id', () => {
+    const once = absent(lobbyOf('Ola'), 'p1');
+    expect(absent(once, 'p1', LOST_AT + 1)).toBe(once);
+    expect(absent(once, 'p9')).toBe(once);
+  });
+});
+
+describe('a return', () => {
+  it.each([
+    ['in the lobby', withReadyOla()],
+    ['after start', started(withReadyOla())],
+  ])('%s gives back the same seat, whatever name is sent', (_case, state) => {
+    for (const name of ['', 'Ktoś inny']) {
+      const result = joinLobby(absent(state, 'p1'), { room, name, seat: 'p1' });
+      expect(result).toEqual({ ok: true, state, player: state.players[0] });
+    }
+  });
+
+  it('works in a full lobby', () => {
+    expect(back(absent(full(), 'p3'), 'p3')).toEqual(full());
+  });
+
+  it('gives the same state object when the loss was not noticed', () => {
+    const state = withReadyOla();
+    expect(back(state, 'p1')).toBe(state);
+  });
+
+  it('is refused in a wrong room', () => {
+    const state = absent(lobbyOf('Ola'), 'p1');
+    expect(joinLobby(state, { room: 'ZIMA', name: 'Ola', seat: 'p1' })).toEqual({
+      ok: false,
+      code: 'wrongRoom',
+    });
+  });
+
+  it('to an unknown seat is an ordinary join', () => {
+    expect(joinLobby(lobbyOf('Ola'), { room, name: 'Ola', seat: 'p9' })).toMatchObject({
+      ok: true,
+      player: { id: 'p2', name: 'Ola 2' },
+    });
+    const cases = [
+      [started(full()), 'gameStarted'],
+      [full(), 'badName'],
+    ] as const;
+    for (const [state, code] of cases) {
+      expect(joinLobby(state, { room, name: '', seat: 'p9' })).toEqual({ ok: false, code });
+    }
+    expect(joinLobby(full(), { room, name: 'Ola', seat: 'p9' })).toEqual({ ok: false, code: 'roomFull' });
+  });
+});
+
+describe('dropExpiredSeats', () => {
+  const drop = (state: LobbyState, now: number): LobbyState => dropExpiredSeats(state, now, SEAT_LIMITS);
+
+  it('waits 60 seconds in the lobby and 10 minutes in the game', () => {
+    expect(SEAT_LIMITS).toEqual({ lobbyMs: MINUTE, gameMs: 10 * MINUTE });
+  });
+
+  it('ends a seat in the lobby after exactly 60 seconds', () => {
+    const state = absent(absent(lobbyOf('Ola', 'Kuba', 'Ala'), 'p1'), 'p3', LOST_AT + 10);
+    expect(drop(state, LOST_AT + MINUTE - 1)).toBe(state);
+    expect(names(drop(state, LOST_AT + MINUTE))).toEqual(['Kuba', 'Ala']);
+    expect(names(drop(state, LOST_AT + MINUTE + 10))).toEqual(['Kuba']);
+  });
+
+  it('ends no seat of a connected player', () => {
+    const state = lobbyOf('Ola', 'Kuba');
+    expect(drop(state, 1000 * MINUTE)).toBe(state);
+    expect(drop(createLobby(room), 1000 * MINUTE)).toEqual(createLobby(room));
+  });
+
+  it('ends no seat after start while one player is connected', () => {
+    const state = absent(absent(started(lobbyOf('Ola', 'Kuba', 'Ala')), 'p1'), 'p3');
+    expect(drop(state, LOST_AT + 60 * MINUTE)).toBe(state);
+  });
+
+  it('ends the game 10 minutes after the last loss, not the first', () => {
+    const lastLoss = LOST_AT + 5 * MINUTE;
+    const state = absent(absent(started(lobbyOf('Ola', 'Kuba')), 'p2', lastLoss), 'p1');
+    expect(drop(state, lastLoss + 10 * MINUTE - 1)).toBe(state);
+    expect(drop(state, lastLoss + 10 * MINUTE)).toEqual({
+      room,
+      players: [],
+      nextPlayerNumber: 3,
+      started: false,
+    });
+  });
+});
+
 describe('hostOf', () => {
   it('is the one who joined first among those present', () => {
     const state = lobbyOf('Ola', 'Kuba', 'Ala');
@@ -98,6 +226,15 @@ describe('hostOf', () => {
 
   it('is nobody in an empty lobby', () => {
     expect(hostOf(createLobby(room))).toBeNull();
+  });
+
+  it('goes to the first connected player and comes back with the first host', () => {
+    const state = lobbyOf('Ola', 'Kuba', 'Ala');
+    const without = absent(state, 'p1');
+    expect(hostOf(without)?.name).toBe('Kuba');
+    expect(hostOf(absent(without, 'p2'))?.name).toBe('Ala');
+    expect(hostOf(absent(absent(without, 'p2'), 'p3'))).toBeNull();
+    expect(hostOf(back(without, 'p1'))?.name).toBe('Ola');
   });
 });
 
