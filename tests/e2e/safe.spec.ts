@@ -48,7 +48,7 @@ async function walk(phone: Page, ...dirs: string[]): Promise<void> {
 /** Ola at (6, 0), from where the door can be used, too. */
 async function walkOlaToTheSafe(ola: Page): Promise<void> {
   await walk(ola, 'ne');
-  await expect(ola.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
+  await expect(ola.getByTestId('nearby')).toHaveText('Sejf');
 }
 
 /** Kuba at (7, 1). */
@@ -67,9 +67,14 @@ async function takesTaps(
   await expect(phone.getByTestId(screen)).not.toHaveAttribute('inert');
 }
 
-async function openKeypad(phone: Page, button: 'action' | 'magnifier' = 'action'): Promise<void> {
+/** A preparation, unless the test gives a limit. */
+async function openKeypad(
+  phone: Page,
+  button: 'action' | 'magnifier' = 'action',
+  limit: { timeout?: number } = NO_HURRY,
+): Promise<void> {
   await phone.getByTestId(`${button}-button`).tap();
-  await takesTaps(phone, 'keypad');
+  await takesTaps(phone, 'keypad', limit);
 }
 
 async function closeKeypad(phone: Page): Promise<void> {
@@ -106,7 +111,7 @@ const backgroundOf = (phone: Page, testId: string): Promise<string> =>
 test('the keypad collects four digits, and only OK sends them', async ({ browser }) => {
   const { tv, ola, kuba } = await startedEvening(browser);
   await walkOlaToTheSafe(ola);
-  await openKeypad(ola);
+  await openKeypad(ola, 'action', WITHIN_A_SECOND);
   const ok = ola.getByTestId('key-ok');
   const wrongCode = ola.getByTestId('wrong-code');
   const slots = ola.getByTestId('slots');
@@ -154,14 +159,14 @@ test('the keypad collects four digits, and only OK sends them', async ({ browser
 
   await test.step('closed and opened again it is empty', async () => {
     await closeKeypad(ola);
-    await openKeypad(ola, 'magnifier');
+    await openKeypad(ola, 'magnifier', WITHIN_A_SECOND);
     await expectSlots(ola, '');
     await expect(wrongCode).toHaveText('');
   });
 
   await test.step('every player sees only their own digits', async () => {
     await walkKubaToTheSafe(kuba);
-    await openKeypad(kuba);
+    await openKeypad(kuba, 'action', WITHIN_A_SECOND);
     await expect(kuba.getByTestId('keypad-lines')).not.toContainText('Słyszysz');
     await tapKeys(ola, '1', '2');
     await tapKeys(kuba, '8');
@@ -491,7 +496,7 @@ test('two players find the code, leave the room and play again', async ({ browse
   await test.step('the code opens the safe and the door', async () => {
     await walk(ola, 'se', 'ne');
     await expect(ola.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
-    await openKeypad(ola, 'magnifier');
+    await openKeypad(ola, 'magnifier', WITHIN_A_SECOND);
     await tapKeys(ola, ...code.join(''), 'ok');
     await expect(ola.getByTestId('close-up-title')).toHaveText('Sejf otwarty', WITHIN_A_SECOND);
     for (const id of ['safe', 'door']) {
