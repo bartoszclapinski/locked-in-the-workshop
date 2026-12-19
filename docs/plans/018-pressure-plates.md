@@ -302,7 +302,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `plates.test.ts`: the five states; plates that were not needed are `done`, too; `progress` with a hold, "same time", gone out, done and a completed room; `plateUnder` on a shining, gone out, dark and done plate, and next to it. `phoneView.test.ts`: `plate` next to `nearby`; `null` on `done` and `onTheWay`.
   - `protocol.test.ts`: both messages go through unchanged; every wrong value from "What is sent" is refused.
   - Code: the views in `plates.ts`, `tvView.ts`, `phoneView.ts`, `protocol.ts`.
-- [ ] 4. **The tick** (45 min). Commit `feat(018): the server finishes a hold by itself`.
+- [x] 4. **The tick** (45 min). Commit `feat(018): the server finishes a hold by itself`.
   - `src/server/plates.test.ts` with a small room made in the test: two players hold and send nothing more; the TV gets fewer seconds and then `done`, the phones the message, not before the time has passed (8); no message in the second after that. The fourth player closes the connection, and the group is done after the full time (10). A TV reloads during a hold and shows the same plates and the same or the next second; a phone reloads: its plate is free, then held again, and the time starts anew; a phone whose loss was not noticed does not stop the hold (28).
   - "What is sent": a whole game with plates on every level, all frames: no flag, no id, no message before the group is done, no `holdSeconds`, no `"2":2` of the file; the same search finds the message afterwards (27).
   - Code: `hub.ts`.

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, isWalking, withoutPrivate, type GameState } from '../shared/game/gameState';
 import { openAfterWalk, startWalk } from '../shared/game/nextRoom';
 import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
+import { settlePlates } from '../shared/game/plates';
 import { playAgain } from '../shared/game/playAgain';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForMap } from '../shared/game/tvMap';
@@ -99,13 +100,18 @@ export class Hub {
     this.updateLobby(markAbsent(this.lobby, id, performance.now()));
   }
 
-  /** Called regularly; ends the seats that have waited too long and opens the next room after the walk. */
+  /**
+   * Called regularly; ends the seats that have waited too long, opens the next room after the walk and finishes the
+   * plates that were held long enough.
+   */
   tick(): void {
     const now = performance.now();
     // First the seats: without players there is no next room.
     this.updateLobby(dropExpiredSeats(this.lobby, now, this.seatLimits));
     const game = openAfterWalk(this.game, this.lobby, this.adventure, now, this.walkMs);
     if (game !== null) this.changeGame(game);
+    // On its own, because now `this.room` may be the next one.
+    if (this.game !== null) this.changeGame(settlePlates(this.game, this.lobby, this.room, now));
   }
 
   /** A raw text frame from a phone; `null` means a frame that is not text (binary). */
