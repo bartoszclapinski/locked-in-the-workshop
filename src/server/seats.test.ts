@@ -359,9 +359,11 @@ describe('privacy', () => {
     move(ola, 'ne');
     await receive(tv, 'tvView');
     const newer = await returning(server, ola);
+    const onNewer = framesOf(newer);
     await receive(ola, 'error', ({ code }) => code === 'replaced');
     await lose(newer, 'Ola', tv);
     const back = await returning(server, ola);
+    const onBack = framesOf(back);
     await receive(back, 'phoneView');
     await lose(back, 'Ola', tv);
     kuba.socket.close();
@@ -373,7 +375,10 @@ describe('privacy', () => {
     const all = { tv: onTv.join(), kuba: onKuba.join(), ola: onOla.join() };
     for (const token of [tokenOf(ola), kubaToken]) expect(all.tv).not.toContain(token);
     expect(all.kuba).not.toContain(tokenOf(ola));
-    expect(all.ola).not.toContain(kubaToken);
+    for (const frames of [onOla, onNewer, onBack]) {
+      expect(frames.join()).toContain('phoneView');
+      expect(frames.join()).not.toContain(kubaToken);
+    }
     expect(all.tv + all.ola).not.toContain('sessionToken');
   });
 });
