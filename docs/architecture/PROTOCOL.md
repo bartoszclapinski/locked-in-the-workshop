@@ -4,7 +4,7 @@ All messages are JSON `{ "t": "<type>", ...fields }`. Types live in `src/shared/
 the server validates every incoming message and rejects unknown ones. A protocol change = an update of this file + an ADR
 if it changes the rules.
 
-## Implemented today (S-04, lobby, elf choice, Start and the room)
+## Implemented today (S-05, lobby, elf choice, Start, the room and movement)
 
 What `src/shared/protocol.ts` implements. The tables further down are the target for later stories.
 
@@ -26,6 +26,7 @@ What `src/shared/protocol.ts` implements. The tables further down are the target
 | phone → server | `chooseElf` | `elf` (elf id)                                                                              | tap on an elf                                       |
 | phone → server | `ready`     | `ready` (boolean)                                                                           | Ready button; `false` = back to the choice          |
 | phone → server | `start`     | –                                                                                           | Start button of the host                            |
+| phone → server | `move`      | `dir`: `ne`, `se`, `sw` or `nw`                                                             | arrow on the pad; one message = one tile            |
 | server → phone | `welcome`   | `playerId` (`p1`, `p2`…), `name` (final name)                                               | answer to a successful `join`                       |
 | server → phone | `phoneView` | see below                                                                                   | after `welcome` and after every change of the lobby |
 | server → any   | `error`     | `code`, `message`                                                                           | refused request or invalid message                  |
@@ -49,9 +50,12 @@ Elf ids: `strongman`, `handyman`, `tiny`, `uvTorch`, `runeReader`, `keenEar`; `e
 | `canStart`   | at least 2 players and all of them ready                                                     |
 | `waitingFor` | names of players who are not ready; empty while `canStart` is `false` = fewer than 2 players |
 
-**Who gets what.** After an accepted request that changes something, and after a player leaves: `phoneView` to every joined phone,
-then `lobbyInfo` or `tvView` to every TV. After a `join` the new phone gets `welcome` before its `phoneView`. A request that
-changes nothing (a repeated tap) gets no answer. A refused request: one `error` to the sender, nothing to the others.
+**`move`** takes the elf of the player to the next tile: `ne` = y − 1, `se` = x + 1, `sw` = y + 1, `nw` = x − 1. At the edge of the
+room and next to another elf the move is accepted, but nothing changes. Moves are handled in the order they arrive.
+
+**Who gets what.** After an accepted lobby request that changes something, and after a player leaves: `phoneView` to every joined phone,
+then `lobbyInfo` or `tvView` to every TV. After a move that changes something: only `tvView` to every TV, because `phoneView` has no positions.
+After a `join` the new phone gets `welcome` before its `phoneView`. A request that changes nothing (a repeated tap, a blocked move) gets no answer. A refused request: one `error` to the sender, nothing to the others.
 
 **Order of checks.** The first problem is the answer, and the state does not change:
 
@@ -61,6 +65,7 @@ changes nothing (a repeated tap) gets no answer. A refused request: one `error` 
 | `chooseElf` | unknown elf → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; player is ready → `notAllowed`; somebody else's elf → `elfTaken` |
 | `ready`     | not a boolean → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; `true` without an elf → `notAllowed`                           |
 | `start`     | not joined → `notAllowed`; after Start → `gameStarted`; not the host → `notAllowed`; fewer than 2 players or somebody not ready → `cannotStart`      |
+| `move`      | missing or unknown `dir` → `badMessage`; not joined → `notAllowed`; before Start → `notAllowed`                                                      |
 
 - `wrongRoom`: letter case, surrounding spaces and diacritics are ignored (`mroz` = `MRÓZ`). `badName`: empty, blank, longer than
   12 characters after trimming, or with control characters. `roomFull`: 6 players have already joined.
@@ -107,6 +112,6 @@ changes nothing (a repeated tap) gets no answer. A refused request: one `error` 
 
 ## Rules
 
-- Snapshots, not diffs. The server sends a view after every state change and at least once per second while a timer is running.
+- Snapshots, not diffs. After a state change the server sends a view to those whose view has changed, and at least once per second while a timer is running.
 - `TvView` never contains private information (note contents, label digits, parcel weights).
 - Every message has a `v` field (protocol version) from the first implementation.

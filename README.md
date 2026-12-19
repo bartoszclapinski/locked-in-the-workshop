@@ -5,8 +5,8 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby with the elf choice and the first, still empty room (S-02, S-03, S-04) in Polish and English (S-29)** – phones join with the QR code on the TV, every
-> player picks an elf, and the host starts the game. The elves then stand in the workshop on the TV; moving them comes with S-05.
+> Status: **lobby with the elf choice and the first, still empty room in which the elves walk (S-02 to S-05), in Polish and English (S-29)** – phones join with
+> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV; there is nothing to do in the room yet.
 
 ## Getting started
 
@@ -53,7 +53,7 @@ Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `ht
 leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
 name, and after **Dołącz** the name appears on the TV. Then everybody picks an elf and taps **Gotowe**; the first player who joined
 is the host and gets the **Start** button, which works with at least 2 players, all ready. To start alone at the desk, open a
-second phone page in another tab.
+second phone page in another tab. After Start every press of an arrow is one step; on a computer the arrow keys work too.
 
 **Language** – every screen starts in Polish and has its own language, remembered in that browser. On a phone tap **English**
 (or **Polski**) at the top; on the TV press `L` on the laptop or click the label in the top right corner.

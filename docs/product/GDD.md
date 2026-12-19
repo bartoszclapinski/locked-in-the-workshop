@@ -51,7 +51,8 @@ next room / wing → finale: everyone holds a lever and the sleigh takes off.
 
 ## 2. Controls (phone)
 
-- **D-pad rotated by 45°** – each arrow is one direction on the isometric grid. One move = one tile.
+- **D-pad rotated by 45°** – each arrow is one direction on the isometric grid. One press = one step = one tile;
+  holding an arrow does not walk on. Elves block each other: two of them never stand on one tile.
 - **Action** – contextual: push, feed, pick up, put down, shine, start.
 - **Magnifier** – close-up of the object next to the elf, visible only on that phone.
 - Special screens: safe/lock keypad, a huge lever button (finale), the "Next to you" list.

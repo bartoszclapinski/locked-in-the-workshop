@@ -1,7 +1,7 @@
 # Plan 006. Phone pad and movement
 
 - Spec: `docs/specs/006-phone-pad.md` (story S-05)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/006-phone-pad`)
 
@@ -313,7 +313,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
       work with it, the script records frames instead. Compare with the design by eye.
       Test: `npm run check` and `npm run test:e2e` after the fixes.
       Commit `fix(006): …` if anything changed, otherwise `docs(006): look checked in both languages`.
-- [ ] 11. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
+- [x] 11. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
       `PROTOCOL.md`: "Implemented today" describes S-05; `move` in the table of messages and in "Order of checks"; "Who gets what": after a move only the
       TVs get a message; in "Rules" a view is sent to those whose view changed. `ARCHITECTURE.md`: the directions are confirmed (without "to be
       confirmed"), `reduceGame` in the contract sketch, not every action sends a `PhoneView`, `src/client/phone` also imports `grid` and
