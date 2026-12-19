@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
+  CANVAS,
   KEEN_EAR_PLACE,
   ROOM,
   SEAT_ENDS,
   STRONGMAN_PLACE,
   TINY_PLACE,
+  changedPixels,
   countPixels,
   elfPlace,
   expectNoProblems,
@@ -22,7 +24,6 @@ test.afterEach(async ({ browser }) => {
 });
 
 const WITHIN_A_SECOND = { timeout: 1000 };
-const CANVAS = { x: 0, y: 0, width: 1280, height: 720 };
 
 /** Every object of the packing room with its tiles, in the order of the file. */
 const FURNITURE = [
@@ -92,7 +93,7 @@ test('the furniture stands among the elves, and Action changes nothing on the tv
   await kuba.getByTestId('action-button').tap();
   await expect(kuba.getByTestId('toast')).not.toBeEmpty();
   await tv.waitForTimeout(300);
-  expect(await picture(tv, CANVAS)).toBe(before);
+  expect(await changedPixels(tv, before, CANVAS)).toBe(0);
 
   // On the other side of the crate Tiny is in front of it.
   for (const dir of ['sw', 'nw']) await kuba.getByTestId(`arrow-${dir}`).tap();
@@ -139,14 +140,7 @@ test('elves stay where they walked after a language switch, a player who leaves 
     await ola.getByTestId('arrow-ne').tap();
     await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3', WITHIN_A_SECOND);
     // Two equal pictures in a row: the elf does not slide any more.
-    let last = '';
-    await expect
-      .poll(async () => {
-        const before = last;
-        last = await picture(tv, ROOM);
-        return last === before;
-      })
-      .toBe(true);
+    await expect.poll(async () => changedPixels(tv, await picture(tv, ROOM), ROOM)).toBe(0);
     expect(await countPixels(tv, WALKED_PLACE, strongman.css)).toBeGreaterThan(600);
     expect(await countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBe(0);
   });
@@ -159,8 +153,8 @@ test('elves stay where they walked after a language switch, a player who leaves 
     await expect(skills).toHaveText(['Strongman', 'Tiny']);
     await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3');
     await expect(players.nth(1)).toHaveAttribute('data-tile', '5,5');
-    await expect.poll(() => picture(tv, CANVAS)).not.toBe(screenBefore);
-    expect(await picture(tv, ROOM)).toBe(roomBefore);
+    await expect.poll(() => changedPixels(tv, screenBefore, CANVAS)).toBeGreaterThan(0);
+    expect(await changedPixels(tv, roomBefore, ROOM)).toBe(0);
   });
 
   await test.step('the elf of a player who leaves disappears from the floor', async () => {

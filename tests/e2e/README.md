@@ -7,3 +7,4 @@ Seats outlive their phones, so `playwright.config.ts` shortens the waiting times
 `startedPlayers` starts a game with any elves, `startedPair` with Ola (Strongman) and Kuba (Tiny). `skills.spec.ts` pushes the crate, checks it by pixels, and finds the digits with four phones.
 `safe.spec.ts` types on the keypad, checks the open safe, the open door and the end by pixels, and plays a whole evening: two players complete the room and start again. Use `countAllPixels` for many colors of one picture, because every screenshot is slow.
 `openTab` opens another page in the browser of a phone: it has the same storage, so it takes over the seat.
+The TV is drawn by the graphics card (`--enable-gpu` in `playwright.config.ts`); with the processor alone the server of the game gets too little time and the limits of 1 second fail. Two pictures of the same screen are never exactly equal then, so compare them with `changedPixels`.

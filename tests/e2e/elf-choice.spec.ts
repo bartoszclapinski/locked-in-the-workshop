@@ -2,15 +2,18 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import {
+  CANVAS,
   FIRST_TILE,
   SEAT_ENDS,
   STRONGMAN_PLACE,
+  changedPixels,
   countPixels,
   expectNoProblems,
   joinAs,
   joinPath,
   openPhone,
   openTv,
+  picture,
   readyPair,
   roomCode,
   socketActivity,
@@ -136,20 +139,19 @@ test('start opens the game on the tv, and the lobby comes back when everybody ha
   test.setTimeout(90_000);
   const tv = await openTv(browser);
   const code = await roomCode(tv);
-  const picture = async (): Promise<string> => (await tv.locator('canvas').screenshot()).toString('base64');
-  const emptyLobby = await picture();
+  const emptyLobby = await picture(tv, CANVAS);
 
   // Twice, because the scenes of the TV are created again.
   for (let round = 0; round < 2; round++) {
     const { ola, kuba } = await readyPair(browser, tv);
     await expect(tv.getByTestId('tv-hint')).toHaveText('Wszyscy gotowi! Ola naciska Start');
-    const lobby = await picture();
+    const lobby = await picture(tv, CANVAS);
     await ola.getByTestId('start-button').tap();
     await expect(tv.getByTestId('tv-room')).toBeAttached(WITHIN_A_SECOND);
     await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
     await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
     await expect(tv.getByTestId('tv-room-code')).toHaveCount(0);
-    await expect.poll(picture).not.toBe(lobby);
+    await expect.poll(() => changedPixels(tv, lobby, CANVAS)).toBeGreaterThan(0);
     // The lobby has nothing red in this place.
     await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, elfColors.strongman.css)).toBeGreaterThan(300);
 
@@ -159,7 +161,7 @@ test('start opens the game on the tv, and the lobby comes back when everybody ha
     }
     await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', SEAT_ENDS);
     expect(await roomCode(tv)).toBe(code);
-    await expect.poll(picture).toBe(emptyLobby);
+    await expect.poll(() => changedPixels(tv, emptyLobby, CANVAS)).toBe(0);
   }
   expectNoProblems(tv);
 });

@@ -1,10 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  CANVAS,
+  changedPixels,
   expectNoProblems,
   joinAs,
   joinPath,
   openPhone,
   openTv,
+  picture,
   socketActivity,
   takeElf,
   tapReady,
@@ -140,23 +143,22 @@ test('the tv switches its language with a key and with a click', async ({ browse
   await expect(tv.getByTestId('tv-empty')).toHaveText(Array<string>(4).fill('Czekamy na elfa…'));
 
   const canvas = tv.locator('canvas');
-  const picture = async (): Promise<string> => (await canvas.screenshot()).toString('base64');
   const unchanged = ['tv-join-url', 'tv-address', 'tv-room-code', 'tv-counter', 'tv-player'];
   const lobby = (): Promise<string[][]> =>
     Promise.all(unchanged.map((testId) => tv.getByTestId(testId).allTextContents()));
   const lobbyBefore = await lobby();
-  const polishPicture = await picture();
+  const polishPicture = await picture(tv, CANVAS);
 
   await tv.keyboard.press('l');
   await expectTvTexts(tv, 'en');
   await expect(tv.getByTestId('tv-empty')).toHaveText(Array<string>(4).fill('Waiting for an elf…'));
   expect(await lobby()).toEqual(lobbyBefore);
-  await expect.poll(picture).not.toBe(polishPicture);
+  await expect.poll(() => changedPixels(tv, polishPicture, CANVAS)).toBeGreaterThan(0);
 
   // The same picture again also proves that the first one was the complete Polish lobby.
   await tv.keyboard.press('L');
   await expectTvTexts(tv, 'pl');
-  await expect.poll(picture).toBe(polishPicture);
+  await expect.poll(() => changedPixels(tv, polishPicture, CANVAS)).toBe(0);
 
   // The label in the top right corner of the canvas, which is 1280×720 here.
   await canvas.click({ position: { x: 1150, y: 50 } });

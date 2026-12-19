@@ -208,10 +208,15 @@ export const KEEN_EAR_PLACE = elfPlace(856, 428);
 
 /** The first place in the lobby, as drawn by `LobbyScene`. */
 export const FIRST_TILE: Part = { x: 696, y: 130, width: 249, height: 132 };
+/** The whole screen of the TV. */
+export const CANVAS: Part = { x: 0, y: 0, width: 1280, height: 720 };
 /** The floor, the walls and the elves, without the strip, the language label and the status. */
 export const ROOM: Part = { x: 272, y: 78, width: 736, height: 536 };
 /** Who is who, under the room. */
 export const STRIP: Part = { x: 0, y: 632, width: 1280, height: 64 };
+
+/** Graphics cards round colors a little differently in every frame, and nobody can see that. */
+const COLOR_TOLERANCE = 3;
 
 /** How many pixels of the part of the canvas have (almost) this color. */
 export async function countPixels(tv: Page, part: Part, color: string): Promise<number> {
@@ -223,7 +228,7 @@ export async function countPixels(tv: Page, part: Part, color: string): Promise<
 export async function countAllPixels(tv: Page, wanted: { part: Part; color: string }[]): Promise<number[]> {
   const png = (await tv.locator('canvas').screenshot()).toString('base64');
   return tv.evaluate(
-    async ({ png, wanted }) => {
+    async ({ png, wanted, tolerance }) => {
       const image = new Image();
       image.src = `data:image/png;base64,${png}`;
       await image.decode();
@@ -238,17 +243,48 @@ export async function countAllPixels(tv: Page, wanted: { part: Part; color: stri
         const channels = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
         let count = 0;
         for (let i = 0; i < data.length; i += 4) {
-          if (channels.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= 3)) count++;
+          if (channels.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= tolerance))
+            count++;
         }
         return count;
       });
     },
-    { png, wanted },
+    { png, wanted, tolerance: COLOR_TOLERANCE },
   );
 }
 
-/** A part of the canvas as text, to compare two pictures. */
+/** A part of the canvas, for `changedPixels`. */
 export async function picture(tv: Page, part: Part): Promise<string> {
   // The viewport of the TV is as big as the canvas, so the coordinates are the same.
   return (await tv.screenshot({ clip: part })).toString('base64');
+}
+
+/** How many pixels of this part look different now than in the earlier `picture` of the same part. */
+export async function changedPixels(tv: Page, before: string, part: Part): Promise<number> {
+  return tv.evaluate(
+    async ({ pngs, tolerance }) => {
+      const [a, b] = await Promise.all(
+        pngs.map(async (png) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('no 2d context');
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      if (!a || a.length !== b?.length) throw new Error('the pictures have different sizes');
+      let count = 0;
+      for (let i = 0; i < a.length; i += 4) {
+        if ([0, 1, 2].some((channel) => Math.abs((a[i + channel] ?? 0) - (b[i + channel] ?? 0)) > tolerance))
+          count++;
+      }
+      return count;
+    },
+    { pngs: [before, await picture(tv, part)], tolerance: COLOR_TOLERANCE },
+  );
 }
