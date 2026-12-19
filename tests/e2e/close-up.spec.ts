@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { elfColors } from '../../src/client/common/palette';
 import { expectNoProblems, fingersOf, openTv, sentCount, startedPair } from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
@@ -59,5 +60,84 @@ test('a finger held on the Magnifier for 3 seconds is one press', async ({ brows
   await expect(button).not.toHaveAttribute('data-pressed');
   expect(sentCount(ola, 'inspect')).toBe(1);
   expect(sentCount(ola, 'closePanel')).toBe(0);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the note is only on the phone that opened it, in its language, until it is closed', async ({
+  browser,
+}) => {
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const closeUp = ola.getByTestId('close-up');
+  const nearby = ola.getByTestId('nearby');
+  const magnifier = ola.getByTestId('magnifier-button');
+  const lines = ola.getByTestId('close-up-line');
+  await walkToTheTable(ola);
+  await expect(closeUp).toBeHidden();
+
+  await magnifier.tap();
+  await expect(ola.getByTestId('close-up-title')).toHaveText('Lista na dziś', WITHIN_A_SECOND);
+  await expect(lines).toHaveText([
+    '1. Zapakować 300 kolejek',
+    '2. Klucz od drzwi schować do sejfu',
+    '3. Kod sejfu zaczyna się od:',
+  ]);
+  const decorations = await lines.evaluateAll((all) =>
+    all.map((line) => getComputedStyle(line).textDecorationLine),
+  );
+  expect(decorations).toEqual(['line-through', 'none', 'none']);
+  await expect(ola.getByTestId('close-up-digit')).toHaveText('4');
+  await expect(closeUp).toContainText('cyfra 1 z 4');
+  await expect(ola.getByTestId('close-up-helper')).toBeHidden();
+  await expect(nearby).toBeHidden();
+  await expect(kuba.getByTestId('close-up')).toBeHidden();
+  await expect(kuba.locator('body')).not.toContainText('Lista na dziś');
+
+  await ola.getByTestId('language-button').tap();
+  await expect(ola.getByTestId('close-up-title')).toHaveText('To do today');
+  await expect(lines.last()).toHaveText('3. The safe code starts with:');
+  await expect(closeUp).toContainText('digit 1 of 4');
+  const close = ola.getByTestId('close-button');
+  await expect(close).toHaveText('Close');
+  await close.tap();
+  await expect(closeUp).toBeHidden(WITHIN_A_SECOND);
+  await expect(nearby).toHaveText('Table with a note');
+
+  await magnifier.tap();
+  await expect(closeUp).toBeVisible(WITHIN_A_SECOND);
+  await magnifier.tap();
+  await expect(closeUp).toBeHidden(WITHIN_A_SECOND);
+  await expect(nearby).toBeVisible();
+  expect([sentCount(ola, 'inspect'), sentCount(ola, 'closePanel')]).toEqual([2, 2]);
+
+  await magnifier.tap();
+  await expect(closeUp).toBeVisible(WITHIN_A_SECOND);
+  await ola.reload();
+  await expect(nearby).toHaveText('Table with a note');
+  await expect(closeUp).toBeHidden();
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('a close-up that is not for this elf shows who can help', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  await kuba.getByTestId('magnifier-button').tap();
+  await expect(kuba.getByTestId('close-up-title')).toHaveText('Ani drgnie', WITHIN_A_SECOND);
+  await expect(kuba.getByTestId('close-up-line')).toHaveText([
+    'Spod skrzyni czuć przeciąg. Przesunie ją tylko Czerwony, czyli Siłacz.',
+  ]);
+  const helper = kuba.getByTestId('close-up-helper');
+  await expect(helper).toHaveText('Czerwony');
+  const hat = helper.locator('svg');
+  await expect(hat).toBeVisible();
+  expect(await hat.evaluate((el) => getComputedStyle(el).getPropertyValue('--elf'))).toBe(
+    elfColors.strongman.css,
+  );
+  await expect(kuba.getByTestId('close-up-digit')).toBeHidden();
+
+  // The one who can help sees something else.
+  await ola.getByTestId('magnifier-button').tap();
+  await expect(ola.getByTestId('close-up-title')).toHaveText('Ciężka skrzynia', WITHIN_A_SECOND);
+  await expect(ola.getByTestId('close-up-helper')).toBeHidden();
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });

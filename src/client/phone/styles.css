@@ -435,6 +435,150 @@ body {
   line-height: 1.2;
 }
 
+/* The colors of a close-up come from the object, as in the design. */
+.card[data-kind='closeUp'] {
+  --line: var(--cream);
+  border-style: solid;
+  border-color: transparent;
+}
+
+.card[data-look='table'] {
+  --line: #1b2130;
+  background: #f5eedc;
+  color: #1b2130;
+}
+
+.card[data-look='runeBoard'] {
+  background: #492a18;
+}
+
+.card[data-look='present'] {
+  background: #a83634;
+}
+
+.card[data-look='safe'] {
+  background: #202730;
+}
+
+.card[data-look='door'] {
+  background: #6e401e;
+}
+
+.card[data-look='crate'] {
+  background: #83592e;
+}
+
+.runes {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+}
+
+.close-up-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.close-up-line {
+  display: block;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--line);
+}
+
+s.close-up-line {
+  color: #5e636f;
+}
+
+.close-up-bottom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.digit {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ac3031;
+}
+
+.digit-place {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.digit-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.digit-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+}
+
+.digit-dot-here {
+  border-color: #ac3031;
+  background: #ac3031;
+}
+
+/* Dark, so the color of every elf can be read on every card. */
+.helper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  background: var(--night);
+  color: var(--elf);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.helper .elf-picture {
+  width: 30px;
+  height: 39px;
+}
+
+.close-button {
+  flex: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.22);
+  color: var(--cream);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.card[data-look='table'] .close-button {
+  background: rgb(27 33 48 / 0.1);
+  color: #1b2130;
+}
+
+.close-button[data-pressed] {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.close-button:disabled {
+  opacity: 0.4;
+}
+
 @media (min-height: 701px) {
   .card {
     padding: 18px 20px;
@@ -452,8 +596,13 @@ body {
     font-size: 32px;
   }
 
-  .card-text {
+  .card-text,
+  .close-up-line {
     font-size: 18px;
+  }
+
+  .digit {
+    font-size: 96px;
   }
 }
 

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
   FIRST_TILE,
@@ -150,6 +150,32 @@ test('a second tab takes the seat, and the first one can take it back with a tap
   for (const page of [tv, first, second]) expectNoProblems(page);
 });
 
+/** Tells the page that the network is gone; whether each button seen on the pad is disabled at that moment. */
+function disabledWhenOffline(phone: Page): Promise<boolean[]> {
+  return phone.evaluate(() => {
+    window.dispatchEvent(new Event('offline'));
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-testid="pad"] button');
+    return [...buttons].filter((button) => button.offsetParent !== null).map(({ disabled }) => disabled);
+  });
+}
+
+test('a close-up cannot be closed without a connection, and is closed after the return', async ({
+  browser,
+}) => {
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  await ola.getByTestId('magnifier-button').tap();
+  await expect(ola.getByTestId('close-button')).toBeVisible();
+
+  // The same six and „Zamknij”.
+  expect(await disabledWhenOffline(ola)).toEqual(Array(7).fill(true));
+  await expect(ola.getByTestId('phone-status')).toHaveText('Połączono');
+  await expect(ola.getByTestId('close-up')).toBeHidden();
+  await expect(ola.getByTestId('nearby')).toHaveText('Skrzynia');
+  await expect(ola.getByTestId('magnifier-button')).toBeEnabled();
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
 test('a phone told that the network is gone stops at once and returns without a tap', async ({ browser }) => {
   const tv = await openTv(browser);
   const { ola, kuba } = await startedPair(browser, tv);
@@ -157,12 +183,8 @@ test('a phone told that the network is gone stops at once and returns without a 
   await ola.getByTestId('arrow-ne').tap();
   await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3', WITHIN_A_SECOND);
 
-  const blocked = await ola.evaluate(() => {
-    window.dispatchEvent(new Event('offline'));
-    const arrows = document.querySelectorAll<HTMLButtonElement>('[data-testid="dpad"] button');
-    return [...arrows].map(({ disabled }) => disabled);
-  });
-  expect(blocked).toEqual([true, true, true, true]);
+  // The arrows, the Magnifier and Action.
+  expect(await disabledWhenOffline(ola)).toEqual(Array(6).fill(true));
   await expect(ola.getByTestId('phone-status')).toHaveText('Brak połączenia – próbuję ponownie…');
 
   await expect(ola.getByTestId('arrow-ne')).toBeEnabled();

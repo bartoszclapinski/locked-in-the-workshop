@@ -298,7 +298,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       „Podejdź bliżej czegoś.”; a finger held for 3 s is one `inspect` (16). The changed sentences and button counts.
       Code: `card.ts` with two forms, `index.html`, `styles.css`, `strings.ts`, `main.ts`.
       Commit `feat(009): next to you and the magnifier button`.
-- [ ] 11. **The close-up on the phone** — tests, `close-up.spec.ts`: Ola opens the note: three lines, the first crossed out, 4, „cyfra 1 z 4”, and Kuba's phone has none of it (4); „Zamknij” and the Magnifier each
+- [x] 11. **The close-up on the phone** — tests, `close-up.spec.ts`: Ola opens the note: three lines, the first crossed out, 4, „cyfra 1 z 4”, and Kuba's phone has none of it (4); „Zamknij” and the Magnifier each
       close it and „Obok ciebie” is back (12); the language button changes it and it stays open (25); Kuba at the crate sees „Czerwony” and a picture in the color of the Strongman (9); a reload shows no
       close-up (14). `return.spec.ts`: with an open close-up and no connection every button of the pad is disabled (18).
       Code: the third form of the card, its colors, the helper, „Zamknij” through `onPress` and `setEnabled`.

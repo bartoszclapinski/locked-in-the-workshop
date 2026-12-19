@@ -156,7 +156,7 @@ function renderJoined(model: PhoneModel, language: Language): void {
   hostHint.textContent = t.hostWillStart(view.hostName);
   hostHint.hidden = view.isHost;
 
-  updateCard(view, language);
+  updateCard(view, language, enabled);
   updateDpad(language, enabled);
   toastText.textContent = model.toast === null ? '' : toastIn(model.toast, language);
   actionButton.textContent = t.action;
@@ -178,7 +178,7 @@ function toastIn({ text }: Toast, language: Language): string {
 }
 
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
-const updateCard = createCard(find('#card'));
+const updateCard = createCard(find('#card'), () => session.closeCloseUp());
 const updateDpad = createDpad(find('#dpad'), (dir) => session.move(dir));
 const language = createLanguageSetting('phone', () => localStorage);
 let shown: PhoneModel;
