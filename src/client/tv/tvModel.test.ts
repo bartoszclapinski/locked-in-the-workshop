@@ -10,19 +10,21 @@ const lobby = (players: LobbyPlayer[]): LobbyInfo => ({
   players,
 });
 
+const ola: LobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false };
+
 describe('tv model', () => {
   it('starts connecting without a lobby', () => {
     expect(initialTvModel).toEqual({ status: 'connecting', lobby: null });
   });
 
   it('replaces the lobby with the latest one', () => {
-    const first = applyMessage(initialTvModel, lobby([{ id: 'p1', name: 'Ola' }]));
+    const first = applyMessage(initialTvModel, lobby([ola]));
     expect(first.lobby?.players).toHaveLength(1);
     expect(applyMessage(first, lobby([])).lobby?.players).toEqual([]);
   });
 
   it('keeps the last lobby while disconnected', () => {
-    const model = applyMessage(applyStatus(initialTvModel, 'connected'), lobby([{ id: 'p1', name: 'Ola' }]));
+    const model = applyMessage(applyStatus(initialTvModel, 'connected'), lobby([ola]));
     expect(applyStatus(model, 'disconnected')).toEqual({ status: 'disconnected', lobby: model.lobby });
   });
 

@@ -1,3 +1,4 @@
+import type { ElfId } from './elves';
 import { normalizePlayerName, uniquePlayerName } from './playerName';
 import { sameRoomCode } from './roomCode';
 
@@ -9,6 +10,9 @@ export const MAX_PLAYERS = 6;
 export interface LobbyPlayer {
   readonly id: PlayerId;
   readonly name: string;
+  /** At most one player has a given elf. */
+  readonly elf: ElfId | null;
+  readonly ready: boolean;
 }
 
 export interface LobbyState {
@@ -34,7 +38,12 @@ export function joinLobby(state: LobbyState, request: { room: string; name: stri
   if (state.players.length >= MAX_PLAYERS) return { ok: false, code: 'roomFull' };
 
   const takenNames = state.players.map((player) => player.name);
-  const player = { id: `p${state.nextPlayerNumber}`, name: uniquePlayerName(typedName, takenNames) };
+  const player: LobbyPlayer = {
+    id: `p${state.nextPlayerNumber}`,
+    name: uniquePlayerName(typedName, takenNames),
+    elf: null,
+    ready: false,
+  };
   return {
     ok: true,
     player,

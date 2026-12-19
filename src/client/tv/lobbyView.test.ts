@@ -5,7 +5,7 @@ import { applyMessage, applyStatus, initialTvModel, type TvModel } from './tvMod
 const JOIN_URL = 'http://192.168.1.20:3000/phone/?room=MROZ';
 
 function connectedTv(names: string[], joinUrl: string | null = JOIN_URL): TvModel {
-  const players = names.map((name, i) => ({ id: `p${i + 1}`, name }));
+  const players = names.map((name, i) => ({ id: `p${i + 1}`, name, elf: null, ready: false }));
   return applyMessage(applyStatus(initialTvModel, 'connected'), {
     v: 0,
     t: 'lobbyInfo',

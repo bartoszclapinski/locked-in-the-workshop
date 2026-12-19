@@ -1,6 +1,7 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
+import { isElfId } from './lobby/elves';
 import type { LobbyPlayer, PlayerId } from './lobby/lobby';
 
 export const PROTOCOL_VERSION = 0;
@@ -39,15 +40,16 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
 }
 
-/** `null` when the value is not a list of `{ id, name }`. */
+/** `null` when the value is not a list of `LobbyPlayer`. */
 function readPlayers(value: unknown): LobbyPlayer[] | null {
   if (!Array.isArray(value)) return null;
   const players: LobbyPlayer[] = [];
   for (const item of value as unknown[]) {
     if (typeof item !== 'object' || item === null) return null;
-    const { id, name } = item as Fields;
+    const { id, name, elf, ready } = item as Fields;
     if (!isNonEmptyString(id) || !isNonEmptyString(name)) return null;
-    players.push({ id, name });
+    if ((elf !== null && !isElfId(elf)) || typeof ready !== 'boolean') return null;
+    players.push({ id, name, elf, ready });
   }
   return players;
 }

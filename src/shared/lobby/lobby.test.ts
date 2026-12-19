@@ -25,8 +25,8 @@ describe('joinLobby', () => {
     const first = joinLobby(createLobby(room), { room: 'mroz', name: ' Ola ' });
     expect(first).toMatchObject({ ok: true, player: { id: 'p1', name: 'Ola' } });
     expect(lobbyOf('Ola', 'Kuba').players).toEqual([
-      { id: 'p1', name: 'Ola' },
-      { id: 'p2', name: 'Kuba' },
+      { id: 'p1', name: 'Ola', elf: null, ready: false },
+      { id: 'p2', name: 'Kuba', elf: null, ready: false },
     ]);
   });
 
@@ -65,7 +65,7 @@ describe('leaveLobby', () => {
   it('keeps the order of the others and never reuses an id', () => {
     const left = leaveLobby(lobbyOf('A', 'B', 'C'), 'p3');
     expect(names(left)).toEqual(['A', 'B']);
-    expect(join(left, 'D').players.at(-1)).toEqual({ id: 'p4', name: 'D' });
+    expect(join(left, 'D').players.at(-1)).toMatchObject({ id: 'p4', name: 'D' });
   });
 
   it('returns the same state for an unknown id', () => {

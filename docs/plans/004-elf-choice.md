@@ -1,7 +1,7 @@
 # Plan 004. Elf choice and Start
 
 - Spec: `docs/specs/004-elf-choice.md` (story S-03)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/004-elf-choice`)
 
@@ -218,7 +218,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
 
 ### Shared
 
-- [ ] 1. **Every player has an elf and "ready"** — tests: `elves.test.ts`: the six ids in GDD order; `isElfId` rejects `''`,
+- [x] 1. **Every player has an elf and "ready"** — tests: `elves.test.ts`: the six ids in GDD order; `isElfId` rejects `''`,
       `'Strongman'`, `'toString'`, `null`, `5`. `lobby.test.ts`: a new player has `elf: null, ready: false`. `protocol.test.ts`:
       `lobbyInfo` keeps both fields; a missing or unknown `elf` and a non-boolean `ready` are rejected.
       Code: `elves.ts`, `LobbyPlayer`, `joinLobby`, `readPlayers`. The wider type breaks the fixtures in `protocol.test.ts`,

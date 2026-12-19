@@ -58,8 +58,8 @@ describe('parseServerMessage', () => {
       room: 'MRÓZ',
       joinUrl: 'http://192.168.1.20:3000/phone/?room=MROZ',
       players: [
-        { id: 'p1', name: 'Ola' },
-        { id: 'p2', name: 'Kuba' },
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
+        { id: 'p2', name: 'Kuba', elf: null, ready: false },
       ],
     },
   ])('accepts %o', (msg) => {
@@ -76,14 +76,6 @@ describe('parseServerMessage', () => {
     ['lobbyInfo without joinUrl', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","players":[]}'],
     ['lobbyInfo without players', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null}'],
     ['lobbyInfo with a null player', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null,"players":[null]}'],
-    [
-      'lobbyInfo with an empty player name',
-      '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null,"players":[{"id":"p1","name":""}]}',
-    ],
-    [
-      'lobbyInfo with a player without an id',
-      '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null,"players":[{"name":"Ola"}]}',
-    ],
     ['error with unknown code', '{"v":0,"t":"error","code":"oops","message":"x"}'],
     ['error without message', '{"v":0,"t":"error","code":"badMessage"}'],
     ['the removed status', '{"v":0,"t":"status","phones":0}'],
@@ -92,6 +84,40 @@ describe('parseServerMessage', () => {
     ['not JSON', '{'],
   ])('rejects %s', (_name, raw) => {
     expect(parseServerMessage(raw).ok).toBe(false);
+  });
+});
+
+describe('a player in lobbyInfo', () => {
+  const player = { id: 'p1', name: 'Ola', elf: 'tiny', ready: true };
+  const parse = (changed: object) =>
+    parseServerMessage(
+      JSON.stringify({
+        v: 0,
+        t: 'lobbyInfo',
+        room: 'MRÓZ',
+        joinUrl: null,
+        players: [{ ...player, ...changed }],
+      }),
+    );
+
+  it('loses extra fields', () => {
+    expect(parse({ secret: 1 })).toMatchObject({ ok: true, msg: { players: [player] } });
+    expect(JSON.stringify(parse({ secret: 1 }))).not.toContain('secret');
+  });
+
+  it.each([
+    { id: undefined },
+    { id: '' },
+    { name: undefined },
+    { name: '' },
+    { elf: undefined },
+    { elf: 'santa' },
+    { elf: 5 },
+    { ready: undefined },
+    { ready: 'yes' },
+    { ready: null },
+  ])('is rejected with %o', (changed) => {
+    expect(parse(changed).ok).toBe(false);
   });
 });
 
