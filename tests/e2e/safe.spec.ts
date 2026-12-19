@@ -8,6 +8,8 @@ import {
   sentCount,
   sentMessages,
   startedPlayers,
+  takeElf,
+  tapReady,
   type Part,
 } from './pages';
 
@@ -18,7 +20,6 @@ test.afterEach(async ({ browser }) => {
 
 const WITHIN_A_SECOND = { timeout: 1000 };
 const CODE = '4719';
-const RIGHT_AWAY = { timeout: 300 };
 
 interface Evening {
   tv: Page;
@@ -173,10 +174,45 @@ test('the keypad collects four digits, and only OK sends them', async ({ browser
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
+type Place = [x: number, y: number];
+
+/**
+ * Calls `change`, and at the very moment when it shows `screen`, presses a key and taps these places. The page does it
+ * by itself, because on a slow computer the taps of the test could come after the 400 ms.
+ */
+async function pressAtOnce(
+  phone: Page,
+  screen: 'pad' | 'keypad',
+  press: { places: Place[]; key: string },
+  change: () => Promise<void>,
+): Promise<void> {
+  const pressed = phone.evaluate(
+    ({ screen, places, key }) =>
+      new Promise<string[]>((resolve) => {
+        const section = document.querySelector<HTMLElement>(`[data-testid="${screen}"]`);
+        if (!section) throw new Error(`no ${screen}`);
+        const observer = new MutationObserver(() => {
+          if (section.hidden) return;
+          observer.disconnect();
+          const hit = places.map(([x, y]) => document.elementFromPoint(x, y)?.closest('button') ?? null);
+          for (const button of hit) {
+            button?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+          }
+          window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+          resolve(hit.map((button) => button?.dataset.testid ?? 'nothing'));
+        });
+        observer.observe(section, { attributes: true, attributeFilter: ['hidden'] });
+      }),
+    { screen, ...press },
+  );
+  await change();
+  expect(await pressed).toEqual(press.places.map(() => 'nothing'));
+}
+
 test('a quick second tap presses nothing on a keypad that has just opened or closed', async ({ browser }) => {
   const { tv, ola, kuba } = await startedEvening(browser);
   await walkOlaToTheSafe(ola);
-  const centreOf = async (testId: string): Promise<[number, number]> => {
+  const centreOf = async (testId: string): Promise<Place> => {
     const box = await ola.getByTestId(testId).boundingBox();
     if (!box) throw new Error(`${testId} is not visible`);
     return [box.x + box.width / 2, box.y + box.height / 2];
@@ -186,25 +222,21 @@ test('a quick second tap presses nothing on a keypad that has just opened or clo
   const nine = await centreOf('key-9');
   await closeKeypad(ola);
 
-  await ola.touchscreen.tap(...action);
-  await expect(ola.getByTestId('keypad')).toBeVisible(WITHIN_A_SECOND);
   // Where Action was is OK, which would do nothing anyway.
-  for (const place of [action, nine]) await ola.touchscreen.tap(...place);
-  await ola.keyboard.press('5');
-  await expect(ola.getByTestId('keypad')).toHaveAttribute('inert', '', RIGHT_AWAY);
+  await pressAtOnce(ola, 'keypad', { places: [action, nine], key: '5' }, () =>
+    ola.getByTestId('action-button').tap(),
+  );
   await takesTaps(ola, 'keypad');
   await expectSlots(ola, '');
   await ola.touchscreen.tap(...nine);
   await expectSlots(ola, '9');
 
   const before = sentCount(ola, 'action');
-  await ola.getByTestId('keypad-close').tap();
-  await expect(ola.getByTestId('pad')).toBeVisible(WITHIN_A_SECOND);
-  await ola.touchscreen.tap(...action);
-  await ola.keyboard.press('Space');
-  await expect(ola.getByTestId('pad')).toHaveAttribute('inert', '', RIGHT_AWAY);
+  await pressAtOnce(ola, 'pad', { places: [action], key: ' ' }, () => ola.getByTestId('keypad-close').tap());
   await takesTaps(ola, 'pad');
   expect(sentCount(ola, 'action')).toBe(before);
+  await ola.touchscreen.tap(...action);
+  await expect.poll(() => sentCount(ola, 'action')).toBe(before + 1);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
@@ -298,7 +330,9 @@ test('the open door and the end are golden, and only the host can play again', a
   await expect(ola.getByTestId('close-up-title')).toHaveText('Sejf otwarty');
   expect(await backgroundOf(ola, 'card')).toBe('#202730');
   await ola.getByTestId('close-button').tap();
-  await expect(ola.getByTestId('nearby')).toHaveText('Drzwi wyjściowe', WITHIN_A_SECOND);
+  // The name is already there under the close-up, and with one open the Magnifier would only close it.
+  await expect(ola.getByTestId('close-up')).toBeHidden(WITHIN_A_SECOND);
+  await expect(ola.getByTestId('nearby')).toHaveText('Drzwi wyjściowe');
   await ola.getByTestId('magnifier-button').tap();
   await expect(ola.getByTestId('close-up-title')).toHaveText('Drzwi otwarte', WITHIN_A_SECOND);
   expect(await backgroundOf(ola, 'card')).toBe(palette.gold.css);
@@ -413,4 +447,91 @@ test('the tv shows "Room complete" over the dark room', async ({ browser }) => {
   await ola.close();
   await expect(tv.getByTestId('tv-done-again')).toHaveText('Once more? Kuba presses Play again');
   for (const page of [tv, kuba]) expectNoProblems(page);
+});
+
+test('two players find the code, leave the room and play again', async ({ browser }) => {
+  // The whole evening, with one reload of the tv.
+  test.setTimeout(90_000);
+  const { tv, ola, kuba } = await startedEvening(browser);
+  const crate = tv.locator('[data-id="crate"]');
+  const startTiles = (await crate.getAttribute('data-tiles')) ?? '';
+
+  /** The digit that this phone finds here, at its place in the code. */
+  const code = ['', '', '', ''];
+  const findDigit = async (phone: Page, what: string, place: number): Promise<void> => {
+    await expect(phone.getByTestId('nearby')).toHaveText(what, WITHIN_A_SECOND);
+    await phone.getByTestId('magnifier-button').tap();
+    await expect(phone.getByTestId('close-up')).toContainText(`cyfra ${place} z 4`, WITHIN_A_SECOND);
+    code[place - 1] = (await phone.getByTestId('close-up-digit').textContent()) ?? '';
+    await phone.getByTestId('close-button').tap();
+    await expect(phone.getByTestId('nearby')).toBeVisible(WITHIN_A_SECOND);
+  };
+
+  await test.step('four digits from two phones', async () => {
+    await walk(kuba, 'nw', 'nw');
+    await kuba.getByTestId('action-button').tap();
+    await expect(crate).not.toHaveAttribute('data-tiles', startTiles, WITHIN_A_SECOND);
+    await findDigit(kuba, 'Szyb wentylacyjny', 4);
+    await walk(kuba, 'ne', 'nw', 'nw', 'nw', 'nw');
+    await findDigit(kuba, 'Ściana z runami', 2);
+    await walk(kuba, 'sw', 'se');
+    await findDigit(kuba, 'Duży prezent', 3);
+    await walk(ola, 'nw');
+    await findDigit(ola, 'Stół z kartką', 1);
+  });
+
+  await test.step('the code opens the safe and the door', async () => {
+    await walk(ola, 'se', 'ne');
+    await expect(ola.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
+    await openKeypad(ola, 'magnifier');
+    await tapKeys(ola, ...code.join(''), 'ok');
+    await expect(ola.getByTestId('close-up-title')).toHaveText('Sejf otwarty', WITHIN_A_SECOND);
+    for (const id of ['safe', 'door']) {
+      await expect(tv.locator(`[data-id="${id}"]`)).toHaveAttribute('data-open', 'true', WITHIN_A_SECOND);
+    }
+  });
+
+  const title = tv.getByTestId('tv-done-title');
+  const result = tv.getByTestId('tv-done-result');
+  await test.step('Action at the door ends the room everywhere, also after a reload', async () => {
+    await takesTaps(ola, 'pad');
+    await ola.getByTestId('close-button').tap();
+    await walk(ola, 'nw');
+    await ola.getByTestId('action-button').tap();
+    await expect(title).toHaveText('Pakowalnia otwarta!', WITHIN_A_SECOND);
+    for (const phone of [ola, kuba]) await expect(phone.getByTestId('done')).toBeVisible(WITHIN_A_SECOND);
+    await expect(result).toHaveText(/^Czas \d\d:\d\d · 2 elfy$/);
+    const before = (await result.textContent()) ?? '';
+    await tv.reload();
+    await expect(result).toHaveText(before);
+    await kuba.reload();
+    await expect(kuba.getByTestId('done')).toBeVisible();
+  });
+
+  await test.step('the host takes everybody back to the choice', async () => {
+    await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
+    await ola.getByTestId('play-again-button').tap();
+    await expect(tv.getByTestId('tv-counter')).toHaveText('2 / 6', WITHIN_A_SECOND);
+    await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
+    await expect(ola.getByTestId('elf-keenEar')).toHaveAttribute('aria-pressed', 'true');
+    await expect(kuba.getByTestId('elf-handyman')).toHaveAttribute('aria-pressed', 'true');
+    for (const phone of [ola, kuba]) await expect(phone.getByTestId('choose')).not.toHaveAttribute('inert');
+  });
+
+  await test.step('the second game starts from the beginning, with another elf', async () => {
+    await takeElf(kuba, 'tiny');
+    for (const phone of [ola, kuba]) await tapReady(phone);
+    await expect(ola.getByTestId('start-button')).toBeEnabled();
+    await expect(ola.getByTestId('waiting')).not.toHaveAttribute('inert');
+    await ola.getByTestId('start-button').tap();
+    for (const phone of [ola, kuba]) await takesTaps(phone, 'pad');
+    await expect(title).toHaveCount(0);
+    await expect(tv.locator('[data-open="true"]')).toHaveCount(0);
+    await expect(crate).toHaveAttribute('data-tiles', startTiles);
+    await expect(tv.getByTestId('tv-player').nth(1)).toHaveAttribute('data-elf', 'tiny');
+    await walkOlaToTheSafe(ola);
+    await openKeypad(ola);
+    await expectSlots(ola, '');
+  });
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
