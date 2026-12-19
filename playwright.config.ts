@@ -11,6 +11,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${E2E_PORT}`,
     trace: 'retain-on-failure',
+    // The TV is drawn by the graphics card, as at home. Without it Chromium draws with the processor, at a higher
+    // priority than the server of the game, which then stands still for up to 2 seconds. No card: as before.
+    launchOptions: { args: ['--enable-gpu'] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
