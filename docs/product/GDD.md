@@ -79,7 +79,7 @@ next room / wing → finale: everyone holds a lever and the sleigh takes off.
 | Purple | Keen Ear    | Hears what ticks inside mechanisms | 305           |
 
 Every elf belongs to at most one player, and all six can always be chosen. The **host** is the connected player who joined first; when they
-disappear, the next one takes over, and they get the role back when they return before Start. The host starts the game once at least 2 players have
+disappear, the next one takes over, and they get the role back when they return, also during the adventure. The host starts the game once at least 2 players have
 joined and everybody is ready. After Start nobody new can join until the game ends.
 
 A player whose phone loses the connection is **napping** („Drzemie…”): dimmed on the TV, and after Start their elf is not on the floor, so it neither stands in

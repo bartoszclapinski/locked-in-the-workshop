@@ -5,8 +5,8 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby with the elf choice and the first room with its furniture (S-02 to S-07), in Polish and English (S-29)** – phones join with
-> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The room cannot be finished yet.
+> Status: **lobby with the elf choice and the first room, playable to its end, with the way to a next room (up to S-31), in Polish and English** – phones join with
+> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The adventure has one room so far.
 
 ## Getting started
 
