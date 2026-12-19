@@ -3,6 +3,7 @@ import { DIRECTIONS, type Direction } from '../grid/direction';
 import { isInside, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
+import { isBlocked } from '../rooms/objects';
 import type { Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { reduceGame } from './reduceGame';
@@ -39,8 +40,8 @@ function withTiles(tiles: GameState['tiles']): GameState {
   return Object.freeze({ roomId: room.id, tiles: Object.freeze(tiles), absentTiles: {} });
 }
 
-function move(game: GameState, lobby: LobbyState, id: string, dir: Direction): GameState {
-  const result = reduceGame(game, lobby, id, { t: 'move', dir }, room);
+function move(game: GameState, lobby: LobbyState, id: string, dir: Direction, inRoom = room): GameState {
+  const result = reduceGame(game, lobby, id, { t: 'move', dir }, inRoom);
   if (!result.ok) throw new Error(`${dir} of ${id} refused: ${result.code}`);
   return result.state;
 }
@@ -129,51 +130,73 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
     };
   }
 
-  it.each([1, 24, 2026])('keep all elves in the room and on different tiles (seed %i)', (seed) => {
-    const random = randomFrom(seed);
-    const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
-    let lobby = playing(...ELF_IDS);
-    const ids = lobby.players.map(({ id }) => id);
-    let game = withTiles(room.startTiles);
-    let steps = 0;
-    let returns = 0;
-    const isAbsent = (id: string): boolean =>
-      lobby.players.some((player) => player.id === id && player.absentSince !== null);
-    for (let i = 0; i < 2000; i++) {
-      const id = pick(ids);
-      let changed = lobby;
-      if (isAbsent(id)) {
-        const result = joinLobby(lobby, { room: lobby.room, name: '', seat: id });
-        if (!result.ok) throw new Error(`return refused: ${result.code}`);
-        changed = result.state;
-        returns++;
-      } else if (random() < 0.1) {
-        changed = markAbsent(lobby, id, i);
-      } else {
-        const next = move(game, lobby, id, pick(DIRECTIONS));
-        if (next !== game) steps++;
-        game = next;
+  const furnished: Room = {
+    ...room,
+    objects: [
+      {
+        id: 'table',
+        look: 'table',
+        tiles: [
+          { x: 5, y: 2 },
+          { x: 6, y: 2 },
+        ],
+        blocks: true,
+        useFrom: [],
+        rules: [],
+      },
+      { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], blocks: true, useFrom: [], rules: [] },
+      { id: 'rug', look: 'shaft', tiles: [{ x: 3, y: 3 }], blocks: false, useFrom: [], rules: [] },
+    ],
+  };
+
+  it.each([1, 24, 2026])(
+    'keep all elves in the room, on different tiles and off the objects (seed %i)',
+    (seed) => {
+      const random = randomFrom(seed);
+      const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
+      let lobby = playing(...ELF_IDS);
+      const ids = lobby.players.map(({ id }) => id);
+      let game = withTiles(room.startTiles);
+      let steps = 0;
+      let returns = 0;
+      const isAbsent = (id: string): boolean =>
+        lobby.players.some((player) => player.id === id && player.absentSince !== null);
+      for (let i = 0; i < 2000; i++) {
+        const id = pick(ids);
+        let changed = lobby;
+        if (isAbsent(id)) {
+          const result = joinLobby(lobby, { room: lobby.room, name: '', seat: id });
+          if (!result.ok) throw new Error(`return refused: ${result.code}`);
+          changed = result.state;
+          returns++;
+        } else if (random() < 0.1) {
+          changed = markAbsent(lobby, id, i);
+        } else {
+          const next = move(game, lobby, id, pick(DIRECTIONS), furnished);
+          if (next !== game) steps++;
+          game = next;
+        }
+        if (changed !== lobby) {
+          lobby = changed;
+          const next = gameAfterLobbyChange(game, lobby, furnished);
+          if (next === null) throw new Error('the game has ended');
+          game = next;
+        }
+        const tiles: Tile[] = Object.values(game.tiles);
+        const places = new Set(tiles.map(({ x, y }) => `${x},${y}`));
+        const message = `seed ${seed}, move ${i}: ${JSON.stringify(game.tiles)}`;
+        const connected = lobby.players.filter(({ absentSince }) => absentSince === null);
+        expect(tiles.length, message).toBe(connected.length);
+        expect(places.size, message).toBe(connected.length);
+        expect(
+          tiles.every((tile) => isInside(tile, furnished) && !isBlocked(furnished.objects, tile)),
+          message,
+        ).toBe(true);
       }
-      if (changed !== lobby) {
-        lobby = changed;
-        const next = gameAfterLobbyChange(game, lobby, room);
-        if (next === null) throw new Error('the game has ended');
-        game = next;
-      }
-      const tiles: Tile[] = Object.values(game.tiles);
-      const places = new Set(tiles.map(({ x, y }) => `${x},${y}`));
-      const message = `seed ${seed}, move ${i}: ${JSON.stringify(game.tiles)}`;
-      const connected = lobby.players.filter(({ absentSince }) => absentSince === null);
-      expect(tiles.length, message).toBe(connected.length);
-      expect(places.size, message).toBe(connected.length);
-      expect(
-        tiles.every((tile) => isInside(tile, room)),
-        message,
-      ).toBe(true);
-    }
-    expect(steps).toBeGreaterThan(1000);
-    expect(returns).toBeGreaterThan(50);
-  });
+      expect(steps).toBeGreaterThan(1000);
+      expect(returns).toBeGreaterThan(50);
+    },
+  );
 });
 
 describe('notAllowed', () => {

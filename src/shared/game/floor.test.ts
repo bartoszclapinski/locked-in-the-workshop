@@ -19,6 +19,15 @@ const room: Room = {
   objects: [],
 };
 
+/** A crate on (3, 3) and a rug, which does not block, on (3, 4). */
+const furnished: Room = {
+  ...room,
+  objects: [
+    { id: 'crate', look: 'crate', tiles: [{ x: 3, y: 3 }], blocks: true, useFrom: [], rules: [] },
+    { id: 'rug', look: 'shaft', tiles: [{ x: 3, y: 4 }], blocks: false, useFrom: [], rules: [] },
+  ],
+};
+
 describe('isFree', () => {
   const tiles: GameState['tiles'] = { tiny: { x: 5, y: 5 } };
 
@@ -28,6 +37,11 @@ describe('isFree', () => {
     ['a tile outside the room', { x: 8, y: 5 }, false],
   ])('for %s', (_case, tile, expected) => {
     expect(isFree(tiles, room, tile)).toBe(expected);
+  });
+
+  it('is false under a blocking object only', () => {
+    expect(isFree(tiles, furnished, { x: 3, y: 3 })).toBe(false);
+    expect(isFree(tiles, furnished, { x: 3, y: 4 })).toBe(true);
   });
 });
 
@@ -58,5 +72,10 @@ describe('nearestFreeTile', () => {
     expect(nearestFreeTile(tiles, room, wanted)).toEqual(expected);
     const reversed = Object.fromEntries(Object.entries(tiles).reverse());
     expect(nearestFreeTile(reversed, room, wanted)).toEqual(expected);
+  });
+
+  it('is never under a blocking object', () => {
+    expect(nearestFreeTile({}, furnished, { x: 3, y: 3 })).toEqual({ x: 3, y: 2 });
+    expect(nearestFreeTile({ tiny: { x: 3, y: 4 } }, furnished, { x: 3, y: 4 })).toEqual({ x: 2, y: 4 });
   });
 });

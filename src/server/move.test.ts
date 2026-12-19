@@ -65,6 +65,17 @@ describe('a move', () => {
     await kuba.silence(0);
   });
 
+  it('into the crate sends nothing to anybody', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    move(ola, 'sw');
+    move(kuba, 'nw');
+    await tv.silence(SILENCE_MS);
+    await ola.silence(0);
+    await kuba.silence(0);
+  });
+
   it('of two players to the same free tile works for exactly one of them', async () => {
     const server = await startTestServer(running);
     const { ola, kuba } = await startedPair(server);

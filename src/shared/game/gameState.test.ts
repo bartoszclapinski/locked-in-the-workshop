@@ -144,6 +144,19 @@ describe('an absent player', () => {
     });
   });
 
+  it('returns past an object that stands next to the taken tile', () => {
+    // The tile above, the first choice of the test before, is under the crate.
+    const furnished: Room = {
+      ...room,
+      objects: [
+        { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 1 }], blocks: true, useFrom: [], rules: [] },
+      ],
+    };
+    const without = after(walked, absent(lobby, 'p1'));
+    const taken = { ...without, tiles: { ...without.tiles, tiny: { x: 2, y: 2 } } };
+    expect(gameAfterLobbyChange(taken, lobby, furnished)?.tiles.strongman).toEqual({ x: 1, y: 2 });
+  });
+
   it('can return in the same change in which another one leaves', () => {
     const first = absent(lobby, 'p1');
     const swapped = after(after(walked, first), back(absent(first, 'p2'), 'p1'));

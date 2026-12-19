@@ -323,7 +323,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       object sets it. `objects.test.ts`: `objectInReach` skips objects without rules and takes the first in the order of the file.
       Code: `rules.ts`, `rules` in `objects.ts`.
       Commit `feat(008): conditions and effects of objects`.
-- [ ] 3. **The furniture stands in the way** — tests: `rooms.test.ts`: the tiles, `blocks`, `useFrom` and starting tiles written out from the table of the spec (1); **for every room file**: from each starting tile an
+- [x] 3. **The furniture stands in the way** — tests: `rooms.test.ts`: the tiles, `blocks`, `useFrom` and starting tiles written out from the table of the spec (1); **for every room file**: from each starting tile an
       elf walks to a tile of `useFrom` of each object, and with any one free tile occupied all the others stay connected (4). For the packing room: a move towards each blocking object from each free
       neighbour changes nothing (2); (0, 2), (0, 3), (5, 0) and (6, 0) can be entered (3). `floor.test.ts`: a blocked tile is not free; the nearest tile skips it. `gameState.test.ts`: the tile is taken next
       to a blocking object, the return is never on the object (5). `reduceGame.test.ts`: the random walk gets a room with objects and checks this in every step. `move.test.ts`: Ola `sw` and Kuba `nw` into

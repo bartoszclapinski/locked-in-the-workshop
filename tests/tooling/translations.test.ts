@@ -13,7 +13,7 @@ describe('every player-facing text exists in Polish and English', () => {
 
   it('in every JSON file of content', () => {
     const { files, problems } = checkContentFiles(fromRepo('content'));
-    expect(files).toContain('room-codes.json');
+    expect(files).toEqual(expect.arrayContaining(['room-codes.json', 'rooms/packing-room-v1.json']));
     expect(problems).toEqual([]);
   });
 });

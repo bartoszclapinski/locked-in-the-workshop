@@ -159,10 +159,13 @@ test('one press is exactly one step, with fingers and with keys', async ({ brows
       const { x, y } = await centreOf(ola, dir);
       for (let i = 0; i < times; i++) await ola.touchscreen.tap(x, y);
     };
+    // Past the large present, which stands on (2, 4).
+    await tapQuickly('ne', 1);
+    await expectSteps(['ne'], '4,3');
     await tapQuickly('nw', 4);
-    await expectSteps(['nw', 'nw', 'nw', 'nw'], '0,4');
+    await expectSteps(['nw', 'nw', 'nw', 'nw'], '0,3');
     await tapQuickly('se', 5);
-    await expectSteps(['se', 'se', 'se', 'se', 'se'], '5,4');
+    await expectSteps(['se', 'se', 'se', 'se', 'se'], '5,3');
     const page = await ola.evaluate(() => ({
       scale: window.visualViewport?.scale,
       scroll: [window.scrollX, window.scrollY],
@@ -172,57 +175,57 @@ test('one press is exactly one step, with fingers and with keys', async ({ brows
   });
 
   await test.step('two fingers on two arrows', async () => {
-    const first = { ...(await centreOf(ola, 'ne')), id: 1 };
+    const first = { ...(await centreOf(ola, 'sw')), id: 1 };
     const second = { ...(await centreOf(ola, 'se')), id: 2 };
     await touch('touchStart', [first]);
     await touch('touchStart', [first, second]);
     await expect(ola.locator('[data-pressed]')).toHaveCount(2);
     await touch('touchEnd', []);
     await expect(ola.locator('[data-pressed]')).toHaveCount(0);
-    await expectSteps(['ne', 'se'], '6,3');
+    await expectSteps(['sw', 'se'], '6,4');
   });
 
   await test.step('an arrow pressed at the wall reacts, but the elf stays', async () => {
     await ola.getByTestId('arrow-se').tap();
-    await expectSteps(['se'], '7,3');
+    await expectSteps(['se'], '7,4');
     const arrow = ola.getByTestId('arrow-se');
     await touch('touchStart', [{ ...(await centreOf(ola, 'se')), id: 1 }]);
     await expect(arrow).toHaveAttribute('data-pressed');
     await touch('touchEnd', []);
     await expect(arrow).not.toHaveAttribute('data-pressed');
-    await expectSteps(['se'], '7,3');
+    await expectSteps(['se'], '7,4');
   });
 
   await test.step('a finger held for 3 seconds', async () => {
     await touch('touchStart', [{ ...(await centreOf(ola, 'sw')), id: 1 }]);
     await ola.waitForTimeout(3000);
     await touch('touchEnd', []);
-    await expectSteps(['sw'], '7,4');
+    await expectSteps(['sw'], '7,5');
   });
 
   await test.step('arrow keys, also held', async () => {
     // Every further `down` of the same key is a repeat.
     for (let i = 0; i < 5; i++) await ola.keyboard.down('ArrowUp');
     await ola.keyboard.up('ArrowUp');
-    await expectSteps(['ne'], '7,3');
+    await expectSteps(['ne'], '7,4');
     await ola.keyboard.press('ArrowLeft');
-    await expectSteps(['nw'], '6,3');
+    await expectSteps(['nw'], '6,4');
     await ola.keyboard.press('ArrowDown');
-    await expectSteps(['sw'], '6,4');
+    await expectSteps(['sw'], '6,5');
     await ola.keyboard.press('ArrowRight');
-    await expectSteps(['se'], '7,4');
+    await expectSteps(['se'], '7,5');
     expect(await ola.evaluate(() => window.scrollY)).toBe(0);
   });
 
   await test.step('Enter and Space on an arrow with the focus', async () => {
-    await ola.getByTestId('arrow-nw').focus();
+    await ola.getByTestId('arrow-ne').focus();
     await ola.keyboard.press('Enter');
-    await expectSteps(['nw'], '6,4');
+    await expectSteps(['ne'], '7,4');
     await ola.keyboard.press('Space');
-    await expectSteps(['nw'], '5,4');
+    await expectSteps(['ne'], '7,3');
     for (let i = 0; i < 5; i++) await ola.keyboard.down('Enter');
     await ola.keyboard.up('Enter');
-    await expectSteps(['nw'], '4,4');
+    await expectSteps(['ne'], '7,2');
   });
 
   await expect(tv.getByTestId('tv-player').nth(1)).toHaveAttribute('data-tile', '5,5');

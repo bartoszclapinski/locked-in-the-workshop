@@ -10,5 +10,127 @@
     "runeReader": { "x": 1, "y": 1 },
     "keenEar": { "x": 6, "y": 1 }
   },
-  "objects": []
+  "objects": [
+    { "id": "tree", "look": "tree", "tiles": [{ "x": 0, "y": 0 }], "blocks": true },
+    {
+      "id": "conveyor",
+      "look": "conveyor",
+      "tiles": [
+        { "x": 1, "y": 0 },
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 }
+      ],
+      "blocks": true
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        { "x": 5, "y": 2 },
+        { "x": 6, "y": 2 }
+      ],
+      "blocks": true
+    },
+    {
+      "id": "runeBoard",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ]
+    },
+    { "id": "present", "look": "present", "tiles": [{ "x": 2, "y": 4 }], "blocks": true },
+    {
+      "id": "shaft",
+      "look": "shaft",
+      "tiles": [{ "x": 4, "y": 5 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 4, "y": 5 },
+        { "x": 4, "y": 4 },
+        { "x": 3, "y": 5 },
+        { "x": 5, "y": 5 },
+        { "x": 4, "y": 6 }
+      ]
+    },
+    {
+      "id": "safe",
+      "look": "safe",
+      "tiles": [{ "x": 7, "y": 0 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Sejf jest zamknięty. Potrzebny kod.",
+                "en": "The safe is locked. It needs a code."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 5, "y": 0 },
+        { "x": 6, "y": 0 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 5, "y": 0 },
+        { "x": 6, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "message", "text": { "pl": "Zamknięte na klucz.", "en": "The door is locked." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [{ "x": 4, "y": 5 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Dasz radę ją przesunąć, ale jeszcze nie teraz.",
+                "en": "You can move it, but not just yet."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Ani drgnie. Potrzebny Siłacz.",
+                "en": "It won't budge. You need the Strongman."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

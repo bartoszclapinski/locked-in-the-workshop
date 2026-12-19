@@ -1,15 +1,17 @@
 import { isInside, type Tile } from '../grid/tile';
+import { isBlocked } from '../rooms/objects';
 import type { Room } from '../rooms/room';
 import type { GameState } from './gameState';
 
 /** Whether an elf can stand on the tile; `tiles` are the elves on the floor. */
 export function isFree(tiles: GameState['tiles'], room: Room, { x, y }: Tile): boolean {
-  return isInside({ x, y }, room) && !Object.values(tiles).some((tile) => tile.x === x && tile.y === y);
+  if (!isInside({ x, y }, room) || isBlocked(room.objects, { x, y })) return false;
+  return !Object.values(tiles).some((tile) => tile.x === x && tile.y === y);
 }
 
 /**
  * The wanted tile, or the free one closest to it: by the number of steps in an empty room, then the smallest `y`, then
- * the smallest `x`. There always is one, because every elf has its own starting tile.
+ * the smallest `x`. There always is one, because every elf has its own starting tile, never under an object.
  */
 export function nearestFreeTile(tiles: GameState['tiles'], room: Room, wanted: Tile): Tile {
   let nearest: Tile | null = null;
