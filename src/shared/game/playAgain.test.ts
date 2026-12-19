@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
-import type { Adventure } from '../rooms/adventure';
 import type { Room } from '../rooms/room';
+import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { playAgain } from './playAgain';
 
@@ -31,7 +31,7 @@ const over: GameState = {
   wrongCodes: { p1: 2 },
   completed: { durationMs: 5000, title: { pl: 'Otwarte!', en: 'It is open!' } },
 };
-const adventure: Adventure = { rooms: [room] };
+const adventure = onOneFloor(room);
 const refused = { ok: false, code: 'notAllowed' };
 
 describe('playAgain', () => {
@@ -54,8 +54,8 @@ describe('playAgain', () => {
 
   it('is possible only after the last room', () => {
     const other: Room = { ...room, id: 'other-room' };
-    expect(playAgain(over, lobby, 'p1', { rooms: [room, other] }, 9000)).toEqual(refused);
-    expect(playAgain(over, lobby, 'p1', { rooms: [other, room] }, 9000).ok).toBe(true);
+    expect(playAgain(over, lobby, 'p1', onOneFloor(room, other), 9000)).toEqual(refused);
+    expect(playAgain(over, lobby, 'p1', onOneFloor(other, room), 9000).ok).toBe(true);
   });
 
   it('belongs to the next player when the host is gone, and to nobody when all are', () => {

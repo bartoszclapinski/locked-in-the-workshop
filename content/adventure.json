@@ -1,1 +1,8 @@
-{ "rooms": ["packing-room-v1"] }
+{
+  "floors": [
+    {
+      "name": { "pl": "Parter", "en": "Ground floor" },
+      "rooms": [{ "id": "packing-room-v1", "name": { "pl": "Pakowalnia", "en": "Packing Room" } }]
+    }
+  ]
+}

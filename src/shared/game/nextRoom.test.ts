@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, hostOf, joinLobby, markAbsent, type LobbyState } from '../lobby/lobby';
-import type { Adventure } from '../rooms/adventure';
 import { parseRoom, type Room } from '../rooms/room';
+import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { nextRoom } from './nextRoom';
 import { reduceGame, type GameAction } from './reduceGame';
@@ -53,7 +53,7 @@ function room(id: string, cols: number, y: number): Room {
 }
 
 const [first, second, third] = [room('first', 8, 1), room('second', 9, 3), room('third', 10, 2)];
-const adventure: Adventure = { rooms: [first, second, third] };
+const adventure = onOneFloor(first, second, third);
 const refused = { ok: false, code: 'notAllowed' };
 
 /** Players p1, p2, … after Start. */

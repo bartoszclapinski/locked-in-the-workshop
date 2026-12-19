@@ -1,1 +1,15 @@
-{ "rooms": ["test-cellar", "test-hall", "test-attic"] }
+{
+  "floors": [
+    {
+      "name": { "pl": "Na dole", "en": "Downstairs" },
+      "rooms": [
+        { "id": "test-cellar", "name": { "pl": "Testowa piwnica", "en": "Test cellar" } },
+        { "id": "test-hall", "name": { "pl": "Testowy korytarz", "en": "Test hall" } }
+      ]
+    },
+    {
+      "name": { "pl": "Na górze", "en": "Upstairs" },
+      "rooms": [{ "id": "test-attic", "name": { "pl": "Testowy strych", "en": "Test attic" } }]
+    }
+  ]
+}

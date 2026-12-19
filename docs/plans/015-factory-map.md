@@ -1,7 +1,7 @@
 # Plan 015. Factory map between rooms
 
 - Spec: `docs/specs/015-factory-map.md` (story S-32)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/015-factory-map`)
 
@@ -254,7 +254,7 @@ _Measured_ with the prototype: with a walk of 100 ms exactly 4 of the 10 tests i
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game is playable after every step, and so is the test adventure: until step 4 the next room opens at once, and in steps 4 and 5 the TV keeps the card "Room complete" during the walk.
 `tests/e2e/adventure.spec.ts` is not a part of `npm run check`; it fails from step 4 until step 7.
 
-- [ ] 1. **The list with floors** (60 min). Commit `feat(015): floors and names in the list of the adventure`.
+- [x] 1. **The list with floors** (60 min). Commit `feat(015): floors and names in the list of the adventure`.
   - `src/shared/rooms/adventure.test.ts`: one and three floors in their order; 4 floors with 3 rooms are fine; every row of the table of mistakes with its exact text, and the ids refused today (2).
   - `src/server/adventureFile.test.ts`: at least one mistake of every row with the name of the file (2); a second room only by its id, name and floor is in `rooms` and `floors`, also on a new floor (3); the test adventure has floors of 2 and 1 rooms.
     `content/adventure.test.ts`: the Packing Room on the ground floor with the names in both languages (1).

@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { readRoomList } from '../src/shared/rooms/adventure';
+import { readFloors } from '../src/shared/rooms/adventure';
 import data from './adventure.json';
 
 describe('content/adventure.json', () => {
-  it('has the rooms that exist, in the order of play', () => {
-    expect(readRoomList(data)).toEqual(['packing-room-v1']);
+  it('has the rooms that exist, in the order of play, on their floors', () => {
+    expect(readFloors(data)).toEqual([
+      {
+        name: { pl: 'Parter', en: 'Ground floor' },
+        rooms: [{ id: 'packing-room-v1', name: { pl: 'Pakowalnia', en: 'Packing Room' } }],
+      },
+    ]);
   });
 });
