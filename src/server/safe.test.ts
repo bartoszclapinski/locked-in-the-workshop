@@ -244,7 +244,7 @@ describe('playing again', () => {
     action(ola);
     for (const phone of [ola, kuba]) await receive(phone, 'phoneView', isDone);
     const tv = await openTv(server);
-    const first = await tv.next();
+    expect(await tv.next()).toMatchObject({ t: 'tvView', scene: 'roomDone' });
 
     playAgain(ola);
     expect(await tv.next()).toMatchObject({
@@ -261,6 +261,7 @@ describe('playing again', () => {
 
     for (const phone of [ola, kuba]) ready(phone);
     await receive(ola, 'phoneView', ({ canStart }) => canStart);
+    const before = performance.now();
     start(ola);
     expect(await receive(tv, 'tvView')).toMatchObject({
       scene: 'room',
@@ -279,10 +280,10 @@ describe('playing again', () => {
     await openTheSafe({ ola, kuba });
     action(ola);
     const second = await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
-    if (second.scene !== 'roomDone' || first.t !== 'tvView' || first.scene !== 'roomDone') {
-      throw new Error('not the end');
-    }
-    expect(second.seconds).toBeLessThan(first.seconds);
+    const atMost = (performance.now() - before) / 1000;
+    if (second.scene !== 'roomDone') throw new Error('not the end');
+    // The first game took over a second, so its time added to this one would be more.
+    expect(second.seconds).toBeLessThanOrEqual(atMost);
   });
 });
 
