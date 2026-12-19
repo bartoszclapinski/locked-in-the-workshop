@@ -1,4 +1,5 @@
 import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
+import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
 import {
   canStart,
@@ -73,8 +74,16 @@ export class Hub {
       return;
     }
     const { msg } = parsed;
-    if (msg.t === 'join') this.join(phone, msg);
-    else this.act(phone, msg);
+    switch (msg.t) {
+      case 'join':
+        this.join(phone, msg);
+        break;
+      case 'move':
+        this.play(phone, msg);
+        break;
+      default:
+        this.act(phone, msg);
+    }
   }
 
   /** The TV sends nothing in protocol v0. */
@@ -104,6 +113,18 @@ export class Hub {
     else phone.send(error(result.code, `${action.t} refused: ${result.code}`));
   }
 
+  /** Only the TVs get a message, because the phones do not show where the elves are. */
+  private play(phone: PhonePeer, action: GameAction): void {
+    const result = reduceGame(this.game, this.lobby, this.players.get(phone), action, this.gameRoom);
+    if (!result.ok) {
+      phone.send(error(result.code, `${action.t} refused: ${result.code}`));
+      return;
+    }
+    if (result.state === this.game) return;
+    this.game = result.state;
+    this.sendToTvs();
+  }
+
   /** Sends full snapshots to everybody, unless nothing has changed. */
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
@@ -112,8 +133,12 @@ export class Hub {
     for (const [phone, id] of this.players) {
       phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPlayer(next, id) });
     }
-    const tvMessage = this.tvMessage();
-    for (const tv of this.tvs) tv.send(tvMessage);
+    this.sendToTvs();
+  }
+
+  private sendToTvs(): void {
+    const message = this.tvMessage();
+    for (const tv of this.tvs) tv.send(message);
   }
 
   private tvMessage(): ServerToTvMessage {

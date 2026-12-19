@@ -245,7 +245,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
       Code: `receive`, `send`, `choose`, `ready`, `start`, `joinRoom`, `openPhone`, `openTv`, `joined`, `readyPlayer`, `startedPair`, `watchingTv`,
       `SILENCE_MS`, `ROOM` and `START_TILES` move to `testPlayers.ts`. No behavior changes.
       Commit `test(006): helpers for tests with several players`.
-- [ ] 4. **The message `move`** — tests: `protocol.test.ts`: `move` with each `dir` is accepted and extra fields are dropped; without `dir`, with `'up'`,
+- [x] 4. **The message `move`** — tests: `protocol.test.ts`: `move` with each `dir` is accepted and extra fields are dropped; without `dir`, with `'up'`,
       `null` or a number it is rejected.
       `move.test.ts` (real WebSocket): a move gives the TV a `tvView` with the new tile within 1 s, and both phones stay silent (4); a second TV
       gets it too; a move into the wall and one into another elf give nobody a message (5, 6); the Strongman (4, 4) goes `se` and Tiny (5, 5) goes

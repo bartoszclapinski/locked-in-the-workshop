@@ -44,6 +44,10 @@ describe('parsePhoneMessage', () => {
     { v: 0, t: 'ready', ready: true },
     { v: 0, t: 'ready', ready: false },
     { v: 0, t: 'start' },
+    { v: 0, t: 'move', dir: 'ne' },
+    { v: 0, t: 'move', dir: 'se' },
+    { v: 0, t: 'move', dir: 'sw' },
+    { v: 0, t: 'move', dir: 'nw' },
   ])('accepts %o and drops extra fields', (msg) => {
     expect(parsePhoneMessage(JSON.stringify({ ...msg, playerId: 'p1' }))).toEqual({ ok: true, msg });
   });
@@ -54,6 +58,10 @@ describe('parsePhoneMessage', () => {
     ['chooseElf with null', '{"v":0,"t":"chooseElf","elf":null}'],
     ['ready without ready', '{"v":0,"t":"ready"}'],
     ['ready with a text', '{"v":0,"t":"ready","ready":"true"}'],
+    ['move without dir', '{"v":0,"t":"move"}'],
+    ['move with an unknown dir', '{"v":0,"t":"move","dir":"up"}'],
+    ['move with null', '{"v":0,"t":"move","dir":null}'],
+    ['move with a number', '{"v":0,"t":"move","dir":0}'],
     ['a join without a room', '{"v":0,"t":"join","name":"Ola"}'],
     ['a join without a name', '{"v":0,"t":"join","room":"MROZ"}'],
     ['a join with a number as the room', '{"v":0,"t":"join","room":5,"name":"Ola"}'],

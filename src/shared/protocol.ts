@@ -1,7 +1,9 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
+import type { GameAction } from './game/reduceGame';
 import type { TvPlayer, TvRoom, TvView } from './game/tvView';
+import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { isElfId } from './lobby/elves';
 import type { LobbyPlayer, PlayerId } from './lobby/lobby';
@@ -24,7 +26,9 @@ export type ErrorCode =
 
 /** Phone → server. */
 export type PhoneMessage =
-  { v: Version; t: 'join'; room: string; name: string } | ({ v: Version } & LobbyAction);
+  | { v: Version; t: 'join'; room: string; name: string }
+  | ({ v: Version } & LobbyAction)
+  | ({ v: Version } & GameAction);
 
 /** Server → phone. */
 export type ServerToPhoneMessage =
@@ -177,6 +181,9 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ready', ready: m.ready } };
     case 'start':
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'start' } };
+    case 'move':
+      if (!isDirection(m.dir)) return invalidField(m.t, 'dir');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'move', dir: m.dir } };
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }
