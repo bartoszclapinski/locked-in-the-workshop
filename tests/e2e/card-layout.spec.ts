@@ -31,9 +31,11 @@ const objects = rooms.flatMap((room) => room.objects);
 function longestMessage(language: Language): NonNullable<PhoneView['toast']>['text'] {
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
   const all = [
-    ...effects.flatMap((effect) =>
-      effect.type === 'message' ? [{ text: effect.text, shown: effect.text[language] }] : [],
-    ),
+    ...effects.flatMap((effect) => {
+      if (effect.type === 'setFlag') return [];
+      const text = effect.type === 'push' ? effect.blockedText : effect.text;
+      return [{ text, shown: text[language] }];
+    }),
     ...TOAST_CODES.map((code) => ({ text: code, shown: strings[language][code] })),
   ];
   return all.reduce((longest, next) => (next.shown.length > longest.shown.length ? next : longest)).text;

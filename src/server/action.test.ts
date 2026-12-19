@@ -24,13 +24,10 @@ const move = (phone: TestClient, dir: string): void => send(phone, { t: 'move', 
 
 // Ola and Kuba start next to the crate.
 const FOR_OTHERS = { pl: 'Ani drgnie. Potrzebny Siłacz.', en: "It won't budge. You need the Strongman." };
-const FOR_THE_STRONGMAN = {
-  pl: 'Dasz radę ją przesunąć, ale jeszcze nie teraz.',
-  en: 'You can move it, but not just yet.',
-};
+const FOR_THE_STRONGMAN = { pl: 'Skrzynia przesunięta!', en: 'The crate has moved!' };
 
 describe('an action', () => {
-  it('at the crate answers only the phone that pressed, by its elf, and the crate stays', async () => {
+  it('at the crate answers only the phone that pressed, by its elf, and only the Strongman moves it', async () => {
     const server = await startTestServer(running);
     const { ola, kuba } = await startedPair(server);
     const tv = await watchingTv(server);
@@ -45,10 +42,16 @@ describe('an action', () => {
 
     action(ola);
     expect(await ola.next()).toMatchObject({ t: 'phoneView', toast: { number: 1, text: FOR_THE_STRONGMAN } });
+    const crate = (await receive(tv, 'tvView')).objects.find(({ id }) => id === 'crate');
+    expect(crate?.tiles).toEqual([{ x: 4, y: 6 }]);
+    // The shaft is next to Kuba now; the message is still the old one.
+    expect(await kuba.next()).toMatchObject({
+      t: 'phoneView',
+      toast: { number: 1, text: FOR_OTHERS },
+      nearby: { pl: 'Szyb wentylacyjny', en: 'Ventilation shaft' },
+    });
     await kuba.silence(SILENCE_MS);
-
-    move(ola, 'sw');
-    await tv.silence(SILENCE_MS);
+    await tv.silence(0);
   });
 
   it('never shows its text to the tv or to another phone, also when the lobby changes later', async () => {
@@ -169,16 +172,16 @@ describe('a move after a message', () => {
     const server = await startTestServer(running);
     const { ola, kuba } = await startedPair(server);
     const tv = await watchingTv(server);
-    action(ola);
-    const { toast } = await receive(ola, 'phoneView');
-    move(ola, 'ne');
+    action(kuba);
+    const { toast } = await receive(kuba, 'phoneView');
+    move(kuba, 'ne');
     const { players } = await receive(tv, 'tvView');
-    expect(players.map(({ tile }) => tile)).toEqual([{ x: 4, y: 3 }, START_TILES.tiny]);
-    // Ola has left the crate; the number of the message tells the phone that it knows it already.
-    expect(await ola.next()).toMatchObject({ t: 'phoneView', nearby: null, toast });
-    move(ola, 'nw');
-    await receive(tv, 'tvView');
-    await ola.silence(SILENCE_MS);
-    await kuba.silence(0);
+    expect(players.map(({ tile }) => tile)).toEqual([START_TILES.strongman, { x: 5, y: 4 }]);
+    // Kuba has left the crate; the number of the message tells the phone that it knows it already.
+    expect(await kuba.next()).toMatchObject({ t: 'phoneView', nearby: null, toast });
+    move(kuba, 'se');
+    await receive(tv, 'tvView', ({ players }) => players[1]?.tile?.x === 6);
+    await kuba.silence(SILENCE_MS);
+    await ola.silence(0);
   });
 });

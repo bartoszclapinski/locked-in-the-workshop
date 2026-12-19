@@ -119,11 +119,12 @@ describe.each(ids)('the texts of the room %s', (id) => {
 
   it('have messages short enough for their place on a small phone', () => {
     const effects = room.objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
-    for (const effect of effects) {
-      if (effect.type !== 'message') continue;
-      for (const text of Object.values(effect.text) as string[]) {
-        expect(text.length, text).toBeLessThanOrEqual(70);
-      }
+    const messages = effects.flatMap((effect) => {
+      if (effect.type === 'message') return [effect.text];
+      return effect.type === 'push' ? [effect.blockedText] : [];
+    });
+    for (const text of messages.flatMap(({ pl, en }) => [pl, en])) {
+      expect(text.length, text).toBeLessThanOrEqual(70);
     }
   });
 });

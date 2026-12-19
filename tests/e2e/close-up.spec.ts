@@ -202,7 +202,10 @@ test('no message and no line of a room file is in the pages that everybody can d
   const texts = rooms.flatMap((file) =>
     loadRoom(file.slice(0, -'.json'.length)).objects.flatMap(({ rules, closeUps }) => [
       ...rules.flatMap(({ effects }) =>
-        effects.flatMap((effect) => (effect.type === 'message' ? [effect.text] : [])),
+        effects.flatMap((effect) => {
+          if (effect.type === 'message') return [effect.text];
+          return effect.type === 'push' ? [effect.blockedText] : [];
+        }),
       ),
       ...closeUps.flatMap(({ lines }) => lines.map(({ text }) => text)),
     ]),

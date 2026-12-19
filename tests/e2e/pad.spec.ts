@@ -124,7 +124,8 @@ test('on a small phone the whole pad fits in both languages, also with the longe
   test.setTimeout(60_000);
   const tv = await openTv(browser);
   const path = await joinPath(tv);
-  // The Handyman has the longest label, and these two get the longest messages at the crate.
+  // The Handyman has the longest label and gets the longest message at the crate. The Strongman pushes it at the first
+  // press and at the second one gets „Tu nic nie da się zrobić. Spróbuj Lupy.”, the longest message of the phone itself.
   const ola = await openPhone(browser, path, SMALL_PHONE);
   await joinAs(ola, 'Ola');
   await takeElf(ola, 'handyman');

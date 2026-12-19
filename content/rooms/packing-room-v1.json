@@ -160,11 +160,16 @@
           "lines": [
             {
               "text": {
-                "pl": "Znasz te znaki, ale jeszcze nie teraz je przeczytasz.",
-                "en": "You know these signs, but you cannot read them just yet."
+                "pl": "„Druga cyfra to tyle, ile dni ma tydzień”",
+                "en": "“The second digit is the number of days in a week”"
               }
             }
-          ]
+          ],
+          "digit": {
+            "value": 7,
+            "place": 2,
+            "of": 4
+          }
         },
         {
           "conditions": [],
@@ -207,17 +212,22 @@
             }
           ],
           "title": {
-            "pl": "Duży prezent",
-            "en": "Large present"
+            "pl": "Latarka UV",
+            "en": "UV Torch"
           },
           "lines": [
             {
               "text": {
-                "pl": "Na kokardzie coś jest. Twoja latarka to pokaże, ale jeszcze nie teraz.",
-                "en": "There is something on the bow. Your torch will show it, but not just yet."
+                "pl": "Na kokardzie coś świeci pod lampą",
+                "en": "Something on the bow glows under the lamp"
               }
             }
-          ]
+          ],
+          "digit": {
+            "value": 1,
+            "place": 3,
+            "of": 4
+          }
         },
         {
           "conditions": [],
@@ -273,6 +283,53 @@
         {
           "x": 4,
           "y": 6
+        }
+      ],
+      "name": {
+        "pl": "Szyb wentylacyjny",
+        "en": "Ventilation shaft"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "tiny"
+            }
+          ],
+          "title": {
+            "pl": "W szybie",
+            "en": "In the shaft"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Między kurzem leży zwinięta karteczka",
+                "en": "A rolled-up note lies in the dust"
+              }
+            }
+          ],
+          "digit": {
+            "value": 9,
+            "place": 4,
+            "of": 4
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Za wąsko",
+            "en": "Too narrow"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Głowa się mieści, reszta już nie. Do szybu wejdzie tylko Żółty, czyli Mały.",
+                "en": "Your head fits, the rest does not. Only Yellow, Tiny, can get into the shaft."
+              }
+            }
+          ],
+          "helper": "tiny"
         }
       ]
     },
@@ -422,10 +479,17 @@
           ],
           "effects": [
             {
+              "type": "push",
+              "blockedText": {
+                "pl": "Nie ma miejsca, żeby ją pchnąć.",
+                "en": "There is no room to push it."
+              }
+            },
+            {
               "type": "message",
               "text": {
-                "pl": "Dasz radę ją przesunąć, ale jeszcze nie teraz.",
-                "en": "You can move it, but not just yet."
+                "pl": "Skrzynia przesunięta!",
+                "en": "The crate has moved!"
               }
             }
           ]
@@ -462,8 +526,8 @@
           "lines": [
             {
               "text": {
-                "pl": "Dla ciebie to nie problem, ale jeszcze nie teraz.",
-                "en": "No problem for you, but not just yet."
+                "pl": "Dla ciebie to nie problem. Stań z boku i naciśnij Akcję, a pchniesz ją w przeciwną stronę.",
+                "en": "No problem for you. Stand beside it and press Action to push it the other way."
               }
             }
           ]

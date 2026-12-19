@@ -29,9 +29,9 @@ const TABLE = { pl: 'Stół z kartką', en: 'Table with a note' };
 describe('the object next to the elf', () => {
   it('is on the phone at Start', async () => {
     const server = await startTestServer(running);
-    const { ola } = await startedPair(server);
-    send(ola, { t: 'action' });
-    expect(await ola.next()).toMatchObject({ t: 'phoneView', nearby: CRATE, closeUp: null });
+    const { kuba } = await startedPair(server);
+    send(kuba, { t: 'action' });
+    expect(await kuba.next()).toMatchObject({ t: 'phoneView', nearby: CRATE, closeUp: null });
   });
 
   it('comes and goes with the steps, only on the phone of this player', async () => {

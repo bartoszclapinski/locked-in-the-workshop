@@ -251,7 +251,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       that is uncovered and still in reach stays, and so does one elsewhere (21); a blocked push closes nothing and keeps the same `inspecting`.
       Code: `push.ts`.
       Commit `feat(010): a push closes close-ups out of reach`.
-- [ ] 5. **The Packing Room** — tests: `packing-room-v1.test.ts`: the table of close-ups for all six elves (11–14), the three messages, all five other elves at the crate (4). The playthrough (24) in the order of the
+- [x] 5. **The Packing Room** — tests: `packing-room-v1.test.ts`: the table of close-ups for all six elves (11–14), the three messages, all five other elves at the crate (4). The playthrough (24) in the order of the
       design. _Measured_, all six: Strongman Action (crate to (4, 6)); Tiny Magnifier on (5, 5): 9; Rune Reader `sw nw` to (0, 2): 7; UV Torch `sw` to (1, 4): 1; Strongman `ne ne` to (4, 2): 4.
       Handyman and Keen Ear: `nw nw`, Action, Magnifier: 9; `ne nw nw nw nw` to (0, 3): 7; `sw se` to (1, 4): 1; Keen Ear `nw` to (5, 1): 4. The places are 4, 2, 3, 1, together 4–7–1–9.
       `phoneView.test.ts` is not enough for (10), so here too: at Start no view of any elf next to the crate has a text of the shaft.
