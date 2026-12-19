@@ -1,7 +1,7 @@
 # Plan 013. Light picture for the Christmas laptop
 
 - Spec: `docs/specs/013-light-picture.md` (story S-47)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode; otherwise `feat/013-light-picture`)
 
@@ -58,7 +58,7 @@ A drawing of 1280×720 by mistake gives 1.00, which is also too much.
 
 Each step: `npm run check`, the named E2E files, commit `…(013): …`.
 
-- [ ] 1. **The new default.** Code and all changed expectations in one commit, because otherwise the E2E suite would be red in between. Tests first, and see them fail:
+- [x] 1. **The new default.** Code and all changed expectations in one commit, because otherwise the E2E suite would be red in between. Tests first, and see them fail:
   - `pictureSize.test.ts`: the nine windows of the spec with `''` and with `?picture=2160`, also 1366×768 and 0×0; in a 4K window `''`, `?picture=`, `abc`, `4k` and `1080` give 1920×1080, `720` gives 1280×720, `2160` gives 3840×2160; `?picture=2160` does not enlarge 1600×900.
   - `tv-scale.spec.ts`: `WINDOWS` gets 2560×1440 at 1 and a drawing for each of the two addresses, so 18 cases (criterion 1); `ADDRESSES` gets `?picture=4k`, and `abc` expects 1920×1080 (criterion 2).
   - `tv-scale.spec.ts`, new test in "an open tv page follows" (criterion 7): 1920×1080 → 3840×2160 → 1920×1080. Within 1 s the canvas has the box of the whole window; after 600 ms more, longer than the page needs to follow, the drawing is still 1920×1080. One socket, no problems.

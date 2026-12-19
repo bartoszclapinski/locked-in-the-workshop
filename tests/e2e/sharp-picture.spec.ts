@@ -40,6 +40,8 @@ test.afterEach(async ({ browser }) => {
 const HD: ViewportSize = { width: 1280, height: 720 };
 const FULL_HD: ViewportSize = { width: 1920, height: 1080 };
 const UHD: ViewportSize = { width: 3840, height: 2160 };
+/** The address of a 4K drawing; without it the drawing is at most Full HD. */
+const IN_4K = '?picture=2160';
 
 const PAIR: Player[] = [
   { name: 'Ola', elf: 'keenEar' },
@@ -76,7 +78,7 @@ async function expectSharper(tv: Page, enlarged: Page, part: Part, most: number)
 }
 
 test('in 4K the letters have more pixels, and are not only enlarged', async ({ browser }) => {
-  const tv = await openTv(browser, { viewport: UHD });
+  const tv = await openTv(browser, { viewport: UHD, query: IN_4K });
   const enlarged = await openTv(browser, { viewport: UHD, query: '?picture=720' });
   await expectSharper(tv, enlarged, CODE_LETTER, 0.5);
   const phones = await startedPlayers(browser, tv, PAIR);
@@ -109,7 +111,10 @@ const ROOM_THINGS: Thing[] = [
 
 test('every size of the window has the same layout', async ({ browser }) => {
   const small = await openTv(browser, { viewport: HD });
-  const bigger = [await openTv(browser, { viewport: FULL_HD }), await openTv(browser, { viewport: UHD })];
+  const bigger = [
+    await openTv(browser, { viewport: FULL_HD }),
+    await openTv(browser, { viewport: UHD, query: IN_4K }),
+  ];
   const expectSamePlaces = async (things: Thing[]): Promise<void> => {
     for (const tv of [small, ...bigger]) await drawn(tv);
     for (const [what, part, color] of things) {
@@ -244,11 +249,14 @@ const LANGUAGE_LABEL: Part = { x: 1000, y: 30, width: 230, height: 40 };
 const QR: Part = { x: 72, y: 426, width: 222, height: 222 };
 const QUIET_MODULES = 4;
 
-for (const viewport of [FULL_HD, UHD]) {
-  test(`at ${viewport.width}×${viewport.height} a click on the label changes the language, and the QR code is right`, async ({
+for (const { viewport, query } of [
+  { viewport: FULL_HD, query: '' },
+  { viewport: UHD, query: IN_4K },
+]) {
+  test(`/tv/${query} at ${viewport.width}×${viewport.height}: a click on the label changes the language, and the QR code is right`, async ({
     browser,
   }) => {
-    const tv = await openTv(browser, { viewport });
+    const tv = await openTv(browser, { viewport, query });
     await drawn(tv);
 
     await test.step('the label', async () => {

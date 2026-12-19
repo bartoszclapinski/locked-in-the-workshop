@@ -5,15 +5,15 @@ export interface Size {
   readonly height: number;
 }
 
-/** The biggest drawing, 4K. */
-const MAX_HEIGHT = 2160;
-/** What `?picture=` in the address may ask for: a rescue for a slow computer. */
-const LIMITS = [720, 1080];
+/** Full HD, so the laptop with integrated graphics draws a light picture on a 4K screen, too. */
+const DEFAULT_LIMIT = 1080;
+/** What `?picture=` in the address may ask for: less for a slow computer, 4K for a strong graphics card. */
+const LIMITS = [720, 1080, 2160];
 
 /** The biggest height of the drawing that the address allows. */
 export function pictureLimit(search: string): number {
   const wanted = new URLSearchParams(search).get('picture');
-  return LIMITS.find((limit) => String(limit) === wanted) ?? MAX_HEIGHT;
+  return LIMITS.find((limit) => String(limit) === wanted) ?? DEFAULT_LIMIT;
 }
 
 /** The biggest 16:9 rectangle in the window, in physical pixels; never smaller than the layout. */
