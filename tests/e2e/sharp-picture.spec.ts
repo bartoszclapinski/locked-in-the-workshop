@@ -72,7 +72,7 @@ const FULL_HD_STATUS = 0.58;
 /**
  * The same for a drawing in Full HD that the browser enlarges to a 4K window. Measured for all codes of
  * `content/room-codes.json`: 0.66–0.82 for the four letters when the texts are made for Full HD, 0.95–1.18 when they are
- * only stretched. For „Ola” in the strip: 0.72 and 0.97.
+ * only stretched. For „Ola” in the strip: 0.72 and 0.97. After a change of the codes, measure both ranges again.
  */
 const ENLARGED_FULL_HD_TEXT = 0.88;
 

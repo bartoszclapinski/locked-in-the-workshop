@@ -8,6 +8,7 @@
 
 > **Changed by [spec 013](013-light-picture.md) (S-47):** the drawing is at most 1920×1080 by default and 3840×2160 only with `?picture=2160`,
 > a wrong value of `?picture=` gives 1920×1080, and criterion 11 is replaced by criterion 8 of spec 013.
+> In criterion 12, `/tv/` on a 4K screen is now a Full HD drawing, so the difference is smaller; criterion 9 of spec 013 decides whether it is sharp enough.
 
 ## Goal (from the player's perspective)
 
