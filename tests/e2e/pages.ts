@@ -141,3 +141,9 @@ export async function countPixels(tv: Page, part: Part, color: string): Promise<
     { png, part, color },
   );
 }
+
+/** A part of the canvas as text, to compare two pictures. */
+export async function picture(tv: Page, part: Part): Promise<string> {
+  // The viewport of the TV is as big as the canvas, so the coordinates are the same.
+  return (await tv.screenshot({ clip: part })).toString('base64');
+}

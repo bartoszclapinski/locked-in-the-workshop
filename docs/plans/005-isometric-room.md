@@ -320,7 +320,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
 
 ### E2E, look and documents
 
-- [ ] 8. **E2E: 1 TV + 2 phones** — test: `room.spec.ts`: (a) `L` changes the skill names, the `data-tile` values stay, and the
+- [x] 8. **E2E: 1 TV + 2 phones** — test: `room.spec.ts`: (a) `L` changes the skill names, the `data-tile` values stay, and the
       part of the canvas with the room (x 272–1008, y 78–614) is the same picture before and after (8); (b) Kuba leaves: one
       `tv-player`, Ola on the same tile, no yellow left on the canvas (9); (c) the TV page is reloaded: the room with Ola at once (11);
       (d) Ola leaves: the lobby with the same code (10); no console errors.

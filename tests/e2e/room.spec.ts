@@ -7,7 +7,9 @@ import {
   countPixels,
   expectNoProblems,
   openTv,
+  picture,
   readyPair,
+  roomCode,
 } from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
@@ -57,5 +59,64 @@ test('the strip under the room shows the color, name and skill of every player',
   const right = { ...left, x: 640 };
   await expect.poll(() => countPixels(tv, left, elfColors.strongman.css)).toBeGreaterThan(400);
   expect(await countPixels(tv, right, elfColors.tiny.css)).toBeGreaterThan(400);
+  expectNoProblems(tv);
+});
+
+/** The floor, the walls and the elves, without the strip, the language label and the status. */
+const ROOM = { x: 272, y: 78, width: 736, height: 536 };
+const CANVAS = { x: 0, y: 0, width: 1280, height: 720 };
+
+test('the room survives a language switch, a player who leaves and a reload of the tv', async ({
+  browser,
+}) => {
+  // Many screenshots, and each one is slow without a graphics card.
+  test.setTimeout(60_000);
+  const tv = await openTv(browser);
+  const code = await roomCode(tv);
+  const { ola, kuba } = await readyPair(browser, tv);
+  await ola.getByTestId('start-button').tap();
+  const room = tv.getByTestId('tv-room');
+  const players = tv.getByTestId('tv-player');
+  const skills = tv.getByTestId('tv-skill');
+  await expect(room).toBeAttached();
+  const { strongman, tiny } = elfColors;
+  await expect.poll(() => countPixels(tv, CANVAS, tiny.css)).toBeGreaterThan(0);
+
+  await test.step('L changes the skill names and nothing in the room', async () => {
+    const roomBefore = await picture(tv, ROOM);
+    const screenBefore = await picture(tv, CANVAS);
+    await expect(skills).toHaveText(['Siłacz', 'Mały']);
+    await tv.keyboard.press('l');
+    await expect(skills).toHaveText(['Strongman', 'Tiny']);
+    await expect(players.nth(0)).toHaveAttribute('data-tile', '4,4');
+    await expect(players.nth(1)).toHaveAttribute('data-tile', '5,5');
+    await expect.poll(() => picture(tv, CANVAS)).not.toBe(screenBefore);
+    expect(await picture(tv, ROOM)).toBe(roomBefore);
+  });
+
+  await test.step('the elf of a player who leaves disappears', async () => {
+    await kuba.context().close();
+    await expect(players).toHaveText(['Ola']);
+    await expect(players).toHaveAttribute('data-tile', '4,4');
+    await expect.poll(() => countPixels(tv, CANVAS, tiny.css)).toBe(0);
+    expect(await countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(600);
+  });
+
+  await test.step('a reloaded tv shows the room again', async () => {
+    await tv.reload();
+    await expect(room).toHaveAttribute('data-room', 'packing-room-v1', WITHIN_A_SECOND);
+    await expect(players).toHaveText(['Ola']);
+    await expect(players).toHaveAttribute('data-tile', '4,4');
+    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(600);
+  });
+
+  await test.step('the lobby with the same code comes back after the last player', async () => {
+    expectNoProblems(ola);
+    await ola.context().close();
+    await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6');
+    await expect(room).toHaveCount(0);
+    expect(await roomCode(tv)).toBe(code);
+    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBe(0);
+  });
   expectNoProblems(tv);
 });
