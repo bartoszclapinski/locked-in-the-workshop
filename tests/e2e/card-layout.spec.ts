@@ -300,7 +300,8 @@ test('on a small phone the end screen fits, and "Zagraj jeszcze raz" is not wher
   if (!action) throw new Error('Action is not visible');
   const button = phone.getByTestId('play-again-button');
   const hint = phone.getByTestId('play-again-hint');
-  const host = 'W'.repeat(MAX_NAME_LENGTH);
+  // The longest name the server gives: a repeated one gets a number.
+  const host = `${'W'.repeat(MAX_NAME_LENGTH)} 2`;
   for (const language of ['pl', 'en'] as const) {
     if (language === 'en') await phone.getByTestId('language-button').tap();
     for (const isHost of [true, false]) {
