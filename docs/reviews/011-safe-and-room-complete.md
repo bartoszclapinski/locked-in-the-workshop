@@ -108,3 +108,22 @@ Afterwards: `safe.spec.ts` several times in a row, then one full green run. Do n
 - iPhone, Firefox, Safari, and the laptop connected to the TV with HDMI.
 - The [playtest of 2026-12-19](../playtests/011-2026-12-19.md) with 3 people on Android phones went from the lobby to "Room complete". Return after a lock or a loss
   of Wi-Fi, the language switch and "Play again" were not reported separately. The poor texts on the TV are S-30.
+
+## Fixes (2026-12-19, round 1)
+
+Only tests changed; the game code is the same. The verdict above is from before these fixes.
+
+- **B1, line 300** (`417ba86`): the return after a lost connection is awaited with the default limit of Playwright (5 s).
+- **B1, line 410** (`417ba86`): the answer was late, not lost. The old trace was gone, so the same steps were repeated 8 times with a temporary test, with
+  up to 24 busy processes on 8 cores: every code sent got exactly one answer, and no connection closed. In the slowest run the page had the pad
+  119 ms after the code was sent, but Playwright saw it only after 1.9 s. `finish` now uses the default limit. Criteria 13 and 18 keep the limit of 1 s in
+  "the keypad collects four digits…", "the open door and the end are golden…" and "two players find the code…".
+- **A third place of the same kind**, found by repeating the file (1 of 24 tests failed): the pad after Start of the second game, in "two players find the
+  code…". Its trace shows the answer on the phone 0.23 s after `start`. Criterion 26 sets no time, so it has the default limit, too (`417ba86`).
+- **N1** (`a178841`): the end screen is measured with "WWWWWWWWWWWW 2"; it fits in both languages.
+- **N2** (`32e0d65`): the time of the second game is compared with the time measured from its Start. With the clock of the first game
+  kept on purpose, the test fails as it should.
+
+Results: `npm run check` green (79 files / 1753 tests), `safe.spec.ts` 3 times in a row 24 of 24, then the full `npm run test:e2e` 62 of 62 (14.5 minutes).
+
+Still open: the remaining limits of 1 s also measure the laptop, so a very slow moment can still fail one of them.
