@@ -7,6 +7,7 @@ import {
   type ViewportSize,
 } from '@playwright/test';
 import type { ElfId } from '../../src/shared/lobby/elves';
+import type { Level } from '../../src/shared/lobby/level';
 
 /** Page errors and console errors collected since the page was opened. */
 const problems = new WeakMap<Page, string[]>();
@@ -152,6 +153,13 @@ export async function tapReady(phone: Page): Promise<void> {
   await expect(phone.getByTestId('waiting')).toBeVisible();
 }
 
+/** The host taps the level on the waiting screen and waits until it is marked. */
+export async function chooseLevel(host: Page, level: Level): Promise<void> {
+  const button = host.getByTestId(`level-${level}`);
+  await button.tap();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+}
+
 export interface Player {
   name: string;
   elf: ElfId;
@@ -163,7 +171,7 @@ const PAIR: readonly Player[] = [
 ];
 
 /** One phone for every player, in this order, all ready. */
-async function readyPlayers(browser: Browser, tv: Page, players: readonly Player[]): Promise<Page[]> {
+export async function readyPlayers(browser: Browser, tv: Page, players: readonly Player[]): Promise<Page[]> {
   const path = await joinPath(tv);
   const phones: Page[] = [];
   for (const { name, elf } of players) {
@@ -191,10 +199,10 @@ export async function startedPlayers(
   browser: Browser,
   tv: Page,
   players: readonly Player[],
-  beforeStart?: () => Promise<void>,
+  beforeStart?: (phones: Page[]) => Promise<void>,
 ): Promise<Page[]> {
   const phones = await readyPlayers(browser, tv, players);
-  await beforeStart?.();
+  await beforeStart?.(phones);
   await phones[0]?.getByTestId('start-button').tap();
   for (const phone of phones) {
     await expect(phone.getByTestId('pad')).toBeVisible();

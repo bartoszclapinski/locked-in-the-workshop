@@ -226,7 +226,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `lobbyView.test.ts`: the text for each level and language, empty before the first `lobbyInfo`.
   - `lobby.spec.ts`, with a fake server: 0 to 6 players with the longest names in both languages, and each level with 6 players. `edgesOf` finds the letters below y = 648 and above 690, between x = 696 and 1208, so they cover nothing (28). Run this file.
   - Code: `lobbyView.ts`, `LobbyScene.ts`, `mirror.ts` (`tv-level`). Look at the pictures with 0 and 6 players.
-- [ ] 7. **E2E** (60 min). Commit `test(016): easy and hard with a tv and two phones`. Run the file, then the whole suite.
+- [x] 7. **E2E** (60 min). Commit `test(016): easy and hard with a tv and two phones`. Run the file, then the whole suite.
   - `pages.ts`: `chooseLevel(phone, level)` taps the button and waits for `aria-pressed`; `beforeStart` of `startedPlayers` gets the phones, so a test chooses the level there. The server is shared, but `openTv` waits until all seats have ended, and then it is Normal again.
   - Ola (Keen Ear, host) and Kuba (Handyman): Normal is marked, and Kuba has no buttons (1). Hard: within 1 s it is marked, the TV and Kuba's phone show „Poziom: Trudny”, and Start still works (2).
   - Ola's page is closed: Kuba has the buttons with Hard marked, and changes it (5). Ola's phone without a connection: the buttons are disabled, and after the return nothing has been sent.
