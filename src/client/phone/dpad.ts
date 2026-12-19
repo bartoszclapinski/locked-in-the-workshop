@@ -4,14 +4,17 @@ import { strings } from './strings';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** Points up; the button is rotated by the CSS. */
+/**
+ * Points up; the button is rotated by the CSS. It has a shaft, because a rotated triangle alone seems to point
+ * in any of three directions.
+ */
 function arrowIcon(): SVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'arrow-icon');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
   const shape = document.createElementNS(SVG, 'path');
-  shape.setAttribute('d', 'M12 5 21 19H3Z');
+  shape.setAttribute('d', 'M12 2 21 12H15V22H9V12H3Z');
   svg.append(shape);
   return svg;
 }

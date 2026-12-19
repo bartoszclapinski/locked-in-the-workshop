@@ -307,7 +307,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
 
 ### Look and documents
 
-- [ ] 10. **Look at the screenshots** (criteria 1, 14, 17) — a throwaway Playwright script outside the repository with made-up messages
+- [x] 10. **Look at the screenshots** (criteria 1, 14, 17) — a throwaway Playwright script outside the repository with made-up messages
       (`page.routeWebSocket`). Phone: 360×640, 375×553 and 412×915, both languages, all six elves, pressed, disconnected. TV: an elf in the middle of a slide
       in front of and behind another one, in all four directions, and two elves walking one after the other. The time is stopped with `page.clock`; if Phaser does not
       work with it, the script records frames instead. Compare with the design by eye.
@@ -387,4 +387,8 @@ The sentence that only the TVs get a message after a move makes the draft more e
 
 ## Deviations
 
-None yet.
+- **Step 10, the icon of an arrow.** The triangle from the design, rotated by 45°, seems to point in any of three directions. The icon is now
+  an arrow with a shaft, 32 px instead of 24 px.
+- **Step 9, the tests were green before the code.** The elves already jumped to the right tiles after step 4, so the E2E scenario only guards
+  the change of the scene. The slide itself is tested in `slide.test.ts` and was checked on frames of a stopped clock in step 10.
+- **Step 7, `preventDefault` on a repeated `keydown`** is only for Enter, so a held Tab still works on an arrow.
