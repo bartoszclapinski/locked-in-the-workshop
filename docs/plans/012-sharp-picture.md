@@ -1,7 +1,7 @@
 # Plan 012. Sharp picture on the TV
 
 - Spec: `docs/specs/012-sharp-picture.md` (story S-30)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode; otherwise `feat/012-sharp-picture`)
 
@@ -88,7 +88,7 @@ Rounded corners, circles and edges look smooth in the 4K pictures. Phaser draws 
 
 Each step: test first, then code, `npm run check`, commit `…(012): …`.
 
-- [ ] 1. **Pure size.** `pictureSize.ts` — test: `pictureSize.test.ts` checks all rows of the table, 1366×768, 0×0, `?picture=1080`, `720`, `abc`, none and `1080` in a smaller window, and that `settledSize` waits for two equal readings and returns null for the current size.
+- [x] 1. **Pure size.** `pictureSize.ts` — test: `pictureSize.test.ts` checks all rows of the table, 1366×768, 0×0, `?picture=1080`, `720`, `abc`, none and `1080` in a smaller window, and that `settledSize` waits for two equal readings and returns null for the current size.
 - [ ] 2. **Sharp drawing from the start.** Config of the game, camera, texts, empty place, `drawnScale`. `main.ts` does not follow changes yet — test: `tv-scale.spec.ts` gets the table (size ±1, place, no problems; contexts with `deviceScaleFactor`) and the
       three addresses at 3840×2160. Then the whole `npm run test:e2e`: every other expectation is unchanged (criteria 1, 2, 9).
 - [ ] 3. **Following the window.** The check every 200 ms — test: `tv-scale.spec.ts` changes the window 1280×720 → 1920×1080 → back with `setViewportSize`, and only the ratio with CDP `Emulation.setDeviceMetricsOverride` (1 → 1.5 → 1); each within 1 s, one socket (criterion 6).
