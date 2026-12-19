@@ -1,7 +1,7 @@
 # Plan 013. Light picture for the Christmas laptop
 
 - Spec: `docs/specs/013-light-picture.md` (story S-47)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode; otherwise `feat/013-light-picture`)
 
@@ -72,7 +72,7 @@ Each step: `npm run check`, the named E2E files, commit `…(013): …`.
   - Each of the three checks with `drawingSize` that `/tv/` draws 1920×1080 and `?picture=2160` draws 3840×2160.
   - **Proof, not committed:** with `resolution: 1` in `addText` the new letters check must fail; with `DEFAULT_LIMIT = 2160` all three tests must fail on `drawingSize`. Write the results in the night log, then restore the code.
   - Commit `test(013): a 4k window with the normal address`.
-- [ ] 3. **Documents.** Test: the whole `npm run check` and `npm run test:e2e` (79 tests before, 92 expected).
+- [x] 3. **Documents.** Test: the whole `npm run check` and `npm run test:e2e` (79 tests before, 92 expected).
   - `ARCHITECTURE.md`, "Size of the TV picture": the drawing goes up to 1920×1080, `?picture=2160` allows 4K and `?picture=720` helps a slow computer; above the limit the browser enlarges it. Why: the hardware in GDD section 10.
   - `src/client/tv/README.md`: "follows the screen up to 4K" and the list of addresses.
   - `tests/e2e/README.md`: a 4K window draws Full HD unless the address has `?picture=2160`; the helpers count from the window, not from the drawing; blur of the code is compared on all four letters.

@@ -19,8 +19,8 @@ in which the elves walk among the furniture and push the crate, with a magnifier
 - `mirror.ts` copies every screen into hidden DOM for tests and screen readers. It shows the tile from the server at once, without the slide.
 - `L` (`languageKey.ts`) switches the language on every screen of the TV; texts are in `strings.ts`.
 
-- `screen.ts` is the size of the layout (1280×720), `pictureSize.ts` the size of the drawing, which follows the screen up to 4K. Write positions in pixels of the layout: `fitCamera` enlarges them by `pictureScale`.
+- `screen.ts` is the size of the layout (1280×720), `pictureSize.ts` the size of the drawing, which follows the screen up to Full HD; the browser enlarges it on a 4K screen. Write positions in pixels of the layout: `fitCamera` enlarges them by `pictureScale`.
   Anything that becomes a texture must be made for this scale, as `addText` does with `resolution`. Each scene remembers its `drawnScale` and draws its textures again when the scale changes.
-- `/tv/?picture=1080` or `?picture=720` limits the drawing. The second one is the old, enlarged picture, good for comparing.
+- `/tv/?picture=2160` allows a drawing up to 4K, for a strong graphics card. `?picture=720` is the old, enlarged picture, for a slow computer and for comparing. Any other value gives the normal limit, `1080`.
 
 A scene is created again every time it opens, so `create()` must reset its fields and make textures only once (`createTexture`).

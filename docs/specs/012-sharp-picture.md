@@ -6,6 +6,9 @@
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Date: 2026-12-19
 
+> **Changed by [spec 013](013-light-picture.md) (S-47):** the drawing is at most 1920×1080 by default and 3840×2160 only with `?picture=2160`,
+> a wrong value of `?picture=` gives 1920×1080, and criterion 11 is replaced by criterion 8 of spec 013.
+
 ## Goal (from the player's perspective)
 
 As a **child** I want the letters and the elves on the TV to be sharp, so that I can read the names and the room code from the sofa.
