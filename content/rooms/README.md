@@ -42,6 +42,7 @@ The server does not start, and prints the file and the problem, when:
 | `startTiles` | the tile `{ "x", "y" }` of every elf when the room opens; all six elves, inside the room, all different |
 | `objects`    | list of objects, may be empty; its order is the priority of Action and the Magnifier                    |
 | `drawnCodes` | optional: codes that are different in every game, see "Drawn codes"                                     |
+| `plates`     | optional: pressure plates that elves hold together, see "Pressure plates"                               |
 | `levels`     | optional: what is different on Easy and on Hard, see "Levels"                                           |
 
 `parseRoom` in `src/shared/rooms/room.ts` checks the file. `npm run test` does it for every file in this folder, and the server for
@@ -79,7 +80,7 @@ every room of the adventure: with a wrong file it does not start and prints the 
 
 | Field              | Required | Meaning                                                                                                                                                       |
 | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`               | yes      | not empty, unique in the room, and not `drawnCodes`                                                                                                           |
+| `id`               | yes      | not empty, unique in the room, and neither `drawnCodes` nor `plates`                                                                                          |
 | `look`             | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts`           |
 | `tiles`            | yes      | at least one; the shape is drawn from the first one                                                                                                           |
 | `blocks`           | yes      | whether elves are kept away from `tiles`                                                                                                                      |
@@ -197,7 +198,7 @@ The Magnifier takes the first object of the list that has close-ups and can be u
 shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks for every choice of 2–6 elves that a player is sent only to another elf who plays, and `npm run test:e2e` that
 every close-up fits on a 360×640 phone.
 
-Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect and no keypad in the room sets. The tests of this folder check
+Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect, no keypad and no group of plates in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
 
 ## Drawn codes
@@ -245,6 +246,75 @@ The key is the name of the code, unique in the room. A digit and a keypad use it
 
 In tests `codeIn(room, seed)` from `src/shared/rooms/testCodes.ts` gives the code. A playthrough should read the digits instead, with several seeds, like `packing-room-v1.levels.test.ts`.
 
+## Pressure plates
+
+Plates on the floor that several elves occupy at once. They are done once and stay done.
+
+```json
+{
+  "plates": [
+    {
+      "id": "power",
+      "tiles": [
+        { "x": 1, "y": 2 },
+        { "x": 6, "y": 2 },
+        { "x": 6, "y": 5 }
+      ],
+      "needed": { "2": 2, "3": 2, "4": 3, "5": 3, "6": 3 },
+      "way": { "holdSeconds": 3 },
+      "flag": "lightOn",
+      "message": { "pl": "Jest prąd!", "en": "The power is on!" }
+    }
+  ]
+}
+```
+
+| Field     | Meaning                                                                                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | unique among the groups of the room; used by `levels`                                                                                                            |
+| `tiles`   | 1 to 6 plates **in the order of shining**: only the first ones shine, as many as are needed now                                                                  |
+| `needed`  | how many are needed with 2, 3, 4, 5 and 6 elves on the floor; all five numbers, at least 2, never more than elves or plates, and never fewer with more elves     |
+| `way`     | `{ "holdSeconds": 3 }`: all are occupied for so many seconds without a break, a whole number from 1 to 10; or `{ "sameTime": true }`: stepped on within 1 second |
+| `flag`    | set when the group is done; a door uses it in `openWhen` and in its rules                                                                                        |
+| `message` | for the players whose elves are on the shining plates at that moment; at most 70 characters in each language                                                     |
+
+Recommended numbers:
+
+|                 | Easy           | Normal         | Hard      |
+| --------------- | -------------- | -------------- | --------- |
+| 2 or 3 elves    | 2 plates       | 2 plates       | 2 plates  |
+| 4, 5 or 6 elves | 2 plates       | 3 plates       | 3 plates  |
+| Way             | hold 2 seconds | hold 3 seconds | same time |
+
+A finale in which everybody is needed writes 2, 3, 4, 5 and 6.
+
+- **An elf of an absent player does not count**, so a lost phone can make fewer plates shine. With one elf left, one plate is enough.
+- **At least one tile away from the walls**, because the light of a plate is wider than its tile.
+- **Not next to an object with a close-up**, if possible: the phone then shows „Obok ciebie” instead of the card about the plate, and „Za wcześnie!” is seen only as a gray plate on the TV. It may also be meant: who holds the plate reads a clue to the others.
+- **At most two groups at once in a big room.** Each has two lines on the TV above the strip; for three there is no place next to a 16×12 floor.
+- **The flag belongs to the group.** Another effect or keypad that sets the same flag finishes the group, without its message.
+- Nothing can be pushed onto a plate, also a dark one. Check that a crate has enough other tiles.
+- **On a level** `plates` stands next to the ids of the objects, with the id of the group as the key: `{ "hard": { "plates": { "power": { "way": { "sameTime": true } } } } }`. Every field replaces the whole field of the group. `needed`, `way` and `message` may differ; `id`, `tiles`, `flag` and the number of groups may not.
+
+| Error                                                            | Meaning                                            |
+| ---------------------------------------------------------------- | -------------------------------------------------- |
+| `plates[0].tiles has 7 plates, and the most is 6`                | there are only 6 elves                             |
+| `plates[0].tiles[1] (8, 2) is outside the room`                  | –                                                  |
+| `objects[1] blocks plates[0].tiles[0] (1, 2)`                    | no elf could step on it                            |
+| `plates[0].tiles[0] (2, 5) is also startTiles.strongman`         | nobody may stand on a plate when the room opens    |
+| `plates[0].tiles[0] and plates[1].tiles[0] are both (1, 2)`      | one tile has one plate                             |
+| `plates[0].needed.4 is missing`                                  | all numbers from 2 to 6 must be there              |
+| `plates[0].needed.4 must be a whole number from 2 to 4`          | more plates than elves, or only one                |
+| `plates[0].needed.6 is 4, but the group has only 3 plates`       | –                                                  |
+| `plates[0].needed.6 is 2, less than for 5 elves`                 | a player who disappears would make the room harder |
+| `plates[0].way must have either holdSeconds or sameTime`         | none of them, or both                              |
+| `plates[0].way.holdSeconds must be a whole number from 1 to 10`  | –                                                  |
+| `plates[0] and plates[1] have the same id "power"`               | –                                                  |
+| `levels.hard.plates.power.tiles must be the same on every level` | also `id` and `flag`                               |
+| `levels.hard.plates.powr is not a group of plates of the room`   | a typo in the id                                   |
+
+The tests of this folder also check that every elf can walk to every plate. For a playthrough see `src/server/plateRooms.test.ts`; its rooms are in `tests/adventures/pressure-plates`.
+
 ## Levels
 
 The file is the room on **Normal**. The optional `levels` says only what is different on Easy and on Hard:
@@ -261,7 +331,7 @@ The file is the room on **Normal**. The optional `levels` says only what is diff
 (The values are shortened here; a real one is complete.) The key is the `id` of an object. A field in a level **replaces the whole field** of this object, so write all its close-ups or rules, also those that stay the same. A field or an object that is not there is as on Normal, and a level that is not there is the same room as Normal.
 A field cannot be taken away, only replaced.
 
-- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`, and `drawnCodes` of the room.
+- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`, and `drawnCodes` and `plates` of the room (of a group only `needed`, `way` and `message`).
 - **Always the same:** `id`, `look`, `tiles`, `blocks`, the size, the starting tiles, and the number and order of objects. It is one room with one map.
 
 Every level is checked like a whole room when the server starts, and by all tests in `rooms.test.ts`.

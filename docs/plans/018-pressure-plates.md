@@ -1,7 +1,7 @@
 # Plan 018. Pressure plates
 
 - Spec: `docs/specs/018-pressure-plates.md` (story S-35)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/018-pressure-plates`)
 
@@ -327,7 +327,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - On the canvas: the yellow of a shining plate is there, and the elf in front of it is whole (21).
   - Both languages of the TV, with a fake server behind the page (`prepare` of `openTvPage`), a 16×12 room, 6 players and two groups: the real widths of the texts in the browser fit the layout, and nothing changes in the strip or left of x = 1012 when the lines appear (23).
   - **Proof, not committed:** a changed number does not start the hold again; nothing goes out; `settlePlates` is missing in `gameAfterLobbyChange`; it is missing in `tick`; the flag is in the view; the check in `push.ts` is missing. Each must make a test fail; write the results in the night log.
-- [ ] 10. **Documents** (45 min). Test: `npm run check`. Commit `docs(018): …`.
+- [x] 10. **Documents** (45 min). Test: `npm run check`. Commit `docs(018): …`.
   - `PROTOCOL.md`: `plates` and `plate`, when they are sent; `hold` is only for the lever. `ARCHITECTURE.md`: "Plates" in "Rooms as data", `settlePlates` in the contract and in the tick; the row `src/shared/puzzles` (planned, does not exist) no longer names plates; the second test adventure in "Running".
   - `GDD.md` section 0 (pressure plate – płyta naciskowa) and section 4 (how many, how held).
   - `content/rooms/README.md`: the fields, the table of recommended numbers, the errors, levels; at most two groups at once in a big room; a plate at least one tile away from the walls, because its light is wider than the tile; what another effect with the same flag does; a plate next to an object with a close-up hides the card.

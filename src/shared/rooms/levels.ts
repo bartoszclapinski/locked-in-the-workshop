@@ -32,8 +32,9 @@ const PLATE_GROUP: FieldsOnLevels = {
 };
 
 /**
- * `ids` are those of the objects, `plateIds` those of the groups of plates. Checks only where the changes are; what is in them is checked together with the room. `undefined` = no changes. Throws
- * an `Error` that names the place and the problem.
+ * `ids` are those of the objects, `plateIds` those of the groups of plates. Checks only where the changes are; what is in
+ * them is checked together with the room. `undefined` = no changes. Throws an `Error` that names the place and the
+ * problem.
  */
 export function readLevels(
   value: unknown,

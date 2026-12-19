@@ -1,11 +1,11 @@
 # src/server
 
 Node server: HTTP (files from `dist/` in `--prod` mode), WebSocket `/ws`, lobby and room code, player sessions,
-the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-34: static files, `/` redirect, WebSocket roles, heartbeat,
-lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
+the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-35: static files, `/` redirect, WebSocket roles, heartbeat,
+lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, pressure plates, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
 
 The hub knows which connection and which `sessionToken` belong to which player; a token never leaves it except in `welcome`. When a connection ends, the player
-only becomes absent, and `tick` (every 250 ms) ends the seats that have waited too long and then opens the next room after the walk of 6 seconds. `LOBBY_SEAT_MS`, `GAME_SEATS_MS` and `WALK_MS` change these times for tests.
+only becomes absent, and `tick` (every 250 ms) ends the seats that have waited too long then opens the next room after the walk of 6 seconds, and then looks at the pressure plates (`settlePlates`), so a hold ends without any request. `LOBBY_SEAT_MS`, `GAME_SEATS_MS` and `WALK_MS` change these times for tests.
 After a request in the game the hub compares all views before and after it and sends only those that have changed. `join` takes away an old message and an open close-up, because they belong to the page that was there before;
 if the loss of that page was not noticed, the TVs get a message too, or the magnifier would stay above the elf.
 The hub gives the game a clock that only goes forward (`performance.now()`), so a change of the time on the laptop cannot spoil the result. `playAgain` is handled like a request in the lobby, `nextRoom` like one in the game. The hub has no fixed room: it takes the adventure of the chosen level (`loadAdventures` reads all three at the start) and finds the current room in it by `GameState.roomId`. `safe.test.ts` plays a whole game over real connections and checks
@@ -16,10 +16,14 @@ The hub asks for a new seed at every Start (`newSeed`, by default `seed.ts`); th
 
 `levels.test.ts` plays on every level and checks that no message has a code, or a text that only another level has.
 
+`plates.test.ts` holds plates over real connections: the seconds, lost and returning players, and that no message has the flag of a group. `plateRooms.test.ts` plays both rooms of `tests/adventures/pressure-plates` on every level with 2 and with 6 players, without a network.
+
 `ADVENTURE_DIR` starts another adventure, e.g. the three small rooms for tests and playtests (their codes are on the phones). In PowerShell:
 
 ```powershell
 $env:ADVENTURE_DIR="tests/adventures/three-rooms"; npm run start
+# or the two rooms with pressure plates:
+$env:ADVENTURE_DIR="tests/adventures/pressure-plates"; npm run start
 Remove-Item Env:ADVENTURE_DIR   # afterwards, or the family gets the test rooms
 ```
 

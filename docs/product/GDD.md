@@ -52,6 +52,7 @@ a word on the TV; use a symbol, a digit or a color instead.
 | Rune Library                   | Biblioteka run            |
 | Clock Tower                    | Wieża zegarowa            |
 | Santa's Bedroom                | Sypialnia Mikołaja        |
+| pressure plate                 | płyta naciskowa           |
 
 ## 1. Game loop
 
@@ -95,7 +96,8 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
 ## 4. Puzzle building blocks (for assembling rooms)
 
 - a code made of digits scattered across objects, each player sees one digit on their phone
-- pressure plates – several people must stand on them at once
+- pressure plates – several people must stand on them at once. As many plates shine as the elves on the floor need, so a dark one can be ignored. They are either held together for some seconds, or stepped on within one second;
+  who is too early sees the plate go out, and steps off and on again. Once done, they stay done. Nothing can be pushed onto a plate. Recommended numbers: `content/rooms/README.md`
 - a crate pushed by the Strongman (or by two people at once)
 - a dark room, one person has the torch (the TV shows only the lit area)
 - rotating mirrors to guide a beam
