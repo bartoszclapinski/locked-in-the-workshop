@@ -13,7 +13,12 @@ describe('readRules', () => {
           { type: 'skill', elf: 'tiny' },
           { type: 'flag', flag: 'lampOn' },
         ],
-        effects: [{ type: 'setFlag', flag: 'seen' }, { type: 'push', blockedText: text }, message],
+        effects: [
+          { type: 'setFlag', flag: 'seen' },
+          { type: 'push', blockedText: text },
+          message,
+          { type: 'completeRoom', title: text },
+        ],
       },
       rule,
     ];
@@ -98,6 +103,26 @@ describe('readRules', () => {
       'an unknown field of push',
       effect({ type: 'push', blockedText: text, dir: 'ne' }),
       'rules[0].effects[1].dir is not a known field',
+    ],
+    [
+      'completeRoom without a title',
+      effect({ type: 'completeRoom' }),
+      'rules[0].effects[1].title: must be an object with the texts "pl" and "en"',
+    ],
+    [
+      'completeRoom with a title without English',
+      effect({ type: 'completeRoom', title: { pl: 'Koniec!' } }),
+      'rules[0].effects[1].title: "en" is missing',
+    ],
+    [
+      'completeRoom with a title without Polish',
+      effect({ type: 'completeRoom', title: { en: 'The end!' } }),
+      'rules[0].effects[1].title: "pl" is missing',
+    ],
+    [
+      'an unknown field of completeRoom',
+      effect({ type: 'completeRoom', title: text, text }),
+      'rules[0].effects[1].text is not a known field',
     ],
     ['a text instead of an effect', effect('message'), 'rules[0].effects[1] must be an object'],
     [

@@ -192,6 +192,8 @@ describe('packing-room-v1', () => {
   };
   const gameAt = (tile: Tile) => ({
     roomId: room.id,
+    startedAt: 0,
+    completed: null,
     tiles: { strongman: tile },
     absentTiles: {},
     movedTiles: {},
@@ -212,7 +214,7 @@ describe('packing-room-v1', () => {
       );
       if (from === undefined) continue;
       const game = gameAt(from);
-      expect(reduceGame(game, lobby, 'p1', { t: 'move', dir }, room)).toEqual({ ok: true, state: game });
+      expect(reduceGame(game, lobby, 'p1', { t: 'move', dir }, room, 0)).toEqual({ ok: true, state: game });
       tried++;
     }
     // The tree is behind the conveyor, so it has one free side.
@@ -227,7 +229,7 @@ describe('packing-room-v1', () => {
   ])('an elf can enter the tile in front of the %s: %o', (_name, tile) => {
     const below = neighbour(tile, 'sw');
     expect(isInside(below, room)).toBe(true);
-    const result = reduceGame(gameAt(below), lobby, 'p1', { t: 'move', dir: 'ne' }, room);
+    const result = reduceGame(gameAt(below), lobby, 'p1', { t: 'move', dir: 'ne' }, room, 0);
     expect(result).toMatchObject({ ok: true, state: { tiles: { strongman: tile } } });
   });
 });
@@ -245,7 +247,7 @@ describe('in packing-room-v1 there is no dead end', () => {
     const players = elves.map((elf) => ({ id: elf, name: elf, elf, ready: true, absentSince: null }));
     const lobby: LobbyState = { ...createLobby('MRÓZ'), players, started: true };
     const game: GameState = {
-      ...{ roomId: room.id, tiles, absentTiles: {}, movedTiles },
+      ...{ roomId: room.id, startedAt: 0, completed: null, tiles, absentTiles: {}, movedTiles },
       ...{ flags: [], toasts: {}, inspecting: {} },
     };
     return { lobby, game };
@@ -256,7 +258,7 @@ describe('in packing-room-v1 there is no dead end', () => {
     const others = elves.filter((other) => other !== elf);
     const aside = Object.fromEntries(others.map((other, i) => [other, ASIDE[i]])) as GameState['tiles'];
     const { lobby, game } = playing({ ...aside, [elf]: tile }, { crate });
-    const result = reduceGame(game, lobby, elf, action, room);
+    const result = reduceGame(game, lobby, elf, action, room, 0);
     if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
     return { state: result.state, view: viewForPhone(result.state, lobby, elf, room) };
   }

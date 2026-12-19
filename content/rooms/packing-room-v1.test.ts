@@ -23,11 +23,11 @@ function playing(...elves: ElfId[]): LobbyState {
 /** Starts the room with these elves; every player has the id of their elf. */
 function play(...elves: ElfId[]) {
   const lobby = playing(...elves);
-  const first = gameAfterLobbyChange(null, lobby, room);
+  const first = gameAfterLobbyChange(null, lobby, room, 0);
   if (first === null) throw new Error('the game has not started');
   let game: GameState = first;
   const take = (elf: ElfId, action: GameAction): void => {
-    const result = reduceGame(game, lobby, elf, action, room);
+    const result = reduceGame(game, lobby, elf, action, room, 0);
     if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
     game = result.state;
   };
@@ -341,7 +341,7 @@ describe('the close-ups of the packing room', () => {
 
   it('of the shaft and its name are on no phone while the crate is on it', () => {
     const lobby = playing(...ELF_IDS);
-    const first = gameAfterLobbyChange(null, lobby, room);
+    const first = gameAfterLobbyChange(null, lobby, room, 0);
     if (first === null) throw new Error('the game has not started');
     const { name, forSpecial, others } = CLOSE_UPS.shaft ?? {};
     const secrets = [
@@ -365,7 +365,7 @@ describe('the close-ups of the packing room', () => {
         // Action of the Strongman moves the crate, and then the shaft is free.
         const presses = elf === 'strongman' ? (['inspect'] as const) : (['inspect', 'action'] as const);
         for (const action of presses) {
-          const result = reduceGame(game, lobby, elf, { t: action }, room);
+          const result = reduceGame(game, lobby, elf, { t: action }, room, 0);
           if (!result.ok) throw new Error(`${action} of ${elf} refused`);
           const view = viewForPhone(result.state, lobby, elf, room);
           expect(view.nearby).toEqual({ pl: 'Skrzynia', en: 'Crate' });

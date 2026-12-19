@@ -67,6 +67,8 @@ const toast = { number: 2, text: { pl: 'Zamknięte.', en: 'Locked.' } };
 /** p1 is next to the desk, p2 next to the lamp. */
 const game: GameState = {
   roomId: 'test-room',
+  startedAt: 0,
+  completed: null,
   tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 7, y: 5 } },
   absentTiles: {},
   movedTiles: {},
@@ -141,16 +143,16 @@ describe('viewForPhone', () => {
     expect(viewForPhone(looking, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
 
     const without = markAbsent(lobby, 'p2', 0);
-    const left = gameAfterLobbyChange(looking, without, room);
+    const left = gameAfterLobbyChange(looking, without, room, 0);
     expect(viewForPhone(left, without, 'p1', room).closeUp).toEqual({ ...look, ...dark, helper: null });
 
-    const back = gameAfterLobbyChange(left, lobby, room);
+    const back = gameAfterLobbyChange(left, lobby, room, 0);
     expect(viewForPhone(back, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
   });
 
   it('has nothing private for an absent player', () => {
     const changed = markAbsent(lobby, 'p1', 0);
-    const after = gameAfterLobbyChange({ ...game, inspecting: { p1: 'desk' } }, changed, room);
+    const after = gameAfterLobbyChange({ ...game, inspecting: { p1: 'desk' } }, changed, room, 0);
     expect(viewForPhone(after, changed, 'p1', room)).toMatchObject(NOTHING);
   });
 

@@ -10,7 +10,9 @@ export type Effect =
    * Moves the object of the rule one tile away from the elf. When the way is blocked, the player gets `blockedText` and
    * the effects after this one are not applied.
    */
-  | { readonly type: 'push'; readonly blockedText: LocalizedText };
+  | { readonly type: 'push'; readonly blockedText: LocalizedText }
+  /** Ends the game for everybody, so the effects after this one are not applied; `title` is for the end screen. */
+  | { readonly type: 'completeRoom'; readonly title: LocalizedText };
 
 export interface Rule {
   /** All must be met; an empty list always is. */
@@ -44,6 +46,10 @@ function readEffect(value: unknown, place: string): Effect {
     case 'push': {
       const { blockedText } = readFields(value, place, ['type', 'blockedText']);
       return { type, blockedText: readLocalized(blockedText, `${place}.blockedText`) };
+    }
+    case 'completeRoom': {
+      const { title } = readFields(value, place, ['type', 'title']);
+      return { type, title: readLocalized(title, `${place}.title`) };
     }
     default:
       throw new Error(`${place}.type is not a known effect: ${JSON.stringify(type)}`);

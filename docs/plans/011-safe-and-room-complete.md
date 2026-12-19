@@ -225,7 +225,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       last one where it is alone (15); two last ones keep their order; a covered one is still passed over.
       Code: `placedRoom.ts` and the callers of `roomNow`.
       Commit `feat(011): objects open and go last by a flag`.
-- [ ] 3. **Time and the end** — tests: `rules.test.ts`: `completeRoom`, with the rows marked 3. `gameState.test.ts`: `startedAt` is the time of Start and no later change of the lobby moves it; same object back when nothing changed. `reduceGame.test.ts`,
+- [x] 3. **Time and the end** — tests: `rules.test.ts`: `completeRoom`, with the rows marked 3. `gameState.test.ts`: `startedAt` is the time of Start and no later change of the lobby moves it; same object back when nothing changed. `reduceGame.test.ts`,
       in a room of the test: `completeRoom` at 161 999 ms gives this `durationMs` (19), empties messages and close-ups; afterwards `move`, `action`, `inspect`, `closePanel` of both players give the same object (21), a stranger `notAllowed`.
       Code: `rules.ts`, `gameState.ts`, `reduceGame.ts`, `hub.ts` (passes the time).
       Commit `feat(011): an effect completes the room`.

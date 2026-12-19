@@ -26,9 +26,20 @@ export interface Toast {
   readonly text: LocalizedText | ToastCode;
 }
 
+/** How the game ended. */
+export interface Completed {
+  readonly durationMs: number;
+  /** For the end screen. */
+  readonly title: LocalizedText;
+}
+
 /** What happens in the room. Names are in the lobby, the size of the room in its file. */
 export interface GameState {
   readonly roomId: string;
+  /** The time of Start, in milliseconds of the clock of the server. */
+  readonly startedAt: number;
+  /** `null` until the room is completed; after that no player can change anything. */
+  readonly completed: Completed | null;
   /** Only elves on the floor. */
   readonly tiles: Readonly<ElfTiles>;
   /** Where the elves of absent players stood; these tiles are free to enter. */
@@ -47,12 +58,13 @@ export interface GameState {
  * The game that belongs to the lobby after its change: none before Start, and the starting tiles at Start. The elf of
  * an absent player leaves the floor and returns to its tile or the nearest free one, the elf of an ended seat is gone,
  * and the others stay where they are. A player who is away loses the last message and the
- * open close-up. The same object when nothing changed.
+ * open close-up. `now` is only needed at Start. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
   game: GameState | null,
   lobby: LobbyState,
   room: Room,
+  now: number,
 ): GameState | null {
   if (!lobby.started) return null;
   const onFloor: GameState['tiles'] = game?.tiles ?? room.startTiles;
@@ -74,7 +86,10 @@ export function gameAfterLobbyChange(
   for (const [elf, lastTile] of returning) tiles[elf] = nearestFreeTile(tiles, floor, lastTile);
 
   if (game === null)
-    return { roomId: room.id, tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {} };
+    return {
+      ...{ roomId: room.id, startedAt: now, completed: null },
+      ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {} },
+    };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
   const isSame =

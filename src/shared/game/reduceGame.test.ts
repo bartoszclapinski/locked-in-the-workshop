@@ -39,6 +39,8 @@ function playing(...elves: ElfId[]): LobbyState {
 function withTiles(tiles: GameState['tiles']): GameState {
   return Object.freeze({
     roomId: room.id,
+    startedAt: 0,
+    completed: null,
     tiles: Object.freeze(tiles),
     absentTiles: {},
     movedTiles: {},
@@ -49,7 +51,7 @@ function withTiles(tiles: GameState['tiles']): GameState {
 }
 
 function move(game: GameState, lobby: LobbyState, id: string, dir: Direction, inRoom = room): GameState {
-  const result = reduceGame(game, lobby, id, { t: 'move', dir }, inRoom);
+  const result = reduceGame(game, lobby, id, { t: 'move', dir }, inRoom, 0);
   if (!result.ok) throw new Error(`${dir} of ${id} refused: ${result.code}`);
   return result.state;
 }
@@ -67,6 +69,8 @@ describe('a move', () => {
     const game = withTiles({ strongman: { x: 4, y: 4 }, tiny: { x: 5, y: 5 } });
     expect(move(game, pair, 'p1', dir)).toEqual({
       roomId: 'test-room',
+      startedAt: 0,
+      completed: null,
       tiles: { strongman: expected, tiny: { x: 5, y: 5 } },
       absentTiles: {},
       movedTiles: {},
@@ -111,7 +115,7 @@ describe('a move', () => {
     const lobby = playing('strongman', 'tiny', 'keenEar');
     const game = withTiles({ strongman: { x: 4, y: 4 }, tiny: { x: 5, y: 4 }, keenEar: { x: 0, y: 6 } });
     const without = leaveLobby(lobby, 'p2');
-    const left = gameAfterLobbyChange(game, without, room);
+    const left = gameAfterLobbyChange(game, without, room, 0);
     if (left === null) throw new Error('the game has ended');
     expect(left.tiles).toEqual({ strongman: { x: 4, y: 4 }, keenEar: { x: 0, y: 6 } });
     expect(move(left, without, 'p1', 'se').tiles.strongman).toEqual({ x: 5, y: 4 });
@@ -120,10 +124,10 @@ describe('a move', () => {
   it('can enter the tile of an absent player, who cannot move', () => {
     const game = withTiles({ strongman: { x: 4, y: 4 }, tiny: { x: 5, y: 4 } });
     const without = markAbsent(pair, 'p2', 0);
-    const left = gameAfterLobbyChange(game, without, room);
+    const left = gameAfterLobbyChange(game, without, room, 0);
     if (left === null) throw new Error('the game has ended');
     expect(move(left, without, 'p1', 'se').tiles).toEqual({ strongman: { x: 5, y: 4 } });
-    expect(reduceGame(left, without, 'p2', { t: 'move', dir: 'ne' }, room)).toEqual({
+    expect(reduceGame(left, without, 'p2', { t: 'move', dir: 'ne' }, room, 0)).toEqual({
       ok: false,
       code: 'notAllowed',
     });
@@ -222,7 +226,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         }
         if (changed !== lobby) {
           lobby = changed;
-          const next = gameAfterLobbyChange(game, lobby, furnished);
+          const next = gameAfterLobbyChange(game, lobby, furnished, 0);
           if (next === null) throw new Error('the game has ended');
           game = next;
         }
@@ -278,7 +282,7 @@ describe('Action', () => {
   });
 
   function act(game: GameState, id = 'p1'): GameState {
-    const result = reduceGame(game, pair, id, { t: 'action' }, workshop);
+    const result = reduceGame(game, pair, id, { t: 'action' }, workshop, 0);
     if (!result.ok) throw new Error(`action of ${id} refused`);
     return result.state;
   }
@@ -307,13 +311,13 @@ describe('Action', () => {
   it('with the skill of an absent elf works for everybody until the return', () => {
     const game = at({ x: 4, y: 1 });
     const without = markAbsent(pair, 'p2', 0);
-    const left = gameAfterLobbyChange(game, without, workshop);
+    const left = gameAfterLobbyChange(game, without, workshop, 0);
     if (left === null) throw new Error('the game has ended');
-    const pressed = reduceGame(left, without, 'p1', { t: 'action' }, workshop);
+    const pressed = reduceGame(left, without, 'p1', { t: 'action' }, workshop, 0);
     if (!pressed.ok) throw new Error('action refused');
     expect(pressed.state.toasts.p1?.text).toEqual({ pl: 'Cześć.', en: 'Hello.' });
 
-    const back = gameAfterLobbyChange(pressed.state, pair, workshop);
+    const back = gameAfterLobbyChange(pressed.state, pair, workshop, 0);
     if (back === null) throw new Error('the game has ended');
     expect(act(back).toasts.p1?.text).toBe('nothingHere');
   });
@@ -416,7 +420,7 @@ describe('a push', () => {
   const at = (keenEar: Tile, more: Partial<GameState> = {}): GameState =>
     Object.freeze({ ...withTiles({ keenEar, tiny: far }), ...more });
   function take(game: GameState, action: GameAction, id = 'p1', lobby = listeners): GameState {
-    const result = reduceGame(game, lobby, id, action, playground);
+    const result = reduceGame(game, lobby, id, action, playground, 0);
     if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
     return result.state;
   }
@@ -570,7 +574,7 @@ describe('the Magnifier', () => {
     ],
   });
   const take = (game: GameState, id: string, action: GameAction): GameState => {
-    const result = reduceGame(game, pair, id, action, gallery);
+    const result = reduceGame(game, pair, id, action, gallery, 0);
     if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
     return result.state;
   };
@@ -629,6 +633,62 @@ describe('the Magnifier', () => {
   });
 });
 
+describe('completing the room', () => {
+  const title = { pl: 'Otwarte!', en: 'It is open!' };
+  const name = { pl: 'Dzwon', en: 'Bell' };
+  const says = { type: 'message', text: name };
+  const bell = {
+    ...{ id: 'bell', look: 'present', tiles: [{ x: 2, y: 2 }], blocks: true, name },
+    rules: [
+      {
+        conditions: [],
+        effects: [{ type: 'setFlag', flag: 'rung' }, says, { type: 'completeRoom', title }, says],
+      },
+    ],
+    closeUps: [{ conditions: [], title: name, lines: [{ text: name }] }],
+  };
+  const { id, ...file } = room;
+  const belfry = parseRoom(id, { ...file, objects: [bell] });
+  const take = (game: GameState, id: string, action: GameAction, now: number) =>
+    reduceGame(game, pair, id, action, belfry, now);
+  const playingNow: GameState = {
+    ...withTiles({ strongman: { x: 2, y: 1 }, tiny: { x: 1, y: 2 } }),
+    startedAt: 1000,
+    toasts: { p2: { number: 3, text: 'nothingHere' } },
+    inspecting: { p1: 'bell', p2: 'bell' },
+  };
+  const result = take(playingNow, 'p1', { t: 'action' }, 162_999);
+  if (!result.ok) throw new Error('action refused');
+  const over = result.state;
+
+  it('stops the time and closes the messages and the close-ups of everybody', () => {
+    expect(over).toEqual({
+      ...playingNow,
+      flags: ['rung'],
+      toasts: {},
+      inspecting: {},
+      completed: { durationMs: 161_999, title },
+    });
+  });
+
+  it.each<GameAction>([{ t: 'move', dir: 'ne' }, { t: 'action' }, { t: 'inspect' }, { t: 'closePanel' }])(
+    'is the end: $t changes nothing and is no error',
+    (action) => {
+      for (const player of ['p1', 'p2']) {
+        const late = take(over, player, action, 200_000);
+        expect(late).toEqual({ ok: true, state: over });
+        expect(late.ok && late.state).toBe(over);
+      }
+      expect(take(over, 'p9', action, 200_000)).toEqual({ ok: false, code: 'notAllowed' });
+    },
+  );
+
+  it('answers also a player without a tile with no error', () => {
+    const asleep = { ...over, tiles: {} };
+    expect(take(asleep, 'p1', { t: 'action' }, 200_000)).toEqual({ ok: true, state: asleep });
+  });
+});
+
 describe.each([{ t: 'move', dir: 'ne' }, { t: 'action' }, { t: 'inspect' }, { t: 'closePanel' }] as const)(
   'notAllowed for $t',
   (action) => {
@@ -636,15 +696,15 @@ describe.each([{ t: 'move', dir: 'ne' }, { t: 'action' }, { t: 'inspect' }, { t:
     const refused = { ok: false, code: 'notAllowed' };
 
     it('is the answer before Start', () => {
-      expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room)).toEqual(refused);
+      expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room, 0)).toEqual(refused);
     });
 
     it.each([['p9'], [undefined]])('is the answer for the player %s', (id) => {
-      expect(reduceGame(game, pair, id, action, room)).toEqual(refused);
+      expect(reduceGame(game, pair, id, action, room, 0)).toEqual(refused);
     });
 
     it('is the answer for an elf without a tile', () => {
-      expect(reduceGame(game, pair, 'p2', action, room)).toEqual(refused);
+      expect(reduceGame(game, pair, 'p2', action, room, 0)).toEqual(refused);
     });
   },
 );

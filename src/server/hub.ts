@@ -167,7 +167,8 @@ export class Hub {
 
   /** Only the TVs and the phones whose view has changed get a message. */
   private play(phone: PhonePeer, action: GameAction): void {
-    const result = reduceGame(this.game, this.lobby, this.players.get(phone), action, this.gameRoom);
+    const id = this.players.get(phone);
+    const result = reduceGame(this.game, this.lobby, id, action, this.gameRoom, performance.now());
     if (!result.ok) {
       phone.send(error(result.code, `${action.t} refused: ${result.code}`));
       return;
@@ -187,7 +188,7 @@ export class Hub {
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
     this.lobby = next;
-    this.game = gameAfterLobbyChange(this.game, next, this.gameRoom);
+    this.game = gameAfterLobbyChange(this.game, next, this.gameRoom, performance.now());
     this.forgetEndedSeats();
     for (const [phone, id] of this.players) this.sendPhoneView(phone, id);
     this.sendToTvs();

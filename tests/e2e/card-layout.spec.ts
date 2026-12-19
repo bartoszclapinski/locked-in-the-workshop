@@ -32,9 +32,9 @@ function longestMessage(language: Language): NonNullable<PhoneView['toast']>['te
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
   const all = [
     ...effects.flatMap((effect) => {
-      if (effect.type === 'setFlag') return [];
-      const text = effect.type === 'push' ? effect.blockedText : effect.text;
-      return [{ text, shown: text[language] }];
+      if (effect.type === 'message') return [{ text: effect.text, shown: effect.text[language] }];
+      if (effect.type === 'push') return [{ text: effect.blockedText, shown: effect.blockedText[language] }];
+      return [];
     }),
     ...TOAST_CODES.map((code) => ({ text: code, shown: strings[language][code] })),
   ];

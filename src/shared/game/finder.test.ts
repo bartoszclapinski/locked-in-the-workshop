@@ -41,13 +41,13 @@ describe('finderOf', () => {
       started: true,
     };
     const without = markAbsent(lobby, 'strongman', 0);
-    const left = gameAfterLobbyChange(gameAfterLobbyChange(null, lobby, room), without, room);
+    const left = gameAfterLobbyChange(gameAfterLobbyChange(null, lobby, room, 0), without, room, 0);
     if (left === null) throw new Error('the game has ended');
     expect([...finderOf(left, 'tiny').skills].sort()).toEqual(['strongman', 'tiny']);
 
     const back = joinLobby(without, { room: 'MROZ', name: '', seat: 'strongman' });
     if (!back.ok) throw new Error(`return refused: ${back.code}`);
-    const again = gameAfterLobbyChange(left, back.state, room);
+    const again = gameAfterLobbyChange(left, back.state, room, 0);
     if (again === null) throw new Error('the game has ended');
     expect(finderOf(again, 'tiny').skills).toEqual(['tiny']);
   });

@@ -1,5 +1,6 @@
 import { neighbour, type Direction } from '../grid/direction';
 import type { Tile } from '../grid/tile';
+import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { firstMet } from '../rooms/conditions';
@@ -23,35 +24,48 @@ export type GameResult =
   /** The same state object when nothing changed. */
   { ok: true; state: GameState } | { ok: false; code: 'notAllowed' };
 
+/** What a rule needs besides the game. */
+interface Surroundings {
+  readonly lobby: LobbyState;
+  readonly room: Room;
+  readonly now: number;
+}
+
 interface Actor {
   readonly id: PlayerId;
   readonly elf: ElfId;
   readonly tile: Tile;
 }
 
-/** `game` is `null` before Start, `id` is `undefined` for a phone that has not joined. */
+/**
+ * `game` is `null` before Start, `id` is `undefined` for a phone that has not joined, `now` is the time of the same
+ * clock as `startedAt`. In a completed room nothing changes, and a late request is no error.
+ */
 export function reduceGame(
   game: GameState | null,
   lobby: LobbyState,
   id: PlayerId | undefined,
   action: GameAction,
   room: Room,
+  now: number,
 ): GameResult {
   const player = lobby.players.find((other) => other.id === id);
+  if (game !== null && game.completed !== null && player !== undefined) return { ok: true, state: game };
   const elf = player?.elf ?? null;
   const tile = elf === null ? undefined : game?.tiles[elf];
   if (game === null || player === undefined || elf === null || tile === undefined) {
     return { ok: false, code: 'notAllowed' };
   }
-  return { ok: true, state: play(game, { id: player.id, elf, tile }, action, lobby, room) };
+  return { ok: true, state: play(game, { id: player.id, elf, tile }, action, { lobby, room, now }) };
 }
 
-function play(game: GameState, actor: Actor, action: GameAction, lobby: LobbyState, room: Room): GameState {
+function play(game: GameState, actor: Actor, action: GameAction, around: Surroundings): GameState {
+  const { room } = around;
   switch (action.t) {
     case 'move':
       return step(game, actor, action.dir, room);
     case 'action':
-      return use(game, actor, lobby, room);
+      return use(game, actor, around);
     case 'inspect':
       return inspect(game, actor, room);
     case 'closePanel':
@@ -75,7 +89,7 @@ function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
 }
 
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
-function use(game: GameState, { id, elf, tile }: Actor, lobby: LobbyState, room: Room): GameState {
+function use(game: GameState, { id, elf, tile }: Actor, { lobby, room, now }: Surroundings): GameState {
   const { objects } = roomNow(room, game);
   const object = objectInReach(objects, tile);
   const rule = object && firstMet(object.rules, finderOf(game, elf));
@@ -84,6 +98,7 @@ function use(game: GameState, { id, elf, tile }: Actor, lobby: LobbyState, room:
   }
   let state = game;
   for (const effect of rule.effects) {
+    if (effect.type === 'completeRoom') return complete(state, effect.title, now);
     if (effect.type === 'push') {
       const pushed = pushObject(state, tile, object.id, lobby, room);
       // A blocked push ends the rule.
@@ -96,7 +111,14 @@ function use(game: GameState, { id, elf, tile }: Actor, lobby: LobbyState, room:
   return state;
 }
 
-function applyEffect(game: GameState, id: PlayerId, effect: Exclude<Effect, { type: 'push' }>): GameState {
+/** The end for everybody. Nothing private stays open. */
+function complete(game: GameState, title: LocalizedText, now: number): GameState {
+  return { ...game, toasts: {}, inspecting: {}, completed: { durationMs: now - game.startedAt, title } };
+}
+
+type SimpleEffect = Extract<Effect, { type: 'message' | 'setFlag' }>;
+
+function applyEffect(game: GameState, id: PlayerId, effect: SimpleEffect): GameState {
   switch (effect.type) {
     case 'message':
       return withToast(game, id, effect.text);

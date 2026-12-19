@@ -29,6 +29,8 @@ const lobby: LobbyState = {
 };
 const game: GameState = {
   roomId: 'test-room',
+  startedAt: 0,
+  completed: null,
   tiles: { strongman: { x: 0, y: 2 }, keenEar: { x: 6, y: 1 } },
   absentTiles: {},
   movedTiles: {},
@@ -114,7 +116,7 @@ describe('viewForTv', () => {
 
   it('keeps an absent player in their place, without a tile and without the time of the loss', () => {
     const without = markAbsent(lobby, 'p2', 5000);
-    const left = gameAfterLobbyChange({ ...game, inspecting: { p2: 'table' } }, without, room);
+    const left = gameAfterLobbyChange({ ...game, inspecting: { p2: 'table' } }, without, room, 0);
     if (left === null) throw new Error('the game has ended');
     expect(viewForTv(left, without, room).players).toEqual([
       { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: false, tile: null, looking: false },
