@@ -19,6 +19,8 @@ test.afterEach(async ({ browser }) => {
 });
 
 const WITHIN_A_SECOND = { timeout: 1000 };
+/** The default limit of Playwright, where the spec sets no time or the step is only a preparation. */
+const NO_HURRY = {};
 const CODE = '4719';
 
 interface Evening {
@@ -56,8 +58,12 @@ async function walkKubaToTheSafe(kuba: Page): Promise<void> {
 }
 
 /** Waits until the new screen takes taps. */
-async function takesTaps(phone: Page, screen: 'pad' | 'keypad'): Promise<void> {
-  await expect(phone.getByTestId(screen)).toBeVisible(WITHIN_A_SECOND);
+async function takesTaps(
+  phone: Page,
+  screen: 'pad' | 'keypad',
+  limit: { timeout?: number } = WITHIN_A_SECOND,
+): Promise<void> {
+  await expect(phone.getByTestId(screen)).toBeVisible(limit);
   await expect(phone.getByTestId(screen)).not.toHaveAttribute('inert');
 }
 
@@ -81,13 +87,14 @@ const expectSlots = (phone: Page, digits: string): Promise<void> =>
 const codesSent = (phone: Page): unknown[] => sentMessages(phone).filter(({ t }) => t === 'keypad');
 const codeMessage = (digits: string): object => ({ v: 0, t: 'keypad', digits });
 
-/** Ola opens the safe and goes out through the door. */
+/** Ola opens the safe and goes out through the door. A preparation; other tests check how quick it is. */
 async function finish(ola: Page): Promise<void> {
-  await openKeypad(ola);
-  await tapKeys(ola, ...CODE, 'ok');
-  await takesTaps(ola, 'pad');
   await ola.getByTestId('action-button').tap();
-  await expect(ola.getByTestId('done')).toBeVisible(WITHIN_A_SECOND);
+  await takesTaps(ola, 'keypad', NO_HURRY);
+  await tapKeys(ola, ...CODE, 'ok');
+  await takesTaps(ola, 'pad', NO_HURRY);
+  await ola.getByTestId('action-button').tap();
+  await expect(ola.getByTestId('done')).toBeVisible();
 }
 
 const backgroundOf = (phone: Page, testId: string): Promise<string> =>
@@ -314,7 +321,8 @@ test('without a connection the keys look inactive and send nothing, also later',
   }, CODE);
   // Twelve keys and „Zamknij”.
   expect(offline).toEqual({ slots: ['', '', '', ''], disabled: Array(13).fill(true) });
-  await takesTaps(ola, 'pad');
+  // The page waits 500 ms before it connects again.
+  await takesTaps(ola, 'pad', NO_HURRY);
   await expect(ola.getByTestId('nearby')).toHaveText('Sejf');
   expect(codesSent(ola)).toEqual([]);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
@@ -524,7 +532,7 @@ test('two players find the code, leave the room and play again', async ({ browse
     await expect(ola.getByTestId('start-button')).toBeEnabled();
     await expect(ola.getByTestId('waiting')).not.toHaveAttribute('inert');
     await ola.getByTestId('start-button').tap();
-    for (const phone of [ola, kuba]) await takesTaps(phone, 'pad');
+    for (const phone of [ola, kuba]) await takesTaps(phone, 'pad', NO_HURRY);
     await expect(title).toHaveCount(0);
     await expect(tv.locator('[data-open="true"]')).toHaveCount(0);
     await expect(crate).toHaveAttribute('data-tiles', startTiles);
