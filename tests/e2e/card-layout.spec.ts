@@ -8,7 +8,7 @@ import type { CloseUpView, PhoneView } from '../../src/shared/game/phoneView';
 import type { Language } from '../../src/shared/i18n/language';
 import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
-import { LEVELS } from '../../src/shared/lobby/level';
+import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { MAX_CODE_LENGTH } from '../../src/shared/rooms/keypad';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
@@ -37,6 +37,7 @@ const objects = readdirSync(ROOMS_DIR)
       return roomNow(room, { movedTiles: {}, flags: [], seed: 0 }).objects.map((object) => ({
         ...object,
         id: `${object.id} on ${level}`,
+        level,
       }));
     }),
   );
@@ -83,6 +84,12 @@ interface Case {
   readonly shows: [testId: string, text: LocalizedText | null];
 }
 
+/** Any digit can be drawn. All ten are tried only on Hard, where every kind of card has one; the others take one. */
+function digitsToTry(digit: CloseUpView['digit'], level: Level): CloseUpView['digit'][] {
+  if (digit === null || level !== 'hard') return [digit];
+  return Array.from({ length: 10 }, (_, value) => ({ ...digit, value }));
+}
+
 /** Everything the card can show. A close-up with a keypad has its own screen and its own test. */
 const allCases: Case[] = [
   ...ELF_IDS.flatMap((elf): Case[] => [
@@ -93,19 +100,20 @@ const allCases: Case[] = [
         : [{ name: `${elf} next to ${id}`, view: { ...onPad, elf, nearby: name }, shows: ['nearby', name] }],
     ),
   ]),
-  ...objects.flatMap(({ id, look, name, closeUps }) =>
+  ...objects.flatMap(({ id, level, look, name, closeUps }) =>
     closeUps.flatMap(({ title, lines, digit, helper, keypad }, i): Case[] => {
       if (keypad !== null) return [];
       const last = lines.at(-1);
       if (!last) throw new Error('a close-up without lines');
-      const closeUp = { look, open: false, title, lines, digit, helper, keypad: null };
-      return [
-        {
-          name: `close-up ${i} of ${id}`,
-          view: { ...onPad, nearby: name, closeUp },
-          shows: ['close-up-line', last.text],
+      return digitsToTry(digit, level).map((tried) => ({
+        name: `close-up ${i} of ${id}, digit ${tried?.value ?? 'none'}`,
+        view: {
+          ...onPad,
+          nearby: name,
+          closeUp: { look, open: false, title, lines, digit: tried, helper, keypad: null },
         },
-      ];
+        shows: ['close-up-line', last.text],
+      }));
     }),
   ),
 ];
@@ -231,6 +239,9 @@ test('on a small phone every close-up and every name fits, and the buttons never
       const mark = phone.getByTestId(testId).last();
       if (expected === null) await expect(mark, where).toBeHidden();
       else await expect(mark, where).toHaveText(expected[language]);
+      // Cards that differ only in the digit have the same lines.
+      const digit = view.closeUp?.digit;
+      if (digit) await expect(phone.getByTestId('close-up-digit'), where).toHaveText(String(digit.value));
       if (testId === 'nearby') {
         const color = strings[language][`${view.elf ?? 'tiny'}Color`];
         await expect(phone.getByTestId('pad-elf'), where).toContainText(color);

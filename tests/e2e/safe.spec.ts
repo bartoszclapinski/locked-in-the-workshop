@@ -440,6 +440,16 @@ test('two players find the code, leave the room and play again', async ({ browse
     await expect(phone.getByTestId('nearby')).toBeVisible(WITHIN_A_SECOND);
   };
 
+  /** Ola goes there from the table and types the digits that were found. */
+  const openTheSafe = async (): Promise<void> => {
+    await walk(ola, 'se', 'ne');
+    await expect(ola.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
+    await openKeypad(ola, 'magnifier', WITHIN_A_SECOND);
+    await expectSlots(ola, '');
+    await tapKeys(ola, ...code.join(''), 'ok');
+    await expect(ola.getByTestId('close-up-title')).toHaveText('Sejf otwarty', WITHIN_A_SECOND);
+  };
+
   await test.step('four digits from two phones', async () => {
     await walk(kuba, 'nw', 'nw');
     await kuba.getByTestId('action-button').tap();
@@ -454,11 +464,7 @@ test('two players find the code, leave the room and play again', async ({ browse
   });
 
   await test.step('the code opens the safe and the door', async () => {
-    await walk(ola, 'se', 'ne');
-    await expect(ola.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
-    await openKeypad(ola, 'magnifier', WITHIN_A_SECOND);
-    await tapKeys(ola, ...code.join(''), 'ok');
-    await expect(ola.getByTestId('close-up-title')).toHaveText('Sejf otwarty', WITHIN_A_SECOND);
+    await openTheSafe();
     for (const id of ['safe', 'door']) {
       await expect(tv.locator(`[data-id="${id}"]`)).toHaveAttribute('data-open', 'true', WITHIN_A_SECOND);
     }
@@ -502,9 +508,20 @@ test('two players find the code, leave the room and play again', async ({ browse
     await expect(tv.locator('[data-open="true"]')).toHaveCount(0);
     await expect(crate).toHaveAttribute('data-tiles', startTiles);
     await expect(tv.getByTestId('tv-player').nth(1)).toHaveAttribute('data-elf', 'tiny');
-    await walkOlaToTheSafe(ola);
-    await openKeypad(ola);
-    await expectSlots(ola, '');
+  });
+
+  await test.step('in the second game the digits are found again and open the safe', async () => {
+    code.fill('');
+    await kuba.getByTestId('action-button').tap();
+    await expect(crate).not.toHaveAttribute('data-tiles', startTiles, WITHIN_A_SECOND);
+    await findDigit(kuba, 'Szyb wentylacyjny', 4);
+    await walk(kuba, 'ne', 'ne', 'nw', 'nw', 'nw');
+    await findDigit(kuba, 'Duży prezent', 3);
+    await walk(kuba, 'nw', 'nw');
+    await findDigit(kuba, 'Ściana z runami', 2);
+    await walk(ola, 'nw');
+    await findDigit(ola, 'Stół z kartką', 1);
+    await openTheSafe();
   });
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
