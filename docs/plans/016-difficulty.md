@@ -1,7 +1,7 @@
 # Plan 016. Difficulty: Easy, Normal, Hard
 
 - Spec: `docs/specs/016-difficulty.md` (story S-33)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/016-difficulty`)
 
