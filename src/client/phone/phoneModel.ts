@@ -22,6 +22,8 @@ export interface PhoneModel {
   readonly askCode: boolean;
   /** A `join` was sent; lasts until it is refused or the first `phoneView` comes. */
   readonly joining: boolean;
+  /** The secret that gives the seat back; `null` = no seat. */
+  readonly token: string | null;
   /** The final name; `null` = not joined. */
   readonly joinedName: string | null;
   /** The last one from the server; stays on screen while disconnected and joining again. */
@@ -43,6 +45,7 @@ export function initialPhoneModel(search: string): PhoneModel {
     code,
     askCode: code === '',
     joining: false,
+    token: null,
     joinedName: null,
     view: null,
     error: null,
@@ -58,7 +61,7 @@ export function applyStatus(model: PhoneModel, status: ConnectionStatus): PhoneS
 export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel {
   switch (msg.t) {
     case 'welcome':
-      return { ...model, joinedName: msg.name, error: null };
+      return { ...model, token: msg.sessionToken, joinedName: msg.name, error: null };
     case 'phoneView':
       return { ...model, joining: false, view: msg };
     case 'error': {
@@ -66,7 +69,14 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
         // The other codes answer a tap that came too late; the next `phoneView` explains the situation.
         return msg.code === 'elfTaken' ? { ...model, error: msg.code } : model;
       }
-      const refused = { ...model, joining: false, joinedName: null, view: null, error: msg.code };
+      const refused = {
+        ...model,
+        joining: false,
+        token: null,
+        joinedName: null,
+        view: null,
+        error: msg.code,
+      };
       return msg.code === 'wrongRoom' ? { ...refused, askCode: true, code: '' } : refused;
     }
     default:
@@ -132,6 +142,12 @@ function act(model: PhoneModel, action: LobbyAction | GameAction): PhoneStep {
 function join(model: PhoneModel): PhoneStep {
   return {
     model: { ...model, joining: true },
-    send: { v: PROTOCOL_VERSION, t: 'join', room: model.code, name: model.name },
+    send: {
+      v: PROTOCOL_VERSION,
+      t: 'join',
+      room: model.code,
+      name: model.name,
+      ...(model.token === null ? {} : { sessionToken: model.token }),
+    },
   };
 }

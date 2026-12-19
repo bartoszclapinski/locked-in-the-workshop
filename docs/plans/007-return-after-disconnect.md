@@ -189,7 +189,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       token and a `playerId` as a token take no seat, a number is `badMessage` (21); a token with a wrong room gets `wrongRoom`.
       Code: `protocol.ts`, `hub.ts`, the text `replaced` in `strings.ts` (every code needs one). A closed phone still leaves.
       Commit `feat(007): session token gives the seat to the newest phone`.
-- [ ] 6. **The open page sends its token** — test: `phoneModel.test.ts`: the automatic `join` has the token from `welcome`, the first `join` has no such
+- [x] 6. **The open page sends its token** — test: `phoneModel.test.ts`: the automatic `join` has the token from `welcome`, the first `join` has no such
       field; every refused join forgets it.
       Code: `token` in `phoneModel.ts`.
       Commit `feat(007): phone shows its token when it joins again`.

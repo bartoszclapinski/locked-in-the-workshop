@@ -43,6 +43,8 @@ const view: PhoneView = {
   canStart: false,
   waitingFor: ['Ola'],
 };
+/** The automatic `join` of a phone that had joined. */
+const joinAgain = { v: 0, t: 'join', room: 'MROZ', name: 'Ola', sessionToken: TOKEN };
 const phoneView = (changes: Partial<PhoneView> = {}): ServerMessage => ({
   v: 0,
   t: 'phoneView',
@@ -62,6 +64,7 @@ describe('the code from the address', () => {
       code: 'MROZ',
       askCode: false,
       joining: false,
+      token: null,
       joinedName: null,
       view: null,
       error: null,
@@ -76,7 +79,7 @@ describe('the code from the address', () => {
 describe('submitting', () => {
   it('sends the join once and waits for the answer', () => {
     const first = submit(ready());
-    expect(first.send).toEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
+    expect(first.send).toStrictEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
     expect(first.model.joining).toBe(true);
     expect(submit(first.model)).toEqual({ model: first.model, send: null });
   });
@@ -203,7 +206,7 @@ describe('a move', () => {
 
   it('made without a connection is not sent later', () => {
     const pressed = move(applyStatus(onPad(), 'disconnected').model, 'ne').model;
-    expect(applyStatus(pressed, 'connected').send).toEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
+    expect(applyStatus(pressed, 'connected').send).toEqual(joinAgain);
   });
 });
 
@@ -221,11 +224,28 @@ describe('a lost connection', () => {
     expect(dropped.model).toMatchObject({ joinedName: 'Ola 2', view });
     expect(screenOf(dropped.model)).toBe('chooseElf');
     const back = applyStatus(dropped.model, 'connected');
-    expect(back.send).toEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
+    expect(back.send).toEqual(joinAgain);
     expect(back.model).toMatchObject({ joinedName: 'Ola 2', joining: true });
     expect(screenOf(back.model)).toBe('chooseElf');
     expect(applyMessage(back.model, welcome('Ola'))).toMatchObject({ joinedName: 'Ola', joining: true });
   });
+
+  it('joins again with the newest token', () => {
+    const second = applyMessage(rejoining(), welcome('Ola', 'newer'));
+    expect(second.token).toBe('newer');
+    const later = applyStatus(applyStatus(second, 'disconnected').model, 'connected');
+    expect(later.send).toMatchObject({ t: 'join', sessionToken: 'newer' });
+  });
+
+  it.each<ErrorCode>(['wrongRoom', 'gameStarted', 'badName', 'roomFull', 'badMessage'])(
+    'forgets the token when the rejoin is refused with %s',
+    (code) => {
+      const refused = applyMessage(rejoining(), error(code));
+      expect(refused.token).toBeNull();
+      const again = submit(typeCode(refused, 'MROZ'));
+      expect(again.send).toStrictEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
+    },
+  );
 
   it('goes back to the form when the rejoin is refused', () => {
     const back = rejoining();
