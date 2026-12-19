@@ -99,6 +99,7 @@ function roomElements(view: RoomView): HTMLElement[] {
         view,
       ),
     ),
+    ...view.plateLines.map(({ label, value }) => textElement('tv-plates-line', `${label} ${value}`.trim())),
     ...(view.done === null ? [] : doneElements(view.done)),
   ];
 }

@@ -310,7 +310,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `plateShapes.test.ts`: the five states differ in fill, light or inner square (21); every square is inside its tile, for tiles of 44, 72 and 96 px; the light is under the squares. `roomView.test.ts`: `samePlates` is true for a moved elf and another second, false for another state and another room.
   - Code: `plateShapes.ts`, `isoBox.ts`, `roomView.ts`, `RoomScene.ts`, `tv-plate` in `mirror.ts`.
   - Look at it once in the browser with a temporary adventure outside the repo (`ADVENTURE_DIR`), and compare with file 02.
-- [ ] 6. **The lines** (45 min). Commit `feat(018): the tv says how holding goes`.
+- [x] 6. **The lines** (45 min). Commit `feat(018): the tv says how holding goes`.
   - `plateLines.test.ts`: the texts of the spec in both languages, in the order of the file; nothing when nobody is on a shining plate (22). `plateLinesLayout.test.ts` with the measured widths: two groups in both languages are right of the floor of 16×12 (from `roomProjection`), above `PILL.top` and inside the screen (23). `roomView.test.ts`: `sameLines`.
   - Code: `plateLines.ts`, `plateLinesLayout.ts`, `strings.ts`, `RoomScene.ts`, `tv-plates-line` in `mirror.ts`.
 - [ ] 7. **The card on the phone** (45 min). Commit `feat(018): the phone says to stay on the plate`.

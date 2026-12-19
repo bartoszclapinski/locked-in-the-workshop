@@ -5,7 +5,7 @@ import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { DoneView } from './doneView';
 import { factoryView } from './factoryView';
 import { lobbyView } from './lobbyView';
-import { sameFurniture, samePlates, sameTexts, tvScreen, type RoomView } from './roomView';
+import { sameFurniture, sameLines, samePlates, sameTexts, tvScreen, type RoomView } from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
@@ -34,7 +34,7 @@ const DONE: DoneView = {
 
 const ROOM_VIEW: RoomView = {
   ...{ scene: 'room', language: 'pl', status: '' },
-  ...{ room, players, objects, plates: [], done: null },
+  ...{ room, players, objects, plates: [], plateLines: [], done: null },
 };
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
@@ -93,6 +93,7 @@ describe('tvScreen', () => {
       players,
       objects,
       plates: [],
+      plateLines: [],
       done: null,
     });
   });
@@ -106,6 +107,7 @@ describe('tvScreen', () => {
       players,
       objects,
       plates: [],
+      plateLines: [],
       done: null,
     });
   });
@@ -223,5 +225,24 @@ describe('samePlates', () => {
     const released = { plates: [first, { ...second, state: 'shining' as const }], progress: null };
     expect(samePlates(view, { ...view, plates: [released] })).toBe(false);
     expect(samePlates(view, { ...view, room: { ...room, id: 'other' } })).toBe(false);
+  });
+});
+
+describe('sameLines', () => {
+  const number = { label: 'Płyty', value: '2 / 2', isNumber: true };
+  const hold = { label: 'Trzymajcie', value: '3 s', isNumber: false };
+  const view: RoomView = { ...ROOM_VIEW, plateLines: [number, hold] };
+
+  it('is true when only something else changes', () => {
+    const other = { ...view, players: [], plateLines: [{ ...number }, { ...hold }] };
+    expect(sameLines(view, other)).toBe(true);
+  });
+
+  it('is false for another second, another language and another number of lines', () => {
+    for (const plateLines of [[], [number], [number, hold, number]]) {
+      expect(sameLines(view, { ...view, plateLines })).toBe(false);
+    }
+    expect(sameLines(view, { ...view, plateLines: [number, { ...hold, value: '2 s' }] })).toBe(false);
+    expect(sameLines(view, { ...view, plateLines: [{ ...number, label: 'Plates' }, hold] })).toBe(false);
   });
 });

@@ -16,6 +16,11 @@ const pl = {
   start: 'Start',
   startHint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
   everyoneReady: (host: string) => `Wszyscy gotowi! ${host} naciska Start`,
+  /** With the number of occupied and needed pressure plates after it, e.g. `2 / 3`. */
+  plates: 'Płyty',
+  /** With the seconds that are left, e.g. `3 s`. */
+  holdOn: 'Trzymajcie',
+  stepOnTogether: 'Wejdźcie razem',
   roomComplete: 'Pokój ukończony',
   upTo4Elves: (count: string) => `${count} elfy`,
   from5Elves: (count: string) => `${count} elfów`,
@@ -48,6 +53,9 @@ const en: typeof pl = {
   start: 'Start',
   startHint: 'When everyone is ready, the host presses Start on their phone',
   everyoneReady: (host: string) => `Everyone is ready! ${host} presses Start`,
+  plates: 'Plates',
+  holdOn: 'Hold on',
+  stepOnTogether: 'Step on together',
   roomComplete: 'Room complete',
   upTo4Elves: (count: string) => `${count} elves`,
   from5Elves: (count: string) => `${count} elves`,

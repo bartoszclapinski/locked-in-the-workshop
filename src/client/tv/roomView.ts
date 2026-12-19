@@ -4,6 +4,7 @@ import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
 import { factoryView, type FactoryView } from './factoryView';
 import { lobbyView, type LobbyView } from './lobbyView';
+import { plateLines, type PlateLine } from './plateLines';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
@@ -18,6 +19,8 @@ export interface RoomView {
   readonly players: readonly TvPlayer[];
   readonly objects: readonly TvObject[];
   readonly plates: readonly TvPlateGroup[];
+  /** Above the strip, while plates are held. */
+  readonly plateLines: readonly PlateLine[];
   /** The card over the room; `null` before the end. */
   readonly done: DoneView | null;
 }
@@ -38,6 +41,7 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     players: game.players,
     objects: game.objects,
     plates: game.plates,
+    plateLines: plateLines(game.plates, language),
     done: doneView(game, language),
   };
 }
@@ -60,7 +64,14 @@ export function samePlates(a: RoomView, b: RoomView): boolean {
   return a.room.id === b.room.id && states(a).join() === states(b).join();
 }
 
-/** Whether the strip, the card at the end, the language label and the status look the same; the tiles and the objects do not matter. */
+/** Whether the lines about the plates say the same. */
+export function sameLines({ plateLines: a }: RoomView, { plateLines: b }: RoomView): boolean {
+  return (
+    a.length === b.length && a.every(({ label, value }, i) => label === b[i]?.label && value === b[i].value)
+  );
+}
+
+/** Whether the strip, the card at the end, the language label and the status look the same; the tiles, the objects and the plates do not matter. */
 export function sameTexts(a: RoomView, b: RoomView): boolean {
   return (
     a.language === b.language &&

@@ -7,10 +7,11 @@ import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
 import type { DoneView } from './doneView';
 import { drawElf, drawMagnifier } from './drawElf';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
+import { PLATE_LINE, plateLineBoxes } from './plateLinesLayout';
 import { plateShapes } from './plateShapes';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
 import { NO_SLIDES, roomSlidesAfter, type RoomSlides } from './roomSlides';
-import { sameFurniture, samePlates, sameTexts, type RoomView, type TvScreen } from './roomView';
+import { sameFurniture, sameLines, samePlates, sameTexts, type RoomView, type TvScreen } from './roomView';
 import {
   NAPPING_ALPHA,
   addBackground,
@@ -43,6 +44,9 @@ const DONE_TEXT: Record<DoneText['part'], string> = {
   again: palette.night.css,
 };
 
+/** Behind the seconds, from file 02, converted once from oklch; the number of plates is on gold. */
+const QUIET_VALUE = 0x2b3342;
+
 /** Something that stands on the floor: an elf or a piece of furniture. */
 interface Standing {
   readonly tile: Tile;
@@ -68,6 +72,8 @@ export class RoomScene extends Phaser.Scene {
   private plates!: Phaser.GameObjects.Container;
   /** The elves and the furniture among them. */
   private standing!: Phaser.GameObjects.Container;
+  /** How the holding of plates goes; apart from the other texts, because it changes every second. */
+  private lines!: Phaser.GameObjects.Container;
   /** The strip, the card at the end, the language label and the status. */
   private texts!: Phaser.GameObjects.Container;
   /** One for every elf in the room, drawn again only when its player opens or closes a close-up. */
@@ -91,6 +97,7 @@ export class RoomScene extends Phaser.Scene {
     this.empty = this.add.container();
     this.plates = this.add.container();
     this.standing = this.add.container();
+    this.lines = this.add.container();
     this.texts = this.add.container();
     this.pictures = new Map();
     this.furniture = [];
@@ -110,7 +117,10 @@ export class RoomScene extends Phaser.Scene {
       this.drawnScale = scale;
       fitCamera(this);
       // Only texts are textures; `show` draws them when there are none yet.
-      if (this.drawn !== null) this.drawTexts(this.drawn);
+      if (this.drawn !== null) {
+        this.drawTexts(this.drawn);
+        this.drawLines(this.drawn);
+      }
     }
     if (view !== this.drawn) this.show(view, time);
     this.placeStanding(view, time);
@@ -123,6 +133,7 @@ export class RoomScene extends Phaser.Scene {
     this.updatePictures(view);
     // Making text textures takes time, which would be seen in the middle of a slide.
     if (this.drawn === null || !sameTexts(this.drawn, view)) this.drawTexts(view);
+    if (this.drawn === null || !sameLines(this.drawn, view)) this.drawLines(view);
     this.drawn = view;
   }
 
@@ -193,6 +204,28 @@ export class RoomScene extends Phaser.Scene {
       return { tile, picture: graphics };
     });
     for (const { picture } of inDrawingOrder([...furniture, ...elves])) this.standing.bringToTop(picture);
+  }
+
+  /** One dark pill per line above the strip, with its value in a smaller pill. */
+  private drawLines({ plateLines }: RoomView): void {
+    this.lines.removeAll(true);
+    const { height, valueHeight, textSize } = PLATE_LINE;
+    plateLineBoxes(plateLines, measureText).forEach(({ x, top, width, labelX, value }, i) => {
+      const line = plateLines[i];
+      if (!line) return;
+      const centerY = top + height / 2;
+      const g = this.add.graphics();
+      g.fillStyle(palette.tile.hex).fillRoundedRect(x, top, width, height, height / 2);
+      this.lines.add(g);
+      const { label, isNumber } = line;
+      this.lines.add(addText(this, labelX, centerY, label, textSize, palette.cream.css).setOrigin(0, 0.5));
+      if (value === null) return;
+      g.fillStyle(isNumber ? palette.gold.hex : QUIET_VALUE);
+      g.fillRoundedRect(value.x, centerY - valueHeight / 2, value.width, valueHeight, valueHeight / 2);
+      const color = isNumber ? palette.night.css : palette.cream.css;
+      const centerX = value.x + value.width / 2;
+      this.lines.add(addText(this, centerX, centerY, line.value, textSize, color, true).setOrigin(0.5));
+    });
   }
 
   private drawTexts(view: RoomView): void {
