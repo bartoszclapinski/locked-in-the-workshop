@@ -18,7 +18,7 @@ a word on the TV; use a symbol, a digit or a color instead.
 | Locked in the Workshop         | Zamknięci w Warsztacie    |
 | Action (button)                | Akcja                     |
 | Magnifier (button)             | Lupa                      |
-| "Next to you" (list)           | Obok ciebie               |
+| "Next to you" (one object)     | Obok ciebie               |
 | "not for you" (message)        | nie dla ciebie            |
 | Strongman                      | Siłacz                    |
 | Handyman                       | Złota rączka              |
@@ -55,7 +55,7 @@ next room / wing → finale: everyone holds a lever and the sleigh takes off.
   holding an arrow does not walk on. Elves block each other: two of them never stand on one tile.
 - **Action** – contextual: push, feed, pick up, put down, shine, start.
 - **Magnifier** – close-up of the object next to the elf, visible only on that phone.
-- Special screens: safe/lock keypad, a huge lever button (finale), the "Next to you" list.
+- Special screens: safe/lock keypad, a huge lever button (finale), "Next to you" with the name of the one object that the Magnifier would show.
 - Dev: keyboard (arrows, space = Action, Enter = Magnifier, digits at the safe).
 
 ## 3. Elves and skills

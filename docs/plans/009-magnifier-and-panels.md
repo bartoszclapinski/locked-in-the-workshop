@@ -1,7 +1,7 @@
 # Plan 009. Magnifier and private panels
 
 - Spec: `docs/specs/009-magnifier-and-panels.md` (story S-08)
-- Status: In progress <!-- Draft → Approved → In progress → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/009-magnifier-and-panels`)
 
@@ -321,7 +321,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       closing, and after Kuba with an open close-up loses the connection, they are gone (26). Then all of `npm run test:e2e` twice in a row, and screenshots (not committed) next to the design.
       Code: `drawElf.ts`, `RoomScene.ts`, `mirror.ts`.
       Commit `feat(009): magnifier above the elf on the tv`.
-- [ ] 15. **Documents** — check: `npm run check`; every field in `PROTOCOL.md` agrees with `protocol.ts`, and the example in the README of the rooms with the parser.
+- [x] 15. **Documents** — check: `npm run check`; every field in `PROTOCOL.md` agrees with `protocol.ts`, and the example in the README of the rooms with the parser.
       `PROTOCOL.md`: messages, fields, codes, "Who gets what", checks, returning. `ARCHITECTURE.md`: `viewForPhone`, the sentences about messages after a move, `closeUps`. `GDD.md`: "Next to you" is one
       object. `content/rooms/README.md`: fields, checks, order. `README.md`: Enter and Escape. READMEs of phone, TV, server and `tests/e2e`. `BACKLOG.md`: status.
       Commit `docs(009): magnifier and private panels`.
@@ -402,3 +402,12 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 ## ADR
 
 Needed? No. ADR 0003 (private views) and ADR 0004 (rooms as data) cover it, and both messages are in the protocol draft.
+
+## Deviations during the implementation
+
+- **Red before green:** the unit tests of step 1 and the E2E tests of steps 10–13 were first run together with the code, so they were not seen red. All other tests were. The layout test of step 13 was then checked
+  with a broken style sheet: bigger gaps and an overlapping button both make it fail.
+- **E2E runs:** the whole suite ran after step 7 and twice after step 14; after steps 8–13 only the scenarios of the changed parts, because one run takes 7–9 minutes.
+- **Card:** the picture of the own elf stays (the sketch of the plan did not show it), and the four dots next to a digit are from the design, for children who cannot read „cyfra 1 z 4”. Everything still fits.
+- **`return.spec.ts`:** the check with an open close-up is a scenario of its own, because the older one walks first, and a step closes the close-up.
+- **`elfPicture.ts`:** the drawing of an elf moved out of `elfList.ts`, because the card uses it too.
