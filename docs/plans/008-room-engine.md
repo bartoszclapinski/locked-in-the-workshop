@@ -378,9 +378,11 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### TV, E2E, documents
 
-- [ ] 11. **Shapes and their order** — tests, `objectShapes.test.ts`, with the real room file: every look has shapes; a blocking object stays within the columns of its tiles and the whole room within the 1280×720 picture; pieces
+- [x] 11. **Shapes and their order** — tests, `objectShapes.test.ts`, with the real room file: every look has shapes; a blocking object stays within the columns of its tiles and the whole room within the 1280×720 picture; pieces
       of the conveyor and the table share their cut corners; flat things are only the rune board, the door and the shaft. **Order**: for every free tile and every step between two free
       neighbours, in 10 parts, for every piece that overlaps the rectangle of the elf: an elf further along `x` or `y` than the tile of the piece comes after it, otherwise before it (22).
+      _Corrected during the implementation:_ in the middle of a step this rule is wrong, e.g. an elf at (6, 0.1) is behind the safe (7, 0). The test compares whole tiles instead: an elf whose
+      tile lies entirely behind the one of the piece along `x` or `y` comes before it, entirely in front after it, and a pair that is both (diagonal) is skipped.
       Code: `objectShapes.ts`. If the file grows over about 200 lines, `box` goes to `isoBox.ts`.
       Commit `feat(008): shapes of the furniture`.
 - [ ] 12. **Furniture on the TV** — tests: the changed pixel counts above. `room.spec.ts`: the color of the crate, the safe and the tree is in its place; an elf at (4, 4) is partly covered by the crate, and Tiny, who walks `sw`,

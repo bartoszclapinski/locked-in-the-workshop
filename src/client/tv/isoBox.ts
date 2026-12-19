@@ -1,0 +1,67 @@
+import type { ScreenPoint } from '../../shared/iso/iso';
+import type { Shape } from './roomShapes';
+
+/** A point of an object: in tiles from its first tile, `z` in pixels above the floor. */
+export type At = (x: number, y: number, z?: number) => ScreenPoint;
+
+export interface BoxColors {
+  /** The face towards the lower left of the screen. */
+  readonly left: number;
+  /** The face towards the lower right. */
+  readonly right: number;
+  readonly top: number;
+  /** Outline; not for a box that is cut into pieces, because the cuts would be seen. */
+  readonly edge?: number;
+}
+
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  /** Height of its bottom above the floor. */
+  readonly from: number;
+}
+
+const CIRCLE_CORNERS = 14;
+
+/** The three visible faces. */
+export function box(at: At, { x, y, width, depth, height, from }: Box, colors: BoxColors): Shape[] {
+  const [right, front, to] = [x + width, y + depth, from + height];
+  const face = (fill: number, points: ScreenPoint[]): Shape =>
+    colors.edge === undefined ? { points, fill } : { points, fill, stroke: colors.edge };
+  return [
+    face(colors.left, [at(x, front, to), at(right, front, to), at(right, front, from), at(x, front, from)]),
+    face(colors.right, [at(right, y, to), at(right, front, to), at(right, front, from), at(right, y, from)]),
+    face(colors.top, [at(x, y, to), at(right, y, to), at(right, front, to), at(x, front, to)]),
+  ];
+}
+
+/** A straight line as a thin polygon. */
+export function line(a: ScreenPoint, b: ScreenPoint, width: number, fill: number): Shape {
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const dx = (-(b.y - a.y) / length) * (width / 2);
+  const dy = ((b.x - a.x) / length) * (width / 2);
+  const points = [
+    { x: a.x + dx, y: a.y + dy },
+    { x: b.x + dx, y: b.y + dy },
+    { x: b.x - dx, y: b.y - dy },
+    { x: a.x - dx, y: a.y - dy },
+  ];
+  return { points, fill };
+}
+
+/** `place` turns the directions from the centre into points, e.g. on a wall. */
+export function round(place: (dx: number, dy: number) => ScreenPoint, fill: number): Shape {
+  const points = Array.from({ length: CIRCLE_CORNERS }, (_, i) => {
+    const angle = (i / CIRCLE_CORNERS) * 2 * Math.PI;
+    return place(Math.cos(angle), Math.sin(angle));
+  });
+  return { points, fill };
+}
+
+/** Round on the screen, whatever it is on. */
+export function circle(centre: ScreenPoint, radius: number, fill: number): Shape {
+  return round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill);
+}

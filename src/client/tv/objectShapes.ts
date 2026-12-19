@@ -1,0 +1,204 @@
+import type { TvObject } from '../../shared/game/tvView';
+import type { Tile } from '../../shared/grid/tile';
+import { project, type Projection } from '../../shared/iso/iso';
+import type { ObjectLook } from '../../shared/rooms/objects';
+import { palette } from '../common/palette';
+import { box, circle, line, round, type At, type Box, type BoxColors } from './isoBox';
+import type { Shape } from './roomShapes';
+
+/** A part of an object on one tile, so that it can be sorted together with the elves. */
+export interface ObjectPiece {
+  readonly tile: Tile;
+  readonly shapes: readonly Shape[];
+}
+
+type FlatLook = 'runeBoard' | 'shaft' | 'door';
+type StandingLook = Exclude<ObjectLook, FlatLook>;
+
+// Shapes and colors of `scene()` in file 01, converted once from oklch. Sizes are in tiles, heights in pixels.
+const GOLD = palette.gold.hex;
+const TRUNK = { left: 0x5c3824, right: 0x45240f, top: 0x76513c, edge: 0x250700 };
+const TREE_LOW = { left: 0x0f6a31, right: 0x00531b, top: 0x33854a, edge: 0x003200 };
+const TREE_MIDDLE = { left: 0x137738, right: 0x005f21, top: 0x389252, edge: 0x003d00 };
+const TREE_HIGH = { left: 0x258343, right: 0x006b2d, top: 0x459f5d, edge: 0x004908 };
+const STAR = { left: 0xf0c551, right: 0xd6ab32, top: 0xffe271, edge: 0xaf8500 };
+const CONVEYOR = { left: 0x414f5d, right: 0x2c3947, top: 0x596877 };
+const BELT = { left: 0x202429, right: 0x0e1216, top: 0x373b40 };
+const TABLE_LEG = { left: 0x774826, right: 0x5f330f, top: 0x936240, edge: 0x3d1300 };
+const TABLE_TOP = { left: 0x9a633b, right: 0x814c24, top: 0xb77d56 };
+const PRESENT = { left: 0xc74b47, right: 0xac3031, top: 0xe76761, edge: 0x83000d };
+const RIBBON = { left: 0xe4b750, right: 0xca9d33, top: 0xffd46f, edge: 0xa37800 };
+const SAFE = { left: 0x414853, right: 0x2c333d, top: 0x59616c, edge: 0x10171f };
+const SAFE_DOOR = { outline: 0x222933, dialInside: 0x372c15 };
+const CRATE = { left: 0xa47641, right: 0x8b5e29, top: 0xc0915c, edge: 0x673d00 };
+const CRATE_PLANK = 0x6c411a;
+const SHAFT = { hole: 0x1d252d, edge: 0x5b646f, slat: 0x4d5660 };
+const RUNE_BOARD = { frame: 0x3c2111, board: 0x53311b };
+const DOOR = { frame: 0x422518, door: 0x905a33, panel: 0x814c24, lamp: 0xe64343, lampEdge: 0x2f1c19 };
+
+/** The things on the floor and on the walls: an elf never stands behind them, so they belong to the empty room. */
+export function flatShapes(objects: readonly TvObject[], projection: Projection): Shape[] {
+  return objects.flatMap(({ look, tiles }) => (isFlat(look) ? FLAT[look](atFirst(tiles, projection)) : []));
+}
+
+/** Everything that can cover an elf, one piece for every tile. */
+export function standingPieces(objects: readonly TvObject[], projection: Projection): ObjectPiece[] {
+  return objects.flatMap(({ look, tiles }) => {
+    if (isFlat(look)) return [];
+    const at = atFirst(tiles, projection);
+    return tiles.map((tile, i) => ({ tile, shapes: STANDING[look](at, i, tiles.length) }));
+  });
+}
+
+function isFlat(look: ObjectLook): look is FlatLook {
+  return look in FLAT;
+}
+
+function atFirst(tiles: readonly Tile[], projection: Projection): At {
+  const { x: left, y: back } = tiles[0] ?? { x: 0, y: 0 };
+  return (x, y, z) => project(projection, left + x, back + y, z);
+}
+
+const FLAT: Record<FlatLook, (at: At) => Shape[]> = { runeBoard, shaft, door };
+
+/** The piece number `i` of `count`; the tiles go along `x`. */
+const STANDING: Record<StandingLook, (at: At, i: number, count: number) => Shape[]> = {
+  tree,
+  conveyor,
+  table,
+  present,
+  safe,
+  crate,
+};
+
+function sized(x: number, y: number, width: number, depth: number, height: number, from: number): Box {
+  return { x, y, width, depth, height, from };
+}
+
+/** The part of a long box that is on the tile number `i`. Only the last part shows the face on its end. */
+function cut(at: At, whole: Box, i: number, count: number, colors: BoxColors): Shape[] {
+  const x = Math.max(whole.x, i);
+  const faces = box(at, { ...whole, x, width: Math.min(whole.x + whole.width, i + 1) - x }, colors);
+  return i === count - 1 ? faces : faces.filter(({ fill }) => fill !== colors.right);
+}
+
+function tree(at: At): Shape[] {
+  return [
+    ...box(at, sized(0.4, 0.4, 0.2, 0.2, 14, 0), TRUNK),
+    ...box(at, sized(0.1, 0.1, 0.8, 0.8, 34, 14), TREE_LOW),
+    ...box(at, sized(0.2, 0.2, 0.6, 0.6, 30, 48), TREE_MIDDLE),
+    ...box(at, sized(0.3, 0.3, 0.4, 0.4, 26, 78), TREE_HIGH),
+    ...box(at, sized(0.44, 0.44, 0.12, 0.12, 10, 104), STAR),
+  ];
+}
+
+function conveyor(at: At, i: number, count: number): Shape[] {
+  return [
+    ...cut(at, sized(0, 0.08, count, 0.84, 26, 0), i, count, CONVEYOR),
+    ...cut(at, sized(0.05, 0.15, count - 0.1, 0.7, 3, 26), i, count, BELT),
+  ];
+}
+
+function table(at: At, i: number, count: number): Shape[] {
+  const legs = [0.1, count - 0.2].filter((x) => Math.floor(x) === i);
+  return [
+    ...legs.flatMap((x) => [0.15, 0.75].flatMap((y) => box(at, sized(x, y, 0.1, 0.1, 40, 0), TABLE_LEG))),
+    ...cut(at, sized(0.05, 0.1, count - 0.1, 0.8, 6, 40), i, count, TABLE_TOP),
+  ];
+}
+
+function present(at: At): Shape[] {
+  return [
+    ...box(at, sized(0.1, 0.1, 0.8, 0.8, 54, 0), PRESENT),
+    ...box(at, sized(0.45, 0.09, 0.1, 0.82, 55, 0), RIBBON),
+    ...box(at, sized(0.09, 0.45, 0.82, 0.1, 55, 0), RIBBON),
+  ];
+}
+
+function safe(at: At): Shape[] {
+  const front = (x: number, z: number) => at(x, 0.92, z);
+  const doorEdges = [front(0.18, 72), front(0.82, 72), front(0.82, 12), front(0.18, 12)] as const;
+  const [a, b, c, d] = doorEdges;
+  const dial = front(0.5, 46);
+  return [
+    ...box(at, sized(0.08, 0.08, 0.84, 0.84, 82, 0), SAFE),
+    ...(
+      [
+        [a, b],
+        [b, c],
+        [c, d],
+        [d, a],
+      ] as const
+    ).map(([from, to]) => line(from, to, 2, SAFE_DOOR.outline)),
+    circle(dial, 10.75, SAFE_DOOR.dialInside),
+    circle(dial, 9.25, GOLD),
+    circle(dial, 3.5, SAFE_DOOR.dialInside),
+  ];
+}
+
+function crate(at: At): Shape[] {
+  const planks = [20, 40].flatMap((z) => [
+    line(at(0.06, 0.94, z), at(0.94, 0.94, z), 1.5, CRATE_PLANK),
+    line(at(0.94, 0.06, z), at(0.94, 0.94, z), 1.5, CRATE_PLANK),
+  ]);
+  return [...box(at, sized(0.06, 0.06, 0.88, 0.88, 60, 0), CRATE), ...planks];
+}
+
+function shaft(at: At): Shape[] {
+  const square = (from: number, to: number, fill: number): Shape => ({
+    points: [at(from, from), at(to, from), at(to, to), at(from, to)],
+    fill,
+  });
+  return [
+    square(0.1, 0.9, SHAFT.edge),
+    square(0.14, 0.86, SHAFT.hole),
+    ...[0.32, 0.5, 0.68].map((y) => line(at(0.2, y), at(0.8, y), 2, SHAFT.slat)),
+  ];
+}
+
+/** On the left wall, half a tile to the side of the first tile from which it is used. */
+function runeBoard(at: At): Shape[] {
+  const on = (y: number, z: number) => at(0, y, z);
+  const part = (from: number, to: number, bottom: number, top: number, fill: number): Shape => ({
+    points: [on(from, bottom), on(to, bottom), on(to, top), on(from, top)],
+    fill,
+  });
+  const rune = (...corners: [number, number][]): Shape => ({
+    points: corners.map(([y, z]) => on(y, z)),
+    fill: GOLD,
+  });
+  const oval = (width: number, height: number, fill: number): Shape =>
+    round((dx, dy) => on(0.5 + dx * width, 98 + dy * height), fill);
+  return [
+    part(-0.35, 1.35, 46, 122, RUNE_BOARD.frame),
+    part(-0.28, 1.28, 52, 116, RUNE_BOARD.board),
+    rune([0, 108], [0.12, 98], [0, 88], [-0.12, 98]),
+    oval(0.13, 10.5, GOLD),
+    oval(0.07, 7.5, RUNE_BOARD.board),
+    rune([1, 108], [1.12, 89], [0.88, 89]),
+    rune([-0.12, 78], [0.12, 78], [0, 59]),
+    rune([0.5, 76], [0.58, 68], [0.5, 60], [0.42, 68]),
+    circle(on(0.93, 68), 3.5, GOLD),
+    circle(on(1.07, 68), 3.5, GOLD),
+  ];
+}
+
+/** On the right wall. */
+function door(at: At): Shape[] {
+  const on = (x: number, z: number) => at(x, 0, z);
+  const part = (from: number, to: number, bottom: number, top: number, fill: number): Shape => ({
+    points: [on(from, bottom), on(to, bottom), on(to, top), on(from, top)],
+    fill,
+  });
+  return [
+    part(0.05, 1.95, 0, 120, DOOR.frame),
+    part(0.18, 1.82, 0, 110, DOOR.door),
+    part(0.3, 0.92, 62, 100, DOOR.panel),
+    part(1.08, 1.7, 62, 100, DOOR.panel),
+    part(0.3, 0.92, 12, 52, DOOR.panel),
+    part(1.08, 1.7, 12, 52, DOOR.panel),
+    circle(on(1.62, 56), 4.5, GOLD),
+    circle(on(1, 130), 6.75, DOOR.lampEdge),
+    circle(on(1, 130), 5.25, DOOR.lamp),
+  ];
+}
