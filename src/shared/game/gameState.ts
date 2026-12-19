@@ -2,6 +2,7 @@ import type { Tile } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
+import { roomNow, type MovedTiles } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { nearestFreeTile } from './floor';
 
@@ -32,6 +33,8 @@ export interface GameState {
   readonly tiles: Readonly<ElfTiles>;
   /** Where the elves of absent players stood; these tiles are free to enter. */
   readonly absentTiles: Readonly<ElfTiles>;
+  /** Current tiles of the objects that were moved; the others are where the room file puts them. */
+  readonly movedTiles: MovedTiles;
   /** Set by the rules of the objects; they stay until the game ends. */
   readonly flags: readonly string[];
   /** The last message of every connected player who has got one. */
@@ -64,10 +67,13 @@ export function gameAfterLobbyChange(
     else if (tile !== undefined) tiles[elf] = tile;
     else returning.push([elf, lastTile]);
   }
+  const movedTiles = game?.movedTiles ?? {};
+  const floor = roomNow(room, movedTiles);
   // Only now, when all the elves that stay have their tiles.
-  for (const [elf, lastTile] of returning) tiles[elf] = nearestFreeTile(tiles, room, lastTile);
+  for (const [elf, lastTile] of returning) tiles[elf] = nearestFreeTile(tiles, floor, lastTile);
 
-  if (game === null) return { roomId: room.id, tiles, absentTiles, flags: [], toasts: {}, inspecting: {} };
+  if (game === null)
+    return { roomId: room.id, tiles, absentTiles, movedTiles, flags: [], toasts: {}, inspecting: {} };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
   const isSame =

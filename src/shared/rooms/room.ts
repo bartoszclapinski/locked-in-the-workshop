@@ -1,7 +1,7 @@
 import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
-import { isBlocked, readObjects, type RoomObject } from './objects';
+import { hasTile, readObjects, type RoomObject } from './objects';
 
 /** A checked room file from `content/rooms/`. */
 export interface Room extends GridSize {
@@ -11,7 +11,7 @@ export interface Room extends GridSize {
   readonly tileWidth: number;
   /** Where every elf stands at Start; all different and none under a blocking object. */
   readonly startTiles: Readonly<Record<ElfId, Tile>>;
-  /** In the order in which Action looks for one to use. */
+  /** On their starting tiles (see `roomNow`), in the order in which Action looks for one to use. */
   readonly objects: readonly RoomObject[];
 }
 
@@ -52,7 +52,7 @@ function readStartTiles(value: unknown, size: GridSize): Record<ElfId, Tile> {
 function refuseBlockedStart(startTiles: Room['startTiles'], objects: readonly RoomObject[]): void {
   for (const elf of ELF_IDS) {
     const tile = startTiles[elf];
-    const i = objects.findIndex((object) => isBlocked([object], tile));
+    const i = objects.findIndex(({ blocks, tiles }) => blocks && hasTile(tiles, tile));
     if (i !== -1) throw new Error(`objects[${i}] blocks startTiles.${elf} ${tileName(tile)}`);
   }
 }

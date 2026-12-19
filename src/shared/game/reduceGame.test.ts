@@ -3,7 +3,7 @@ import { DIRECTIONS, type Direction } from '../grid/direction';
 import { isInside, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
-import { isBlocked } from '../rooms/objects';
+import { isBlocked, roomNow, type MovedTiles } from '../rooms/placedRoom';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState, type Toast } from './gameState';
 import { reduceGame, type GameAction } from './reduceGame';
@@ -41,6 +41,7 @@ function withTiles(tiles: GameState['tiles']): GameState {
     roomId: room.id,
     tiles: Object.freeze(tiles),
     absentTiles: {},
+    movedTiles: {},
     flags: Object.freeze([]),
     toasts: Object.freeze({}),
     inspecting: Object.freeze({}),
@@ -68,6 +69,7 @@ describe('a move', () => {
       roomId: 'test-room',
       tiles: { strongman: expected, tiny: { x: 5, y: 5 } },
       absentTiles: {},
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -179,14 +181,20 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
     ],
   };
 
-  it.each([1, 24, 2026])(
-    'keep all elves in the room, on different tiles and off the objects (seed %i)',
-    (seed) => {
+  const places: [string, MovedTiles][] = [
+    ['where it was', {}],
+    ['moved', { crate: { x: 3, y: 5 } }],
+  ];
+
+  it.each(places.flatMap(([name, moved]) => [1, 24, 2026].map((seed) => [seed, name, moved] as const)))(
+    'keep all elves in the room, on different tiles and off the objects (seed %i, the crate is %s)',
+    (seed, _name, movedTiles) => {
+      const { objects } = roomNow(furnished, movedTiles);
       const random = randomFrom(seed);
       const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
       let lobby = playing(...ELF_IDS);
       const ids = lobby.players.map(({ id }) => id);
-      let game = withTiles(room.startTiles);
+      let game: GameState = { ...withTiles(room.startTiles), movedTiles };
       let steps = 0;
       let returns = 0;
       const isAbsent = (id: string): boolean =>
@@ -214,12 +222,13 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         }
         const tiles: Tile[] = Object.values(game.tiles);
         const places = new Set(tiles.map(({ x, y }) => `${x},${y}`));
+        expect(game.movedTiles).toBe(movedTiles);
         const message = `seed ${seed}, move ${i}: ${JSON.stringify(game.tiles)}`;
         const connected = lobby.players.filter(({ absentSince }) => absentSince === null);
         expect(tiles.length, message).toBe(connected.length);
         expect(places.size, message).toBe(connected.length);
         expect(
-          tiles.every((tile) => isInside(tile, furnished) && !isBlocked(furnished.objects, tile)),
+          tiles.every((tile) => isInside(tile, furnished) && !isBlocked(objects, tile)),
           message,
         ).toBe(true);
       }

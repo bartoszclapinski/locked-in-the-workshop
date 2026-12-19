@@ -32,11 +32,11 @@ export interface RoomObject {
   /** Unique in the room. */
   readonly id: string;
   readonly look: ObjectLook;
-  /** At least one; for something on a wall the floor in front of it. The shape is drawn from the first one. */
+  /** At Start. At least one; for something on a wall the floor in front of it. The shape is drawn from the first one. */
   readonly tiles: readonly Tile[];
   /** Whether it keeps the elves away from its `tiles`. */
   readonly blocks: boolean;
-  /** The tiles from which an elf can use it. */
+  /** The tiles from which an elf can use it at Start. */
   readonly useFrom: readonly Tile[];
   /** What Action does; empty = nothing to use. */
   readonly rules: readonly Rule[];
@@ -58,20 +58,6 @@ export function readObjects(value: unknown, size: GridSize): RoomObject[] {
   refuseSharedBlockedTiles(objects);
   refuseFlagsNobodySets(objects);
   return objects;
-}
-
-export function isBlocked(objects: readonly RoomObject[], tile: Tile): boolean {
-  return objects.some(({ blocks, tiles }) => blocks && hasTile(tiles, tile));
-}
-
-/** The first object with rules that can be used from the tile. */
-export function objectInReach(objects: readonly RoomObject[], tile: Tile): RoomObject | null {
-  return objects.find(({ rules, useFrom }) => rules.length > 0 && hasTile(useFrom, tile)) ?? null;
-}
-
-/** The first object with close-ups that can be used from the tile. */
-export function objectToInspect(objects: readonly RoomObject[], tile: Tile): RoomObject | null {
-  return objects.find(({ closeUps, useFrom }) => closeUps.length > 0 && hasTile(useFrom, tile)) ?? null;
 }
 
 const FIELDS = ['id', 'look', 'tiles', 'blocks', 'useFrom', 'rules', 'name', 'closeUps'];
@@ -103,14 +89,14 @@ function readLookingAt({ name, closeUps }: Fields, place: string): Pick<RoomObje
 }
 
 /** One step away, not diagonally, inside the room. */
-function tilesNextTo(tiles: readonly Tile[], size: GridSize): Tile[] {
+export function tilesNextTo(tiles: readonly Tile[], size: GridSize): Tile[] {
   const around = tiles.flatMap((tile) => DIRECTIONS.map((dir) => neighbour(tile, dir)));
   return around.filter(
     (tile, i) => isInside(tile, size) && !hasTile(tiles, tile) && !hasTile(around.slice(0, i), tile),
   );
 }
 
-function hasTile(tiles: readonly Tile[], { x, y }: Tile): boolean {
+export function hasTile(tiles: readonly Tile[], { x, y }: Tile): boolean {
   return tiles.some((tile) => tile.x === x && tile.y === y);
 }
 

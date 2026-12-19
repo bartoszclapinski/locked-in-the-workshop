@@ -3,7 +3,7 @@ import type { Tile } from '../grid/tile';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { firstMet } from '../rooms/conditions';
-import { objectInReach, objectToInspect } from '../rooms/objects';
+import { objectInReach, objectToInspect, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import type { Effect } from '../rooms/rules';
 import { finderOf } from './finder';
@@ -61,24 +61,25 @@ function play(game: GameState, actor: Actor, action: GameAction, room: Room): Ga
 /** A step away closes the close-up; a blocked way changes nothing. */
 function step(game: GameState, { id, elf, tile }: Actor, dir: Direction, room: Room): GameState {
   const target = neighbour(tile, dir);
-  if (!isFree(game.tiles, room, target)) return game;
+  if (!isFree(game.tiles, roomNow(room, game.movedTiles), target)) return game;
   return withoutCloseUp({ ...game, tiles: { ...game.tiles, [elf]: target } }, id);
 }
 
 /** A second quick press, sent before the answer to the first one, leaves the close-up open. */
 function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
   if (game.inspecting[id] !== undefined) return game;
-  const object = objectToInspect(room.objects, tile);
+  const object = objectToInspect(roomNow(room, game.movedTiles).objects, tile);
   if (object === null) return withToast(game, id, 'moveCloser');
   return { ...game, inspecting: { ...game.inspecting, [id]: object.id } };
 }
 
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
 function use(game: GameState, { id, elf, tile }: Actor, room: Room): GameState {
-  const rules = objectInReach(room.objects, tile)?.rules ?? [];
+  const { objects } = roomNow(room, game.movedTiles);
+  const rules = objectInReach(objects, tile)?.rules ?? [];
   const rule = firstMet(rules, finderOf(game, elf));
   if (rule === null) {
-    return withToast(game, id, objectToInspect(room.objects, tile) === null ? 'nothingHere' : 'tryMagnifier');
+    return withToast(game, id, objectToInspect(objects, tile) === null ? 'nothingHere' : 'tryMagnifier');
   }
   return rule.effects.reduce((state, effect) => applyEffect(state, id, effect), game);
 }

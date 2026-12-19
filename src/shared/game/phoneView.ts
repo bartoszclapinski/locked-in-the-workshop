@@ -4,7 +4,8 @@ import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { viewForPlayer, type LobbyPhoneView } from '../lobby/views';
 import type { CloseUpContent } from '../rooms/closeUps';
 import { firstMet } from '../rooms/conditions';
-import { objectToInspect, type ObjectLook } from '../rooms/objects';
+import type { ObjectLook } from '../rooms/objects';
+import { objectToInspect, roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { finderOf } from './finder';
 import type { GameState, Toast } from './gameState';
@@ -30,11 +31,12 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
   const { elf } = view;
   if (game === null || elf === null) return { ...view, toast: null, nearby: null, closeUp: null };
   const tile = game.tiles[elf];
+  const { objects } = roomNow(room, game.movedTiles);
   return {
     ...view,
     toast: game.toasts[id] ?? null,
-    nearby: tile === undefined ? null : (objectToInspect(room.objects, tile)?.name ?? null),
-    closeUp: openCloseUp(game, { id, elf }, room),
+    nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
+    closeUp: openCloseUp(game, { id, elf }, objects),
   };
 }
 
@@ -42,9 +44,9 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
 function openCloseUp(
   game: GameState,
   { id, elf }: { id: PlayerId; elf: ElfId },
-  room: Room,
+  objects: readonly PlacedObject[],
 ): CloseUpView | null {
-  const object = room.objects.find((other) => other.id === game.inspecting[id]);
+  const object = objects.find((other) => other.id === game.inspecting[id]);
   const closeUp = object ? firstMet(object.closeUps, finderOf(game, elf)) : null;
   if (!object || closeUp === null) return null;
   const { title, lines, digit, helper } = closeUp;

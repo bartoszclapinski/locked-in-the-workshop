@@ -9,7 +9,7 @@ import { isInside, type Tile } from '../../src/shared/grid/tile';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
 import { firstMet } from '../../src/shared/rooms/conditions';
-import { objectToInspect } from '../../src/shared/rooms/objects';
+import { objectToInspect, roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 
 const ids = readdirSync(ROOMS_DIR)
@@ -24,7 +24,7 @@ function allTiles({ cols, rows }: Room): Tile[] {
 
 /** All tiles an elf can enter in the empty room. */
 function freeTiles(room: Room): Tile[] {
-  return allTiles(room).filter((tile) => isFree({}, room, tile));
+  return allTiles(room).filter((tile) => isFree({}, roomNow(room, {}), tile));
 }
 
 /** Every choice of some of the items, also of none. */
@@ -47,7 +47,7 @@ function reachable(room: Room, start: Tile, occupied?: Tile): Set<string> {
   const queue = [start];
   for (const tile of queue) {
     for (const next of DIRECTIONS.map((dir) => neighbour(tile, dir))) {
-      if (seen.has(nameOf(next)) || !isFree(others, room, next)) continue;
+      if (seen.has(nameOf(next)) || !isFree(others, roomNow(room, {}), next)) continue;
       seen.add(nameOf(next));
       queue.push(next);
     }
@@ -174,7 +174,7 @@ describe('packing-room-v1', () => {
     const tiles = allTiles(room);
     expect(tiles).toHaveLength(56);
     const found = tiles.flatMap((tile) => {
-      const object = objectToInspect(room.objects, tile);
+      const object = objectToInspect(roomNow(room, {}).objects, tile);
       return object === null ? [] : [[nameOf(tile), object.id]];
     });
     expect(Object.fromEntries(found)).toEqual(expected);
@@ -189,6 +189,7 @@ describe('packing-room-v1', () => {
     roomId: room.id,
     tiles: { strongman: tile },
     absentTiles: {},
+    movedTiles: {},
     flags: [],
     toasts: {},
     inspecting: {},

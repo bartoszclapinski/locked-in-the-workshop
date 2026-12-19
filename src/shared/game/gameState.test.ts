@@ -49,6 +49,7 @@ describe('gameAfterLobbyChange', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 5, y: 5 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -68,6 +69,7 @@ describe('gameAfterLobbyChange', () => {
       roomId: 'test-room',
       tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -76,6 +78,7 @@ describe('gameAfterLobbyChange', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -88,6 +91,7 @@ describe('gameAfterLobbyChange', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 0 } },
       absentTiles: {},
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -122,6 +126,7 @@ describe('an absent player', () => {
     roomId: 'test-room',
     tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
     absentTiles: {},
+    movedTiles: {},
     flags: [],
     toasts: {},
     inspecting: {},
@@ -146,6 +151,7 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: { strongman: { x: 2, y: 2 } },
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -163,6 +169,7 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -191,6 +198,26 @@ describe('an absent player', () => {
     expect(gameAfterLobbyChange(taken, lobby, furnished)?.tiles.strongman).toEqual({ x: 1, y: 2 });
   });
 
+  it('returns next to an object that now stands on the tile', () => {
+    const furnished: Room = {
+      ...room,
+      objects: [
+        {
+          id: 'crate',
+          look: 'crate',
+          tiles: [{ x: 3, y: 2 }],
+          blocks: true,
+          useFrom: [],
+          rules: [],
+          name: null,
+          closeUps: [],
+        },
+      ],
+    };
+    const without = { ...after(walked, absent(lobby, 'p1')), movedTiles: { crate: { x: 2, y: 2 } } };
+    expect(gameAfterLobbyChange(without, lobby, furnished)?.tiles.strongman).toEqual({ x: 2, y: 1 });
+  });
+
   it('can return in the same change in which another one leaves', () => {
     const first = absent(lobby, 'p1');
     const swapped = after(after(walked, first), back(absent(first, 'p2'), 'p1'));
@@ -198,6 +225,7 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       absentTiles: { tiny: { x: 0, y: 6 } },
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -212,6 +240,7 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { keenEar: { x: 2, y: 2 } },
       absentTiles: { strongman: { x: 2, y: 2 }, tiny: { x: 2, y: 2 } },
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -237,6 +266,7 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: {},
       absentTiles: walked.tiles,
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -245,6 +275,7 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 6 } },
       absentTiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
+      movedTiles: {},
       flags: [],
       toasts: {},
       inspecting: {},
@@ -308,6 +339,31 @@ describe('messages and flags after a change of the lobby', () => {
   it('withoutPrivate gives back the same object when there is none', () => {
     expect(withoutPrivate(game, 'p9')).toBe(game);
     expect(withoutPrivate(null, 'p1')).toBeNull();
+  });
+});
+
+describe('moved objects after a change of the lobby', () => {
+  const lobby = playing('strongman', 'tiny');
+  const movedTiles = { crate: { x: 2, y: 2 } };
+  const game: GameState = { ...started(lobby), movedTiles };
+
+  it.each([
+    ['becomes absent', markAbsent(lobby, 'p1', 0)],
+    ['leaves', leaveLobby(lobby, 'p1')],
+  ])('stay when a player %s', (_case, changed) => {
+    const after = gameAfterLobbyChange(game, changed, room);
+    expect(after).not.toBe(game);
+    expect(after?.movedTiles).toBe(movedTiles);
+  });
+
+  it('stay in the same object when nothing changes', () => {
+    expect(gameAfterLobbyChange(game, lobby, room)).toBe(game);
+  });
+
+  it('are back in a new game', () => {
+    const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room);
+    expect(ended).toBeNull();
+    expect(gameAfterLobbyChange(ended, lobby, room)?.movedTiles).toEqual({});
   });
 });
 

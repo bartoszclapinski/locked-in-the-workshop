@@ -6,6 +6,7 @@ import { DIRECTIONS, neighbour } from '../../shared/grid/direction';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { OBJECT_LOOKS } from '../../shared/rooms/objects';
+import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom } from '../../shared/rooms/room';
 import { flatShapes, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, type Shape } from './roomShapes';
@@ -97,10 +98,10 @@ describe('an elf among the furniture', () => {
       x: i % room.cols,
       y: Math.floor(i / room.cols),
     }));
-    const free = tiles.filter((tile) => isFree({}, room, tile));
+    const free = tiles.filter((tile) => isFree({}, roomNow(room, {}), tile));
     const ways = free.flatMap((from) =>
       DIRECTIONS.map((dir) => neighbour(from, dir))
-        .filter((to) => isFree({}, room, to))
+        .filter((to) => isFree({}, roomNow(room, {}), to))
         .flatMap((to) =>
           Array.from({ length: 10 }, (_, i) => ({
             x: from.x + ((to.x - from.x) * i) / 10,

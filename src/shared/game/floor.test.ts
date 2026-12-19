@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { isFree, nearestFreeTile } from './floor';
 import type { GameState } from './gameState';
@@ -54,12 +55,26 @@ describe('isFree', () => {
     ['the tile of an elf', { x: 5, y: 5 }, false],
     ['a tile outside the room', { x: 8, y: 5 }, false],
   ])('for %s', (_case, tile, expected) => {
-    expect(isFree(tiles, room, tile)).toBe(expected);
+    expect(isFree(tiles, roomNow(room, {}), tile)).toBe(expected);
   });
 
   it('is false under a blocking object only', () => {
-    expect(isFree(tiles, furnished, { x: 3, y: 3 })).toBe(false);
-    expect(isFree(tiles, furnished, { x: 3, y: 4 })).toBe(true);
+    expect(isFree(tiles, roomNow(furnished, {}), { x: 3, y: 3 })).toBe(false);
+    expect(isFree(tiles, roomNow(furnished, {}), { x: 3, y: 4 })).toBe(true);
+  });
+});
+
+describe('a moved object', () => {
+  const moved = roomNow(furnished, { crate: { x: 3, y: 2 } });
+
+  it('blocks its new tile, and the old one is free', () => {
+    expect(isFree({}, moved, { x: 3, y: 2 })).toBe(false);
+    expect(isFree({}, moved, { x: 3, y: 3 })).toBe(true);
+  });
+
+  it('is not the nearest free tile', () => {
+    expect(nearestFreeTile({}, moved, { x: 3, y: 2 })).toEqual({ x: 3, y: 1 });
+    expect(nearestFreeTile({}, moved, { x: 3, y: 3 })).toEqual({ x: 3, y: 3 });
   });
 });
 
@@ -87,13 +102,16 @@ describe('nearestFreeTile', () => {
       { x: 0, y: 2 },
     ],
   ])('is %s', (_case, tiles, wanted, expected) => {
-    expect(nearestFreeTile(tiles, room, wanted)).toEqual(expected);
+    expect(nearestFreeTile(tiles, roomNow(room, {}), wanted)).toEqual(expected);
     const reversed = Object.fromEntries(Object.entries(tiles).reverse());
-    expect(nearestFreeTile(reversed, room, wanted)).toEqual(expected);
+    expect(nearestFreeTile(reversed, roomNow(room, {}), wanted)).toEqual(expected);
   });
 
   it('is never under a blocking object', () => {
-    expect(nearestFreeTile({}, furnished, { x: 3, y: 3 })).toEqual({ x: 3, y: 2 });
-    expect(nearestFreeTile({ tiny: { x: 3, y: 4 } }, furnished, { x: 3, y: 4 })).toEqual({ x: 2, y: 4 });
+    expect(nearestFreeTile({}, roomNow(furnished, {}), { x: 3, y: 3 })).toEqual({ x: 3, y: 2 });
+    expect(nearestFreeTile({ tiny: { x: 3, y: 4 } }, roomNow(furnished, {}), { x: 3, y: 4 })).toEqual({
+      x: 2,
+      y: 4,
+    });
   });
 });

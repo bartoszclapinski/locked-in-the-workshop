@@ -69,6 +69,7 @@ const game: GameState = {
   roomId: 'test-room',
   tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 7, y: 5 } },
   absentTiles: {},
+  movedTiles: {},
   flags: [],
   toasts: { p1: toast },
   inspecting: {},
@@ -93,6 +94,18 @@ describe('viewForPhone', () => {
     for (const secret of ['Kartka', 'Note', 'Kod zaczyna', 'The code', 'digit', '"value":4']) {
       expect(sent).not.toContain(secret);
     }
+  });
+
+  it('names a moved object where it is now', () => {
+    const nearbyAt = (tile: { x: number; y: number }) =>
+      viewForPhone(
+        { ...game, tiles: { strongman: tile }, movedTiles: { desk: { x: 4, y: 3 } } },
+        lobby,
+        'p1',
+        room,
+      ).nearby;
+    expect(nearbyAt({ x: 4, y: 4 })).toEqual(tableName);
+    expect(nearbyAt({ x: 2, y: 1 })).toBeNull();
   });
 
   it('has the open close-up of this player, and not its conditions', () => {

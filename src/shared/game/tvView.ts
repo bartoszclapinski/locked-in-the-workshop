@@ -2,6 +2,7 @@ import type { GridSize, Tile } from '../grid/tile';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
 import type { ObjectLook } from '../rooms/objects';
+import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import type { GameState } from './gameState';
 
@@ -26,6 +27,7 @@ export interface TvRoom extends GridSize {
 export interface TvObject {
   readonly id: string;
   readonly look: ObjectLook;
+  /** Where it stands now. */
   readonly tiles: readonly Tile[];
 }
 
@@ -50,6 +52,10 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvVie
       const looking = game.inspecting[id] !== undefined;
       return [{ id, name, elf, connected: absentSince === null, tile, looking }];
     }),
-    objects: room.objects.map(({ id, look, tiles }) => ({ id, look, tiles })),
+    objects: roomNow(room, game.movedTiles).objects.map(tvObject),
   };
+}
+
+function tvObject({ id, look, tiles }: PlacedObject): TvObject {
+  return { id, look, tiles };
 }

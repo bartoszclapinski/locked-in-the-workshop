@@ -20,5 +20,6 @@ export * from './protocol';
 export * from './rooms/closeUps';
 export * from './rooms/conditions';
 export * from './rooms/objects';
+export * from './rooms/placedRoom';
 export * from './rooms/room';
 export * from './rooms/rules';

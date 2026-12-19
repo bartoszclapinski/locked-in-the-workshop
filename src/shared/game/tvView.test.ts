@@ -31,6 +31,7 @@ const game: GameState = {
   roomId: 'test-room',
   tiles: { strongman: { x: 0, y: 2 }, keenEar: { x: 6, y: 1 } },
   absentTiles: {},
+  movedTiles: {},
   flags: [],
   toasts: {},
   inspecting: {},
@@ -91,6 +92,17 @@ describe('viewForTv', () => {
       },
     ]);
     expect(Object.keys(view).sort()).toEqual(['objects', 'players', 'room', 'scene']);
+  });
+
+  it('has a moved object on its tile at this moment, and nothing more about it', () => {
+    const { id, ...file } = room;
+    const at = (id: string, x: number): object => ({ id, look: 'crate', tiles: [{ x, y: 3 }], blocks: true });
+    const furnished = parseRoom(id, { ...file, objects: [at('crate', 2), at('other', 5)] });
+    const moved = { ...game, movedTiles: { crate: { x: 2, y: 4 } } };
+    expect(viewForTv(moved, lobby, furnished).objects).toEqual([
+      { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 4 }] },
+      { id: 'other', look: 'crate', tiles: [{ x: 5, y: 3 }] },
+    ]);
   });
 
   it('says only that a player is looking at something', () => {

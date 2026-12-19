@@ -235,7 +235,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       when that player becomes absent, and back after the return (19). `rooms.test.ts`: for every room file, all 57 choices and every set of flags, the helper is another elf **on the floor** (20).
       Code: `finder.ts`, `conditions.ts`, `reduceGame.ts`, `phoneView.ts`; the first three changed tests.
       Commit `feat(010): skills of missing elves belong to everybody`.
-- [ ] 2. **Objects have a current tile** — tests: `placedRoom.test.ts` (new): the moved cases; tiles and `useFrom` of a moved object in the middle, in a corner and at an edge; the others are unchanged; an object
+- [x] 2. **Objects have a current tile** — tests: `placedRoom.test.ts` (new): the moved cases; tiles and `useFrom` of a moved object in the middle, in a corner and at an edge; the others are unchanged; an object
       under a blocking one is covered, one of two tiles is not enough, and nothing covers itself; a covered object is passed over by both searches, and works again when it is free (10). `floor.test.ts`: the
       old tile is free, the new one blocked (3). `gameState.test.ts`: a changed lobby keeps `movedTiles`, and nothing changed gives the same object; a new game has `{}` (8); an elf whose last tile is
       now under the object returns to the nearest free one (9). `phoneView.test.ts`, `tvView.test.ts`: `nearby` and `tiles` of a moved object. The 2000 random moves also run with a moved crate.
