@@ -8,6 +8,7 @@ export interface LobbyTile {
   readonly name: string;
   /** `null` until the player chooses one. */
   readonly elf: ElfId | null;
+  /** Always false for an absent player. */
   readonly ready: boolean;
   readonly connected: boolean;
 }
@@ -52,7 +53,7 @@ export function lobbyView({ status, lobby }: TvModel, language: Language): Lobby
       const player = players[i];
       if (!player) return null;
       const { name, elf, ready, connected } = player;
-      return { name, elf, ready, connected };
+      return { name, elf, ready: ready && connected, connected };
     }),
     hint: lobby === null ? '' : hint,
   };

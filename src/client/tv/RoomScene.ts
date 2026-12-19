@@ -3,11 +3,18 @@ import type { TvRoom } from '../../shared/game/tvView';
 import { inDrawingOrder, tileCentre } from '../../shared/iso/iso';
 import type { ElfId } from '../../shared/lobby/elves';
 import { elfColors, palette } from '../common/palette';
-import { strings as elfNames } from '../common/strings';
 import { drawElf } from './drawElf';
 import { roomProjection, roomShapes } from './roomShapes';
 import { sameTexts, type RoomView, type TvScreen } from './roomView';
-import { addBackground, addLanguageLabel, addStatusPill, addText, measureText } from './sceneParts';
+import {
+  NAPPING_ALPHA,
+  addBackground,
+  addLanguageLabel,
+  addStatusPill,
+  addText,
+  measureText,
+} from './sceneParts';
+import { secondLine } from './secondLine';
 import { positionAt, slidesAfter, type Slides } from './slide';
 import { strings } from './strings';
 import { PILL, PILL_TEXT_X, stripPills } from './stripLayout';
@@ -120,17 +127,19 @@ export class RoomScene extends Phaser.Scene {
   /** Who is who: one dark pill per player under the room. */
   private drawStrip({ players, language }: RoomView): void {
     const centerY = PILL.top + PILL.height / 2;
-    const g = this.add.graphics();
-    this.texts.add(g);
-    const texts = players.map(({ name, elf }) => ({ name, skill: elfNames[language][elf] }));
+    const texts = players.map((player) => ({ name: player.name, skill: secondLine(language, player) }));
     stripPills(texts, measureText).forEach(({ x, width, name, skill }, i) => {
       const player = players[i];
       if (!player) return;
+      const g = this.add.graphics();
       g.fillStyle(palette.tile.hex).fillRoundedRect(x, PILL.top, width, PILL.height, PILL.height / 2);
       const radius = PILL.circle / 2;
       g.fillStyle(elfColors[player.elf].hex).fillCircle(x + PILL.padding + radius, centerY, radius);
       const textX = x + PILL_TEXT_X;
-      this.texts.add([
+      const pill = this.add.container().setAlpha(player.connected ? 1 : NAPPING_ALPHA);
+      this.texts.add(pill);
+      pill.add([
+        g,
         addText(this, textX, centerY + NAME_Y, name.text, name.size, palette.cream.css, true).setOrigin(
           0,
           0.5,

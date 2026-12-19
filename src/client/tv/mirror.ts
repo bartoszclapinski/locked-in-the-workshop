@@ -1,7 +1,7 @@
 import type { ElfId } from '../../shared/lobby/elves';
-import { strings as elfNames } from '../common/strings';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
+import { secondLine } from './secondLine';
 import { strings } from './strings';
 
 function textElement(testId: string, text: string): HTMLElement {
@@ -19,7 +19,8 @@ function playerElements(
 ): HTMLElement[] {
   const player = textElement('tv-player', name);
   Object.assign(player.dataset, { elf: elf ?? '', connected: String(connected), ...data });
-  return elf === null ? [player] : [player, textElement('tv-skill', elfNames[view.language][elf])];
+  const line = secondLine(view.language, { elf, connected });
+  return line === '' ? [player] : [player, textElement('tv-skill', line)];
 }
 
 function lobbyElements(view: LobbyView): HTMLElement[] {

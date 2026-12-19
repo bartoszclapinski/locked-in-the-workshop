@@ -1,12 +1,13 @@
 import * as Phaser from 'phaser';
 import { elfColors, palette } from '../common/palette';
-import { strings as elfNames } from '../common/strings';
 import { drawElf } from './drawElf';
 import { fitName } from './fitName';
 import { hintLines } from './hintLines';
 import type { LobbyTile, LobbyView } from './lobbyView';
 import { qrMatrix } from './qrMatrix';
+import { secondLine } from './secondLine';
 import {
+  NAPPING_ALPHA,
   PADDING,
   SMALL,
   addBackground,
@@ -164,33 +165,38 @@ export class LobbyScene extends Phaser.Scene {
       this.changing.add([this.add.image(x, y, EMPTY_TILE_KEY).setOrigin(0), label.setOrigin(0.5)]);
       return;
     }
-    const { name, elf, ready } = tile;
+    const { name, elf, ready, connected } = tile;
+    const box = this.add.container().setAlpha(connected ? 1 : NAPPING_ALPHA);
+    this.changing.add(box);
     const color = elf === null ? palette.elfGray : elfColors[elf];
     const g = this.add.graphics().fillStyle(palette.tile.hex);
     g.fillRoundedRect(x, y, TILE.width, TILE.height, TILE.radius);
     drawElf(g, x + TILE.padding, centerY - ELF.height / 2, color.hex);
     if (ready) this.drawReadyMark(g, x + TILE.width, y);
-    this.changing.add(g);
+    box.add(g);
 
     const textX = x + TILE.padding + ELF.width + ELF.gap;
-    if (elf === null) {
-      this.drawFitted(name, textX, centerY, NAME_SIZES, palette.cream.css);
+    const line = secondLine(language, tile);
+    if (line === '') {
+      box.add(this.fittedText(name, textX, centerY, NAME_SIZES, palette.cream.css));
     } else {
-      this.drawFitted(name, textX, centerY - 15, NAME_SIZES, palette.cream.css);
-      this.drawFitted(elfNames[language][elf], textX, centerY + 17, SKILL_SIZES, color.css);
+      box.add([
+        this.fittedText(name, textX, centerY - 15, NAME_SIZES, palette.cream.css),
+        this.fittedText(line, textX, centerY + 17, SKILL_SIZES, color.css),
+      ]);
     }
   }
 
   /** One bold line of a tile, next to the elf. */
-  private drawFitted(
+  private fittedText(
     content: string,
     x: number,
     centerY: number,
     sizes: readonly number[],
     color: string,
-  ): void {
+  ): Phaser.GameObjects.Text {
     const { text, size } = fitName(content, NAME_WIDTH, sizes, measureBold);
-    this.changing.add(addText(this, x, centerY, text, size, color, true).setOrigin(0, 0.5));
+    return addText(this, x, centerY, text, size, color, true).setOrigin(0, 0.5);
   }
 
   /** A gold circle with a check mark in the top right corner of a tile. */

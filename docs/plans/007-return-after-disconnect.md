@@ -232,7 +232,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
 
 ### TV, E2E, documents
 
-- [ ] 12. **Napping elves** — tests: `secondLine.test.ts`: skill, napping, no elf, both languages. `lobbyView.test.ts`: an absent player has no ready mark; the
+- [x] 12. **Napping elves** — tests: `secondLine.test.ts`: skill, napping, no elf, both languages. `lobbyView.test.ts`: an absent player has no ready mark; the
       hint names the connected host, and without one it is the general hint. `return.spec.ts`: in the lobby „Drzemie…” within 1 s (7); in the room
       the strip says it, the color of the elf is gone from the floor and its full color from the strip, the other elf stays; after the
       return both are back (8).

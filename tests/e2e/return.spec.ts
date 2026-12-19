@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { elfColors } from '../../src/client/common/palette';
 import {
+  ROOM,
+  SEAT_ENDS,
+  STRIP,
+  countPixels,
   expectNoProblems,
   joinAs,
   joinPath,
@@ -166,4 +171,58 @@ test('a phone told that the network is gone stops at once and returns without a 
   await expect(players.nth(0)).toHaveAttribute('data-tile', '4,2', WITHIN_A_SECOND);
   await expect(players).toHaveText(['Ola', 'Kuba']);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the tv shows who is napping in the lobby until the seat ends', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const path = await joinPath(tv);
+  const ola = await openPhone(browser, path);
+  await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
+  const kuba = await openPhone(browser, path);
+  await joinAs(kuba, 'Kuba');
+  await takeElf(kuba, 'tiny');
+  const players = tv.getByTestId('tv-player');
+  const secondLines = tv.getByTestId('tv-skill');
+  await expect(secondLines).toHaveText(['Siłacz', 'Mały']);
+
+  await ola.close();
+  await expect(secondLines).toHaveText(['Drzemie…', 'Mały'], WITHIN_A_SECOND);
+  await expect(players).toHaveText(['Ola', 'Kuba']);
+  await expect(players.first()).toHaveAttribute('data-ready', 'false');
+  await expect(kuba.getByTestId('elf-strongman')).toBeDisabled();
+
+  await expect(players).toHaveText(['Kuba'], SEAT_ENDS);
+  await expect(kuba.getByTestId('elf-strongman')).toBeEnabled();
+  for (const page of [tv, kuba]) expectNoProblems(page);
+});
+
+test('a napping elf leaves the floor and is dimmed in the strip until it returns', async ({ browser }) => {
+  // Many screenshots, and each one is slow without a graphics card.
+  test.setTimeout(90_000);
+  const tv = await openTv(browser);
+  const path = await joinPath(tv);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const secondLines = tv.getByTestId('tv-skill');
+  const { strongman, tiny } = elfColors;
+  await expect.poll(() => countPixels(tv, ROOM, tiny.css)).toBeGreaterThan(600);
+  expect(await countPixels(tv, STRIP, tiny.css)).toBeGreaterThan(400);
+
+  await kuba.close();
+  await expect(secondLines).toHaveText(['Siłacz', 'Drzemie…'], WITHIN_A_SECOND);
+  await expect.poll(() => countPixels(tv, ROOM, tiny.css)).toBe(0);
+  expect(await countPixels(tv, STRIP, tiny.css)).toBe(0);
+  expect(await countPixels(tv, ROOM, strongman.css)).toBeGreaterThan(600);
+  expect(await countPixels(tv, STRIP, strongman.css)).toBeGreaterThan(400);
+  await tv.keyboard.press('l');
+  await expect(secondLines).toHaveText(['Strongman', 'Napping…']);
+  await tv.keyboard.press('l');
+
+  const back = await openTab(kuba, path);
+  await expect(back.getByTestId('pad')).toBeVisible();
+  await expect(secondLines).toHaveText(['Siłacz', 'Mały'], WITHIN_A_SECOND);
+  await expect.poll(() => countPixels(tv, ROOM, tiny.css)).toBeGreaterThan(600);
+  expect(await countPixels(tv, STRIP, tiny.css)).toBeGreaterThan(400);
+  for (const page of [tv, ola, back]) expectNoProblems(page);
 });

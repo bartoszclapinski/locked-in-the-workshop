@@ -147,6 +147,11 @@ export const STRONGMAN_PLACE = elfPlace(616, 452);
 export const TINY_PLACE = elfPlace(616, 500);
 export const KEEN_EAR_PLACE = elfPlace(856, 428);
 
+/** The floor, the walls and the elves, without the strip, the language label and the status. */
+export const ROOM: Part = { x: 272, y: 78, width: 736, height: 536 };
+/** Who is who, under the room. */
+export const STRIP: Part = { x: 0, y: 632, width: 1280, height: 64 };
+
 /** How many pixels of the part of the canvas have (almost) this color. */
 export async function countPixels(tv: Page, part: Part, color: string): Promise<number> {
   const png = (await tv.locator('canvas').screenshot()).toString('base64');

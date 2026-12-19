@@ -95,6 +95,27 @@ describe('lobbyView', () => {
     );
   });
 
+  it('shows an absent player without a ready mark and names the connected host', () => {
+    const players: TvLobbyPlayer[] = [
+      { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: false },
+      { id: 'p2', name: 'Kuba', elf: 'tiny', ready: true, connected: true },
+    ];
+    const model = tvWith(players, true);
+    const { lobby } = model;
+    if (lobby === null) throw new Error('no lobby');
+    const hostIs = (hostId: string | null): TvModel => ({ ...model, lobby: { ...lobby, hostId } });
+    const view = lobbyView(hostIs('p2'), 'pl');
+    expect(view.tiles.slice(0, 2)).toEqual([
+      { name: 'Ola', elf: 'strongman', ready: false, connected: false },
+      { name: 'Kuba', elf: 'tiny', ready: true, connected: true },
+    ]);
+    expect(view.hint).toBe('Wszyscy gotowi! Kuba naciska Start');
+    // Everybody is ready, but nobody is connected.
+    expect(lobbyView(hostIs(null), 'pl').hint).toBe(
+      'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
+    );
+  });
+
   it('asks for the Wi-Fi instead of showing an address without a network', () => {
     const view = lobbyView(connectedTv([], null), 'pl');
     expect(view).toMatchObject({ joinUrl: null, address: '' });

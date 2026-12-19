@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
   KEEN_EAR_PLACE,
+  ROOM,
   SEAT_ENDS,
   STRONGMAN_PLACE,
   TINY_PLACE,
@@ -65,8 +66,6 @@ test('the strip under the room shows the color, name and skill of every player',
   expectNoProblems(tv);
 });
 
-/** The floor, the walls and the elves, without the strip, the language label and the status. */
-const ROOM = { x: 272, y: 78, width: 736, height: 536 };
 /** One step up and right from the starting tile of the Strongman. */
 const WALKED_PLACE = elfPlace(664, 428);
 const CANVAS = { x: 0, y: 0, width: 1280, height: 720 };
