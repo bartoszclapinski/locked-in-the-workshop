@@ -254,7 +254,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Server
 
-- [ ] 9. **Over a real connection** — tests, `safe.test.ts` (new), Ola = Keen Ear, Kuba = Handyman, two TVs: the keypad only on Ola's phone (1); wrong twice → two views, nothing to the others (4); the right one → every screen, `open` on both TVs (13); Kuba's
+- [x] 9. **Over a real connection** — tests, `safe.test.ts` (new), Ola = Keen Ear, Kuba = Handyman, two TVs: the keypad only on Ola's phone (1); wrong twice → two views, nothing to the others (4); the right one → every screen, `open` on both TVs (13); Kuba's
       keypad at (7, 1) changes and his late code gets no answer (14); a phone that returns has no keypad (9); a TV and a phone opened later (17); the end on all screens within a second (18) and the same `seconds` after a reload (22), at most the
       time that the test itself measured; `playAgain` refused for Kuba, a stranger and before the end, accepted from Ola; the lobby with the same code, names and elves (23, 25); the second game starts fresh and its time is shorter (26).
       Raw frames of the whole course, without the tokens: no `4719`, no typed wrong code, and no `keypad` with a field other than `length` and `wrongCodes`, on any screen (8).
