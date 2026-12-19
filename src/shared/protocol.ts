@@ -38,7 +38,9 @@ export type PhoneMessage =
   | { v: Version; t: 'join'; room: string; name: string; sessionToken?: string }
   | ({ v: Version } & LobbyAction)
   | ({ v: Version } & GameAction)
-  /** Only from the host after the end. */
+  /** Only from the host after a room that is not the last one. */
+  | { v: Version; t: 'nextRoom' }
+  /** Only from the host after the last room. */
   | { v: Version; t: 'playAgain' };
 
 /** Server → phone. */
@@ -301,6 +303,7 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
       if (typeof m.ready !== 'boolean') return invalidField(m.t, 'ready');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ready', ready: m.ready } };
     case 'start':
+    case 'nextRoom':
     case 'playAgain':
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: m.t } };
     case 'move':

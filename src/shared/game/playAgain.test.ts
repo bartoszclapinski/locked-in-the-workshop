@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
+import type { Adventure } from '../rooms/adventure';
 import type { Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { playAgain } from './playAgain';
@@ -24,16 +25,18 @@ const playing = gameAfterLobbyChange(null, lobby, room, 1000);
 if (playing === null) throw new Error('the game has not started');
 const over: GameState = {
   ...playing,
+  earlierSeconds: [161],
   flags: ['safeOpen'],
   movedTiles: { crate: { x: 1, y: 1 } },
   wrongCodes: { p1: 2 },
   completed: { durationMs: 5000, title: { pl: 'Otwarte!', en: 'It is open!' } },
 };
+const adventure: Adventure = { rooms: [room] };
 const refused = { ok: false, code: 'notAllowed' };
 
 describe('playAgain', () => {
   it('of the host brings everybody back to the choice of an elf', () => {
-    expect(playAgain(over, lobby, 'p1', 9000)).toEqual({
+    expect(playAgain(over, lobby, 'p1', adventure, 9000)).toEqual({
       ok: true,
       state: { ...lobby, started: false, players: lobby.players.map((one) => ({ ...one, ready: false })) },
     });
@@ -46,18 +49,24 @@ describe('playAgain', () => {
     ['the host before the end', playing, 'p1'],
     ['the host without a game', null, 'p1'],
   ])('is refused for %s', (_case, game, id) => {
-    expect(playAgain(game, lobby, id, 9000)).toEqual(refused);
+    expect(playAgain(game, lobby, id, adventure, 9000)).toEqual(refused);
+  });
+
+  it('is possible only after the last room', () => {
+    const other: Room = { ...room, id: 'other-room' };
+    expect(playAgain(over, lobby, 'p1', { rooms: [room, other] }, 9000)).toEqual(refused);
+    expect(playAgain(over, lobby, 'p1', { rooms: [other, room] }, 9000).ok).toBe(true);
   });
 
   it('belongs to the next player when the host is gone, and to nobody when all are', () => {
     const without = markAbsent(lobby, 'p1', 0);
-    expect(playAgain(over, without, 'p1', 9000)).toEqual(refused);
-    expect(playAgain(over, without, 'p2', 9000).ok).toBe(true);
-    expect(playAgain(over, markAbsent(without, 'p2', 0), undefined, 9000)).toEqual(refused);
+    expect(playAgain(over, without, 'p1', adventure, 9000)).toEqual(refused);
+    expect(playAgain(over, without, 'p2', adventure, 9000).ok).toBe(true);
+    expect(playAgain(over, markAbsent(without, 'p2', 0), undefined, adventure, 9000)).toEqual(refused);
   });
 
   it('ends the game, and the next one has nothing from it', () => {
-    const result = playAgain(over, lobby, 'p1', 9000);
+    const result = playAgain(over, lobby, 'p1', adventure, 9000);
     if (!result.ok) throw new Error('refused');
     const ended = gameAfterLobbyChange(over, result.state, room, 9000);
     expect(ended).toBeNull();

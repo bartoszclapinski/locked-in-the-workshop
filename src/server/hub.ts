@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, withoutPrivate, type GameState } from '../shared/game/gameState';
+import { nextRoom } from '../shared/game/nextRoom';
 import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
 import { playAgain } from '../shared/game/playAgain';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
@@ -113,6 +114,9 @@ export class Hub {
       case 'keypad':
         this.play(phone, msg);
         break;
+      case 'nextRoom':
+        this.nextRoom(phone);
+        break;
       case 'playAgain':
         this.playAgain(phone);
         break;
@@ -180,13 +184,20 @@ export class Hub {
     else phone.send(error(result.code, `${action.t} refused: ${result.code}`));
   }
 
+  private nextRoom(phone: PhonePeer): void {
+    const id = this.players.get(phone);
+    const result = nextRoom(this.game, this.lobby, id, this.adventure, performance.now());
+    if (result.ok) this.changeGame(result.state);
+    else phone.send(error(result.code, `nextRoom refused: ${result.code}`));
+  }
+
   private playAgain(phone: PhonePeer): void {
-    const result = playAgain(this.game, this.lobby, this.players.get(phone), performance.now());
+    const id = this.players.get(phone);
+    const result = playAgain(this.game, this.lobby, id, this.adventure, performance.now());
     if (result.ok) this.updateLobby(result.state);
     else phone.send(error(result.code, `playAgain refused: ${result.code}`));
   }
 
-  /** Only the TVs and the phones whose view has changed get a message. */
   private play(phone: PhonePeer, action: GameAction): void {
     const id = this.players.get(phone);
     const result = reduceGame(this.game, this.lobby, id, action, this.room, performance.now());
@@ -194,11 +205,16 @@ export class Hub {
       phone.send(error(result.code, `${action.t} refused: ${result.code}`));
       return;
     }
-    if (result.state === this.game) return;
+    this.changeGame(result.state);
+  }
+
+  /** Only the TVs and the phones whose view has changed get a message. */
+  private changeGame(next: GameState): void {
+    if (next === this.game) return;
     // The views are built field by field in a fixed order, so an equal text means an equal view.
     const tvBefore = JSON.stringify(this.tvMessage());
     const before = new Map([...this.players.values()].map((id) => [id, JSON.stringify(this.phoneView(id))]));
-    this.game = result.state;
+    this.game = next;
     if (JSON.stringify(this.tvMessage()) !== tvBefore) this.sendToTvs();
     for (const [other, id] of this.players) {
       if (JSON.stringify(this.phoneView(id)) !== before.get(id)) this.sendPhoneView(other, id);

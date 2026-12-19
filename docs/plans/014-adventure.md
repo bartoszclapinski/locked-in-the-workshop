@@ -202,7 +202,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `tvView.test.ts`: `hasNextRoom`; total `null` in the first room, 361 for 161 and 200 (16, 18), 0 after two rooms of 0 s; `room` has neither field. `phoneView.test.ts`: `true` only when completed and the argument says so.
   - `protocol.test.ts`: both fields are required and checked (`totalSeconds`: `null`, 0 or a positive whole number), and `room` drops them.
   - Code: `tvView.ts`, `phoneView.ts`, `protocol.ts`, the hub passes `roomAfter(…) !== null`, fixtures. Commit `feat(014): the screens know whether there is a next room`.
-- [ ] 5. **`nextRoom` on the server.** `protocol.test.ts`: the message without fields. `playAgain.test.ts`: refused before the last room, allowed after it (11). `src/server/adventure.test.ts`, real WebSockets and the test adventure:
+- [x] 5. **`nextRoom` on the server.** `protocol.test.ts`: the message without fields. `playAgain.test.ts`: refused before the last room, allowed after it (11). `src/server/adventure.test.ts`, real WebSockets and the test adventure:
   - the whole way: three rooms, titles and sizes on the TV, starting tiles, pads without message and close-up, new furniture although a flag, a push and wrong codes were there (4, 5); after the last one `hasNextRoom: false` and a total that is the sum of the times sent before (19);
     then `playAgain`, ready, Start: the first room, and its end has `totalSeconds: null` (20);
   - refusals with `notAllowed` and silence for the others: not the host, not joined, before Start, during a room, after the last one (10); `playAgain` after the first room (11); two `nextRoom` in one go: one room opens, one `notAllowed` (12);
