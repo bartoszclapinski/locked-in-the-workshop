@@ -7,6 +7,7 @@ import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
 import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
+import { pictureLimit, pictureSize, type Size } from './pictureSize';
 import { tvScreen } from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
@@ -52,11 +53,14 @@ createConnection({
   },
 });
 
+const limit = pictureLimit(location.search);
+const wantedSize = (): Size =>
+  pictureSize({ width: innerWidth, height: innerHeight }, devicePixelRatio, limit);
+
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: 1280,
-  height: 720,
+  ...wantedSize(),
   backgroundColor: palette.night.css,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   // The first one starts by itself; each scene switches to the other when the view says so.

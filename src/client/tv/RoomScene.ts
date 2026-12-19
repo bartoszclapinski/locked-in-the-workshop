@@ -15,7 +15,9 @@ import {
   addLanguageLabel,
   addStatusPill,
   addText,
+  fitCamera,
   measureText,
+  pictureScale,
 } from './sceneParts';
 import { secondLine } from './secondLine';
 import { HEIGHT, WIDTH } from './screen';
@@ -70,6 +72,7 @@ export class RoomScene extends Phaser.Scene {
   private elfSlides: Slides<ElfId> = new Map();
   private objectSlides: Slides<string> = new Map();
   private drawn: RoomView | null = null;
+  private drawnScale = 0;
 
   constructor(
     private readonly currentView: () => TvScreen,
@@ -89,6 +92,7 @@ export class RoomScene extends Phaser.Scene {
     this.elfSlides = new Map();
     this.objectSlides = new Map();
     this.drawn = null;
+    this.drawnScale = 0;
   }
 
   override update(time: number): void {
@@ -96,6 +100,13 @@ export class RoomScene extends Phaser.Scene {
     if (view.scene !== 'room') {
       this.scene.start(view.scene);
       return;
+    }
+    const scale = pictureScale(this);
+    if (scale !== this.drawnScale) {
+      this.drawnScale = scale;
+      fitCamera(this);
+      // Only texts are textures; `show` draws them when there are none yet.
+      if (this.drawn !== null) this.drawTexts(this.drawn);
     }
     if (view !== this.drawn) this.show(view, time);
     this.placeStanding(view, time);

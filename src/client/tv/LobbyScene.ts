@@ -15,8 +15,10 @@ import {
   addStatusPill,
   addText,
   createTexture,
+  fitCamera,
   measureBold,
   measureText,
+  pictureScale,
 } from './sceneParts';
 import { HEIGHT, WIDTH } from './screen';
 import type { TvScreen } from './roomView';
@@ -53,10 +55,11 @@ const HINT_WIDTH = RIGHT_EDGE - RIGHT - 2 * HINT.paddingX;
 
 const EMPTY_TILE_KEY = 'lobby-empty-tile';
 
-/** How to join (left) and who is already in (right). Redraws only when the view changes. */
+/** How to join (left) and who is already in (right). Redraws only when the view or the size of the drawing changes. */
 export class LobbyScene extends Phaser.Scene {
   private changing!: Phaser.GameObjects.Container;
   private drawn: LobbyView | null = null;
+  private drawnScale = 0;
 
   constructor(
     private readonly currentView: () => TvScreen,
@@ -67,10 +70,10 @@ export class LobbyScene extends Phaser.Scene {
 
   /** Runs again when a game ends, so nothing may be left from the previous lobby. */
   create(): void {
-    this.createEmptyTileTexture();
     addBackground(this, { key: 'lobby-background', x: 0.3, y: 0.4 });
     this.changing = this.add.container();
     this.drawn = null;
+    this.drawnScale = 0;
   }
 
   override update(): void {
@@ -79,9 +82,15 @@ export class LobbyScene extends Phaser.Scene {
       this.scene.start(view.scene);
       return;
     }
-    if (view === this.drawn) return;
-    this.drawn = view;
+    const scale = pictureScale(this);
+    if (view === this.drawn && scale === this.drawnScale) return;
     this.changing.removeAll(true);
+    if (scale !== this.drawnScale) {
+      fitCamera(this);
+      this.createEmptyTileTexture(scale);
+    }
+    this.drawn = view;
+    this.drawnScale = scale;
     this.drawHeadings(strings[view.language]);
     this.changing.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
     if (view.joinUrl !== null) {
@@ -162,7 +171,8 @@ export class LobbyScene extends Phaser.Scene {
     if (tile === null) {
       const { emptyPlace } = strings[language];
       const label = addText(this, x + TILE.width / 2, centerY, emptyPlace, SMALL, palette.muted.css);
-      this.changing.add([this.add.image(x, y, EMPTY_TILE_KEY).setOrigin(0), label.setOrigin(0.5)]);
+      const border = this.add.image(x, y, EMPTY_TILE_KEY).setOrigin(0);
+      this.changing.add([border.setScale(1 / pictureScale(this)), label.setOrigin(0.5)]);
       return;
     }
     const { name, elf, ready, connected } = tile;
@@ -232,9 +242,12 @@ export class LobbyScene extends Phaser.Scene {
     });
   }
 
-  /** A canvas texture, because Phaser `Graphics` has no dashed lines. */
-  private createEmptyTileTexture(): void {
-    createTexture(this, EMPTY_TILE_KEY, TILE.width, TILE.height, (ctx) => {
+  /** A canvas texture, because Phaser `Graphics` has no dashed lines. No image may use the previous one any more. */
+  private createEmptyTileTexture(scale: number): void {
+    if (this.textures.exists(EMPTY_TILE_KEY)) this.textures.remove(EMPTY_TILE_KEY);
+    const [width, height] = [Math.ceil(TILE.width * scale), Math.ceil(TILE.height * scale)];
+    createTexture(this, EMPTY_TILE_KEY, width, height, (ctx) => {
+      ctx.scale(scale, scale);
       ctx.strokeStyle = palette.tileBorder.css;
       ctx.lineWidth = 2;
       ctx.setLineDash([8, 6]);

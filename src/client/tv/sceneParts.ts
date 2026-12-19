@@ -14,6 +14,15 @@ export const SMALL = 24;
 /** How visible the tile or the pill of an absent player is; with less "Napping…" cannot be read from the sofa. */
 export const NAPPING_ALPHA = 0.6;
 
+/** Pixels of the drawing for one pixel of the layout. */
+export const pictureScale = (scene: Phaser.Scene): number => scene.scale.width / WIDTH;
+
+/** Enlarges the layout to the whole drawing. */
+export function fitCamera(scene: Phaser.Scene): void {
+  scene.cameras.main.setOrigin(0).setZoom(pictureScale(scene));
+}
+
+/** A text is a texture, which the camera would only stretch, so it is made for the size of the drawing. */
 export function addText(
   scene: Phaser.Scene,
   x: number,
@@ -30,6 +39,7 @@ export function addText(
     color,
     // Keeps the accents of Ż, Ó and Ś inside the text canvas.
     padding: { top: 4 },
+    resolution: pictureScale(scene),
   });
 }
 
@@ -63,7 +73,7 @@ export function createTexture(
 
 /**
  * `radial-gradient(ellipse 70% 65% at x y, glow 0%, edge 70%)` from the design; `x` and `y` are fractions of the screen.
- * Every place of the glow needs its own `key`, because the texture is made once.
+ * Every place of the glow needs its own `key`, because the texture is made once. It has no edges, so it may be stretched.
  */
 export function addBackground(scene: Phaser.Scene, glow: { key: string; x: number; y: number }): void {
   createTexture(scene, glow.key, WIDTH, HEIGHT, (ctx) => {

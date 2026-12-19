@@ -84,9 +84,23 @@ export async function fingersOf(
 /** Longer than a seat waits for its player here (4 s, see `playwright.config.ts`). */
 export const SEAT_ENDS = { timeout: 10_000 };
 
+interface TvWindow {
+  viewport?: ViewportSize;
+  /** `devicePixelRatio`. */
+  ratio?: number;
+  /** E.g. `?picture=720`. */
+  query?: string;
+}
+
+/** A TV page in any state of the game. Only the default window has one pixel of the drawing for one of the layout. */
+export function openTvPage(browser: Browser, window: TvWindow = {}, prepare?: Prepare): Promise<Page> {
+  const { viewport = { width: 1280, height: 720 }, ratio = 1, query = '' } = window;
+  return openPage(browser, { viewport, deviceScaleFactor: ratio }, `/tv/${query}`, prepare);
+}
+
 /** The server is shared by all tests, so this waits until the seats of the previous test end. */
-export async function openTv(browser: Browser): Promise<Page> {
-  const tv = await openPage(browser, { viewport: { width: 1280, height: 720 } }, '/tv/');
+export async function openTv(browser: Browser, window?: TvWindow): Promise<Page> {
+  const tv = await openTvPage(browser, window);
   await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', SEAT_ENDS);
   return tv;
 }
@@ -189,6 +203,10 @@ export async function startedPlayers(
 export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
   return pairOf(await startedPlayers(browser, tv, PAIR));
 }
+
+/** The size of the drawing on the TV, in its own pixels. */
+export const drawingSize = (tv: Page): Promise<ViewportSize> =>
+  tv.locator('canvas').evaluate((el: HTMLCanvasElement) => ({ width: el.width, height: el.height }));
 
 /** A part of the 1280×720 canvas. */
 export interface Part {
