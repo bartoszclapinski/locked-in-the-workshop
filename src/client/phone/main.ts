@@ -5,6 +5,7 @@ import { createLanguageSetting } from '../common/languageSetting';
 import { elfColors } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
+import { createCard } from './card';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { watchNetwork } from './networkEvents';
@@ -55,11 +56,10 @@ const startBlockerText = find('[data-testid="start-blocker"]');
 const startButton = find<HTMLButtonElement>('[data-testid="start-button"]');
 const hostHint = find('[data-testid="host-hint"]');
 const pad = find('[data-testid="pad"]');
-const padElf = find('[data-testid="pad-elf"]');
-const padSkill = find('#pad-skill');
-const padText = find('#pad-text');
 const toastText = find('[data-testid="toast"]');
 const actionButton = find<HTMLButtonElement>('[data-testid="action-button"]');
+const magnifierButton = find<HTMLButtonElement>('[data-testid="magnifier-button"]');
+const magnifierText = find('#magnifier-text');
 
 const sections: Record<PhoneScreen, HTMLElement> = {
   form,
@@ -156,23 +156,21 @@ function renderJoined(model: PhoneModel, language: Language): void {
   hostHint.textContent = t.hostWillStart(view.hostName);
   hostHint.hidden = view.isHost;
 
-  padText.textContent = t.walk;
+  updateCard(view, language);
   updateDpad(language, enabled);
   toastText.textContent = model.toast === null ? '' : toastIn(model.toast, language);
   actionButton.textContent = t.action;
   setEnabled(actionButton, enabled);
+  magnifierText.textContent = t.magnifier;
+  setEnabled(magnifierButton, enabled);
 
   if (elf === null) {
     main.style.removeProperty('--elf');
     return;
   }
   main.style.setProperty('--elf', elfColors[elf].css);
-  const elfLabel = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
-  waitingElf.textContent = elfLabel;
-  padElf.textContent = elfLabel;
-  const skill = t[`${elf}Skill`];
-  waitingSkill.textContent = skill;
-  padSkill.textContent = skill;
+  waitingElf.textContent = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
+  waitingSkill.textContent = t[`${elf}Skill`];
 }
 
 function toastIn({ text }: Toast, language: Language): string {
@@ -180,6 +178,7 @@ function toastIn({ text }: Toast, language: Language): string {
 }
 
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
+const updateCard = createCard(find('#card'));
 const updateDpad = createDpad(find('#dpad'), (dir) => session.move(dir));
 const language = createLanguageSetting('phone', () => localStorage);
 let shown: PhoneModel;
@@ -211,6 +210,7 @@ readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 startButton.addEventListener('click', () => session.start());
 onPress(actionButton, () => session.pressAction());
+onPress(magnifierButton, () => session.pressMagnifier());
 // A long press would open the menu of the browser.
 find('#controls').addEventListener('contextmenu', (event) => event.preventDefault());
 // For a computer: the arrow keys and Space work wherever the focus is, but only on the pad.

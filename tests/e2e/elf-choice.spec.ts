@@ -271,7 +271,8 @@ test('only the host starts, and only when everybody is ready', async ({ browser 
   ]);
   await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
   await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
-  await expect(ola.getByTestId('pad')).toContainText('Chodź strzałkami i patrz na telewizor.');
+  await expect(ola.getByTestId('pad')).toContainText('Obok ciebie');
+  await expect(ola.getByTestId('nearby')).toHaveText('Skrzynia');
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
@@ -309,9 +310,11 @@ test('every new screen switches its language and nothing else', async ({ browser
 
   await ola.getByTestId('start-button').tap();
   const pad = ola.getByTestId('pad');
-  await expect(pad).toContainText('Chodź strzałkami i patrz na telewizor.');
+  await expect(pad).toContainText('Obok ciebie');
+  await expect(ola.getByTestId('nearby')).toHaveText('Skrzynia');
   await language.tap();
-  await expect(pad).toContainText('Walk with the arrows and look at the TV.');
+  await expect(pad).toContainText('Next to you');
+  await expect(ola.getByTestId('nearby')).toHaveText('Crate');
   await expect(pad).toContainText('Red · Strongman');
   await expect(tv.getByTestId('tv-room')).toBeAttached();
   await expect(tv.getByTestId('tv-skill')).toHaveText(['Strongman', 'Tiny']);

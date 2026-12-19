@@ -34,26 +34,28 @@ const ARROW_NAMES = {
 
 async function expectArrows(phone: Page, language: 'pl' | 'en'): Promise<void> {
   await expect(phone.getByTestId('dpad').getByRole('button')).toHaveCount(4);
-  await expect(phone.getByTestId('pad').getByRole('button')).toHaveCount(5);
+  await expect(phone.getByTestId('pad').getByRole('button')).toHaveCount(6);
   for (const [i, dir] of DIRECTIONS.entries()) {
     await expect(phone.getByTestId(`arrow-${dir}`)).toHaveAccessibleName(ARROW_NAMES[language][i] ?? '');
   }
 }
 
-test('after start the pad shows the own elf, the instruction and four arrows', async ({ browser }) => {
+test('after start the pad shows the own elf, what is next to it and the buttons', async ({ browser }) => {
   const tv = await openTv(browser);
   const { ola, kuba } = await startedPair(browser, tv);
   await expect(ola.getByTestId('pad-elf')).toHaveText('Czerwony · Siłacz');
   await expect(kuba.getByTestId('pad-elf')).toHaveText('Żółty · Mały');
   const pad = ola.getByTestId('pad');
   await expect(pad).toContainText('Przesuwa ciężkie skrzynie');
-  await expect(pad).toContainText('Chodź strzałkami i patrz na telewizor.');
+  await expect(pad).toContainText('Obok ciebie');
+  await expect(ola.getByTestId('nearby')).toHaveText('Skrzynia');
   await expectArrows(ola, 'pl');
 
   await ola.getByTestId('language-button').tap();
   await expect(ola.getByTestId('pad-elf')).toHaveText('Red · Strongman');
   await expect(pad).toContainText('Moves heavy crates');
-  await expect(pad).toContainText('Walk with the arrows and look at the TV.');
+  await expect(pad).toContainText('Next to you');
+  await expect(ola.getByTestId('nearby')).toHaveText('Crate');
   await expectArrows(ola, 'en');
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
@@ -95,7 +97,7 @@ async function buttonPlace(phone: Page, testId: string): Promise<Rect> {
   return place;
 }
 
-/** Checks the whole pad as it is now and gives the places of the arrows and Action. */
+/** Checks the whole pad as it is now and gives the places of the arrows, Action and the Magnifier. */
 async function padPlaces(phone: Page): Promise<Rect[]> {
   const page = await phone.evaluate(() => {
     const { scrollWidth, scrollHeight } = document.documentElement;
@@ -108,9 +110,11 @@ async function padPlaces(phone: Page): Promise<Rect[]> {
   if (!dpad) throw new Error('the D-pad is not visible');
   const action = await buttonPlace(phone, 'action-button');
   expect(action.left).toBeGreaterThanOrEqual(dpad.x + dpad.width);
+  const magnifier = await buttonPlace(phone, 'magnifier-button');
+  expect(magnifier.left).toBeGreaterThanOrEqual(dpad.x + dpad.width);
   const arrows: Rect[] = [];
   for (const dir of DIRECTIONS) arrows.push(await buttonPlace(phone, `arrow-${dir}`));
-  return [...arrows, action];
+  return [...arrows, action, magnifier];
 }
 
 test('on a small phone the whole pad fits in both languages, also with the longest messages', async ({

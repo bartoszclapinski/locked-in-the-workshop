@@ -57,8 +57,11 @@ export function sentMessages(phone: Page): { t: string; dir?: string }[] {
   return socketActivity(phone).sent.map((frame) => JSON.parse(frame) as { t: string; dir?: string });
 }
 
-export const actionsSent = (phone: Page): number =>
-  sentMessages(phone).filter(({ t }) => t === 'action').length;
+/** How many messages of this type the phone has sent. */
+export const sentCount = (phone: Page, type: string): number =>
+  sentMessages(phone).filter(({ t }) => t === type).length;
+
+export const actionsSent = (phone: Page): number => sentCount(phone, 'action');
 
 export interface TouchPoint {
   x: number;

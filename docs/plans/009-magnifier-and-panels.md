@@ -294,7 +294,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       sends nothing; nothing is sent off the pad, disconnected, joining again or replaced (18). `phoneSession.test.ts`: nothing is sent later, after the connection returns. `phoneScreens.test.ts`: `cardKind`.
       Code: `phoneModel.ts`, `phoneSession.ts`, `phoneScreens.ts`.
       Commit `feat(009): phone decides between inspect and close`.
-- [ ] 10. **"Next to you" and the Magnifier button** — tests, `close-up.spec.ts`: Ola walks to the table → „Stół z kartką” within 1 s and it disappears when she walks on (2); the Magnifier far from everything →
+- [x] 10. **"Next to you" and the Magnifier button** — tests, `close-up.spec.ts`: Ola walks to the table → „Stół z kartką” within 1 s and it disappears when she walks on (2); the Magnifier far from everything →
       „Podejdź bliżej czegoś.”; a finger held for 3 s is one `inspect` (16). The changed sentences and button counts.
       Code: `card.ts` with two forms, `index.html`, `styles.css`, `strings.ts`, `main.ts`.
       Commit `feat(009): next to you and the magnifier button`.

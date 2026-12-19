@@ -2,27 +2,14 @@ import type { Language } from '../../shared/i18n/language';
 import { ELF_IDS, type ElfId } from '../../shared/lobby/elves';
 import { elfColors } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
+import { elfPicture } from './elfPicture';
 import type { ElfRow } from './phoneScreens';
 import { strings } from './strings';
-
-const SVG = 'http://www.w3.org/2000/svg';
 
 function textElement(className: string): HTMLElement {
   const el = document.createElement('span');
   el.className = className;
   return el;
-}
-
-/** The drawing from `index.html`, in the color of the nearest `--elf`. */
-function elfPicture(): SVGElement {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('class', 'elf-picture');
-  svg.setAttribute('viewBox', '0 0 60 78');
-  svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(SVG, 'use');
-  use.setAttribute('href', '#elf');
-  svg.append(use);
-  return svg;
 }
 
 /**
