@@ -122,3 +122,93 @@ describe('createConnection', () => {
     expect(sockets).toHaveLength(count);
   });
 });
+
+const WELCOME = '{"v":0,"t":"welcome","playerId":"p1","name":"Ola","sessionToken":"abc"}';
+
+describe('renew', () => {
+  it('opens a new socket at once and goes through disconnected', () => {
+    const connection = start();
+    last().open();
+    const old = last();
+    connection.renew();
+    expect(old.readyState).toBe(3);
+    expect(sockets).toHaveLength(2);
+    expect(statuses).toEqual(['connecting', 'connected', 'disconnected']);
+    last().open();
+    expect(statuses.at(-1)).toBe('connected');
+    vi.advanceTimersByTime(10_000);
+    expect(sockets).toHaveLength(2);
+  });
+
+  it('does not wait for the backoff and starts it from the beginning', () => {
+    const connection = start();
+    last().serverClose();
+    vi.advanceTimersByTime(500);
+    last().serverClose();
+    connection.renew();
+    expect(sockets).toHaveLength(3);
+    vi.advanceTimersByTime(10_000);
+    expect(sockets).toHaveLength(3);
+    last().serverClose();
+    vi.advanceTimersByTime(500);
+    expect(sockets).toHaveLength(4);
+  });
+
+  it('ignores everything that comes late from the old socket', () => {
+    const connection = start();
+    const old = last();
+    old.open();
+    connection.renew();
+    last().open();
+    const before = [...statuses];
+    old.receive(WELCOME);
+    old.serverClose();
+    old.open();
+    vi.advanceTimersByTime(10_000);
+    expect(messages).toEqual([]);
+    expect(statuses).toEqual(before);
+    expect(sockets).toHaveLength(2);
+  });
+});
+
+describe('drop', () => {
+  it('reports disconnected at once and tries again with the usual backoff', () => {
+    const connection = start();
+    const old = last();
+    old.open();
+    connection.drop();
+    expect(statuses.at(-1)).toBe('disconnected');
+    expect(connection.send({ v: 0, t: 'start' })).toBe(false);
+    old.receive(WELCOME);
+    expect(messages).toEqual([]);
+    for (const delay of [500, 1000, 2000]) {
+      const count = sockets.length;
+      vi.advanceTimersByTime(delay - 1);
+      expect(sockets).toHaveLength(count);
+      vi.advanceTimersByTime(1);
+      expect(sockets).toHaveLength(count + 1);
+      last().serverClose();
+    }
+  });
+
+  it('twice still leaves one attempt', () => {
+    const connection = start();
+    last().open();
+    connection.drop();
+    connection.drop();
+    vi.advanceTimersByTime(500);
+    expect(sockets).toHaveLength(2);
+  });
+});
+
+it('drop and renew do nothing after close()', () => {
+  const connection = start();
+  last().open();
+  connection.close();
+  const before = [...statuses];
+  connection.drop();
+  connection.renew();
+  vi.advanceTimersByTime(10_000);
+  expect(sockets).toHaveLength(1);
+  expect(statuses).toEqual(before);
+});

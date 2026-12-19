@@ -223,7 +223,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       „Graj tutaj” the roles change; the TV has one Ola all the time (17). At 360×640 the button is at least 56 px high and inside the screen.
       Code: `cover: 'replaced'`, `playHere`, the screen.
       Commit `feat(007): an older page steps back and can take over again`.
-- [ ] 11. **A dead connection** — tests: `connection.test.ts`: `renew` opens a socket at once and goes through `disconnected`, also during the backoff;
+- [x] 11. **A dead connection** — tests: `connection.test.ts`: `renew` opens a socket at once and goes through `disconnected`, also during the backoff;
       messages and the close of the old socket are ignored; `drop` reports at once, retries after 500 ms and then with the usual backoff; nothing
       happens after `close()`. `networkEvents.test.ts` with plain `EventTarget`s: the three events; becoming hidden does nothing (18).
       `return.spec.ts`: a dispatched `offline` disables all four arrows (review 006, N3), and the phone returns without a tap (2, 18).

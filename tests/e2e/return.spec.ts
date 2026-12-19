@@ -7,6 +7,7 @@ import {
   openTab,
   openTv,
   roomCode,
+  socketActivity,
   startedPair,
   takeElf,
   tapReady,
@@ -140,4 +141,29 @@ test('a second tab takes the seat, and the first one can take it back with a tap
 
   await expect(tv.locator('html')).toHaveAttribute('data-lists', 'Ola true');
   for (const page of [tv, first, second]) expectNoProblems(page);
+});
+
+test('a phone told that the network is gone stops at once and returns without a tap', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const players = tv.getByTestId('tv-player');
+  await ola.getByTestId('arrow-ne').tap();
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3', WITHIN_A_SECOND);
+
+  const blocked = await ola.evaluate(() => {
+    window.dispatchEvent(new Event('offline'));
+    const arrows = document.querySelectorAll<HTMLButtonElement>('[data-testid="dpad"] button');
+    return [...arrows].map(({ disabled }) => disabled);
+  });
+  expect(blocked).toEqual([true, true, true, true]);
+  await expect(ola.getByTestId('phone-status')).toHaveText('Brak połączenia – próbuję ponownie…');
+
+  await expect(ola.getByTestId('arrow-ne')).toBeEnabled();
+  await expect(ola.getByTestId('phone-status')).toHaveText('Połączono');
+  expect(socketActivity(ola).opened).toBe(2);
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3');
+  await ola.getByTestId('arrow-ne').tap();
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,2', WITHIN_A_SECOND);
+  await expect(players).toHaveText(['Ola', 'Kuba']);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });

@@ -27,6 +27,10 @@ export interface ConnectionOptions {
 export interface Connection {
   /** False when not connected; the message is dropped. */
   send(msg: PhoneMessage): boolean;
+  /** The network is gone: gives the socket up at once, without waiting for its end, and keeps trying. */
+  drop(): void;
+  /** The socket may be dead: replaces it with a new one at once. */
+  renew(): void;
   close(): void;
 }
 
@@ -60,9 +64,24 @@ export function createConnection(options: ConnectionOptions): Connection {
     socket.onclose = () => {
       if (closed) return;
       setStatus('disconnected');
-      retryTimer = setTimeout(open, backoffDelay(attempt));
-      attempt++;
+      retryLater();
     };
+  };
+
+  const retryLater = (): void => {
+    retryTimer = setTimeout(open, backoffDelay(attempt));
+    attempt++;
+  };
+
+  /** Nothing that still comes from the old socket matters. */
+  const abandonSocket = (): void => {
+    clearTimeout(retryTimer);
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onclose = null;
+    socket.close();
+    attempt = 0;
+    setStatus('disconnected');
   };
 
   setStatus('connecting');
@@ -73,6 +92,16 @@ export function createConnection(options: ConnectionOptions): Connection {
       if (socket.readyState !== OPEN) return false;
       socket.send(JSON.stringify(msg));
       return true;
+    },
+    drop() {
+      if (closed) return;
+      abandonSocket();
+      retryLater();
+    },
+    renew() {
+      if (closed) return;
+      abandonSocket();
+      open();
     },
     close() {
       closed = true;

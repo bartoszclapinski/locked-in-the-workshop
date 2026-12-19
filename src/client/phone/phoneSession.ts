@@ -38,6 +38,10 @@ export interface PhoneSession {
   setReady(ready: boolean): void;
   start(): void;
   move(dir: Direction): void;
+  /** The browser says that the network is gone. */
+  networkGone(): void;
+  /** The network is back, or the page is visible again. */
+  networkBack(): void;
   close(): void;
 }
 
@@ -75,6 +79,8 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     setReady: (ready) => take(setReady(model, ready)),
     start: () => take(start(model)),
     move: (dir) => take(move(model, dir)),
+    networkGone: () => connection.drop(),
+    networkBack: () => connection.renew(),
     close: () => connection.close(),
   };
 }

@@ -6,6 +6,7 @@ import { wsUrl } from '../common/wsUrl';
 import { directionOfKey } from './arrowKeys';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
+import { watchNetwork } from './networkEvents';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
@@ -182,6 +183,7 @@ const session = createPhoneSession({
   },
 });
 
+watchNetwork({ window, document }, { gone: () => session.networkGone(), back: () => session.networkBack() });
 languageButton.addEventListener('click', () => {
   language.toggle();
   render(shown, language.current);
