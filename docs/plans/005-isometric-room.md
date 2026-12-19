@@ -293,7 +293,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
 
 ### TV
 
-- [ ] 5. **Polygons and pills** — tests: `roomShapes.test.ts` with the real `packing-room-v1.json`: `roomProjection` has the origin
+- [x] 5. **Polygons and pills** — tests: `roomShapes.test.ts` with the real `packing-room-v1.json`: `roomProjection` has the origin
       (616, 236); the smallest and biggest coordinates of all polygons are 272.3, 1007.7, 78.3 and 614 (3); 56 floor tiles, neighbours in
       different colors; walls come before the floor; another size of room is also centred and ends at 614.
       `stripLayout.test.ts` with a fake `measure`: 2 pills are centred and as wide as their longer text; 6 of the widest fit in 40–1240
@@ -396,3 +396,10 @@ Answered by Claude in night mode on 2026-12-19 with the recommended option, to b
 Needed? **No.** The modules `grid`, `iso`, `rooms` and `game` are already in `ARCHITECTURE.md`, rooms as checked JSON are ADR 0004,
 and the state on the server with pure functions is ADR 0003. `tvView` gets fields that the draft in `PROTOCOL.md` already plans; no rule of
 the protocol changes and there is no new dependency.
+
+## Deviations
+
+Small ones, made during the implementation; none changes the scope.
+
+- Step 5: `WIDTH` and `HEIGHT` moved from `sceneParts.ts` to a new `screen.ts`, because `roomShapes.ts` and `stripLayout.ts` need them and
+  may not import a file that needs a DOM.

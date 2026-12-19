@@ -4,15 +4,8 @@ import { elfColors, palette } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { drawElf } from './drawElf';
 import { fitName } from './fitName';
-import {
-  PADDING,
-  WIDTH,
-  addBackground,
-  addLanguageLabel,
-  addStatusPill,
-  addText,
-  measureBold,
-} from './sceneParts';
+import { PADDING, addBackground, addLanguageLabel, addStatusPill, addText, measureBold } from './sceneParts';
+import { WIDTH } from './screen';
 import type { StartView, TvScreen } from './startView';
 import { strings } from './strings';
 

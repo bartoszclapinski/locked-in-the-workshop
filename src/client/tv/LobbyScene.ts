@@ -7,10 +7,8 @@ import { hintLines } from './hintLines';
 import type { LobbyTile, LobbyView } from './lobbyView';
 import { qrMatrix } from './qrMatrix';
 import {
-  HEIGHT,
   PADDING,
   SMALL,
-  WIDTH,
   addBackground,
   addLanguageLabel,
   addStatusPill,
@@ -19,6 +17,7 @@ import {
   measureBold,
   measureText,
 } from './sceneParts';
+import { HEIGHT, WIDTH } from './screen';
 import type { TvScreen } from './startView';
 import { strings } from './strings';
 

@@ -1,11 +1,10 @@
 import type * as Phaser from 'phaser';
 import { palette } from '../common/palette';
+import { HEIGHT, WIDTH } from './screen';
 
 // Drawing shared by the scenes of the TV.
 
 const FONT = 'system-ui, sans-serif';
-export const WIDTH = 1280;
-export const HEIGHT = 720;
 /** Distance of the content from the edges of the screen. */
 export const PADDING = 72;
 
