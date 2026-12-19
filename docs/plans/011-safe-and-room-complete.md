@@ -395,3 +395,4 @@ Needed? No. ADR 0003 covers the code checked on the server and time as an argume
 - **`countAllPixels` in `pages.ts`** is new: many colors from one screenshot. One screenshot for each color passed the limit of 30 s. The two tests of `safe.spec.ts` with pixels and the whole evening have a limit of 90 s, as `room.spec.ts` has.
 - **The heading of the card on the TV** is „Pokój ukończony” as in the spec, without the capitals and wide letters of the design.
 - **`Numpad` keys** are only in the unit test: Playwright presses them without Num Lock.
+- **After the reviews** (cause of the failures in `return.spec.ts`, graphics card in the E2E tests, tolerance in `changedPixels`, ESLint skips `.night/`): see "Fixes" in the [review](../reviews/011-safe-and-room-complete.md).

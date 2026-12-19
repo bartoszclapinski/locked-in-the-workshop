@@ -220,3 +220,50 @@ Results: `npm run check` green (79 files / 1753 tests), `return.spec.ts` and `sa
 then the full `npm run test:e2e` 62 of 62 (8.6 minutes; before 14.5–19.7).
 
 Still open: on a computer without a graphics card Chromium goes back to drawing with the processor, and the limits of 1 s can fail again.
+
+## Review, round 3 (2026-12-19)
+
+- Diff: `5b8cbcf..f1fb92e`, without `0f965c6`. The agent `reviewer` judged the whole story again by reading only; the main session ran the checks.
+
+### Verdict: ✅ done
+
+No blocking issues. The story can go to the playtest.
+
+### Results
+
+- `npm run check`: ✅ green – lint and typecheck clean, Vitest 79 files / 1753 tests passed.
+- `npm run test:e2e`: ✅ green – 62 of 62 (Chromium, one full run, 8.6 minutes).
+
+### Findings of the earlier rounds
+
+| Finding                            | Status                                                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| B1, return after a lost connection | Fixed                                                                                                                          |
+| B1, "Room complete" on the TV      | Fixed; criteria 13 and 18 keep the limit of 1 s in other tests                                                                 |
+| B2, the napping elf                | Fixed; the test and its limit of 1 s are unchanged, and it passed in this run. The measurements of the cause were not repeated |
+| N1, N2, N3                         | Fixed, no test weakened                                                                                                        |
+| Tolerance when comparing pictures  | Accepted; it can hide only a color change of at most 3 of 255, and the checks that a picture has changed became stricter       |
+
+### Acceptance criteria
+
+All 35 criteria have a test and are met. The table of round 1 still holds, with the changes from round 2. Criterion 34 is checked in Chromium only,
+and criterion 35 with assumed letter widths.
+
+### Blocking issues
+
+None.
+
+### Suggestions (non-blocking)
+
+- **S1. Drawing with the processor can also happen at home** – so far only the night log says it. If the browser of the laptop has hardware acceleration off,
+  the TV page could slow down the server, as it did in the tests. This was not measured in a normal browser.
+  Fix: add the check of `chrome://gpu` to S-12 or to the steps of the playtest.
+- **S2. The E2E tests go back to the processor silently** – `playwright.config.ts:14`. Then the limits of 1 s fail at random again, and nobody sees why.
+  Fix: print the WebGL renderer once per run, or warn about "SwiftShader".
+- **S3. Every room must have a keypad** – `content/rooms/rooms.test.ts:129`. The first room without a safe would fail `npm run check`, although its file is valid.
+  Fix in the story that adds such a room: ask for a keypad only in `packing-room-v1`.
+- **S4. Documents** – the backlog had no link to this review, and the plan did not name the causes found in round 2. Fixed together with this report.
+
+### Checklist
+
+Everything passes; S4 was the only gap. "Not verified" of round 1 still applies: iPhone, Safari, Firefox, and the laptop connected with HDMI.
