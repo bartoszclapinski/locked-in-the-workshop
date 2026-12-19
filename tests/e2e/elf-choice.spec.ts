@@ -151,7 +151,7 @@ test('start opens the game on the tv, and the lobby comes back when everybody ha
     await expect(tv.getByTestId('tv-room-code')).toHaveCount(0);
     await expect.poll(picture).not.toBe(lobby);
     // The lobby has nothing red in this place.
-    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, elfColors.strongman.css)).toBeGreaterThan(400);
+    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, elfColors.strongman.css)).toBeGreaterThan(300);
 
     for (const phone of [ola, kuba]) {
       expectNoProblems(phone);

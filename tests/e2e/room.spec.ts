@@ -22,6 +22,7 @@ test.afterEach(async ({ browser }) => {
 });
 
 const WITHIN_A_SECOND = { timeout: 1000 };
+const CANVAS = { x: 0, y: 0, width: 1280, height: 720 };
 
 /** Every object of the packing room with its tiles, in the order of the file. */
 const FURNITURE = [
@@ -64,12 +65,39 @@ test('start opens the room with every elf on its starting tile', async ({ browse
   await expectFurniture(tv);
 
   const { strongman, tiny, keenEar } = elfColors;
-  // Less than the whole elf, because Tiny covers a part of it.
-  await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(400);
+  // Less than the whole elf, because Tiny and the crate cover a part of it.
+  await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(300);
   expect(await countPixels(tv, TINY_PLACE, tiny.css)).toBeGreaterThan(600);
   expect(await countPixels(tv, KEEN_EAR_PLACE, keenEar.css)).toBe(0);
   // Both elves are here, and the hat of Tiny, who is closer, covers the Strongman.
   expect(await countPixels(tv, { x: 614, y: 447, width: 4, height: 4 }, tiny.css)).toBe(16);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the furniture stands among the elves, and Action changes nothing on the tv', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const { strongman, tiny } = elfColors;
+  await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(300);
+
+  // The faces towards the lower left.
+  expect(await countPixels(tv, { x: 526, y: 412, width: 42, height: 86 }, '#a47641')).toBeGreaterThan(1500);
+  expect(await countPixels(tv, { x: 912, y: 345, width: 40, height: 104 }, '#414853')).toBeGreaterThan(1500);
+  expect(await countPixels(tv, { x: 577, y: 205, width: 39, height: 56 }, '#0f6a31')).toBeGreaterThan(400);
+
+  // The left side of the Strongman is behind the crate.
+  expect(await countPixels(tv, { x: 604, y: 442, width: 4, height: 4 }, '#8b5e29')).toBe(16);
+
+  const before = await picture(tv, CANVAS);
+  await kuba.getByTestId('action-button').tap();
+  await expect(kuba.getByTestId('toast')).not.toBeEmpty();
+  await tv.waitForTimeout(300);
+  expect(await picture(tv, CANVAS)).toBe(before);
+
+  // On the other side of the crate Tiny is in front of it.
+  for (const dir of ['sw', 'nw']) await kuba.getByTestId(`arrow-${dir}`).tap();
+  await expect(tv.getByTestId('tv-player').nth(1)).toHaveAttribute('data-tile', '4,6');
+  await expect.poll(() => countPixels(tv, elfPlace(520, 500), tiny.css)).toBeGreaterThan(600);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
@@ -91,7 +119,6 @@ test('the strip under the room shows the color, name and skill of every player',
 
 /** One step up and right from the starting tile of the Strongman. */
 const WALKED_PLACE = elfPlace(664, 428);
-const CANVAS = { x: 0, y: 0, width: 1280, height: 720 };
 
 test('elves stay where they walked after a language switch, a player who leaves and a reload of the tv', async ({
   browser,
@@ -168,7 +195,7 @@ test('elves stay where they walked after a language switch, a player who leaves 
   await test.step('the next game begins on the starting tiles', async () => {
     await startedPair(browser, tv);
     await expect(players.nth(0)).toHaveAttribute('data-tile', '4,4');
-    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(400);
+    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBeGreaterThan(300);
     expect(await countPixels(tv, WALKED_PLACE, strongman.css)).toBe(0);
   });
   expectNoProblems(tv);

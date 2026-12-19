@@ -220,6 +220,10 @@ test('a napping elf leaves the floor and is dimmed in the strip until it returns
   const { ola, kuba } = await startedPair(browser, tv);
   const secondLines = tv.getByTestId('tv-skill');
   const { strongman, tiny } = elfColors;
+  // Away from the crate, which covers a part of the elf on the starting tile.
+  await ola.getByTestId('arrow-ne').tap();
+  await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', '4,3');
+  await expect.poll(() => countPixels(tv, ROOM, strongman.css)).toBeGreaterThan(600);
   await expect.poll(() => countPixels(tv, ROOM, tiny.css)).toBeGreaterThan(600);
   expect(await countPixels(tv, STRIP, tiny.css)).toBeGreaterThan(400);
 

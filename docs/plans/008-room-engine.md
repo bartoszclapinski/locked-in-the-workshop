@@ -385,7 +385,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       tile lies entirely behind the one of the piece along `x` or `y` comes before it, entirely in front after it, and a pair that is both (diagonal) is skipped.
       Code: `objectShapes.ts`. If the file grows over about 200 lines, `box` goes to `isoBox.ts`.
       Commit `feat(008): shapes of the furniture`.
-- [ ] 12. **Furniture on the TV** — tests: the changed pixel counts above. `room.spec.ts`: the color of the crate, the safe and the tree is in its place; an elf at (4, 4) is partly covered by the crate, and Tiny, who walks `sw`,
+- [x] 12. **Furniture on the TV** — tests: the changed pixel counts above. `room.spec.ts`: the color of the crate, the safe and the tree is in its place; an elf at (4, 4) is partly covered by the crate, and Tiny, who walks `sw`,
       `nw` to (4, 6), covers it (22); Action changes nothing in the picture of the TV.
       Code: `RoomScene.ts`: flat shapes with the empty room, pieces sorted together with the elves.
       Commit `feat(008): furniture on the tv`.
