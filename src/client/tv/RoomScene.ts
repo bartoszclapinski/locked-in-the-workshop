@@ -1,15 +1,20 @@
 import * as Phaser from 'phaser';
 import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
 import { inDrawingOrder, tileCentre } from '../../shared/iso/iso';
-import { elfColors } from '../common/palette';
+import { elfColors, palette } from '../common/palette';
+import { strings as elfNames } from '../common/strings';
 import { drawElf } from './drawElf';
 import { roomProjection, roomShapes } from './roomShapes';
 import type { RoomView, TvScreen } from './roomView';
-import { addBackground, addLanguageLabel, addStatusPill } from './sceneParts';
+import { addBackground, addLanguageLabel, addStatusPill, addText, measureText } from './sceneParts';
 import { strings } from './strings';
+import { PILL, PILL_TEXT_X, stripPills } from './stripLayout';
 
 /** The feet of the 60×78 drawing, which stand in the middle of a tile. */
 const ELF = { scale: 0.95, feetX: 30, feetY: 73 };
+/** Centres of the two lines of a pill, from its middle. */
+const NAME_Y = -13;
+const SKILL_Y = 14;
 
 /** The room with the elves. Redraws only when the view changes. */
 export class RoomScene extends Phaser.Scene {
@@ -46,6 +51,7 @@ export class RoomScene extends Phaser.Scene {
     if (view.room.id !== this.drawnRoomId) this.drawEmptyRoom(view.room);
     this.changing.removeAll(true);
     this.drawElves(view.players, view.room);
+    this.drawStrip(view);
     this.changing.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
     if (view.status !== '') this.changing.add(addStatusPill(this, view.status));
   }
@@ -70,5 +76,28 @@ export class RoomScene extends Phaser.Scene {
       drawElf(picture.setScale(ELF.scale), 0, 0, elfColors[elf].hex);
       this.changing.add(picture);
     }
+  }
+
+  /** Who is who: one dark pill per player under the room. */
+  private drawStrip({ players, language }: RoomView): void {
+    const centerY = PILL.top + PILL.height / 2;
+    const g = this.add.graphics();
+    this.changing.add(g);
+    const texts = players.map(({ name, elf }) => ({ name, skill: elfNames[language][elf] }));
+    stripPills(texts, measureText).forEach(({ x, width, name, skill }, i) => {
+      const player = players[i];
+      if (!player) return;
+      g.fillStyle(palette.tile.hex).fillRoundedRect(x, PILL.top, width, PILL.height, PILL.height / 2);
+      const radius = PILL.circle / 2;
+      g.fillStyle(elfColors[player.elf].hex).fillCircle(x + PILL.padding + radius, centerY, radius);
+      const textX = x + PILL_TEXT_X;
+      this.changing.add([
+        addText(this, textX, centerY + NAME_Y, name.text, name.size, palette.cream.css, true).setOrigin(
+          0,
+          0.5,
+        ),
+        addText(this, textX, centerY + SKILL_Y, skill.text, skill.size, palette.soft.css).setOrigin(0, 0.5),
+      ]);
+    });
   }
 }

@@ -43,3 +43,19 @@ test('start opens the room with every elf on its starting tile', async ({ browse
   expect(await countPixels(tv, { x: 614, y: 447, width: 4, height: 4 }, tiny.css)).toBe(16);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
+
+test('the strip under the room shows the color, name and skill of every player', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const { ola } = await readyPair(browser, tv);
+  await ola.getByTestId('start-button').tap();
+  await expect(tv.getByTestId('tv-room')).toBeAttached();
+  await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
+  await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
+
+  // Ola joined first, so the red circle is on the left.
+  const left = { x: 40, y: 632, width: 600, height: 64 };
+  const right = { ...left, x: 640 };
+  await expect.poll(() => countPixels(tv, left, elfColors.strongman.css)).toBeGreaterThan(400);
+  expect(await countPixels(tv, right, elfColors.tiny.css)).toBeGreaterThan(400);
+  expectNoProblems(tv);
+});

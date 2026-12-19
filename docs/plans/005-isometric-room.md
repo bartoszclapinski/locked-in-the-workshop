@@ -313,7 +313,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
       "nothing". `fillPoints` takes `Phaser.Math.Vector2[]`, so the scene converts the points.
       Until step 7 the canvas has no strip; the mirror already has the names and skills.
       Commit `feat(005): isometric room with the elves on the tv`.
-- [ ] 7. **Strip on the canvas** — test in `room.spec.ts`: the part y 632–696 of the canvas has the red and the yellow of the two
+- [x] 7. **Strip on the canvas** — test in `room.spec.ts`: the part y 632–696 of the canvas has the red and the yellow of the two
       circles (more than 400 px each) after Start, and `tv-player` / `tv-skill` are in joining order (6).
       Code: `RoomScene.ts` draws the pills from `stripPills` with `measureText`.
       Commit `feat(005): player strip under the room`.
