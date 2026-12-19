@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { LobbyPlayer } from '../../shared/lobby/lobby';
+import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import { lobbyView } from './lobbyView';
 import { applyMessage, applyStatus, initialTvModel, type TvModel } from './tvModel';
 
 const JOIN_URL = 'http://192.168.1.20:3000/phone/?room=MROZ';
 
-function tvWith(players: LobbyPlayer[], canStart: boolean, joinUrl: string | null = JOIN_URL): TvModel {
+function tvWith(players: TvLobbyPlayer[], canStart: boolean, joinUrl: string | null = JOIN_URL): TvModel {
   return applyMessage(applyStatus(initialTvModel, 'connected'), {
     v: 0,
     t: 'lobbyInfo',
@@ -78,7 +78,7 @@ describe('lobbyView', () => {
   });
 
   it('says what start needs, and who presses it once everybody is ready', () => {
-    const players: LobbyPlayer[] = [
+    const players: TvLobbyPlayer[] = [
       { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
       { id: 'p2', name: 'Kuba', elf: 'tiny', ready: true },
     ];

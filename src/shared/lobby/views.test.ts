@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ElfId } from './elves';
 import { createLobby, leaveLobby, type LobbyState } from './lobby';
-import { viewForPlayer } from './views';
+import { lobbyForTv, viewForPlayer } from './views';
 
 /** Players p1, p2, … with a given elf and ready state. */
 function lobby(...players: [name: string, elf: ElfId | null, ready: boolean][]): LobbyState {
@@ -58,5 +58,31 @@ describe('viewForPlayer', () => {
 
   it('refuses an unknown player', () => {
     expect(() => viewForPlayer(three, 'p9')).toThrow('p9');
+  });
+});
+
+describe('lobbyForTv', () => {
+  it('has only the chosen fields of the players, also when the state has more', () => {
+    const players = three.players.map((player) => ({ ...player, secret: 'x' }));
+    expect(lobbyForTv({ ...three, players })).toEqual({
+      room: 'MRÓZ',
+      players: [
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
+        { id: 'p2', name: 'Kuba', elf: null, ready: false },
+        { id: 'p3', name: 'Ala', elf: 'tiny', ready: false },
+      ],
+      hostId: 'p1',
+      canStart: false,
+    });
+    expect(lobbyForTv(pair).canStart).toBe(true);
+  });
+
+  it('has no host in an empty lobby', () => {
+    expect(lobbyForTv(createLobby('MRÓZ'))).toEqual({
+      room: 'MRÓZ',
+      players: [],
+      hostId: null,
+      canStart: false,
+    });
   });
 });

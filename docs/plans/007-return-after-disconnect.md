@@ -1,7 +1,7 @@
 # Plan 007. Returning after a disconnect
 
 - Spec: `docs/specs/007-return-after-disconnect.md` (story S-06)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/007-return-after-disconnect`)
 
@@ -154,7 +154,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
 
 ### Shared
 
-- [ ] 1. **A view of the lobby for the TV** — test: `views.test.ts`: the players of `lobbyForTv` have exactly `id`, `name`, `elf` and `ready`, also
+- [x] 1. **A view of the lobby for the TV** — test: `views.test.ts`: the players of `lobbyForTv` have exactly `id`, `name`, `elf` and `ready`, also
       when the state has an extra field; `hostId` is `null` in an empty lobby.
       Code: `lobbyForTv`, its types in `protocol.ts` and in the TV tests, the hub uses it. No behavior changes.
       Commit `refactor(007): the tv gets chosen fields of a player`.

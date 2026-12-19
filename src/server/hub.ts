@@ -1,17 +1,9 @@
 import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
-import {
-  canStart,
-  createLobby,
-  hostOf,
-  joinLobby,
-  leaveLobby,
-  type LobbyState,
-  type PlayerId,
-} from '../shared/lobby/lobby';
+import { createLobby, joinLobby, leaveLobby, type LobbyState, type PlayerId } from '../shared/lobby/lobby';
 import { reduceLobby, type LobbyAction } from '../shared/lobby/reduceLobby';
-import { viewForPlayer } from '../shared/lobby/views';
+import { lobbyForTv, viewForPlayer } from '../shared/lobby/views';
 import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
@@ -145,16 +137,7 @@ export class Hub {
     if (this.game !== null) {
       return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.game, this.lobby, this.gameRoom) };
     }
-    const { room, players } = this.lobby;
-    return {
-      v: PROTOCOL_VERSION,
-      t: 'lobbyInfo',
-      room,
-      joinUrl: this.joinUrl,
-      players,
-      hostId: hostOf(this.lobby)?.id ?? null,
-      canStart: canStart(this.lobby),
-    };
+    return { v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: this.joinUrl, ...lobbyForTv(this.lobby) };
   }
 }
 

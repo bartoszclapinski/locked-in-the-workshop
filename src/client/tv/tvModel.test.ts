@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { LobbyPlayer } from '../../shared/lobby/lobby';
+import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import { applyMessage, applyStatus, initialTvModel, type LobbyInfo } from './tvModel';
 
-const lobby = (players: LobbyPlayer[]): LobbyInfo => ({
+const lobby = (players: TvLobbyPlayer[]): LobbyInfo => ({
   v: 0,
   t: 'lobbyInfo',
   room: 'MRÓZ',
@@ -12,7 +12,7 @@ const lobby = (players: LobbyPlayer[]): LobbyInfo => ({
   canStart: false,
 });
 
-const ola: LobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false };
+const ola: TvLobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false };
 
 describe('tv model', () => {
   it('starts connecting without a lobby', () => {

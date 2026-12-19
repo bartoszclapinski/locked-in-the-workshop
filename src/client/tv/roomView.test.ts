@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
-import type { LobbyPlayer } from '../../shared/lobby/lobby';
+import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import { lobbyView } from './lobbyView';
 import { sameTexts, tvScreen, type RoomView } from './roomView';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
@@ -10,7 +10,7 @@ const players: TvPlayer[] = [
   { id: 'p1', name: 'Ola', elf: 'strongman', tile: { x: 4, y: 4 } },
   { id: 'p2', name: 'Kuba', elf: 'tiny', tile: { x: 5, y: 5 } },
 ];
-const lobbyPlayers: LobbyPlayer[] = players.map(({ id, name, elf }) => ({ id, name, elf, ready: true }));
+const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({ id, name, elf, ready: true }));
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   v: 0,

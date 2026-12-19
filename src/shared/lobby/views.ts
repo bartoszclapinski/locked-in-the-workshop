@@ -1,6 +1,24 @@
 import type { ElfId } from './elves';
 import { canStart, hostOf, type LobbyState, type PlayerId } from './lobby';
 
+/** What the TV shows of one player. */
+export interface TvLobbyPlayer {
+  readonly id: PlayerId;
+  readonly name: string;
+  readonly elf: ElfId | null;
+  readonly ready: boolean;
+}
+
+/** The lobby as the TV shows it. */
+export interface TvLobby {
+  readonly room: string;
+  /** In joining order. */
+  readonly players: readonly TvLobbyPlayer[];
+  /** `null` when there is no host. */
+  readonly hostId: PlayerId | null;
+  readonly canStart: boolean;
+}
+
 export interface TakenElf {
   readonly elf: ElfId;
   readonly name: string;
@@ -17,6 +35,16 @@ export interface PhoneView {
   readonly canStart: boolean;
   /** Players who are not ready, in joining order; empty and `!canStart` = fewer than `MIN_PLAYERS`. */
   readonly waitingFor: readonly string[];
+}
+
+/** Picks the fields of the players one by one, so that nothing else from the state gets to the TV. */
+export function lobbyForTv(state: LobbyState): TvLobby {
+  return {
+    room: state.room,
+    players: state.players.map(({ id, name, elf, ready }) => ({ id, name, elf, ready })),
+    hostId: hostOf(state)?.id ?? null,
+    canStart: canStart(state),
+  };
 }
 
 /** Throws for a player who is not in the lobby. */

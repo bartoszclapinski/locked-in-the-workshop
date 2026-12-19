@@ -6,9 +6,9 @@ import type { TvPlayer, TvRoom, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { isElfId } from './lobby/elves';
-import type { LobbyPlayer, PlayerId } from './lobby/lobby';
+import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
-import type { PhoneView, TakenElf } from './lobby/views';
+import type { PhoneView, TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -38,16 +38,7 @@ export type ServerToPhoneMessage =
 
 /** Server → TV. */
 export type ServerToTvMessage =
-  | {
-      v: Version;
-      t: 'lobbyInfo';
-      room: string;
-      joinUrl: string | null;
-      players: readonly LobbyPlayer[];
-      /** `null` in an empty lobby. */
-      hostId: PlayerId | null;
-      canStart: boolean;
-    }
+  | ({ v: Version; t: 'lobbyInfo'; joinUrl: string | null } & TvLobby)
   | ({ v: Version; t: 'tvView' } & TvView)
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
@@ -85,7 +76,7 @@ function readList<T>(value: unknown, readItem: (item: Fields) => T | null): T[] 
   return list;
 }
 
-function readLobbyPlayer({ id, name, elf, ready }: Fields): LobbyPlayer | null {
+function readLobbyPlayer({ id, name, elf, ready }: Fields): TvLobbyPlayer | null {
   if (!isNonEmptyString(id) || !isNonEmptyString(name)) return null;
   if ((elf !== null && !isElfId(elf)) || typeof ready !== 'boolean') return null;
   return { id, name, elf, ready };
