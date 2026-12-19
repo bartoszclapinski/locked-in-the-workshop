@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Toast } from '../../shared/game/gameState';
 import type { PhoneView } from '../../shared/game/phoneView';
 import type { ErrorCode, ServerMessage } from '../../shared/protocol';
+import { EMPTY_ENTRY, type KeypadKey } from './keypad';
 import {
   applyMessage,
   applyStatus,
@@ -14,6 +15,7 @@ import {
   move,
   playHere,
   pressAction,
+  pressKey,
   pressMagnifier,
   screenOf,
   setReady,
@@ -78,6 +80,7 @@ describe('the code from the address', () => {
       joinedName: null,
       view: null,
       toast: null,
+      entry: EMPTY_ENTRY,
       error: null,
     });
   });
@@ -258,6 +261,91 @@ describe('the Magnifier', () => {
   ])('sends nothing %s', (_case, model) => {
     expect(pressMagnifier(model)).toEqual({ model, send: null });
     expect(closeCloseUp(model)).toEqual({ model, send: null });
+  });
+});
+
+describe('the keypad', () => {
+  const text = { pl: 'Sejf', en: 'Safe' };
+  const closeUp = { look: 'safe', open: false, title: text, lines: [], digit: null, helper: null } as const;
+  const at = (wrongCodes: number, from = joined()): PhoneModel =>
+    applyMessage(
+      from,
+      phoneView({
+        screen: 'pad',
+        elf: 'tiny',
+        nearby: text,
+        closeUp: { ...closeUp, keypad: { length: 4, wrongCodes } },
+      }),
+    );
+  const press = (model: PhoneModel, ...keys: KeypadKey[]): PhoneModel =>
+    keys.reduce((last, key) => pressKey(last, key).model, model);
+  const typed = (digits: string) => ({ digits, isWrong: false });
+
+  it('is a screen of its own, only with a keypad and only on the pad', () => {
+    expect(screenOf(at(0))).toBe('keypad');
+    const opened = { ...closeUp, open: true, keypad: null };
+    expect(screenOf(applyMessage(at(0), phoneView({ screen: 'pad', closeUp: opened })))).toBe('pad');
+    expect(screenOf(applyMessage(at(0), phoneView({ screen: 'done' })))).toBe('done');
+    expect(screenOf(applyMessage(at(0), error('replaced')))).toBe('replaced');
+  });
+
+  it('collects digits and sends them once with OK', () => {
+    const filled = press(at(0), '4', '7', '1', '9');
+    expect(filled.entry).toEqual(typed('4719'));
+    const sent = pressKey(filled, 'ok');
+    expect(sent.send).toStrictEqual({ v: 0, t: 'keypad', digits: '4719' });
+    expect(sent.model.entry).toEqual(EMPTY_ENTRY);
+    expect(pressKey(sent.model, 'ok').send).toBeNull();
+    for (const key of ['1', 'clear', 'ok'] as const) expect(pressKey(at(0), key).send).toBeNull();
+  });
+
+  it('keeps the digits when a view brings the same keypad, and empties them after a wrong code', () => {
+    const model = press(at(1), '4', '7');
+    expect(at(1, model).entry).toEqual(typed('47'));
+    expect(at(2, model).entry).toEqual({ digits: '', isWrong: true });
+  });
+
+  it('is empty after it was closed and opened again', () => {
+    const closed = applyMessage(press(at(1), '4', '7'), phoneView({ screen: 'pad' }));
+    expect(closed.entry).toEqual(EMPTY_ENTRY);
+    expect(at(1, closed).entry).toEqual(EMPTY_ENTRY);
+  });
+
+  it('can be closed, but not with Action or the Magnifier, and the elf does not walk', () => {
+    const model = press(at(0), '4');
+    expect(closeCloseUp(model)).toEqual({ model, send: { v: 0, t: 'closePanel' } });
+    for (const step of [move(model, 'ne'), pressAction(model), pressMagnifier(model)]) {
+      expect(step).toEqual({ model, send: null });
+    }
+  });
+
+  it('does nothing without a connection or while joining again, and is empty then', () => {
+    const model = press(at(0), '4', '7', '1', '9');
+    for (const away of [applyStatus(model, 'disconnected').model, rejoining(model)]) {
+      expect(screenOf(away)).toBe('keypad');
+      expect(away.entry).toEqual(EMPTY_ENTRY);
+      for (const key of ['1', 'clear', 'ok'] as const) {
+        expect(pressKey(away, key)).toEqual({ model: away, send: null });
+      }
+    }
+    const back = applyMessage(applyMessage(rejoining(model), welcome('Ola')), phoneView({ screen: 'pad' }));
+    expect(screenOf(back)).toBe('pad');
+  });
+
+  it('is empty on a replaced page and after a refused return', () => {
+    const model = press(at(0), '4');
+    expect(applyMessage(model, error('replaced')).entry).toEqual(EMPTY_ENTRY);
+    expect(applyMessage(rejoining(model), error('gameStarted')).entry).toEqual(EMPTY_ENTRY);
+  });
+
+  it.each([
+    ['on the form', ready()],
+    ['on the pad', applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }))],
+    ['on the end screen', applyMessage(joined(), phoneView({ screen: 'done', elf: 'tiny' }))],
+  ])('does nothing %s', (_case, model) => {
+    for (const key of ['1', 'clear', 'ok'] as const) {
+      expect(pressKey(model, key)).toEqual({ model, send: null });
+    }
   });
 });
 

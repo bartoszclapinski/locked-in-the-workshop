@@ -263,7 +263,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Clients
 
-- [ ] 10. **Digits on the phone, without a screen** — tests: `keypad.test.ts` of the phone: every row of the table above (2–5). `padKeys.test.ts`: `keypadKeyOf` (11). `phoneModel.test.ts`: `keypad` screen only with a keypad; arrows, Action and Magnifier send nothing there, but `closeCloseUp` sends `closePanel` (6); disconnected and
+- [x] 10. **Digits on the phone, without a screen** — tests: `keypad.test.ts` of the phone: every row of the table above (2–5). `padKeys.test.ts`: `keypadKeyOf` (11). `phoneModel.test.ts`: `keypad` screen only with a keypad; arrows, Action and Magnifier send nothing there, but `closeCloseUp` sends `closePanel` (6); disconnected and
       joining again: no key changes anything; after the return closed (9). `phoneSession.test.ts`: OK without a connection is not sent later.
       Code: `keypad.ts`, `padKeys.ts`, `phoneModel.ts`, `phoneSession.ts`, an empty section `keypad` for the same reason as in step 6.
       Commit `feat(011): the phone collects the digits`.

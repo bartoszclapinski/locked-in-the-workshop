@@ -61,6 +61,7 @@ const actionButton = find<HTMLButtonElement>('[data-testid="action-button"]');
 const magnifierButton = find<HTMLButtonElement>('[data-testid="magnifier-button"]');
 const magnifierText = find('#magnifier-text');
 
+const keypad = find('[data-testid="keypad"]');
 const done = find('[data-testid="done"]');
 const doneTitle = find('#done-title');
 const doneText = find('#done-text');
@@ -72,6 +73,7 @@ const sections: Record<PhoneScreen, HTMLElement> = {
   chooseElf: choose,
   lobby: waiting,
   pad,
+  keypad,
   done,
 };
 

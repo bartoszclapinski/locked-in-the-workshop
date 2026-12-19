@@ -1,6 +1,7 @@
 import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
 import { createConnection, type SocketLike } from '../common/connection';
+import type { KeypadKey } from './keypad';
 import {
   applyMessage,
   applyStatus,
@@ -11,6 +12,7 @@ import {
   move,
   playHere,
   pressAction,
+  pressKey,
   pressMagnifier,
   setReady,
   start,
@@ -48,6 +50,7 @@ export interface PhoneSession {
   pressAction(): void;
   pressMagnifier(): void;
   closeCloseUp(): void;
+  pressKey(key: KeypadKey): void;
   /** The browser says that the network is gone. */
   networkGone(): void;
   /** The network is back, or the page is visible again. */
@@ -108,6 +111,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     pressAction: () => take(pressAction(model)),
     pressMagnifier: () => take(pressMagnifier(model)),
     closeCloseUp: () => take(closeCloseUp(model)),
+    pressKey: (key) => take(pressKey(model, key)),
     networkGone: () => connection.drop(),
     networkBack: () => connection.renew(),
     close: () => {

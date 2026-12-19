@@ -174,3 +174,38 @@ describe('the Magnifier', () => {
     expect(types).not.toContain('closePanel');
   });
 });
+
+describe('the keypad', () => {
+  const keypad = { length: 2, wrongCodes: 0 };
+  const lines = [{ text, crossedOut: false }];
+  const closeUp = { look: 'safe', open: false, title: text, lines, digit: null, helper: null } as const;
+  const typeCode = (): void => {
+    for (const key of ['0', '7', 'ok'] as const) session.pressKey(key);
+  };
+  const codes = (): unknown[] =>
+    sockets.flatMap(({ sent }) => sent as { t: string }[]).filter(({ t }) => t === 'keypad');
+
+  it('sends the digits with OK', () => {
+    receiveView(null, { ...closeUp, keypad });
+    typeCode();
+    expect(codes()).toEqual([{ v: 0, t: 'keypad', digits: '07' }]);
+  });
+
+  it('used without a connection sends nothing after it returns', () => {
+    receiveView(null, { ...closeUp, keypad });
+    session.pressKey('0');
+    session.pressKey('7');
+    expect(model.entry.digits).toBe('07');
+    last().close();
+    session.pressKey('ok');
+    typeCode();
+    vi.advanceTimersByTime(10_000);
+    expect(sockets.length).toBeGreaterThan(1);
+    last().open();
+    typeCode();
+    welcome();
+    receiveView(null);
+    typeCode();
+    expect(codes()).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import type { Direction } from '../../shared/grid/direction';
+import { DIGIT_KEYS, type KeypadKey } from './keypad';
 
 type KeyPress = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKey' | 'shiftKey'>;
 
@@ -27,6 +28,14 @@ export function isMagnifierKey(event: KeyPress): boolean {
 /** Closes a close-up. */
 export function isCloseKey(event: KeyPress): boolean {
   return event.key === 'Escape' && !hasModifier(event);
+}
+
+/** On the keypad; the digits also come from the numeric block. */
+export function keypadKeyOf(event: KeyPress): KeypadKey | null {
+  if (hasModifier(event)) return null;
+  if (event.key === 'Backspace') return 'clear';
+  if (event.key === 'Enter') return 'ok';
+  return DIGIT_KEYS.find((digit) => digit === event.key) ?? null;
 }
 
 function hasModifier({ ctrlKey, altKey, metaKey, shiftKey }: KeyPress): boolean {

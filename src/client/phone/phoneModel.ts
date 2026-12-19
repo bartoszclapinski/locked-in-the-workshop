@@ -1,5 +1,5 @@
 import type { Toast } from '../../shared/game/gameState';
-import type { PhoneView } from '../../shared/game/phoneView';
+import type { KeypadView, PhoneView } from '../../shared/game/phoneView';
 import type { GameAction } from '../../shared/game/reduceGame';
 import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
@@ -13,6 +13,7 @@ import {
   type ServerMessage,
 } from '../../shared/protocol';
 import type { ConnectionStatus } from '../common/connection';
+import { EMPTY_ENTRY, entryAfter, pressKeypadKey, type KeypadEntry, type KeypadKey } from './keypad';
 import type { Seat } from './seatStorage';
 
 export interface PhoneModel {
@@ -40,6 +41,8 @@ export interface PhoneModel {
   readonly view: PhoneView | null;
   /** The message on the screen now; `view.toast` is the last one the server has, also when it is already hidden. */
   readonly toast: Toast | null;
+  /** The digits typed on the open keypad. */
+  readonly entry: KeypadEntry;
   readonly error: ErrorCode | null;
 }
 
@@ -66,6 +69,7 @@ export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel
     joinedName: null,
     view: null,
     toast: null,
+    entry: EMPTY_ENTRY,
     error: null,
   };
 }
@@ -79,7 +83,7 @@ function isIn(room: string, seat: Seat): boolean {
  * offline when that page came has not got `replaced`, so it must be told: `withAnotherPage`.
  */
 export function applyStatus(model: PhoneModel, status: ConnectionStatus, withAnotherPage = false): PhoneStep {
-  const next = { ...model, status, joining: false };
+  const next = { ...model, status, joining: false, entry: EMPTY_ENTRY };
   const hasSeat = model.joinedName !== null || model.cover === 'returning';
   if (status !== 'connected' || !hasSeat) return { model: next, send: null };
   return withAnotherPage ? { model: stepBack(next), send: null } : join(next);
@@ -94,6 +98,7 @@ function stepBack(model: PhoneModel): PhoneModel {
     joinedName: null,
     view: null,
     toast: null,
+    entry: EMPTY_ENTRY,
     error: null,
   };
 }
@@ -103,7 +108,14 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
     case 'welcome':
       return { ...model, token: msg.sessionToken, joinedName: msg.name, error: null };
     case 'phoneView':
-      return { ...model, joining: false, cover: null, view: msg, toast: toastAfter(model, msg.toast) };
+      return {
+        ...model,
+        joining: false,
+        cover: null,
+        view: msg,
+        toast: toastAfter(model, msg.toast),
+        entry: entryAfter(model.entry, openKeypad(model.view), openKeypad(msg)),
+      };
     case 'error': {
       if (msg.code === 'replaced') return stepBack(model);
       if (!model.joining) {
@@ -118,6 +130,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
         joinedName: null,
         view: null,
         toast: null,
+        entry: EMPTY_ENTRY,
         error: isSilent(model, msg.code) ? null : msg.code,
       };
       return msg.code === 'wrongRoom' ? { ...refused, askCode: true, code: '' } : refused;
@@ -130,6 +143,10 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
 /** A message that the phone already knows does not appear again and does not start its time again. */
 function toastAfter({ view, toast }: PhoneModel, next: Toast | null): Toast | null {
   return next !== null && next.number === view?.toast?.number ? toast : next;
+}
+
+function openKeypad(view: PhoneView | null): KeypadView | null {
+  return view?.closeUp?.keypad ?? null;
 }
 
 export function hideToast(model: PhoneModel): PhoneModel {
@@ -174,12 +191,14 @@ export function playHere(model: PhoneModel, seat: Seat | null): PhoneStep {
   return join({ ...model, token, cover: 'returning' });
 }
 
-export type PhoneScreen = 'form' | 'returning' | 'replaced' | PhoneView['screen'];
+/** The keypad takes the place of the whole pad, so it is a screen of the phone, not of the server. */
+export type PhoneScreen = 'form' | 'returning' | 'replaced' | 'keypad' | PhoneView['screen'];
 
 /** The form also covers the moment between `welcome` and the first `phoneView`. */
 export function screenOf({ cover, joinedName, view }: PhoneModel): PhoneScreen {
   if (cover !== null) return cover;
-  return joinedName === null || view === null ? 'form' : view.screen;
+  if (joinedName === null || view === null) return 'form';
+  return view.screen === 'pad' && openKeypad(view) !== null ? 'keypad' : view.screen;
 }
 
 /** Whether the buttons of a joined player work. */
@@ -218,9 +237,19 @@ export function pressMagnifier(model: PhoneModel): PhoneStep {
   return actOnPad(model, { t: hasCloseUp(model) ? 'closePanel' : 'inspect' });
 }
 
-/** For the other ways to close; does nothing without a close-up. */
+/** For the other ways to close, also the keypad; does nothing without a close-up. */
 export function closeCloseUp(model: PhoneModel): PhoneStep {
-  return hasCloseUp(model) ? actOnPad(model, { t: 'closePanel' }) : { model, send: null };
+  const canClose = screenOf(model) === 'keypad' || (screenOf(model) === 'pad' && hasCloseUp(model));
+  return canClose ? act(model, { t: 'closePanel' }) : { model, send: null };
+}
+
+/** Only on the keypad. The digits stay on this phone until OK. */
+export function pressKey(model: PhoneModel, key: KeypadKey): PhoneStep {
+  const keypad = openKeypad(model.view);
+  if (keypad === null || screenOf(model) !== 'keypad' || !canAct(model)) return { model, send: null };
+  const { entry, code } = pressKeypadKey(model.entry, keypad, key);
+  const next = { ...model, entry };
+  return code === null ? { model: next, send: null } : act(next, { t: 'keypad', digits: code });
 }
 
 function hasCloseUp({ view }: PhoneModel): boolean {
