@@ -280,7 +280,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       changes nothing near gives Ola nothing either (3). The changed cases of `move.test.ts` and `action.test.ts`.
       Code: `Hub.play` compares views.
       Commit `feat(009): phones get a view after a move that changes it`.
-- [ ] 8. **`inspect` and `closePanel` on the server** — tests: `protocol.test.ts`: both messages, extra fields dropped. `inspect.test.ts`: the note with digit 4, place 1 of 4, within 1 s (4). **Raw frames**
+- [x] 8. **`inspect` and `closePanel` on the server** — tests: `protocol.test.ts`: both messages, extra fields dropped. `inspect.test.ts`: the note with digit 4, place 1 of 4, within 1 s (4). **Raw frames**
       (5, 6): before the press Ola's own frames have no text of the note and no digit; after it no frame to the TV or to Kuba has them, also after a later change of the lobby; the `tvView` equals the one
       before apart from `looking`. `closePanel` and a step close it and tell the TV; a repeated request is silent. Return (14): after a closed connection, and through a newer one while the old is still
       open: `closeUp: null`, and the TV gets `looking: false` both times; when another elf has taken the tile, `nearby` fits the new tile. Not joined and before Start → `notAllowed`, silence (19). With a

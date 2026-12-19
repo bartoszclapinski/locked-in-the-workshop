@@ -4,6 +4,7 @@ import {
   SILENCE_MS,
   START_TILES,
   openPhone,
+  rawFrames,
   readyPlayer,
   receive,
   returning,
@@ -27,13 +28,6 @@ const FOR_THE_STRONGMAN = {
   pl: 'Dasz radę ją przesunąć, ale jeszcze nie teraz.',
   en: 'You can move it, but not just yet.',
 };
-
-/** Everything this client gets from now on, as it came. */
-function rawFrames(client: TestClient): string[] {
-  const frames: string[] = [];
-  client.socket.on('message', (data) => frames.push(String(data)));
-  return frames;
-}
 
 describe('an action', () => {
   it('at the crate answers only the phone that pressed, by its elf, and the crate stays', async () => {

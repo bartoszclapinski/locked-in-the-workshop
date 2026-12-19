@@ -137,10 +137,17 @@ export class Hub {
     });
     // An old message would appear again, because the page does not know that it has already shown it.
     // A close-up belongs to the page that has opened it.
-    this.game = withoutPrivate(this.game, player.id);
-    // Nothing has changed for the others when the loss of the older connection was not noticed.
-    if (state === this.lobby) this.sendPhoneView(phone, player.id);
-    else this.updateLobby(state);
+    const closed = withoutPrivate(this.game, player.id);
+    const wasLooking = closed?.inspecting !== this.game?.inspecting;
+    this.game = closed;
+    // Nothing else has changed for the others when the loss of the older connection was not noticed.
+    if (state !== this.lobby) {
+      this.updateLobby(state);
+      return;
+    }
+    this.sendPhoneView(phone, player.id);
+    // Otherwise the magnifier above the elf would stay.
+    if (wasLooking) this.sendToTvs();
   }
 
   /** From now on the older connection counts as not joined, so its close and its late messages do nothing. */

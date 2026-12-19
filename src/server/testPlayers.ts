@@ -108,3 +108,10 @@ export async function watchingTv(server: GameServer): Promise<TestClient> {
   await tv.next();
   return tv;
 }
+
+/** Everything this client gets from now on, as it came. */
+export function rawFrames(client: TestClient): string[] {
+  const frames: string[] = [];
+  client.socket.on('message', (data) => frames.push(String(data)));
+  return frames;
+}
