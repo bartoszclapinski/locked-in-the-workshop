@@ -5,12 +5,13 @@ import {
   countPixels,
   elfPlace,
   expectNoProblems,
+  fingersOf,
   joinAs,
   joinPath,
   openPhone,
   openTv,
   readyPair,
-  socketActivity,
+  sentMessages,
   startedPair,
   takeElf,
   tapReady,
@@ -23,9 +24,7 @@ test.afterEach(async ({ browser }) => {
 
 const WITHIN_A_SECOND = { timeout: 1000 };
 const SMALL_PHONE = { width: 360, height: 640 };
-const MIN_ARROW = 56;
-/** For the Magnifier and the Action button of the next stories. */
-const FREE_ON_THE_RIGHT = 130;
+const MIN_BUTTON = 56;
 
 const ARROW_NAMES = {
   pl: ['w prawo w górę', 'w prawo w dół', 'w lewo w dół', 'w lewo w górę'],
@@ -33,7 +32,8 @@ const ARROW_NAMES = {
 };
 
 async function expectArrows(phone: Page, language: 'pl' | 'en'): Promise<void> {
-  await expect(phone.getByTestId('pad').getByRole('button')).toHaveCount(4);
+  await expect(phone.getByTestId('dpad').getByRole('button')).toHaveCount(4);
+  await expect(phone.getByTestId('pad').getByRole('button')).toHaveCount(5);
   for (const [i, dir] of DIRECTIONS.entries()) {
     await expect(phone.getByTestId(`arrow-${dir}`)).toHaveAccessibleName(ARROW_NAMES[language][i] ?? '');
   }
@@ -68,62 +68,95 @@ test('a tap on an arrow moves only the own elf on the tv', async ({ browser }) =
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
-test('on a small phone the whole pad fits and every arrow is big enough', async ({ browser }) => {
+interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** A button must be inside the screen, big enough and not covered. */
+async function buttonPlace(phone: Page, testId: string): Promise<Rect> {
+  const button = await phone.getByTestId(testId).evaluate((el: HTMLElement) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    const atCentre = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+    // The rectangle is bigger than an arrow, because it surrounds a rotated square.
+    const size = Math.min(el.offsetWidth, el.offsetHeight);
+    return { place: { left, top, right, bottom }, size, isOnTop: atCentre?.closest('button') === el };
+  });
+  const { place } = button;
+  expect(button.size).toBeGreaterThanOrEqual(MIN_BUTTON);
+  expect(button.isOnTop).toBe(true);
+  expect(place.left).toBeGreaterThanOrEqual(0);
+  expect(place.top).toBeGreaterThanOrEqual(0);
+  expect(place.right).toBeLessThanOrEqual(SMALL_PHONE.width);
+  expect(place.bottom).toBeLessThanOrEqual(SMALL_PHONE.height);
+  return place;
+}
+
+/** Checks the whole pad as it is now and gives the places of the arrows and Action. */
+async function padPlaces(phone: Page): Promise<Rect[]> {
+  const page = await phone.evaluate(() => {
+    const { scrollWidth, scrollHeight } = document.documentElement;
+    return { scrollWidth, scrollHeight };
+  });
+  expect(page.scrollWidth).toBeLessThanOrEqual(SMALL_PHONE.width);
+  expect(page.scrollHeight).toBeLessThanOrEqual(SMALL_PHONE.height);
+
+  const dpad = await phone.getByTestId('dpad').boundingBox();
+  if (!dpad) throw new Error('the D-pad is not visible');
+  const action = await buttonPlace(phone, 'action-button');
+  expect(action.left).toBeGreaterThanOrEqual(dpad.x + dpad.width);
+  const arrows: Rect[] = [];
+  for (const dir of DIRECTIONS) arrows.push(await buttonPlace(phone, `arrow-${dir}`));
+  return [...arrows, action];
+}
+
+test('on a small phone the whole pad fits in both languages, also with the longest messages', async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
   const tv = await openTv(browser);
   const path = await joinPath(tv);
-  // The Handyman has the longest label.
+  // The Handyman has the longest label, and these two get the longest messages at the crate.
   const ola = await openPhone(browser, path, SMALL_PHONE);
   await joinAs(ola, 'Ola');
   await takeElf(ola, 'handyman');
   await tapReady(ola);
-  const kuba = await openPhone(browser, path);
+  const kuba = await openPhone(browser, path, SMALL_PHONE);
   await joinAs(kuba, 'Kuba');
-  await takeElf(kuba, 'tiny');
+  await takeElf(kuba, 'strongman');
   await tapReady(kuba);
   await ola.getByTestId('start-button').tap();
-  const pad = ola.getByTestId('pad');
-  await expect(pad).toBeVisible();
-  await expect(pad).not.toHaveAttribute('inert');
+  for (const phone of [ola, kuba]) await expect(phone.getByTestId('pad')).not.toHaveAttribute('inert');
+  for (const dir of ['sw', 'nw']) await ola.getByTestId(`arrow-${dir}`).tap();
+  await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', '5,5');
 
-  for (const language of ['pl', 'en']) {
-    await expect(ola.locator('html')).toHaveAttribute('lang', language);
-    const page = await ola.evaluate(() => {
-      const { scrollWidth, scrollHeight } = document.documentElement;
-      return { scrollWidth, scrollHeight };
-    });
-    expect(page.scrollWidth).toBeLessThanOrEqual(SMALL_PHONE.width);
-    expect(page.scrollHeight).toBeLessThanOrEqual(SMALL_PHONE.height);
-
-    const dpad = await ola.getByTestId('dpad').boundingBox();
-    if (!dpad) throw new Error('the D-pad is not visible');
-    expect(dpad.x + dpad.width).toBeLessThanOrEqual(SMALL_PHONE.width - FREE_ON_THE_RIGHT);
-
-    for (const dir of DIRECTIONS) {
-      const arrow = await ola.getByTestId(`arrow-${dir}`).evaluate((el: HTMLElement) => {
-        const { left, top, right, bottom } = el.getBoundingClientRect();
-        const atCentre = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
-        // The rectangle is bigger than the arrow, because it surrounds a rotated square.
-        const size = Math.min(el.offsetWidth, el.offsetHeight);
-        return { left, top, right, bottom, size, isOnTop: atCentre?.closest('button') === el };
+  for (const phone of [ola, kuba]) {
+    const message = phone.getByTestId('toast');
+    for (const language of ['pl', 'en']) {
+      await expect(phone.locator('html')).toHaveAttribute('lang', language);
+      await expect(message).toBeEmpty({ timeout: 6000 });
+      const before = await padPlaces(phone);
+      await phone.getByTestId('action-button').tap();
+      await expect(message).not.toBeEmpty();
+      expect(await padPlaces(phone)).toEqual(before);
+      const fits = await message.evaluate((el: HTMLElement) => {
+        const own = el.getBoundingClientRect();
+        const place = el.parentElement?.getBoundingClientRect();
+        if (!place) throw new Error('the message has no place');
+        return own.height > 0 && own.top >= place.top && own.bottom <= place.bottom;
       });
-      expect(arrow.size).toBeGreaterThanOrEqual(MIN_ARROW);
-      expect(arrow.left).toBeGreaterThanOrEqual(0);
-      expect(arrow.top).toBeGreaterThanOrEqual(0);
-      expect(arrow.right).toBeLessThanOrEqual(SMALL_PHONE.width);
-      expect(arrow.bottom).toBeLessThanOrEqual(SMALL_PHONE.height);
-      expect(arrow.isOnTop).toBe(true);
+      expect(fits).toBe(true);
+      await phone.getByTestId('language-button').tap();
     }
-    await ola.getByTestId('language-button').tap();
+    expectNoProblems(phone);
   }
-  expectNoProblems(ola);
 });
 
 /** The directions of all steps this phone has asked for. */
 function stepsSent(phone: Page): string[] {
-  const messages = socketActivity(phone).sent.map(
-    (frame) => JSON.parse(frame) as { t: string; dir?: string },
-  );
-  return messages.flatMap(({ t, dir }) => (t === 'move' && dir !== undefined ? [dir] : []));
+  return sentMessages(phone).flatMap(({ t, dir }) => (t === 'move' && dir !== undefined ? [dir] : []));
 }
 
 async function centreOf(phone: Page, dir: Direction): Promise<{ x: number; y: number }> {
@@ -137,10 +170,7 @@ test('one press is exactly one step, with fingers and with keys', async ({ brows
   test.setTimeout(60_000);
   const tv = await openTv(browser);
   const { ola, kuba } = await startedPair(browser, tv);
-  const fingers = await ola.context().newCDPSession(ola);
-  type TouchPoint = { x: number; y: number; id: number };
-  const touch = (type: 'touchStart' | 'touchEnd', touchPoints: TouchPoint[]): Promise<unknown> =>
-    fingers.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const touch = await fingersOf(ola);
 
   const tile = async (expected: string): Promise<void> => {
     await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', expected, WITHIN_A_SECOND);

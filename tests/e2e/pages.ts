@@ -52,6 +52,25 @@ export function socketActivity(page: Page): SocketActivity {
   return activity;
 }
 
+/** Everything this phone has sent, parsed. */
+export function sentMessages(phone: Page): { t: string; dir?: string }[] {
+  return socketActivity(phone).sent.map((frame) => JSON.parse(frame) as { t: string; dir?: string });
+}
+
+export interface TouchPoint {
+  x: number;
+  y: number;
+  id: number;
+}
+
+/** Fingers that can stay on the screen; `touchscreen.tap` lifts them at once. */
+export async function fingersOf(
+  phone: Page,
+): Promise<(type: 'touchStart' | 'touchEnd', touchPoints: TouchPoint[]) => Promise<unknown>> {
+  const session = await phone.context().newCDPSession(phone);
+  return (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+}
+
 /** Longer than a seat waits for its player here (4 s, see `playwright.config.ts`). */
 export const SEAT_ENDS = { timeout: 10_000 };
 

@@ -387,13 +387,76 @@ body {
   height: 94px;
 }
 
+@media (max-height: 700px) {
+  .elf-picture-pad {
+    width: 48px;
+    height: 62px;
+  }
+}
+
 .pad-text {
   margin: 0;
   font-size: 20px;
   line-height: 1.35;
 }
 
-/* On the left, because the right side is for Action and the Magnifier. */
+/* Always there, so a message does not move the arrows. Three lines fit. */
+.toast-place {
+  flex: none;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast {
+  margin: 0;
+  padding: 8px 20px;
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--night);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* Not `display: none`: screen readers announce only changes of a place they already know. */
+.toast:empty {
+  visibility: hidden;
+}
+
+.controls {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+/* Above it there is a place for the Magnifier. */
+.action-button {
+  flex: none;
+  width: 100px;
+  height: 100px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--elf);
+  color: var(--night);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  touch-action: none;
+}
+
+.action-button[data-pressed] {
+  background: var(--cream);
+}
+
+.action-button:disabled {
+  opacity: 0.4;
+}
+
 .dpad {
   flex: none;
   position: relative;

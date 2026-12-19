@@ -364,7 +364,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       it, and at 5 s does not bring it back (10); nothing is sent after the connection returns (16); no timer after `close()`.
       Code: `phoneModel.ts`, `phoneSession.ts`.
       Commit `feat(008): phone keeps a message for four seconds`.
-- [ ] 9. **The button and the message** — tests, `action.spec.ts`: Kuba taps Action next to the crate → „Ani drgnie. Potrzebny Siłacz.” within 1 s, Ola's phone shows nothing, the crate stays in the mirror (6); the language
+- [x] 9. **The button and the message** — tests, `action.spec.ts`: Kuba taps Action next to the crate → „Ani drgnie. Potrzebny Siłacz.” within 1 s, Ola's phone shows nothing, the crate stays in the mirror (6); the language
       button changes the text (11); it disappears by itself; Tiny one step away gets „Tu nic nie da się zrobić.”; a finger held for 3 s sends one `action` (13). `pad.spec.ts` at 360×640 with two small phones (the
       Handyman has the longest label and goes `sw`, `nw` to the crate; the Strongman stands next to it), both languages, so both longest texts are covered: no scrolling, the message fits in its
       place, Action is at least 56×56, inside the screen and outside the D-pad, and the rectangles of all four arrows are the same with and without a message (23).

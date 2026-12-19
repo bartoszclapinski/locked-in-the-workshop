@@ -89,6 +89,8 @@ const pl = {
   seArrow: 'w prawo w dół',
   swArrow: 'w lewo w dół',
   nwArrow: 'w lewo w górę',
+  action: 'Akcja',
+  nothingHere: 'Tu nic nie da się zrobić.',
   ...plElves,
   ...plErrors,
 };
@@ -120,6 +122,8 @@ const en: typeof pl = {
   seArrow: 'down right',
   swArrow: 'down left',
   nwArrow: 'up left',
+  action: 'Action',
+  nothingHere: 'There is nothing to do here.',
   ...enElves,
   ...enErrors,
 };

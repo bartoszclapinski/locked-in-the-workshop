@@ -1,4 +1,6 @@
+import type { Toast } from '../../shared/game/gameState';
 import type { Language } from '../../shared/i18n/language';
+import { localize } from '../../shared/i18n/localizedText';
 import { createLanguageSetting } from '../common/languageSetting';
 import { elfColors } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
@@ -10,6 +12,7 @@ import { watchNetwork } from './networkEvents';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
+import { onPress, setEnabled } from './pressButton';
 import { createSeatStorage, newPageId } from './seatStorage';
 import { strings } from './strings';
 
@@ -55,6 +58,8 @@ const pad = find('[data-testid="pad"]');
 const padElf = find('[data-testid="pad-elf"]');
 const padSkill = find('#pad-skill');
 const padText = find('#pad-text');
+const toastText = find('[data-testid="toast"]');
+const actionButton = find<HTMLButtonElement>('[data-testid="action-button"]');
 
 const sections: Record<PhoneScreen, HTMLElement> = {
   form,
@@ -153,6 +158,9 @@ function renderJoined(model: PhoneModel, language: Language): void {
 
   padText.textContent = t.walk;
   updateDpad(language, enabled);
+  toastText.textContent = model.toast === null ? '' : toastIn(model.toast, language);
+  actionButton.textContent = t.action;
+  setEnabled(actionButton, enabled);
 
   if (elf === null) {
     main.style.removeProperty('--elf');
@@ -165,6 +173,10 @@ function renderJoined(model: PhoneModel, language: Language): void {
   const skill = t[`${elf}Skill`];
   waitingSkill.textContent = skill;
   padSkill.textContent = skill;
+}
+
+function toastIn({ text }: Toast, language: Language): string {
+  return text === 'nothingHere' ? strings[language][text] : localize(text, language);
 }
 
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
@@ -198,6 +210,9 @@ playHereButton.addEventListener('click', () => session.playHere());
 readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 startButton.addEventListener('click', () => session.start());
+onPress(actionButton, () => session.pressAction());
+// A long press would open the menu of the browser.
+find('#controls').addEventListener('contextmenu', (event) => event.preventDefault());
 // For a computer: the arrow keys work wherever the focus is, but only on the pad.
 window.addEventListener('keydown', (event) => {
   const dir = shownScreen === 'pad' ? directionOfKey(event) : null;
