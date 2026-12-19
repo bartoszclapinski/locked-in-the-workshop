@@ -14,12 +14,15 @@ import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
 import { firstMet } from '../../src/shared/rooms/conditions';
 import { objectToInspect, roomNow, type PlacedRoom } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
-import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
+import { codeIn } from '../../src/shared/rooms/testCodes';
 
 const ids = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
   .map((file) => file.slice(0, -'.json'.length));
 const ROOMS = ids.flatMap((id) => LEVELS.map((level) => [id, level] as const));
+
+/** For the checks that depend on the drawn digits; the floor is the same with every seed. */
+const SEEDS = [1, 2, 3];
 
 const nameOf = ({ x, y }: Tile): string => `${x},${y}`;
 
@@ -123,8 +126,8 @@ describe.each(ROOMS)('the texts of the room %s on %s', (id, level) => {
     }
   });
 
-  it('have digits that make the code of every keypad', () => {
-    const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+  it.each(SEEDS)('have digits that make the code of every keypad, seed %i', (seed) => {
+    const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed });
     const digits = objects
       .flatMap(({ closeUps }) => closeUps.flatMap(({ digit }) => digit ?? []))
       .sort((a, b) => a.place - b.place);
@@ -259,9 +262,11 @@ describe('packing-room-v1', () => {
   });
 });
 
-describe.each(LEVELS)('in packing-room-v1 on %s there is no dead end', (level) => {
+const GAMES = LEVELS.flatMap((level) => SEEDS.map((seed) => ({ level, seed })));
+
+describe.each(GAMES)('in packing-room-v1 on $level with the seed $seed there is no dead end', (game) => {
+  const { level, seed } = game;
   const room = loadRoom('packing-room-v1', ROOMS_DIR, level);
-  const seed = TEST_SEED;
   const code = codeIn(room, seed);
   const CRATE_AT_START = { x: 4, y: 5 };
   const ABOVE_THE_CRATE = { x: 4, y: 4 };

@@ -98,7 +98,8 @@ describe('loadAdventure', () => {
 
   it('refuses a room that can never be completed', () => {
     list(['packing-room-v1', 'endless-room']);
-    writeRoom('endless-room', JSON.stringify({ ...packingRoom(), objects: [], levels: undefined }));
+    const empty = { objects: [], drawnCodes: undefined, levels: undefined };
+    writeRoom('endless-room', JSON.stringify({ ...packingRoom(), ...empty }));
     expect(() => loadAdventure(dir)).toThrow(
       /^Cannot play the room from .*endless-room\.json: no rule completes the room$/,
     );

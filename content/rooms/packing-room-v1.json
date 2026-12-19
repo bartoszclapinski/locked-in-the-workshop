@@ -28,6 +28,11 @@
       "y": 1
     }
   },
+  "drawnCodes": {
+    "safe": {
+      "length": 4
+    }
+  },
   "objects": [
     {
       "id": "tree",
@@ -110,9 +115,8 @@
             }
           ],
           "digit": {
-            "value": 4,
-            "place": 1,
-            "of": 4
+            "drawnCode": "safe",
+            "place": 1
           }
         }
       ]
@@ -160,15 +164,14 @@
           "lines": [
             {
               "text": {
-                "pl": "„Druga cyfra to tyle, ile dni ma tydzień”",
-                "en": "“The second digit is the number of days in a week”"
+                "pl": "„Kto to czyta, zna drugą cyfrę kodu”",
+                "en": "“Whoever reads this knows the second digit of the code”"
               }
             }
           ],
           "digit": {
-            "value": 7,
-            "place": 2,
-            "of": 4
+            "drawnCode": "safe",
+            "place": 2
           }
         },
         {
@@ -224,9 +227,8 @@
             }
           ],
           "digit": {
-            "value": 1,
-            "place": 3,
-            "of": 4
+            "drawnCode": "safe",
+            "place": 3
           }
         },
         {
@@ -310,9 +312,8 @@
             }
           ],
           "digit": {
-            "value": 9,
-            "place": 4,
-            "of": 4
+            "drawnCode": "safe",
+            "place": 4
           }
         },
         {
@@ -406,7 +407,7 @@
             }
           ],
           "keypad": {
-            "code": "4719",
+            "drawnCode": "safe",
             "flag": "safeOpen",
             "message": {
               "pl": "Klik! Sejf otwarty.",
@@ -429,7 +430,7 @@
             }
           ],
           "keypad": {
-            "code": "4719",
+            "drawnCode": "safe",
             "flag": "safeOpen",
             "message": {
               "pl": "Klik! Sejf otwarty.",
@@ -631,6 +632,11 @@
   ],
   "levels": {
     "easy": {
+      "drawnCodes": {
+        "safe": {
+          "length": 3
+        }
+      },
       "table": {
         "closeUps": [
           {
@@ -679,15 +685,14 @@
             "lines": [
               {
                 "text": {
-                  "pl": "„Pierwsza cyfra to tyle, ile dni ma tydzień”",
-                  "en": "“The first digit is the number of days in a week”"
+                  "pl": "„Kto to czyta, zna pierwszą cyfrę kodu”",
+                  "en": "“Whoever reads this knows the first digit of the code”"
                 }
               }
             ],
             "digit": {
-              "value": 7,
-              "place": 1,
-              "of": 3
+              "drawnCode": "safe",
+              "place": 1
             }
           },
           {
@@ -730,9 +735,8 @@
               }
             ],
             "digit": {
-              "value": 1,
-              "place": 2,
-              "of": 3
+              "drawnCode": "safe",
+              "place": 2
             }
           },
           {
@@ -781,9 +785,8 @@
               }
             ],
             "digit": {
-              "value": 9,
-              "place": 3,
-              "of": 3
+              "drawnCode": "safe",
+              "place": 3
             }
           },
           {
@@ -852,7 +855,7 @@
               }
             ],
             "keypad": {
-              "code": "719",
+              "drawnCode": "safe",
               "flag": "safeOpen",
               "message": {
                 "pl": "Klik! Sejf otwarty.",
@@ -875,7 +878,7 @@
               }
             ],
             "keypad": {
-              "code": "719",
+              "drawnCode": "safe",
               "flag": "safeOpen",
               "message": {
                 "pl": "Klik! Sejf otwarty.",
@@ -887,6 +890,12 @@
       }
     },
     "hard": {
+      "drawnCodes": {
+        "safe": {
+          "length": 5,
+          "without": [2, 8]
+        }
+      },
       "conveyor": {
         "useFrom": [
           {
@@ -931,9 +940,8 @@
               }
             ],
             "digit": {
-              "value": 6,
-              "place": 5,
-              "of": 5
+              "drawnCode": "safe",
+              "place": 5
             }
           },
           {
@@ -983,9 +991,8 @@
               }
             ],
             "digit": {
-              "value": 4,
-              "place": 1,
-              "of": 5
+              "drawnCode": "safe",
+              "place": 1
             }
           }
         ]
@@ -1006,15 +1013,14 @@
             "lines": [
               {
                 "text": {
-                  "pl": "„Druga cyfra to tyle, ile dni ma tydzień”",
-                  "en": "“The second digit is the number of days in a week”"
+                  "pl": "„Kto to czyta, zna drugą cyfrę kodu”",
+                  "en": "“Whoever reads this knows the second digit of the code”"
                 }
               }
             ],
             "digit": {
-              "value": 7,
-              "place": 2,
-              "of": 5
+              "drawnCode": "safe",
+              "place": 2
             }
           },
           {
@@ -1056,9 +1062,8 @@
               }
             ],
             "digit": {
-              "value": 1,
-              "place": 3,
-              "of": 5
+              "drawnCode": "safe",
+              "place": 3
             }
           },
           {
@@ -1106,9 +1111,8 @@
               }
             ],
             "digit": {
-              "value": 9,
-              "place": 4,
-              "of": 5
+              "drawnCode": "safe",
+              "place": 4
             }
           },
           {
@@ -1176,7 +1180,7 @@
               }
             ],
             "keypad": {
-              "code": "47196",
+              "drawnCode": "safe",
               "flag": "safeOpen",
               "message": {
                 "pl": "Klik! Sejf otwarty.",
@@ -1199,7 +1203,7 @@
               }
             ],
             "keypad": {
-              "code": "47196",
+              "drawnCode": "safe",
               "flag": "safeOpen",
               "message": {
                 "pl": "Klik! Sejf otwarty.",

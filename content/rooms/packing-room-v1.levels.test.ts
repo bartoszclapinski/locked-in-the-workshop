@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { strings as elfNames } from '../../src/client/common/strings';
 import { strings as phoneStrings } from '../../src/client/phone/strings';
@@ -20,11 +22,12 @@ import {
   expectCloseUp,
   localized,
   play,
+  playWithSeed,
   type Expected,
   type ExpectedObject,
 } from './testPackingRoom';
 
-// The Packing Room on Easy and Hard, see the tables of spec 016.
+// The Packing Room on Easy and Hard, see the tables of spec 016, and its drawn codes, see spec 017.
 
 const onLevel = (level: Level) => loadRoom('packing-room-v1', ROOMS_DIR, level);
 const CODES: Record<Level, string> = {
@@ -33,12 +36,15 @@ const CODES: Record<Level, string> = {
   hard: codeIn(onLevel('hard')),
 };
 
-describe.each(LEVELS)('the whole room on %s', (level) => {
+const PLAYED_SEEDS = Array.from({ length: 20 }, (_, seed) => seed);
+const GAMES = LEVELS.flatMap((level) => PLAYED_SEEDS.map((seed) => ({ level, seed })));
+
+describe.each(GAMES)('the whole room on $level with the seed $seed', ({ level, seed }) => {
   const room = onLevel(level);
-  const code = CODES[level];
+  const code = codeIn(room, seed);
 
   it('is completed by the six elves, each with the own skill', () => {
-    const { walk, act, digit, look, type, ending } = play(room, ...ELF_IDS);
+    const { walk, act, digit, look, type, ending } = playWithSeed(seed, room, ...ELF_IDS);
     expect(act('strongman')).toEqual(MOVED);
     const inShaft = digit('tiny');
     expect(walk('runeReader', 'sw', 'nw')).toEqual({ x: 0, y: 2 });
@@ -61,7 +67,7 @@ describe.each(LEVELS)('the whole room on %s', (level) => {
   });
 
   it('is completed by the Handyman and the Keen Ear alone', () => {
-    const { walk, act, digit, look, type, ending } = play(room, 'handyman', 'keenEar');
+    const { walk, act, digit, look, type, ending } = playWithSeed(seed, room, 'handyman', 'keenEar');
     expect(walk('handyman', 'nw', 'nw')).toEqual({ x: 4, y: 4 });
     expect(act('handyman')).toEqual(MOVED);
     const inShaft = digit('handyman');
@@ -80,6 +86,56 @@ describe.each(LEVELS)('the whole room on %s', (level) => {
     expect(type('keenEar', codeOf(...found))).toEqual(CLICK);
     act('keenEar');
     expect(ending()).toEqual(ENDING);
+  });
+});
+
+describe.each([
+  { level: 'easy', length: 3, digits: '0123456789', old: '719' },
+  { level: 'normal', length: 4, digits: '0123456789', old: '4719' },
+  { level: 'hard', length: 5, digits: '01345679', old: '47196' },
+] as const)('the drawn code on $level', ({ level, length, digits, old }) => {
+  const room = onLevel(level);
+
+  it('has the right length and different digits, and every allowed digit comes at every place', () => {
+    const seen = Array.from({ length }, () => new Set<string>());
+    for (let seed = 0; seed < 10_000; seed++) {
+      const code = codeIn(room, seed);
+      if (code.length !== length || new Set(code).size !== length) throw new Error(`${code}, seed ${seed}`);
+      [...code].forEach((digit, i) => seen[i]?.add(digit));
+    }
+    for (const atPlace of seen) expect([...atPlace].sort().join('')).toBe(digits);
+  });
+
+  it('has each of its places in one object, and its length on the keypad', () => {
+    const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed: TEST_SEED });
+    const shown = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ digit }) => digit ?? []));
+    const places = Array.from({ length }, (_, i) => ({ place: i + 1, of: length }));
+    expect(shown.map(({ place, of }) => ({ place, of })).sort((a, b) => a.place - b.place)).toEqual(places);
+    const { walk, look } = play(room, 'keenEar', 'handyman');
+    walk('keenEar', 'ne');
+    expect(look('keenEar')?.keypad?.length).toBe(length);
+  });
+
+  it('is not the old one, which is now a wrong code like any other', () => {
+    const others = PLAYED_SEEDS.filter((seed) => codeIn(room, seed) !== old);
+    expect(others.length).toBeGreaterThan(0);
+    for (const seed of others) {
+      const { walk, look, type, inspect } = playWithSeed(seed, room, 'keenEar', 'handyman');
+      walk('keenEar', 'ne');
+      look('keenEar');
+      expect(type('keenEar', old)).toBeUndefined();
+      expect(inspect('keenEar')).toBe('safe');
+      expect(type('keenEar', codeIn(room, seed))).toEqual(CLICK);
+    }
+  });
+});
+
+describe('the file of the room', () => {
+  const file = readFileSync(join(ROOMS_DIR, 'packing-room-v1.json'), 'utf8');
+
+  it('has no code and no value of a digit, also not in a sentence', () => {
+    expect(file).toContain('"drawnCode"');
+    for (const gone of ['"code"', '"value"', 'tydzień', 'week']) expect(file).not.toContain(gone);
   });
 });
 
@@ -121,7 +177,7 @@ const EASY: Record<string, ExpectedObject> = {
   runeBoard: changed('runeBoard', {
     forSpecial: {
       lines: [
-        ['„Pierwsza cyfra to tyle, ile dni ma tydzień”', '“The first digit is the number of days in a week”'],
+        ['„Kto to czyta, zna pierwszą cyfrę kodu”', '“Whoever reads this knows the first digit of the code”'],
       ],
       digit: { place: 1, of: 3 },
     },
@@ -336,7 +392,8 @@ describe('on Hard', () => {
       return numbersIn(closeUp, 'pl');
     });
     expect(decoys).toEqual(['8', '2']);
-    for (const decoy of decoys) expect(CODES.hard).not.toContain(decoy);
+    const [drawn] = room.drawnCodes;
+    for (const decoy of decoys) expect(drawn?.without).toContain(Number(decoy));
   });
 });
 

@@ -223,7 +223,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 4. **Tests ask the game for the code** (60 min). No change of the game: still 4719. Commit `test(017): tests take the code from the room`.
   - `testCodes.ts`, `startTestServer`, `playwright.config.ts` and the first table above. What the tests check stays.
   - Run `safe`, `skills`, `close-up`, `difficulty`, `sharp-picture` and `card-layout` of the E2E tests.
-- [ ] 5. **The Packing Room** (60 min). Commit `feat(017): the packing room draws its code`.
+- [x] 5. **The Packing Room** (60 min). Commit `feat(017): the packing room draws its code`.
   - `packing-room-v1.levels.test.ts`: for each level and the seeds 0–9999 the length, different digits, every allowed digit at every place, no 2 and 8 on Hard (2); the playthroughs with 6 and 2 players for 20 seeds, the code made of the digits found (6); the places 1 to 3, 4 or 5, each once, and the length on the keypad (7); 719, 4719 and 47196 are wrong codes (9); the runes from "Texts", and no „tydzień” or “week” in the file (18); the numbers of the decoys are in `without` of Hard (19).
   - The raw file has no `"code"` and no `"value"`.
   - `rooms.test.ts`: the checks that depend on digits run for the seeds 1, 2 and 3 (17). _Measured_: 568 tests in 3.8 s; the floor does not depend on the seed and is checked once.

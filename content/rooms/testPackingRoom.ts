@@ -123,7 +123,7 @@ export const CLOSE_UPS: Record<string, ExpectedObject> = {
     forSpecial: {
       title: ['Runy elfów', 'Elf runes'],
       lines: [
-        ['„Druga cyfra to tyle, ile dni ma tydzień”', '“The second digit is the number of days in a week”'],
+        ['„Kto to czyta, zna drugą cyfrę kodu”', '“Whoever reads this knows the second digit of the code”'],
       ],
       digit: { place: 2, of: 4 },
     },

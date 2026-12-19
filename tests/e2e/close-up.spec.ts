@@ -223,6 +223,5 @@ test('no message and no line of a room file is in the pages that everybody can d
     expect(pages).not.toContain(pl);
     expect(pages).not.toContain(en);
   }
-  expect(codes.length).toBeGreaterThan(0);
   for (const code of codes) expect(pages).not.toMatch(new RegExp(`["'\`]${code}["'\`]`));
 });
