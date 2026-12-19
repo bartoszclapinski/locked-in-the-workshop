@@ -1,21 +1,33 @@
 # content/rooms
 
 Rooms as JSON (ADR 0004). The name of the file without `.json` is the id of the room.
-Today: `packing-room-v1.json` (prototype, the room that opens after Start). Planned: `packing-room.json` (final),
+Today: `packing-room-v1.json` (prototype, the first and only room of the adventure). Planned: `packing-room.json` (final),
 `night-before-christmas-eve.json`. Every room has a playthrough test next to it (`<id>.test.ts`).
+
+## The adventure
+
+`content/adventure.json` is the list of rooms in the order of play: `{ "rooms": ["packing-room-v1"] }`. To add a room, write its file here and put its id on the list; no code changes. `content/adventure.test.ts` says which rooms are on the list, so change it, too.
+A room that does not exist yet is not on the list. A file that is not on it is allowed: the tests check it, but nobody plays it.
+
+The server does not start, and prints the file and the problem, when:
+
+- the list is missing, is not JSON, has an unknown field or is empty,
+- an entry is not the id of a room (lowercase letters, digits and hyphens), or a room is there twice,
+- a listed room has no file or a wrong one,
+- no rule of a listed room has the effect `completeRoom`, so nobody could leave it. This does not say that the room can be solved; its playthrough test does.
 
 ## Fields
 
-| Field        | Meaning                                                                                      |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| `cols`       | number of tiles along `x` (to the right and down on the TV)                                  |
-| `rows`       | number of tiles along `y` (to the left and down on the TV)                                   |
-| `tileWidth`  | width of a tile in pixels of the 1280×720 screen; the height is half of it                   |
-| `startTiles` | the tile `{ "x", "y" }` of every elf at Start; all six elves, inside the room, all different |
-| `objects`    | list of objects, may be empty; its order is the priority of Action and the Magnifier         |
+| Field        | Meaning                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| `cols`       | number of tiles along `x` (to the right and down on the TV)                                             |
+| `rows`       | number of tiles along `y` (to the left and down on the TV)                                              |
+| `tileWidth`  | width of a tile in pixels of the 1280×720 screen; the height is half of it                              |
+| `startTiles` | the tile `{ "x", "y" }` of every elf when the room opens; all six elves, inside the room, all different |
+| `objects`    | list of objects, may be empty; its order is the priority of Action and the Magnifier                    |
 
 `parseRoom` in `src/shared/rooms/room.ts` checks the file. `npm run test` does it for every file in this folder, and the server for
-the room it opens: with a wrong file it does not start and prints the file, the place and the problem, e.g. `objects[6].rules[0].effects[0].text: "en" is missing`.
+every room of the adventure: with a wrong file it does not start and prints the file, the place and the problem, e.g. `objects[6].rules[0].effects[0].text: "en" is missing`.
 **An unknown field is an error** at every level, because a typo in an optional field would silently change a puzzle.
 
 ## Objects
@@ -77,8 +89,8 @@ order. It does not go on to the next object, so the last rule usually has `"cond
 | `message`      | `text`        | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
 | `push`         | `blockedText` | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
 | `showCloseUp`  | –             | opens the close-up of the object, as the Magnifier does; the object must have one                                                                                                                                   |
-| `completeRoom` | `title`       | ends the game; the TV shows the title and the time. Put it last: the effects after it are not applied                                                                                                               |
-| `setFlag`      | `flag`        | sets the flag until the end of the game                                                                                                                                                                             |
+| `completeRoom` | `title`       | ends the room; the TV shows the title and the time, and the host goes on to the next room. Put it last: the effects after it are not applied                                                                        |
+| `setFlag`      | `flag`        | sets the flag until the next room opens                                                                                                                                                                             |
 
 **Pushing**
 

@@ -42,6 +42,8 @@ a word on the TV; use a symbol, a digit or a color instead.
 | The Night Before Christmas Eve | Noc przed Wigilią         |
 | Elf Helper                     | Elf Pomocnik              |
 | Room complete (screen)         | Pokój ukończony           |
+| Next room (button)             | Następny pokój            |
+| The end of the adventure       | Koniec przygody           |
 | Easy / Normal / Hard           | Łatwy / Normalny / Trudny |
 | Santa's Factory                | Fabryka Mikołaja          |
 | Parcel Warehouse               | Magazyn paczek            |
@@ -84,7 +86,8 @@ A player whose phone loses the connection is **napping** („Drzemie…”): dim
 the way nor holds anything. The phone returns by itself to the same elf, on the same tile or the nearest free one. Before Start the place waits 60
 seconds. After Start it waits as long as anybody is connected; 10 minutes after the last phone is gone the game ends and the lobby opens again.
 
-A game also ends when the room is complete: one elf goes out through the open door, and the TV shows the time. Nobody loses, the time only counts up. Then the host can play again: everybody goes back to the elf choice, with the same names and elves.
+A room is complete when one elf goes out through the open door, and the TV shows the time. Nobody loses, the time only counts up. Then the host opens the next room with „Następny pokój” when everybody is ready; the players and their elves stay the same.
+From the second room on the TV also shows the total of all room times. The time between rooms does not count, so a break does not spoil the result. The game ends after the last room of the adventure (section 10). Then the host can play again, from the first room: everybody goes back to the elf choice, with the same names and elves.
 
 A skill whose elf is not on the floor belongs to **everybody**: nobody has chosen this elf, or its player is napping. When the player returns, the skill is only theirs again. So any 2–6 elves can finish a room,
 and "not for you" always names an elf who is really there. (Decided in night mode in spec 010, to be confirmed by Bartosz; S-18 may replace it with something finer.)

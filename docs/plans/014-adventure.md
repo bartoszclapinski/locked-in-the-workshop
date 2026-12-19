@@ -1,7 +1,7 @@
 # Plan 014. Adventure: from room to room
 
 - Spec: `docs/specs/014-adventure.md` (story S-31)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/014-adventure`)
 
@@ -206,7 +206,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - the whole way: three rooms, titles and sizes on the TV, starting tiles, pads without message and close-up, new furniture although a flag, a push and wrong codes were there (4, 5); after the last one `hasNextRoom: false` and a total that is the sum of the times sent before (19);
     then `playAgain`, ready, Start: the first room, and its end has `totalSeconds: null` (20);
   - refusals with `notAllowed` and silence for the others: not the host, not joined, before Start, during a room, after the last one (10); `playAgain` after the first room (11); two `nextRoom` in one go: one room opens, one `notAllowed` (12);
-  - a player absent while the second room opens returns to it (13); a new TV and a returning phone on the screen between rooms and in the second room get the same as the others (14); a new player gets `gameStarted` on that screen (15);
+  - a player absent while the next room opens returns to it (13), in an adventure of the first and the third room: the starting tile of the Strongman in the attic is outside the cellar (changed during the implementation, see the night log); a new TV and a returning phone on the screen between rooms and in the second room get the same as the others (14); a new player gets `gameStarted` on that screen (15);
   - with `gameMs` of 200 ms and all phones gone between rooms, and in the second room: the lobby opens, and a new game starts in the first room (22);
   - secrets: every frame of the TV and the phones from joining to the end of the first room, without `welcome`. The test takes all ids, flags, codes, titles and texts of later rooms that the first one does not have, checks that this list is not empty, and finds none of them (23).
   - Code: `protocol.ts`, `playAgain.ts`, `hub.ts` (`nextRoom`, `changeGame`). Commit `feat(014): the host opens the next room`.
@@ -225,7 +225,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - The end: Ola closes her phone between the second and third room and Kuba gets the button (9). He opens the third room, Ola returns with the same elf, finishes it and is the host again; the card after the last room has „Koniec przygody” and „Razem …” (19); „Zagraj jeszcze raz”, then the first room again (20).
   - **Proof, not committed:** keep the old `elfSlides` over a change of room → the unit test of step 7 must fail; leave `gameRoom` as the first room in `updateLobby` → the return in step 5 must fail. Write the results in the night log.
   - Commit `test(014): from room to room with a tv and two phones`.
-- [ ] 9. **Documents.** Test: `npm run check`. Commit `docs(014): …`.
+- [x] 9. **Documents.** Test: `npm run check`. Commit `docs(014): …`.
   - `PROTOCOL.md`: `nextRoom` in both tables and in the order of checks, the two fields, "The end", `playAgain` only after the last room, `seconds` counts from the opening of the room.
   - `ARCHITECTURE.md`: signatures, the adventure in "Rooms as data", "the way back to the lobby" and to the next room, `ADVENTURE_DIR` in "Running".
   - `GDD.md` section 3: the adventure ends after its last room; between rooms the host goes on; the total.

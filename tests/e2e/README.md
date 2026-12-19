@@ -1,11 +1,13 @@
 # tests/e2e
 
 Playwright scenarios: one context as the TV (1280×720), at least two as phones. Selectors via `data-testid`.
-Helpers are in `pages.ts`. All tests share one server, so each test closes its phones and `openTv` waits for an empty lobby.
+Helpers are in `pages.ts`. All tests but those of `adventure.spec.ts` share one server, so each test closes its phones and `openTv` waits for an empty lobby.
 Seats outlive their phones, so `playwright.config.ts` shortens the waiting times from 60 s and 10 min to 4 s. A test that reloads a phone in the lobby must be quicker than that.
 `card-layout.spec.ts` puts a fake server behind the real phone page (`routeWebSocket`), so it can measure every close-up and every keypad of every room file, and the end screen, without walking to them.
 `startedPlayers` starts a game with any elves, `startedPair` with Ola (Strongman) and Kuba (Tiny). `skills.spec.ts` pushes the crate, checks it by pixels, and finds the digits with four phones.
 `safe.spec.ts` types on the keypad, checks the open safe, the open door and the end by pixels, and plays a whole evening: two players complete the room and start again. Use `countAllPixels` for many colors of one picture, because every screenshot is slow.
+`adventure.spec.ts` goes from room to room. It starts its own server with the test adventure (`tests/adventures/three-rooms`) on port 3101 in the test process; a second `npm run start` would empty `dist/` under the first one.
+`finish` takes the code of the safe.
 `openTv` takes another window, pixel ratio or address (`?picture=720`). `picture`, `countPixels` and `changedPixels` work only at 1280×720. In bigger windows use `edgesOf` (where something is), `blurredPixels` (how sharp it is) and `colorsAt`:
 they take and return pixels of the 1280×720 layout, and the window must be 16:9. Call `drawn` first, because the hidden texts change a few frames before the canvas. `tv-scale.spec.ts` checks the sizes, `sharp-picture.spec.ts` the rest.
 A 4K window draws Full HD, as on Christmas Eve, unless the address has `?picture=2160`; check `drawingSize`, so that a test does not quietly look at the wrong drawing. The helpers count from the window, not from the drawing.

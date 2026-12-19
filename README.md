@@ -61,6 +61,9 @@ typing anything, also after opening the address again in the same browser. Befor
 closing the page, waiting a minute and joining again. After Start the seat waits as long as anybody is connected; the lobby opens again 10 minutes after the
 last phone is gone, or after a restart of the server. For tests these times can be changed with `LOBBY_SEAT_MS` and `GAME_SEATS_MS` (milliseconds).
 
+**From room to room** – when a room is complete, the host taps **Następny pokój** and the next room of `content/adventure.json` opens with the same elves; after the last one the host can play again. Today the adventure has one room.
+`ADVENTURE_DIR=tests/adventures/three-rooms npm run start` plays three small test rooms instead (PowerShell: see `src/server/README.md`).
+
 **Language** – every screen starts in Polish and has its own language, remembered in that browser. On a phone tap **English**
 (or **Polski**) at the top; on the TV press `L` on the laptop or click the label in the top right corner.
 
@@ -109,12 +112,14 @@ Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review
 | `src/shared/`                                                    | game logic (pure functions)                             |
 | `src/server/`                                                    | Node + WebSocket server                                 |
 | `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) and phone                                 |
+| `content/adventure.json`                                         | the rooms of the adventure, in the order of play        |
 | `content/rooms/`                                                 | rooms as JSON                                           |
 | `content/room-codes.json`                                        | room codes drawn at every start                         |
 | `assets/`                                                        | graphics and sound                                      |
 | `src/client/common/`                                             | code shared by the TV and the phone                     |
 | `tests/e2e/`                                                     | Playwright tests                                        |
 | `tests/integration/`                                             | integration tests with a real server                    |
+| `tests/adventures/`                                              | small rooms for tests, not a part of the game           |
 
 ## Family night (once the game is ready)
 
