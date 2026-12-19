@@ -322,7 +322,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `testFloor.ts` with `reachable` from `rooms.test.ts` and the check of plates; a room with a walled-in plate is found. `rooms.test.ts` uses it for every room and level, and the 70 characters also count for the message of a group.
   - `content/adventure.test.ts` (existing, unchanged): only the Packing Room is on the list (31).
   - `PLATES_ADVENTURE_DIR` in `testServer.ts`. Run the server once with the command of the playtest.
-- [ ] 9. **E2E** (60 min). Commit `test(018): two players hold the plates and leave`. Run the file, then the whole suite.
+- [x] 9. **E2E** (60 min). Commit `test(018): two players hold the plates and leave`. Run the file, then the whole suite.
   - `tests/e2e/plates.spec.ts` with its own server on port 3102, like `adventure.spec.ts`: 1 TV and 2 phones. Two plates shine, the third is dark (21); Ola on the first one: „Płyty 1 / 2”, her phone „Stoisz na płycie” with one full square (22, 24); both: „Trzymajcie 3 s”, then done, message, open door, next room (29). There Ola is too early on (8,3): gray plate, „Za wcześnie!”; both step off and on, the door opens, the end.
   - On the canvas: the yellow of a shining plate is there, and the elf in front of it is whole (21).
   - Both languages of the TV, with a fake server behind the page (`prepare` of `openTvPage`), a 16×12 room, 6 players and two groups: the real widths of the texts in the browser fit the layout, and nothing changes in the strip or left of x = 1012 when the lines appear (23).
