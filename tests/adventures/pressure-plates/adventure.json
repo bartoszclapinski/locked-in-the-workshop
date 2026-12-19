@@ -1,0 +1,26 @@
+{
+  "floors": [
+    {
+      "name": {
+        "pl": "Płyty",
+        "en": "Plates"
+      },
+      "rooms": [
+        {
+          "id": "test-hold",
+          "name": {
+            "pl": "Testowy prąd",
+            "en": "Test power"
+          }
+        },
+        {
+          "id": "test-together",
+          "name": {
+            "pl": "Testowy dzwon",
+            "en": "Test bell"
+          }
+        }
+      ]
+    }
+  ]
+}

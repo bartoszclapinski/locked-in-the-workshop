@@ -8,7 +8,7 @@ import { roomProjection } from './roomShapes';
 import { WIDTH } from './screen';
 import { PILL } from './stripLayout';
 
-/** In Chromium at 24 px, rounded up; `plates.spec.ts` compares them with the real ones. */
+/** Measured in Chromium at 24 px, rounded up; `plates.spec.ts` checks the lines with the real ones. */
 const WIDTHS: Record<string, number> = {
   ...{ Płyty: 52, Plates: 63, '6 / 6': 52 },
   ...{ Trzymajcie: 110, 'Hold on': 86, '10 s': 45 },

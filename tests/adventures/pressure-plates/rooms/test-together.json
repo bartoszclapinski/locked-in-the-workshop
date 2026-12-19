@@ -1,0 +1,225 @@
+{
+  "cols": 10,
+  "rows": 8,
+  "tileWidth": 88,
+  "startTiles": {
+    "strongman": {
+      "x": 3,
+      "y": 6
+    },
+    "handyman": {
+      "x": 4,
+      "y": 6
+    },
+    "tiny": {
+      "x": 5,
+      "y": 6
+    },
+    "uvTorch": {
+      "x": 6,
+      "y": 6
+    },
+    "runeReader": {
+      "x": 4,
+      "y": 7
+    },
+    "keenEar": {
+      "x": 5,
+      "y": 7
+    }
+  },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "openWhen": "bellRang",
+      "useFrom": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "bellRang"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Pokój z dzwonem otwarty!",
+                "en": "The room with the bell is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi czekają na dzwon.",
+                "en": "The door is waiting for the bell."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Stół z kartką",
+        "en": "Table with a note"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Kartka od dzwonnika",
+            "en": "A note from the bell ringer"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Dzwon zadzwoni, gdy wejdziecie na płyty wszyscy naraz.",
+                "en": "The bell rings when you all step on the plates at once."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [
+        {
+          "x": 7,
+          "y": 3
+        }
+      ],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "push",
+              "blockedText": {
+                "pl": "Nie ma miejsca, żeby ją pchnąć.",
+                "en": "There is no room to push it."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "plates": [
+    {
+      "id": "bell",
+      "tiles": [
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "needed": {
+        "2": 2,
+        "3": 2,
+        "4": 3,
+        "5": 3,
+        "6": 3
+      },
+      "way": {
+        "sameTime": true
+      },
+      "flag": "bellRang",
+      "message": {
+        "pl": "Ding-dong! Drzwi są otwarte.",
+        "en": "Ding-dong! The door is open."
+      }
+    }
+  ],
+  "levels": {
+    "easy": {
+      "plates": {
+        "bell": {
+          "needed": {
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          }
+        }
+      }
+    },
+    "hard": {
+      "plates": {
+        "bell": {
+          "needed": {
+            "2": 2,
+            "3": 3,
+            "4": 4,
+            "5": 5,
+            "6": 6
+          }
+        }
+      }
+    }
+  }
+}

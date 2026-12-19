@@ -9,6 +9,10 @@ export const TEST_LAN_ADDRESS = '192.168.1.20';
 export const TEST_ADVENTURE_DIR = fileURLToPath(
   new URL('../../tests/adventures/three-rooms', import.meta.url),
 );
+/** A room with plates that are held and one with plates stepped on together. Not a part of the game. */
+export const PLATES_ADVENTURE_DIR = fileURLToPath(
+  new URL('../../tests/adventures/pressure-plates', import.meta.url),
+);
 
 /** Starts a game server on a free loopback port and remembers it for cleanup. */
 export async function startTestServer(

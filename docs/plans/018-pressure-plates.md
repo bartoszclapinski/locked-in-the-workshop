@@ -317,7 +317,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `phoneScreens.test.ts`: the order of the four kinds (24, 25). `strings.test.ts`: the four texts in both languages.
   - `card-layout.spec.ts`: cards with 1 to 6 plates, gone out or not; `.plate-square` joins the measured parts (26). Run this file.
   - Code: `card.ts`, `phoneScreens.ts`, `strings.ts`, `styles.css`.
-- [ ] 8. **The test adventure** (60 min). Commit `test(018): a test adventure with pressure plates`.
+- [x] 8. **The test adventure** (60 min). Commit `test(018): a test adventure with pressure plates`.
   - `src/server/plateRooms.test.ts`: both rooms on every level are completed with 2, 3, 4, 5 and 6 players by real steps of `reduceGame` (30, 9); numbers and ways per level (20); every elf can walk to every plate and to the door, also after any pushes of the crate; no elf standing still cuts the floor; messages of at most 70 characters.
   - `testFloor.ts` with `reachable` from `rooms.test.ts` and the check of plates; a room with a walled-in plate is found. `rooms.test.ts` uses it for every room and level, and the 70 characters also count for the message of a group.
   - `content/adventure.test.ts` (existing, unchanged): only the Packing Room is on the list (31).

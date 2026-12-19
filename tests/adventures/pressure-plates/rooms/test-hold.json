@@ -1,0 +1,158 @@
+{
+  "cols": 8,
+  "rows": 7,
+  "tileWidth": 96,
+  "startTiles": {
+    "strongman": {
+      "x": 2,
+      "y": 5
+    },
+    "handyman": {
+      "x": 3,
+      "y": 5
+    },
+    "tiny": {
+      "x": 4,
+      "y": 5
+    },
+    "uvTorch": {
+      "x": 5,
+      "y": 5
+    },
+    "runeReader": {
+      "x": 3,
+      "y": 6
+    },
+    "keenEar": {
+      "x": 4,
+      "y": 6
+    }
+  },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "openWhen": "lightOn",
+      "useFrom": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "lightOn"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Pokój z prądem otwarty!",
+                "en": "The room with power is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi nie mają prądu.",
+                "en": "The door has no power."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "plates": [
+    {
+      "id": "power",
+      "tiles": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ],
+      "needed": {
+        "2": 2,
+        "3": 2,
+        "4": 3,
+        "5": 3,
+        "6": 3
+      },
+      "way": {
+        "holdSeconds": 3
+      },
+      "flag": "lightOn",
+      "message": {
+        "pl": "Jest prąd! Drzwi są otwarte.",
+        "en": "The power is on! The door is open."
+      }
+    }
+  ],
+  "levels": {
+    "easy": {
+      "plates": {
+        "power": {
+          "needed": {
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          },
+          "way": {
+            "holdSeconds": 2
+          }
+        }
+      }
+    },
+    "hard": {
+      "plates": {
+        "power": {
+          "needed": {
+            "2": 2,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3
+          },
+          "way": {
+            "sameTime": true
+          }
+        }
+      }
+    }
+  }
+}

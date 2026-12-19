@@ -6,6 +6,14 @@ import { isFree } from '../../src/shared/game/floor';
 import type { GameState } from '../../src/shared/game/gameState';
 import { viewForPhone } from '../../src/shared/game/phoneView';
 import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
+import {
+  allTiles,
+  freeTiles,
+  nameOf,
+  platesOutOfReach,
+  reachable,
+  tilesCutOff,
+} from '../../src/shared/game/testFloor';
 import { DIRECTIONS, neighbour } from '../../src/shared/grid/direction';
 import { isInside, type Tile } from '../../src/shared/grid/tile';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
@@ -24,17 +32,6 @@ const ROOMS = ids.flatMap((id) => LEVELS.map((level) => [id, level] as const));
 /** For the checks that depend on the drawn digits; the floor is the same with every seed. */
 const SEEDS = [1, 2, 3];
 
-const nameOf = ({ x, y }: Tile): string => `${x},${y}`;
-
-function allTiles({ cols, rows }: PlacedRoom): Tile[] {
-  return Array.from({ length: cols * rows }, (_, i) => ({ x: i % cols, y: Math.floor(i / cols) }));
-}
-
-/** All tiles an elf can enter in the empty room. */
-function freeTiles(room: PlacedRoom): Tile[] {
-  return allTiles(room).filter((tile) => isFree({}, room, tile));
-}
-
 /** Every choice of some of the items, also of none. */
 function subsets<T>(items: readonly T[]): T[][] {
   return items.reduce<T[][]>((all, item) => all.flatMap((some) => [some, [...some, item]]), [[]]);
@@ -46,21 +43,6 @@ const CHOICES = subsets(ELF_IDS).filter((elves) => elves.length >= 2);
 /** The chosen elves on their starting tiles. */
 function tilesOf(room: Room, elves: readonly ElfId[]): Partial<Record<ElfId, Tile>> {
   return Object.fromEntries(elves.map((elf) => [elf, room.startTiles[elf]]));
-}
-
-/** Names of the tiles an elf can walk to from `start`, when another one stands still on `occupied`. */
-function reachable(room: PlacedRoom, start: Tile, occupied?: Tile): Set<string> {
-  const others = occupied ? { tiny: occupied } : {};
-  const seen = new Set([nameOf(start)]);
-  const queue = [start];
-  for (const tile of queue) {
-    for (const next of DIRECTIONS.map((dir) => neighbour(tile, dir))) {
-      if (seen.has(nameOf(next)) || !isFree(others, room, next)) continue;
-      seen.add(nameOf(next));
-      queue.push(next);
-    }
-  }
-  return seen;
 }
 
 describe('content/rooms', () => {
@@ -93,14 +75,11 @@ describe.each(ROOMS)('the room %s on %s', (id, level) => {
   });
 
   it('is not cut in two by one elf standing still', () => {
-    const now = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
-    const free = freeTiles(now);
-    for (const occupied of free) {
-      const others = free.filter((tile) => tile !== occupied);
-      const [start] = others;
-      if (start === undefined) throw new Error('no free tile');
-      expect(reachable(now, start, occupied).size, `elf on ${nameOf(occupied)}`).toBe(others.length);
-    }
+    expect(tilesCutOff(roomNow(room, { movedTiles: {}, flags: [], seed: 0 }))).toEqual([]);
+  });
+
+  it('lets every elf walk from its starting tile to every plate', () => {
+    expect(platesOutOfReach(room)).toEqual([]);
   });
 });
 
@@ -151,6 +130,7 @@ describe.each(ROOMS)('the texts of the room %s on %s', (id, level) => {
     });
     const keypads = room.objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
     messages.push(...keypads.map(({ message }) => message));
+    messages.push(...room.plates.map(({ message }) => message));
     for (const text of messages.flatMap(({ pl, en }) => [pl, en])) {
       expect(text.length, text).toBeLessThanOrEqual(70);
     }
