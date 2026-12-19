@@ -758,7 +758,7 @@ describe('completing the room', () => {
       flags: ['rung'],
       toasts: {},
       inspecting: {},
-      completed: { durationMs: 161_999, title },
+      completed: { durationMs: 161_999, title, walkingSince: null },
     });
   });
 
@@ -768,13 +768,16 @@ describe('completing the room', () => {
     { t: 'inspect' },
     { t: 'closePanel' },
     { t: 'keypad', digits: '071' },
-  ])('is the end: $t changes nothing and is no error', (action) => {
-    for (const player of ['p1', 'p2']) {
-      const late = take(over, player, action, 200_000);
-      expect(late).toEqual({ ok: true, state: over });
-      expect(late.ok && late.state).toBe(over);
+  ])('is the end, also on the way to the next room: $t changes nothing and is no error', (action) => {
+    const walking = { ...over, completed: { durationMs: 161_999, title, walkingSince: 190_000 } };
+    for (const game of [over, walking]) {
+      for (const player of ['p1', 'p2']) {
+        const late = take(game, player, action, 200_000);
+        expect(late).toEqual({ ok: true, state: game });
+        expect(late.ok && late.state).toBe(game);
+      }
+      expect(take(game, 'p9', action, 200_000)).toEqual({ ok: false, code: 'notAllowed' });
     }
-    expect(take(over, 'p9', action, 200_000)).toEqual({ ok: false, code: 'notAllowed' });
   });
 
   it('answers also a player without a tile with no error', () => {

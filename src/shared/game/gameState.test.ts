@@ -73,10 +73,23 @@ describe('gameAfterLobbyChange', () => {
 
   it('keeps the end of the game', () => {
     const lobby = playing('strongman', 'tiny');
-    const completed = { durationMs: 161_999, title: { pl: 'Koniec!', en: 'The end!' } };
+    const completed = { durationMs: 161_999, title: { pl: 'Koniec!', en: 'The end!' }, walkingSince: null };
     const without = markAbsent(lobby, 'p1', 0);
     const after = gameAfterLobbyChange({ ...started(lobby), completed }, without, room, 0);
     expect(after?.completed).toBe(completed);
+  });
+
+  it('lets everybody walk on when a player is lost or returns, and ends with the lobby', () => {
+    const lobby = playing('strongman', 'tiny');
+    const completed = { durationMs: 5000, title: { pl: 'Koniec!', en: 'The end!' }, walkingSince: 7000 };
+    const walking: GameState = { ...started(lobby), completed };
+    const without = markAbsent(lobby, 'p1', 8000);
+    const lost = gameAfterLobbyChange(walking, without, room, 8000);
+    expect(lost).toMatchObject({ completed, absentTiles: { strongman: { x: 4, y: 4 } } });
+    const back = joinLobby(without, { room: 'MROZ', name: '', seat: 'p1' });
+    if (!back.ok) throw new Error('the seat is gone');
+    expect(gameAfterLobbyChange(lost, back.state, room, 9000)).toMatchObject({ completed, absentTiles: {} });
+    expect(gameAfterLobbyChange(lost, { ...lobby, players: [], started: false }, room, 9000)).toBeNull();
   });
 
   it('does not depend on the joining order', () => {

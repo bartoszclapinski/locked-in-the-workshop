@@ -3,8 +3,8 @@ import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, hostOf, joinLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import { parseRoom, type Room } from '../rooms/room';
 import { onOneFloor } from '../rooms/testAdventure';
-import { gameAfterLobbyChange, type GameState } from './gameState';
-import { nextRoom } from './nextRoom';
+import { gameAfterLobbyChange, isWalking, type GameState } from './gameState';
+import { WALK_MS, nextRoom, openAfterWalk, startWalk } from './nextRoom';
 import { reduceGame, type GameAction } from './reduceGame';
 
 const text = { pl: 'Tekst', en: 'Text' };
@@ -194,5 +194,89 @@ describe('the times of the finished rooms', () => {
 
   it('have a room of 0 seconds, too', () => {
     expect(opened(finished(started(pair), pair, first, 999), pair, 2000).earlierSeconds).toEqual([0]);
+  });
+});
+
+describe('the walk to the next room', () => {
+  const since = 9000;
+  function walking(game: GameState, lobby = pair, now = since): GameState {
+    const result = startWalk(game, lobby, 'p1', adventure, now);
+    if (!result.ok) throw new Error('refused');
+    return result.state;
+  }
+  const walk = walking(over);
+
+  it('starts in the finished room and changes nothing in it', () => {
+    expect(walk).toEqual({ ...over, completed: { ...over.completed, walkingSince: since } });
+    expect([null, started(pair), over, walk].map((game) => game !== null && isWalking(game))).toEqual([
+      ...[false, false, false, true],
+    ]);
+  });
+
+  it.each<[string, GameState | null, string | undefined]>([
+    ['another player', over, 'p2'],
+    ['an unknown player', over, 'p9'],
+    ['a phone that has not joined', over, undefined],
+    ['the host during a room', started(pair), 'p1'],
+    ['the host without a game', null, 'p1'],
+    ['the host during the walk', walk, 'p1'],
+  ])('is not started by %s', (_case, game, id) => {
+    expect(startWalk(game, pair, id, adventure, 9100)).toEqual(refused);
+  });
+
+  it('is not started after the last room', () => {
+    expect(startWalk(over, pair, 'p1', onOneFloor(first), since)).toEqual(refused);
+  });
+
+  it('lasts 6 seconds, and then the next room opens', () => {
+    expect(WALK_MS).toBe(6000);
+    const at = (now: number) => openAfterWalk(walk, pair, adventure, now, WALK_MS);
+    expect(at(since)).toBe(walk);
+    expect(at(since + 5999)).toBe(walk);
+    const next = at(since + 6000);
+    expect(next).toMatchObject({ roomId: 'second', startedAt: since + 6000, completed: null });
+    expect(next?.tiles).toEqual({ strongman: { x: 1, y: 3 }, tiny: { x: 6, y: 3 } });
+    expect(openAfterWalk(next, pair, adventure, since + 12_000, WALK_MS)).toBe(next);
+  });
+
+  it('opens nothing without a game, during a room and while the result is shown', () => {
+    expect(openAfterWalk(null, pair, adventure, 99_999, WALK_MS)).toBeNull();
+    for (const game of [started(pair), over]) {
+      expect(openAfterWalk(game, pair, adventure, 99_999, WALK_MS)).toBe(game);
+    }
+  });
+
+  it('is in no time, and neither is the break before it', () => {
+    const set = 5000 + 5 * 60_000;
+    const opening = set + WALK_MS + 200;
+    const inSecond = openAfterWalk(walking(over, pair, set), pair, adventure, opening, WALK_MS);
+    if (inSecond === null) throw new Error('no game');
+    expect(inSecond).toMatchObject({ startedAt: opening, earlierSeconds: [5] });
+    expect(finished(inSecond, pair, second, opening + 2000)).toMatchObject({
+      ...{ completed: { durationMs: 2000 }, earlierSeconds: [5] },
+    });
+  });
+
+  it('brings a napping elf along: it returns to its starting tile in the new room or next to it', () => {
+    const without = markAbsent(pair, 'p2', 9500);
+    const away = gameAfterLobbyChange(walk, without, first, 9500);
+    const next = openAfterWalk(away, without, adventure, since + WALK_MS, WALK_MS);
+    if (next === null) throw new Error('no game');
+    expect(next.tiles).toEqual({ strongman: second.startTiles.strongman });
+    expect(next.absentTiles).toEqual({ tiny: second.startTiles.tiny });
+    const back = joinLobby(without, { room: 'MROZ', name: '', seat: 'p2' });
+    if (!back.ok) throw new Error('the seat is gone');
+    const tinyIn = (game: GameState) => gameAfterLobbyChange(game, back.state, second, 20_000)?.tiles.tiny;
+    expect(tinyIn(next)).toEqual(second.startTiles.tiny);
+    expect(tinyIn({ ...next, tiles: { strongman: second.startTiles.tiny } })).toEqual({ x: 6, y: 2 });
+  });
+
+  it('ends also when nobody is connected: the room is open and waits', () => {
+    const nobody = markAbsent(markAbsent(pair, 'p1', 9500), 'p2', 9500);
+    const away = gameAfterLobbyChange(walk, nobody, first, 9500);
+    expect(openAfterWalk(away, nobody, adventure, since + WALK_MS, WALK_MS)).toMatchObject({
+      ...{ roomId: 'second', tiles: {}, completed: null },
+      absentTiles: { strongman: second.startTiles.strongman, tiny: second.startTiles.tiny },
+    });
   });
 });

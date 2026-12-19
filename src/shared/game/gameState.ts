@@ -31,11 +31,18 @@ export interface Completed {
   readonly durationMs: number;
   /** For the end screen. */
   readonly title: LocalizedText;
+  /** When everybody set off for the next room, on the clock of the server; `null` = the result is still on the TV. */
+  readonly walkingSince: number | null;
 }
 
 /** The time of a finished room, rounded down. */
 export function secondsOf({ durationMs }: Completed): number {
   return Math.floor(durationMs / 1000);
+}
+
+/** Whether the room is finished and everybody is on the way to the next one. */
+export function isWalking({ completed }: GameState): boolean {
+  return completed !== null && completed.walkingSince !== null;
 }
 
 /** What happens in the room. Names are in the lobby, the size of the room in its file. */

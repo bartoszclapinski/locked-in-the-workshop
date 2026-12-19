@@ -155,7 +155,10 @@ describe('viewForTv', () => {
 
   describe('of a completed room', () => {
     const title = { pl: 'Otwarte!', en: 'It is open!' };
-    const overAfter = (durationMs: number): GameState => ({ ...game, completed: { durationMs, title } });
+    const overAfter = (durationMs: number): GameState => ({
+      ...game,
+      completed: { durationMs, title, walkingSince: null },
+    });
 
     it('is the room with the title, the time and the host', () => {
       expect(viewForTv(overAfter(161_999), lobby, room)).toEqual({

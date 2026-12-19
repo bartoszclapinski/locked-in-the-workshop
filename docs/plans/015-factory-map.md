@@ -259,7 +259,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `src/server/adventureFile.test.ts`: at least one mistake of every row with the name of the file (2); a second room only by its id, name and floor is in `rooms` and `floors`, also on a new floor (3); the test adventure has floors of 2 and 1 rooms.
     `content/adventure.test.ts`: the Packing Room on the ground floor with the names in both languages (1).
   - Code: `adventure.ts`, `adventureFile.ts`, `testAdventure.ts`, both JSON files.
-- [ ] 2. **The rule of the walk** (45 min). Commit `feat(015): the walk to the next room as pure functions`.
+- [x] 2. **The rule of the walk** (45 min). Commit `feat(015): the walk to the next room as pure functions`.
   - `nextRoom.test.ts`, a new `describe`: `startWalk` changes only `walkingSince`; it is refused as `nextRoom` is, and during the walk (6); `openAfterWalk` gives the same object without a game, during a room, on the card and after 5999 ms, and the next room after 6000 (4);
     the walk is in no time, also with 5 minutes of a break before it (8); a player absent at the end of the walk returns to the starting tile of the new room or next to it (18); with nobody connected the room opens (19).
   - `reduceGame.test.ts`: all five requests during the walk return the same object (5). `playAgain.test.ts`: refused during the walk (6). `gameState.test.ts`: a lost and a returning player keep `walkingSince` (14); when the lobby has ended there is no game.

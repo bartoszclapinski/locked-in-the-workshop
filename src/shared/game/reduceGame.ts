@@ -128,7 +128,8 @@ function use(game: GameState, { id, elf, tile }: Actor, { lobby, room, now }: Su
 
 /** The end for everybody. Nothing private stays open. */
 function complete(game: GameState, title: LocalizedText, now: number): GameState {
-  return { ...game, toasts: {}, inspecting: {}, completed: { durationMs: now - game.startedAt, title } };
+  const completed = { durationMs: now - game.startedAt, title, walkingSince: null };
+  return { ...game, toasts: {}, inspecting: {}, completed };
 }
 
 type SimpleEffect = Exclude<Effect, { type: 'push' | 'completeRoom' }>;

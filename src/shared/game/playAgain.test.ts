@@ -3,6 +3,7 @@ import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import type { Room } from '../rooms/room';
 import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, type GameState } from './gameState';
+import { startWalk } from './nextRoom';
 import { playAgain } from './playAgain';
 
 const corner = { x: 0, y: 0 };
@@ -29,7 +30,7 @@ const over: GameState = {
   flags: ['safeOpen'],
   movedTiles: { crate: { x: 1, y: 1 } },
   wrongCodes: { p1: 2 },
-  completed: { durationMs: 5000, title: { pl: 'Otwarte!', en: 'It is open!' } },
+  completed: { durationMs: 5000, title: { pl: 'Otwarte!', en: 'It is open!' }, walkingSince: null },
 };
 const adventure = onOneFloor(room);
 const refused = { ok: false, code: 'notAllowed' };
@@ -56,6 +57,13 @@ describe('playAgain', () => {
     const other: Room = { ...room, id: 'other-room' };
     expect(playAgain(over, lobby, 'p1', onOneFloor(room, other), 9000)).toEqual(refused);
     expect(playAgain(over, lobby, 'p1', onOneFloor(other, room), 9000).ok).toBe(true);
+  });
+
+  it('is refused on the way to the next room', () => {
+    const two = onOneFloor(room, { ...room, id: 'other-room' });
+    const walk = startWalk(over, lobby, 'p1', two, 9000);
+    if (!walk.ok) throw new Error('refused');
+    expect(playAgain(walk.state, lobby, 'p1', two, 9100)).toEqual(refused);
   });
 
   it('belongs to the next player when the host is gone, and to nobody when all are', () => {

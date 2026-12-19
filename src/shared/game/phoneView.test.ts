@@ -82,7 +82,7 @@ const NOTHING = { toast: null, nearby: null, closeUp: null, hasNextRoom: false }
 
 describe('viewForPhone', () => {
   it('says only after the end that there is a next room', () => {
-    const over = { ...game, completed: { durationMs: 0, title: tableName } };
+    const over = { ...game, completed: { durationMs: 0, title: tableName, walkingSince: null } };
     const hasNextRoom = (state: GameState | null, isThere: boolean) =>
       viewForPhone(state, lobby, 'p1', room, isThere).hasNextRoom;
     expect(hasNextRoom(over, true)).toBe(true);
@@ -175,7 +175,7 @@ describe('viewForPhone', () => {
 });
 
 describe('a completed room', () => {
-  const completed = { durationMs: 161_999, title: { pl: 'Otwarte!', en: 'It is open!' } };
+  const completed = { durationMs: 161_999, title: { pl: 'Otwarte!', en: 'It is open!' }, walkingSince: null };
   /** The message and the close-up can only be left over by mistake. */
   const over: GameState = { ...game, inspecting: { p1: 'desk' }, completed };
 
