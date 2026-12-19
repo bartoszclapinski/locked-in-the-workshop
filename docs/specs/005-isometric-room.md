@@ -44,8 +44,8 @@ As the **host** I want the room to appear by itself after I press Start, so that
 2. **Given** the packing room, **When** the game starts, **Then** the elves stand on the tiles from the table "Starting tiles", whatever
    the joining order. _(unit test)_
 3. **Given** the packing room, **When** I project its tiles, **Then** the results are the same as in the design: the middle of
-   the starting tiles is at the pixels from the table, and the room with its walls and floor edge takes x 280–1000 and y 86–614
-   on the 1280×720 screen. _(unit test)_
+   the starting tiles is at the pixels from the table, and the room with its walls and floor edge takes x 272–1008 and y 78–614
+   (rounded) on the 1280×720 screen. _(unit test)_
 4. **Given** elves on different tiles, **When** the drawing order is computed, **Then** the elf with the bigger `x + y` comes later,
    whatever the order of the players. _(unit test)_
 5. **Given** the Strongman on (4, 4) and Tiny on (5, 5), **When** I look at the TV, **Then** Tiny covers part of the Strongman and not the
@@ -89,7 +89,7 @@ Reference: `docs/design/01-zamknieci-w-warsztacie-pokoj-1.dc.html`, screen „TV
 
 - **Background**: dark blue with a warm glow in the middle of the screen (in the lobby the glow is on the left).
 - **Floor**: 8×7 tiles, 96×48 px each, in two alternating shades of wood, with thin joints and a visible 18 px front edge.
-- **Walls**: two back walls, 150 px high, in warm red with planks, a brown board at the floor and a light one at the top. The
+- **Walls**: two back walls, 150 px high and 0.16 of a tile thick, in warm red with planks, a brown board at the floor and a light one at the top. The
   right one is a little lighter than the left one. They are plain: nothing on them suggests that it can be used.
 - **Elves**: the drawing known from the lobby, with a shadow, about 74 px high, feet in the middle of the tile.
 - **Player strip**, centered at the bottom: one dark pill per player with a circle in the color of the elf, the name (24 px,
