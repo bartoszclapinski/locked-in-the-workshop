@@ -7,7 +7,7 @@ import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
 import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
-import { pictureLimit, pictureSize, type Size } from './pictureSize';
+import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
 import { tvScreen } from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
@@ -57,7 +57,7 @@ const limit = pictureLimit(location.search);
 const wantedSize = (): Size =>
   pictureSize({ width: innerWidth, height: innerHeight }, devicePixelRatio, limit);
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   ...wantedSize(),
@@ -66,3 +66,16 @@ new Phaser.Game({
   // The first one starts by itself; each scene switches to the other when the view says so.
   scene: [new LobbyScene(() => view, switchLanguage), new RoomScene(() => view, switchLanguage)],
 });
+
+/** How often the window is compared with the drawing. */
+const FOLLOW_MS = 200;
+let previousSize = wantedSize();
+
+// Not `resize` and `matchMedia`: a change of only the pixel ratio may come without any event. The drawing waits until the
+// window stops changing.
+setInterval(() => {
+  const wanted = wantedSize();
+  const next = settledSize(previousSize, wanted, game.scale.gameSize);
+  previousSize = wanted;
+  if (next) game.scale.setGameSize(next.width, next.height);
+}, FOLLOW_MS);

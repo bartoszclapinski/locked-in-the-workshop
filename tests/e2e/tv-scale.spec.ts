@@ -1,5 +1,5 @@
 import { expect, test, type Page, type ViewportSize } from '@playwright/test';
-import { drawingSize, expectNoProblems, openTv } from './pages';
+import { drawingSize, expectNoProblems, openTv, socketActivity } from './pages';
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
@@ -56,3 +56,37 @@ for (const { query, drawing } of ADDRESSES) {
     expectNoProblems(tv);
   });
 }
+
+test.describe('an open tv page follows', () => {
+  const WITHIN_A_SECOND = { timeout: 1000 };
+
+  test('the size of the window', async ({ browser }) => {
+    const tv = await openTv(browser);
+    for (const viewport of [size(1920, 1080), size(1280, 720)]) {
+      await tv.setViewportSize(viewport);
+      await expect.poll(() => drawingSize(tv), WITHIN_A_SECOND).toEqual(viewport);
+    }
+    await tv.setViewportSize(size(1, 1));
+    await tv.waitForTimeout(600);
+    expect(await drawingSize(tv)).toEqual(size(1280, 720));
+    await tv.setViewportSize(size(1920, 1080));
+    await expect.poll(() => drawingSize(tv), WITHIN_A_SECOND).toEqual(size(1920, 1080));
+    expect(socketActivity(tv).opened).toBe(1);
+    expectNoProblems(tv);
+  });
+
+  test('the zoom or another screen, when only the pixel ratio changes', async ({ browser }) => {
+    const tv = await openTv(browser);
+    const session = await tv.context().newCDPSession(tv);
+    for (const ratio of [1.5, 1]) {
+      await session.send('Emulation.setDeviceMetricsOverride', {
+        ...size(1280, 720),
+        deviceScaleFactor: ratio,
+        mobile: false,
+      });
+      await expect.poll(() => drawingSize(tv), WITHIN_A_SECOND).toEqual(size(1280 * ratio, 720 * ratio));
+    }
+    expect(socketActivity(tv).opened).toBe(1);
+    expectNoProblems(tv);
+  });
+});
