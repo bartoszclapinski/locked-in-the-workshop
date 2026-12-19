@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import type { PhoneView } from '../../shared/lobby/views';
 import type { ErrorCode, ServerMessage } from '../../shared/protocol';
 import {
   applyMessage,
   applyStatus,
+  canAct,
   canSubmit,
+  chooseElf,
   initialPhoneModel,
+  screenOf,
+  setReady,
+  start,
   submit,
   typeCode,
   typeName,
@@ -18,7 +24,27 @@ const connected = (search = '?room=MROZ'): PhoneModel =>
   applyStatus(initialPhoneModel(search), 'connected').model;
 const ready = (): PhoneModel => typeName(connected(), 'Ola');
 const joining = (): PhoneModel => submit(ready()).model;
-const joined = (finalName = 'Ola'): PhoneModel => applyMessage(joining(), welcome(finalName));
+const welcomed = (finalName = 'Ola'): PhoneModel => applyMessage(joining(), welcome(finalName));
+
+const view: PhoneView = {
+  screen: 'chooseElf',
+  elf: null,
+  takenElves: [],
+  isHost: true,
+  hostName: 'Ola',
+  canStart: false,
+  waitingFor: ['Ola'],
+};
+const phoneView = (changes: Partial<PhoneView> = {}): ServerMessage => ({
+  v: 0,
+  t: 'phoneView',
+  ...view,
+  ...changes,
+});
+const joined = (finalName = 'Ola'): PhoneModel => applyMessage(welcomed(finalName), phoneView());
+/** Joined, then lost the connection and got it back; the new `join` has no answer yet. */
+const rejoining = (model = joined()): PhoneModel =>
+  applyStatus(applyStatus(model, 'disconnected').model, 'connected').model;
 
 describe('the code from the address', () => {
   it('is used without asking for it', () => {
@@ -29,6 +55,7 @@ describe('the code from the address', () => {
       askCode: false,
       joining: false,
       joinedName: null,
+      view: null,
       error: null,
     });
   });
@@ -68,8 +95,21 @@ describe('submitting', () => {
 });
 
 describe('the answer', () => {
-  it('welcome shows the final name and keeps the typed one', () => {
-    expect(joined('Ola 2')).toMatchObject({ joinedName: 'Ola 2', name: 'Ola', joining: false });
+  it('welcome keeps the form until the first phoneView', () => {
+    const model = welcomed('Ola 2');
+    expect(model).toMatchObject({ joinedName: 'Ola 2', name: 'Ola', joining: true, view: null });
+    expect(screenOf(model)).toBe('form');
+    expect(canSubmit(model)).toBe(false);
+    expect(canAct(model)).toBe(false);
+  });
+
+  it('phoneView opens its screen', () => {
+    expect(joined('Ola 2')).toMatchObject({ joinedName: 'Ola 2', name: 'Ola', joining: false, view });
+    for (const screen of ['chooseElf', 'lobby', 'pad'] as const) {
+      const model = applyMessage(joined(), phoneView({ screen }));
+      expect(screenOf(model)).toBe(screen);
+      expect(canAct(model)).toBe(true);
+    }
   });
 
   it('wrongRoom asks for the code and keeps the name', () => {
@@ -78,18 +118,60 @@ describe('the answer', () => {
     expect(typeCode(model, 'ZIMA')).toMatchObject({ code: 'ZIMA', error: null });
   });
 
-  it.each<ErrorCode>(['roomFull', 'badMessage', 'badName'])(
+  it.each<ErrorCode>(['roomFull', 'badMessage', 'badName', 'gameStarted'])(
     '%s leaves the form ready to try again',
     (code) => {
       const model = applyMessage(joining(), error(code));
-      expect(model).toMatchObject({ error: code, joinedName: null, askCode: false });
+      expect(model).toMatchObject({ error: code, joinedName: null, askCode: false, name: 'Ola' });
+      expect(screenOf(model)).toBe('form');
       expect(canSubmit(model)).toBe(true);
       expect(typeName(model, 'Ala').error).toBeNull();
     },
   );
 
-  it('alreadyJoined changes nothing on the waiting screen', () => {
-    expect(applyMessage(joined(), error('alreadyJoined'))).toEqual(joined());
+  it.each<ErrorCode>(['alreadyJoined', 'cannotStart', 'notAllowed', 'gameStarted', 'badMessage'])(
+    '%s changes nothing after joining',
+    (code) => {
+      const model = joined();
+      expect(applyMessage(model, error(code))).toBe(model);
+    },
+  );
+});
+
+describe('requests in the lobby', () => {
+  it('are sent and change nothing until the server answers', () => {
+    const model = joined();
+    expect(chooseElf(model, 'tiny')).toEqual({ model, send: { v: 0, t: 'chooseElf', elf: 'tiny' } });
+    expect(setReady(model, true)).toEqual({ model, send: { v: 0, t: 'ready', ready: true } });
+    expect(setReady(model, false)).toEqual({ model, send: { v: 0, t: 'ready', ready: false } });
+    expect(start(model)).toEqual({ model, send: { v: 0, t: 'start' } });
+  });
+
+  it('include the own elf again, because the last of quick taps must win', () => {
+    const model = applyMessage(joined(), phoneView({ elf: 'tiny' }));
+    expect(chooseElf(model, 'tiny').send).toMatchObject({ elf: 'tiny' });
+  });
+
+  it.each([
+    ['on the form', ready()],
+    ['before the first view', welcomed()],
+    ['while disconnected', applyStatus(joined(), 'disconnected').model],
+    ['while joining again', rejoining()],
+    ['between welcome and the view of the rejoin', applyMessage(rejoining(), welcome('Ola'))],
+  ])('are not sent %s', (_case, model) => {
+    expect(canAct(model)).toBe(false);
+    for (const step of [chooseElf(model, 'tiny'), setReady(model, true), start(model)]) {
+      expect(step).toEqual({ model, send: null });
+    }
+  });
+
+  it('elfTaken is explained until the next tap', () => {
+    const refused = applyMessage(joined(), error('elfTaken'));
+    expect(refused).toMatchObject({ error: 'elfTaken', joinedName: 'Ola', view });
+    const later = applyMessage(refused, phoneView({ takenElves: [{ elf: 'tiny', name: 'Kuba' }] }));
+    expect(later.error).toBe('elfTaken');
+    expect(chooseElf(later, 'keenEar').model.error).toBeNull();
+    expect(setReady(later, true).model.error).toBeNull();
   });
 });
 
@@ -102,17 +184,19 @@ describe('a lost connection', () => {
     expect(canSubmit(back.model)).toBe(true);
   });
 
-  it('keeps the waiting screen and joins again under the typed name', () => {
+  it('keeps the last view and joins again under the typed name', () => {
     const dropped = applyStatus(joined('Ola 2'), 'disconnected');
-    expect(dropped.model.joinedName).toBe('Ola 2');
+    expect(dropped.model).toMatchObject({ joinedName: 'Ola 2', view });
+    expect(screenOf(dropped.model)).toBe('chooseElf');
     const back = applyStatus(dropped.model, 'connected');
     expect(back.send).toEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
     expect(back.model).toMatchObject({ joinedName: 'Ola 2', joining: true });
-    expect(applyMessage(back.model, welcome('Ola')).joinedName).toBe('Ola');
+    expect(screenOf(back.model)).toBe('chooseElf');
+    expect(applyMessage(back.model, welcome('Ola'))).toMatchObject({ joinedName: 'Ola', joining: true });
   });
 
   it('goes back to the form when the rejoin is refused', () => {
-    const back = applyStatus(applyStatus(joined(), 'disconnected').model, 'connected').model;
+    const back = rejoining();
     expect(applyMessage(back, error('wrongRoom'))).toMatchObject({
       joinedName: null,
       askCode: true,
@@ -120,6 +204,14 @@ describe('a lost connection', () => {
       error: 'wrongRoom',
     });
     expect(applyMessage(back, error('roomFull'))).toMatchObject({ joinedName: null, error: 'roomFull' });
+  });
+
+  it('goes back to the form when the game has started in the meantime', () => {
+    const playing = applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }));
+    const refused = applyMessage(rejoining(playing), error('gameStarted'));
+    expect(refused).toMatchObject({ joinedName: null, view: null, name: 'Ola', error: 'gameStarted' });
+    expect(screenOf(refused)).toBe('form');
+    expect(canSubmit(refused)).toBe(true);
   });
 
   it('sends nothing when the phone has not joined before', () => {

@@ -1,5 +1,8 @@
+import type { ElfId } from '../../shared/lobby/elves';
 import { normalizePlayerName } from '../../shared/lobby/playerName';
+import type { LobbyAction } from '../../shared/lobby/reduceLobby';
 import { normalizeRoomCode } from '../../shared/lobby/roomCode';
+import type { PhoneView } from '../../shared/lobby/views';
 import {
   PROTOCOL_VERSION,
   type ErrorCode,
@@ -15,10 +18,12 @@ export interface PhoneModel {
   /** From the address or typed. */
   readonly code: string;
   readonly askCode: boolean;
-  /** A `join` was sent and has no answer yet. */
+  /** A `join` was sent; lasts until it is refused or the first `phoneView` comes. */
   readonly joining: boolean;
-  /** The final name; not `null` = the waiting screen. */
+  /** The final name; `null` = not joined. */
   readonly joinedName: string | null;
+  /** The last one from the server; stays on screen while disconnected and joining again. */
+  readonly view: PhoneView | null;
   readonly error: ErrorCode | null;
 }
 
@@ -37,6 +42,7 @@ export function initialPhoneModel(search: string): PhoneModel {
     askCode: code === '',
     joining: false,
     joinedName: null,
+    view: null,
     error: null,
   };
 }
@@ -50,10 +56,15 @@ export function applyStatus(model: PhoneModel, status: ConnectionStatus): PhoneS
 export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel {
   switch (msg.t) {
     case 'welcome':
-      return { ...model, joining: false, joinedName: msg.name, error: null };
+      return { ...model, joinedName: msg.name, error: null };
+    case 'phoneView':
+      return { ...model, joining: false, view: msg };
     case 'error': {
-      if (!model.joining) return model;
-      const refused = { ...model, joining: false, joinedName: null, error: msg.code };
+      if (!model.joining) {
+        // The other codes answer a tap that came too late; the next `phoneView` explains the situation.
+        return msg.code === 'elfTaken' ? { ...model, error: msg.code } : model;
+      }
+      const refused = { ...model, joining: false, joinedName: null, view: null, error: msg.code };
       return msg.code === 'wrongRoom' ? { ...refused, askCode: true, code: '' } : refused;
     }
     default:
@@ -81,6 +92,34 @@ export function canSubmit(model: PhoneModel): boolean {
 
 export function submit(model: PhoneModel): PhoneStep {
   return canSubmit(model) ? join({ ...model, error: null }) : { model, send: null };
+}
+
+/** The form also covers the moment between `welcome` and the first `phoneView`. */
+export function screenOf({ joinedName, view }: PhoneModel): 'form' | PhoneView['screen'] {
+  return joinedName === null || view === null ? 'form' : view.screen;
+}
+
+/** Whether the buttons of a joined player work. */
+export function canAct(model: PhoneModel): boolean {
+  return model.status === 'connected' && !model.joining && screenOf(model) !== 'form';
+}
+
+export function chooseElf(model: PhoneModel, elf: ElfId): PhoneStep {
+  return act(model, { t: 'chooseElf', elf });
+}
+
+export function setReady(model: PhoneModel, ready: boolean): PhoneStep {
+  return act(model, { t: 'ready', ready });
+}
+
+export function start(model: PhoneModel): PhoneStep {
+  return act(model, { t: 'start' });
+}
+
+/** The phone does not guess the result: the next `phoneView` shows it. */
+function act(model: PhoneModel, action: LobbyAction): PhoneStep {
+  if (!canAct(model)) return { model, send: null };
+  return { model: { ...model, error: null }, send: { v: PROTOCOL_VERSION, ...action } };
 }
 
 function join(model: PhoneModel): PhoneStep {

@@ -264,7 +264,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
 
 ### Phone
 
-- [ ] 5. **Model and session** — tests: `phoneModel.test.ts`: after `welcome` alone `screenOf` is `form`, `canSubmit` and
+- [x] 5. **Model and session** — tests: `phoneModel.test.ts`: after `welcome` alone `screenOf` is `form`, `canSubmit` and
       `canAct` are false; `phoneView` ends `joining`; `elfTaken` stays after somebody else's `phoneView` and goes away with
       the next tap; `cannotStart`, `notAllowed` and `gameStarted` after joining change nothing (double Start); `gameStarted`
       while joining → form, name kept, `view: null` (13); no requests while disconnected or rejoining, the old view stays

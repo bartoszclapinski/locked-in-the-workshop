@@ -1,8 +1,12 @@
+import type { ElfId } from '../../shared/lobby/elves';
 import { createConnection, type SocketLike } from '../common/connection';
 import {
   applyMessage,
   applyStatus,
+  chooseElf,
   initialPhoneModel,
+  setReady,
+  start,
   submit,
   typeCode,
   typeName,
@@ -23,6 +27,9 @@ export interface PhoneSession {
   typeName(name: string): void;
   typeCode(code: string): void;
   submit(): void;
+  chooseElf(elf: ElfId): void;
+  setReady(ready: boolean): void;
+  start(): void;
   close(): void;
 }
 
@@ -50,6 +57,9 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     typeName: (name) => update(typeName(model, name)),
     typeCode: (code) => update(typeCode(model, code)),
     submit: () => take(submit(model)),
+    chooseElf: (elf) => take(chooseElf(model, elf)),
+    setReady: (ready) => take(setReady(model, ready)),
+    start: () => take(start(model)),
     close: () => connection.close(),
   };
 }
