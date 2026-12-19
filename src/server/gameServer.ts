@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
 import type { ServerMessage } from '../shared/protocol';
+import type { Room } from '../shared/rooms/room';
 import { startHeartbeat } from './heartbeat';
 import { Hub } from './hub';
 import { buildJoinUrl } from './joinUrl';
@@ -13,6 +14,8 @@ export interface GameServerOptions {
   host: string;
   /** Room code with diacritics, e.g. `MRÓZ`. */
   room: string;
+  /** The room that opens after Start. */
+  gameRoom: Room;
   /** Laptop address for the QR code; `null` = no network. */
   lanAddress: string | null;
   /** Port of the phone page in the QR code; default: the port this server listens on. */
@@ -69,6 +72,7 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
   const hub = new Hub(
     options.room,
     buildJoinUrl(options.lanAddress, options.clientPort ?? port, options.room),
+    options.gameRoom,
   );
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 

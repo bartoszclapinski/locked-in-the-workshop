@@ -3,6 +3,7 @@ import WebSocket from 'ws';
 import type { PhoneModel } from '../../src/client/phone/phoneModel';
 import { createPhoneSession } from '../../src/client/phone/phoneSession';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
+import { FIRST_ROOM, loadRoom } from '../../src/server/roomFile';
 import { connect } from '../../src/server/wsTestClient';
 import { waitFor } from './waitFor';
 
@@ -17,7 +18,7 @@ afterEach(async () => {
 });
 
 const startServer = (port: number, room: string): Promise<GameServer> =>
-  createGameServer({ port, host: '127.0.0.1', room, lanAddress: null });
+  createGameServer({ port, host: '127.0.0.1', room, gameRoom: loadRoom(FIRST_ROOM), lanAddress: null });
 
 /** A phone that joined the room MRÓZ as "Ola"; returns a way to read its current model. */
 async function joinAsOla(port: number): Promise<() => PhoneModel> {

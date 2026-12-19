@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ElfId } from './elves';
 import { createLobby, leaveLobby, type LobbyState } from './lobby';
-import { viewForPlayer, viewForTv } from './views';
+import { viewForPlayer } from './views';
 
 /** Players p1, p2, … with a given elf and ready state. */
 function lobby(...players: [name: string, elf: ElfId | null, ready: boolean][]): LobbyState {
@@ -58,17 +58,5 @@ describe('viewForPlayer', () => {
 
   it('refuses an unknown player', () => {
     expect(() => viewForPlayer(three, 'p9')).toThrow('p9');
-  });
-});
-
-describe('viewForTv', () => {
-  it('lists the players with their elves in joining order', () => {
-    expect(viewForTv({ ...pair, started: true })).toEqual({
-      scene: 'room',
-      players: [
-        { id: 'p1', name: 'Ola', elf: 'strongman' },
-        { id: 'p2', name: 'Kuba', elf: 'keenEar' },
-      ],
-    });
   });
 });

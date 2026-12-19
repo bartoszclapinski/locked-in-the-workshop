@@ -277,7 +277,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
 
 ### Server and protocol
 
-- [ ] 4. **`tvView` with the room** — tests: `game/tvView.test.ts`: the test of `viewForTv` moves here from `lobby/views.test.ts` and
+- [x] 4. **`tvView` with the room** — tests: `game/tvView.test.ts`: the test of `viewForTv` moves here from `lobby/views.test.ts` and
       gets room and tiles; joining order; no `startTiles` in the result.
       `protocol.test.ts`: the new `tvView` is accepted and extra fields are dropped, also inside `room` and `tile`; every wrong value from
       "Validation of `tvView`" is rejected.

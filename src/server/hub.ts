@@ -1,3 +1,5 @@
+import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
+import { viewForTv } from '../shared/game/tvView';
 import {
   canStart,
   createLobby,
@@ -8,7 +10,7 @@ import {
   type PlayerId,
 } from '../shared/lobby/lobby';
 import { reduceLobby, type LobbyAction } from '../shared/lobby/reduceLobby';
-import { viewForPlayer, viewForTv } from '../shared/lobby/views';
+import { viewForPlayer } from '../shared/lobby/views';
 import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
@@ -16,6 +18,7 @@ import {
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
+import type { Room } from '../shared/rooms/room';
 
 export interface Peer<M> {
   send(msg: M): void;
@@ -23,16 +26,22 @@ export interface Peer<M> {
 export type TvPeer = Peer<ServerToTvMessage>;
 export type PhonePeer = Peer<ServerToPhoneMessage>;
 
-/** Holds the lobby state and knows which connection belongs to which player. The rules are in `src/shared/lobby`. */
+/**
+ * Holds the state of the lobby and the game and knows which connection belongs to which player.
+ * The rules are in `src/shared/lobby` and `src/shared/game`.
+ */
 export class Hub {
   private readonly tvs = new Set<TvPeer>();
   /** Joined phones only. */
   private readonly players = new Map<PhonePeer, PlayerId>();
   private lobby: LobbyState;
+  /** `null` before Start. */
+  private game: GameState | null = null;
 
   constructor(
     room: string,
     private readonly joinUrl: string | null,
+    private readonly gameRoom: Room,
   ) {
     this.lobby = createLobby(room);
   }
@@ -99,6 +108,7 @@ export class Hub {
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
     this.lobby = next;
+    this.game = gameAfterLobbyChange(this.game, next, this.gameRoom);
     for (const [phone, id] of this.players) {
       phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPlayer(next, id) });
     }
@@ -107,7 +117,9 @@ export class Hub {
   }
 
   private tvMessage(): ServerToTvMessage {
-    if (this.lobby.started) return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.lobby) };
+    if (this.game !== null) {
+      return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.game, this.lobby, this.gameRoom) };
+    }
     const { room, players } = this.lobby;
     return {
       v: PROTOCOL_VERSION,

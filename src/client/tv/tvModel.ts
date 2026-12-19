@@ -1,4 +1,4 @@
-import type { TvView } from '../../shared/lobby/views';
+import type { TvView } from '../../shared/game/tvView';
 import type { ServerMessage } from '../../shared/protocol';
 import type { ConnectionStatus } from '../common/connection';
 

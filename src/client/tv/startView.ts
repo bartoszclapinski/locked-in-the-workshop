@@ -1,5 +1,5 @@
+import type { TvView } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
-import type { TvView } from '../../shared/lobby/views';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';

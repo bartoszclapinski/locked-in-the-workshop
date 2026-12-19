@@ -23,7 +23,8 @@ const tvView: ServerMessage = {
   v: 0,
   t: 'tvView',
   scene: 'room',
-  players: [{ id: 'p1', name: 'Ola', elf: 'strongman' }],
+  room: { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 },
+  players: [{ id: 'p1', name: 'Ola', elf: 'strongman', tile: { x: 4, y: 0 } }],
 };
 
 describe('parsePhoneMessage', () => {
@@ -216,9 +217,52 @@ describe('phoneView', () => {
 });
 
 describe('tvView', () => {
-  it('loses extra fields', () => {
-    const players = [{ id: 'p1', name: 'Ola', elf: 'strongman', ready: true }];
-    expect(parseChanged(tvView, { players, secret: 1 })).toEqual({ ok: true, msg: tvView });
+  const room = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
+  const player = { id: 'p1', name: 'Ola', elf: 'strongman', tile: { x: 4, y: 0 } };
+
+  it('loses extra fields, also in the room and the tile', () => {
+    const changed = {
+      room: { ...room, startTiles: {}, code: '4719' },
+      players: [{ ...player, tile: { x: 4, y: 0, secret: 1 }, ready: true }],
+      secret: 1,
+    };
+    expect(parseChanged(tvView, changed)).toEqual({ ok: true, msg: tvView });
+  });
+
+  it.each([
+    undefined,
+    null,
+    'packing-room-v1',
+    { ...room, id: '' },
+    { ...room, id: undefined },
+    { ...room, cols: 0 },
+    { ...room, cols: undefined },
+    { ...room, rows: 1.5 },
+    { ...room, rows: -7 },
+    { ...room, tileWidth: '96' },
+    { ...room, tileWidth: 0 },
+  ])('is rejected with the room %o', (changed) => {
+    expect(parseChanged(tvView, { room: changed })).toEqual({
+      ok: false,
+      reason: 'invalid field room in tvView',
+    });
+  });
+
+  it.each([
+    undefined,
+    null,
+    {},
+    { x: 4 },
+    { x: 4, y: 0.5 },
+    { x: '4', y: 0 },
+    { x: -1, y: 0 },
+    { x: 8, y: 0 },
+    { x: 4, y: 7 },
+  ])('is rejected with a player on the tile %o', (tile) => {
+    expect(parseChanged(tvView, { players: [{ ...player, tile }] })).toEqual({
+      ok: false,
+      reason: 'invalid field players in tvView',
+    });
   });
 
   it.each([
@@ -226,9 +270,9 @@ describe('tvView', () => {
     { scene: 'lobby' },
     { players: undefined },
     { players: [null] },
-    { players: [{ id: '', name: 'Ola', elf: 'tiny' }] },
-    { players: [{ id: 'p1', name: '', elf: 'tiny' }] },
-    { players: [{ id: 'p1', name: 'Ola', elf: null }] },
+    { players: [{ ...player, id: '' }] },
+    { players: [{ ...player, name: '' }] },
+    { players: [{ ...player, elf: null }] },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(tvView, changed).ok).toBe(false);
   });

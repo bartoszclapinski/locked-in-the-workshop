@@ -19,19 +19,6 @@ export interface PhoneView {
   readonly waitingFor: readonly string[];
 }
 
-export interface TvPlayer {
-  readonly id: PlayerId;
-  readonly name: string;
-  readonly elf: ElfId;
-}
-
-/** Everything the TV shows after Start. */
-export interface TvView {
-  readonly scene: 'room';
-  /** In joining order. */
-  readonly players: readonly TvPlayer[];
-}
-
 /** Throws for a player who is not in the lobby. */
 export function viewForPlayer(state: LobbyState, id: PlayerId): PhoneView {
   const player = state.players.find((other) => other.id === id);
@@ -47,13 +34,5 @@ export function viewForPlayer(state: LobbyState, id: PlayerId): PhoneView {
     hostName: host.name,
     canStart: canStart(state),
     waitingFor: state.players.filter(({ ready }) => !ready).map(({ name }) => name),
-  };
-}
-
-/** The view after Start, when every player has an elf. */
-export function viewForTv(state: LobbyState): TvView {
-  return {
-    scene: 'room',
-    players: state.players.flatMap(({ id, name, elf }) => (elf === null ? [] : [{ id, name, elf }])),
   };
 }

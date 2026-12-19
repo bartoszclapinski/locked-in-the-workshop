@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ELF_IDS } from '../shared/lobby/elves';
+import type { Tile } from '../shared/grid/tile';
+import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
 import type { ServerMessage } from '../shared/protocol';
 import type { GameServer } from './gameServer';
 import { closeAll, startTestServer } from './testServer';
@@ -12,6 +13,16 @@ afterEach(() => closeAll(running));
 const SILENCE_MS = 150;
 
 type Message<T extends ServerMessage['t']> = Extract<ServerMessage, { t: T }>;
+
+const ROOM = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
+const START_TILES: Record<ElfId, Tile> = {
+  strongman: { x: 4, y: 4 },
+  handyman: { x: 6, y: 4 },
+  tiny: { x: 5, y: 5 },
+  uvTorch: { x: 1, y: 3 },
+  runeReader: { x: 1, y: 1 },
+  keenEar: { x: 6, y: 1 },
+};
 
 /** Skips messages until one of type `t` fits; fails after 1 second. */
 async function receive<T extends ServerMessage['t']>(
@@ -170,11 +181,16 @@ describe('start', () => {
     const server = await startTestServer(running);
     const tv = await watchingTv(server);
     const phones: TestClient[] = [];
-    const players = ELF_IDS.slice(0, count).map((elf, i) => ({ id: `p${i + 1}`, name: `Elf ${i + 1}`, elf }));
+    const players = ELF_IDS.slice(0, count).map((elf, i) => ({
+      id: `p${i + 1}`,
+      name: `Elf ${i + 1}`,
+      elf,
+      tile: START_TILES[elf],
+    }));
     for (const { name, elf } of players) phones.push(await readyPlayer(server, name, elf));
 
     start(phones[0] as TestClient);
-    expect(await receive(tv, 'tvView')).toEqual({ v: 0, t: 'tvView', scene: 'room', players });
+    expect(await receive(tv, 'tvView')).toEqual({ v: 0, t: 'tvView', scene: 'room', room: ROOM, players });
     for (const [i, phone] of phones.entries()) {
       const view = await receive(phone, 'phoneView', ({ screen }) => screen === 'pad');
       expect(view.elf).toBe(players[i]?.elf);
@@ -235,6 +251,42 @@ describe('a started game', () => {
     const ala = await joined(server, 'Ala');
     expect(await receive(ala, 'phoneView')).toMatchObject({ screen: 'chooseElf', isHost: true });
   });
+
+  it('keeps the tiles of the others when one of three players leaves', async () => {
+    const server = await startTestServer(running);
+    const ola = await readyPlayer(server, 'Ola', 'strongman');
+    const kuba = await readyPlayer(server, 'Kuba', 'tiny');
+    await readyPlayer(server, 'Ala', 'keenEar');
+    await receive(ola, 'phoneView', (view) => view.canStart);
+    start(ola);
+    await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
+    const tv = await watchingTv(server);
+
+    kuba.socket.close();
+    expect((await receive(tv, 'tvView')).players).toEqual([
+      { id: 'p1', name: 'Ola', elf: 'strongman', tile: START_TILES.strongman },
+      { id: 'p3', name: 'Ala', elf: 'keenEar', tile: START_TILES.keenEar },
+    ]);
+  });
+
+  it('puts the elves of the next game on their starting tiles, whatever the joining order', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    ola.socket.close();
+    kuba.socket.close();
+    await receive(tv, 'lobbyInfo');
+
+    const ala = await readyPlayer(server, 'Ala', 'tiny');
+    await readyPlayer(server, 'Jan', 'strongman');
+    start(ala);
+    const { room, players } = await receive(tv, 'tvView');
+    expect(room).toEqual(ROOM);
+    expect(players.map(({ name, elf, tile }) => ({ name, elf, tile }))).toEqual([
+      { name: 'Ala', elf: 'tiny', tile: START_TILES.tiny },
+      { name: 'Jan', elf: 'strongman', tile: START_TILES.strongman },
+    ]);
+  });
 });
 
 describe('a tv opened later', () => {
@@ -254,9 +306,10 @@ describe('a tv opened later', () => {
     const tv = await openTv(server);
     expect(await tv.next()).toMatchObject({
       t: 'tvView',
+      room: ROOM,
       players: [
-        { name: 'Ola', elf: 'strongman' },
-        { name: 'Kuba', elf: 'tiny' },
+        { name: 'Ola', elf: 'strongman', tile: START_TILES.strongman },
+        { name: 'Kuba', elf: 'tiny', tile: START_TILES.tiny },
       ],
     });
   });

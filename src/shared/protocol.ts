@@ -1,10 +1,12 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
+import type { TvPlayer, TvRoom, TvView } from './game/tvView';
+import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { isElfId } from './lobby/elves';
 import type { LobbyPlayer, PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
-import type { PhoneView, TakenElf, TvPlayer, TvView } from './lobby/views';
+import type { PhoneView, TakenElf } from './lobby/views';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -89,8 +91,19 @@ function readTakenElf({ elf, name }: Fields): TakenElf | null {
   return isElfId(elf) && isNonEmptyString(name) ? { elf, name } : null;
 }
 
-function readTvPlayer({ id, name, elf }: Fields): TvPlayer | null {
-  return isNonEmptyString(id) && isNonEmptyString(name) && isElfId(elf) ? { id, name, elf } : null;
+function readTvRoom(value: unknown): TvRoom | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, cols, rows, tileWidth } = value as Fields;
+  if (!isNonEmptyString(id)) return null;
+  if (!isPositiveInteger(cols) || !isPositiveInteger(rows) || !isPositiveInteger(tileWidth)) return null;
+  return { id, cols, rows, tileWidth };
+}
+
+function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
+  const { id, name, elf } = fields;
+  const tile = readTile(fields.tile);
+  if (!isNonEmptyString(id) || !isNonEmptyString(name) || !isElfId(elf)) return null;
+  return tile !== null && isInside(tile, room) ? { id, name, elf, tile } : null;
 }
 
 const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];
@@ -197,9 +210,11 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
       return readPhoneView(m);
     case 'tvView': {
       if (m.scene !== 'room') return invalidField(m.t, 'scene');
-      const players = readList(m.players, readTvPlayer);
+      const room = readTvRoom(m.room);
+      if (room === null) return invalidField(m.t, 'room');
+      const players = readList(m.players, (player) => readTvPlayer(player, room));
       if (players === null) return invalidField(m.t, 'players');
-      return { ok: true, msg: { v, t: 'tvView', scene: 'room', players } };
+      return { ok: true, msg: { v, t: 'tvView', scene: 'room', room, players } };
     }
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };

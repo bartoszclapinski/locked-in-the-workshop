@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import type { TvPlayer } from '../../shared/lobby/views';
+import type { TvPlayer } from '../../shared/game/tvView';
 import { elfColors, palette } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { drawElf } from './drawElf';

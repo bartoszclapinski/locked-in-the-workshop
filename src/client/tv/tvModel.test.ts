@@ -35,7 +35,8 @@ describe('tv model', () => {
       v: 0,
       t: 'tvView',
       scene: 'room',
-      players: [{ id: 'p1', name: 'Ola', elf: 'tiny' }],
+      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
+      players: [{ id: 'p1', name: 'Ola', elf: 'tiny', tile: { x: 5, y: 5 } }],
     } as const;
     const playing = applyMessage(applyMessage(initialTvModel, lobby([ola])), tvView);
     expect(playing.game?.players).toEqual(tvView.players);

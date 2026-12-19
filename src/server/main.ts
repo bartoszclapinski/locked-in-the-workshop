@@ -2,20 +2,24 @@ import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pickRoomCode } from '../shared/lobby/roomCode';
+import type { Room } from '../shared/rooms/room';
 import { DEV_CLIENT_PORT, parseConfig, type ServerConfig } from './config';
 import { createGameServer, type GameServer } from './gameServer';
 import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
 import { describeListenError } from './listenError';
 import { loadRoomCodes } from './roomCodesFile';
+import { FIRST_ROOM, loadRoom } from './roomFile';
 
 const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 
 async function main(): Promise<void> {
   let config: ServerConfig;
   let room: string;
+  let gameRoom: Room;
   try {
     config = parseConfig(process.argv.slice(2), process.env);
     room = pickRoomCode(loadRoomCodes(), Math.random);
+    gameRoom = loadRoom(FIRST_ROOM);
   } catch (err) {
     fail((err as Error).message);
   }
@@ -34,6 +38,7 @@ async function main(): Promise<void> {
       port: config.port,
       host: config.host,
       room,
+      gameRoom,
       lanAddress: qrAddress,
       ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
     });
