@@ -3,23 +3,63 @@
   "rows": 7,
   "tileWidth": 96,
   "startTiles": {
-    "strongman": { "x": 4, "y": 4 },
-    "handyman": { "x": 6, "y": 4 },
-    "tiny": { "x": 5, "y": 5 },
-    "uvTorch": { "x": 1, "y": 3 },
-    "runeReader": { "x": 1, "y": 1 },
-    "keenEar": { "x": 6, "y": 1 }
+    "strongman": {
+      "x": 4,
+      "y": 4
+    },
+    "handyman": {
+      "x": 6,
+      "y": 4
+    },
+    "tiny": {
+      "x": 5,
+      "y": 5
+    },
+    "uvTorch": {
+      "x": 1,
+      "y": 3
+    },
+    "runeReader": {
+      "x": 1,
+      "y": 1
+    },
+    "keenEar": {
+      "x": 6,
+      "y": 1
+    }
   },
   "objects": [
-    { "id": "tree", "look": "tree", "tiles": [{ "x": 0, "y": 0 }], "blocks": true },
+    {
+      "id": "tree",
+      "look": "tree",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "blocks": true
+    },
     {
       "id": "conveyor",
       "look": "conveyor",
       "tiles": [
-        { "x": 1, "y": 0 },
-        { "x": 2, "y": 0 },
-        { "x": 3, "y": 0 },
-        { "x": 4, "y": 0 }
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        }
       ],
       "blocks": true
     },
@@ -27,42 +67,224 @@
       "id": "table",
       "look": "table",
       "tiles": [
-        { "x": 5, "y": 2 },
-        { "x": 6, "y": 2 }
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        }
       ],
-      "blocks": true
+      "blocks": true,
+      "name": {
+        "pl": "Stół z kartką",
+        "en": "Table with a note"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Lista na dziś",
+            "en": "To do today"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "1. Zapakować 300 kolejek",
+                "en": "1. Wrap 300 toy trains"
+              },
+              "crossedOut": true
+            },
+            {
+              "text": {
+                "pl": "2. Klucz od drzwi schować do sejfu",
+                "en": "2. Hide the door key in the safe"
+              }
+            },
+            {
+              "text": {
+                "pl": "3. Kod sejfu zaczyna się od:",
+                "en": "3. The safe code starts with:"
+              }
+            }
+          ],
+          "digit": {
+            "value": 4,
+            "place": 1,
+            "of": 4
+          }
+        }
+      ]
     },
     {
       "id": "runeBoard",
       "look": "runeBoard",
       "tiles": [
-        { "x": 0, "y": 2 },
-        { "x": 0, "y": 3 }
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        }
       ],
       "blocks": false,
       "useFrom": [
-        { "x": 0, "y": 2 },
-        { "x": 0, "y": 3 }
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "name": {
+        "pl": "Ściana z runami",
+        "en": "Wall with runes"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "runeReader"
+            }
+          ],
+          "title": {
+            "pl": "Runy elfów",
+            "en": "Elf runes"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Znasz te znaki, ale jeszcze nie teraz je przeczytasz.",
+                "en": "You know these signs, but you cannot read them just yet."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Dziwne znaki. Nic z tego nie rozumiesz.",
+            "en": "Strange signs. They make no sense to you."
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
       ]
     },
-    { "id": "present", "look": "present", "tiles": [{ "x": 2, "y": 4 }], "blocks": true },
+    {
+      "id": "present",
+      "look": "present",
+      "tiles": [
+        {
+          "x": 2,
+          "y": 4
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Duży prezent",
+        "en": "Large present"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "uvTorch"
+            }
+          ],
+          "title": {
+            "pl": "Duży prezent",
+            "en": "Large present"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na kokardzie coś jest. Twoja latarka to pokaże, ale jeszcze nie teraz.",
+                "en": "There is something on the bow. Your torch will show it, but not just yet."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Duży prezent",
+            "en": "Large present"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Nie otwierać przed Wigilią”",
+                "en": "“Do not open before Christmas Eve”"
+              }
+            },
+            {
+              "text": {
+                "pl": "Na kokardzie coś jest, ale gołym okiem tego nie widać. Pomoże tylko Zielony, czyli Latarka UV.",
+                "en": "There is something on the bow, but you cannot see it. Only Green, the UV Torch, can help."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
     {
       "id": "shaft",
       "look": "shaft",
-      "tiles": [{ "x": 4, "y": 5 }],
+      "tiles": [
+        {
+          "x": 4,
+          "y": 5
+        }
+      ],
       "blocks": false,
       "useFrom": [
-        { "x": 4, "y": 5 },
-        { "x": 4, "y": 4 },
-        { "x": 3, "y": 5 },
-        { "x": 5, "y": 5 },
-        { "x": 4, "y": 6 }
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
       ]
     },
     {
       "id": "safe",
       "look": "safe",
-      "tiles": [{ "x": 7, "y": 0 }],
+      "tiles": [
+        {
+          "x": 7,
+          "y": 0
+        }
+      ],
       "blocks": true,
       "rules": [
         {
@@ -77,25 +299,105 @@
             }
           ]
         }
+      ],
+      "name": {
+        "pl": "Sejf",
+        "en": "Safe"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "keenEar"
+            }
+          ],
+          "title": {
+            "pl": "Sejf",
+            "en": "Safe"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Słyszysz cichy trzask zapadek. Ten sejf ma 4 cyfry.",
+                "en": "You hear a quiet click inside. This safe has 4 digits."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Sejf",
+            "en": "Safe"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Zamknięty. Otworzy go tylko kod.",
+                "en": "Locked. Only a code will open it."
+              }
+            }
+          ]
+        }
       ]
     },
     {
       "id": "door",
       "look": "door",
       "tiles": [
-        { "x": 5, "y": 0 },
-        { "x": 6, "y": 0 }
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
       ],
       "blocks": false,
       "useFrom": [
-        { "x": 5, "y": 0 },
-        { "x": 6, "y": 0 }
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
       ],
       "rules": [
         {
           "conditions": [],
           "effects": [
-            { "type": "message", "text": { "pl": "Zamknięte na klucz.", "en": "The door is locked." } }
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zamknięte na klucz.",
+                "en": "The door is locked."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Drzwi wyjściowe",
+        "en": "Exit door"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Zamknięte na klucz",
+            "en": "Locked"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na drzwiach wisi tabliczka: „Klucz w sejfie. Kod znają wszyscy po trochu.”",
+                "en": "A sign on the door says: “The key is in the safe. Everyone knows a bit of the code.”"
+              }
+            }
           ]
         }
       ]
@@ -103,11 +405,21 @@
     {
       "id": "crate",
       "look": "crate",
-      "tiles": [{ "x": 4, "y": 5 }],
+      "tiles": [
+        {
+          "x": 4,
+          "y": 5
+        }
+      ],
       "blocks": true,
       "rules": [
         {
-          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "strongman"
+            }
+          ],
           "effects": [
             {
               "type": "message",
@@ -129,6 +441,48 @@
               }
             }
           ]
+        }
+      ],
+      "name": {
+        "pl": "Skrzynia",
+        "en": "Crate"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "strongman"
+            }
+          ],
+          "title": {
+            "pl": "Ciężka skrzynia",
+            "en": "Heavy crate"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Dla ciebie to nie problem, ale jeszcze nie teraz.",
+                "en": "No problem for you, but not just yet."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Ani drgnie",
+            "en": "It won't budge"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Spod skrzyni czuć przeciąg. Przesunie ją tylko Czerwony, czyli Siłacz.",
+                "en": "You feel a draught from under the crate. Only Red, the Strongman, can move it."
+              }
+            }
+          ],
+          "helper": "strongman"
         }
       ]
     }

@@ -249,7 +249,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `roomFile.test.ts`: file, place and problem of a close-up in one error.
       Code: `conditions.ts`, `closeUps.ts`, `fields.ts`, `rules.ts`, `objects.ts`, `index.ts`; literals in tests.
       Commit `feat(009): close-ups in the room file`.
-- [ ] 2. **Close-ups of the Packing Room** — tests: `rooms.test.ts`: the object to inspect on **all 56 tiles**, from a list written out in the test (1): table (4, 2) (5, 1) (5, 3) (6, 1) (6, 3) (7, 2); rune
+- [x] 2. **Close-ups of the Packing Room** — tests: `rooms.test.ts`: the object to inspect on **all 56 tiles**, from a list written out in the test (1): table (4, 2) (5, 1) (5, 3) (6, 1) (6, 3) (7, 2); rune
       board (0, 2) (0, 3); present (1, 4) (2, 3) (2, 5) (3, 4); safe (6, 0) (7, 1); door (5, 0); crate (3, 5) (4, 4) (4, 6) (5, 5); nothing elsewhere. **For every room file**: for each object, every set of
       the flags named in its close-ups and every elf, the chosen close-up never has this elf as the helper (10); every message has at most 70 characters in each language (N2 of review 008).
       `packing-room-v1.test.ts`: for all six elves the title, lines, digit and helper from the table of the spec (9, 11).

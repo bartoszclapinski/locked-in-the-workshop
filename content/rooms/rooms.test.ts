@@ -7,6 +7,8 @@ import { DIRECTIONS, neighbour } from '../../src/shared/grid/direction';
 import { isInside, type Tile } from '../../src/shared/grid/tile';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
 import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
+import { firstMet } from '../../src/shared/rooms/conditions';
+import { objectToInspect } from '../../src/shared/rooms/objects';
 import type { Room } from '../../src/shared/rooms/room';
 
 const ids = readdirSync(ROOMS_DIR)
@@ -15,13 +17,18 @@ const ids = readdirSync(ROOMS_DIR)
 
 const nameOf = ({ x, y }: Tile): string => `${x},${y}`;
 
+function allTiles({ cols, rows }: Room): Tile[] {
+  return Array.from({ length: cols * rows }, (_, i) => ({ x: i % cols, y: Math.floor(i / cols) }));
+}
+
 /** All tiles an elf can enter in the empty room. */
 function freeTiles(room: Room): Tile[] {
-  const all = Array.from({ length: room.cols * room.rows }, (_, i) => ({
-    x: i % room.cols,
-    y: Math.floor(i / room.cols),
-  }));
-  return all.filter((tile) => isFree({}, room, tile));
+  return allTiles(room).filter((tile) => isFree({}, room, tile));
+}
+
+/** Every choice of some of the items, also of none. */
+function subsets<T>(items: readonly T[]): T[][] {
+  return items.reduce<T[][]>((all, item) => all.flatMap((some) => [some, [...some, item]]), [[]]);
 }
 
 /** Names of the tiles an elf can walk to from `start`, when another one stands still on `occupied`. */
@@ -75,6 +82,35 @@ describe.each(ids)('the room %s', (id) => {
   });
 });
 
+describe.each(ids)('the texts of the room %s', (id) => {
+  const room = loadRoom(id);
+
+  it('never send an elf to itself', () => {
+    for (const { id, closeUps } of room.objects) {
+      if (closeUps.length === 0) continue;
+      const conditions = closeUps.flatMap((closeUp) => closeUp.conditions);
+      const named = conditions.flatMap((condition) => (condition.type === 'flag' ? [condition.flag] : []));
+      for (const flags of subsets([...new Set(named)])) {
+        for (const elf of ELF_IDS) {
+          const shown = firstMet(closeUps, { elf, flags });
+          expect(shown, `${elf} at ${id} with [${flags.join()}]`).not.toBeNull();
+          expect(shown?.helper, `${elf} at ${id} with [${flags.join()}]`).not.toBe(elf);
+        }
+      }
+    }
+  });
+
+  it('have messages short enough for their place on a small phone', () => {
+    const effects = room.objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
+    for (const effect of effects) {
+      if (effect.type !== 'message') continue;
+      for (const text of Object.values(effect.text) as string[]) {
+        expect(text.length, text).toBeLessThanOrEqual(70);
+      }
+    }
+  });
+});
+
 describe('packing-room-v1', () => {
   const room = loadRoom('packing-room-v1');
 
@@ -108,6 +144,23 @@ describe('packing-room-v1', () => {
       ['door', '5,0 6,0', false, '5,0 6,0'],
       ['crate', '4,5', true, '3,5 4,4 4,6 5,5'],
     ]);
+  });
+
+  it('has something to inspect exactly on these tiles', () => {
+    const expected: Record<string, string> = {
+      ...{ '4,2': 'table', '5,1': 'table', '5,3': 'table', '6,1': 'table', '6,3': 'table', '7,2': 'table' },
+      ...{ '0,2': 'runeBoard', '0,3': 'runeBoard' },
+      ...{ '1,4': 'present', '2,3': 'present', '2,5': 'present', '3,4': 'present' },
+      ...{ '6,0': 'safe', '7,1': 'safe', '5,0': 'door' },
+      ...{ '3,5': 'crate', '4,4': 'crate', '4,6': 'crate', '5,5': 'crate' },
+    };
+    const tiles = allTiles(room);
+    expect(tiles).toHaveLength(56);
+    const found = tiles.flatMap((tile) => {
+      const object = objectToInspect(room.objects, tile);
+      return object === null ? [] : [[nameOf(tile), object.id]];
+    });
+    expect(Object.fromEntries(found)).toEqual(expected);
   });
 
   const lobby: LobbyState = {

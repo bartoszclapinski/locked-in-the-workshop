@@ -5,6 +5,7 @@ import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import type { Direction } from '../../src/shared/grid/direction';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
+import { firstMet } from '../../src/shared/rooms/conditions';
 
 // The playthrough. It ends at the closed safe and door, because the room cannot be finished before S-10.
 
@@ -83,4 +84,155 @@ describe('the packing room', () => {
     walk('strongman', 'ne');
     expect(act('strongman')).toBe('nothingHere');
   });
+});
+
+interface Expected {
+  title: [pl: string, en: string];
+  lines: [pl: string, en: string][];
+  crossedOut?: number[];
+  digit?: { value: number; place: number; of: number };
+  helper?: ElfId;
+}
+
+/** The table of spec 009: what `special` sees and what everybody else sees. */
+const CLOSE_UPS: Record<
+  string,
+  { name: [string, string]; special?: ElfId; forSpecial?: Expected; others: Expected }
+> = {
+  table: {
+    name: ['Stół z kartką', 'Table with a note'],
+    others: {
+      title: ['Lista na dziś', 'To do today'],
+      lines: [
+        ['1. Zapakować 300 kolejek', '1. Wrap 300 toy trains'],
+        ['2. Klucz od drzwi schować do sejfu', '2. Hide the door key in the safe'],
+        ['3. Kod sejfu zaczyna się od:', '3. The safe code starts with:'],
+      ],
+      crossedOut: [0],
+      digit: { value: 4, place: 1, of: 4 },
+    },
+  },
+  runeBoard: {
+    name: ['Ściana z runami', 'Wall with runes'],
+    special: 'runeReader',
+    forSpecial: {
+      title: ['Runy elfów', 'Elf runes'],
+      lines: [
+        [
+          'Znasz te znaki, ale jeszcze nie teraz je przeczytasz.',
+          'You know these signs, but you cannot read them just yet.',
+        ],
+      ],
+    },
+    others: {
+      title: ['Dziwne znaki. Nic z tego nie rozumiesz.', 'Strange signs. They make no sense to you.'],
+      lines: [
+        [
+          'Runy przeczyta tylko Niebieski, czyli Tłumacz run.',
+          'Only Blue, the Rune Reader, can read the runes.',
+        ],
+      ],
+      helper: 'runeReader',
+    },
+  },
+  present: {
+    name: ['Duży prezent', 'Large present'],
+    special: 'uvTorch',
+    forSpecial: {
+      title: ['Duży prezent', 'Large present'],
+      lines: [
+        [
+          'Na kokardzie coś jest. Twoja latarka to pokaże, ale jeszcze nie teraz.',
+          'There is something on the bow. Your torch will show it, but not just yet.',
+        ],
+      ],
+    },
+    others: {
+      title: ['Duży prezent', 'Large present'],
+      lines: [
+        ['„Nie otwierać przed Wigilią”', '“Do not open before Christmas Eve”'],
+        [
+          'Na kokardzie coś jest, ale gołym okiem tego nie widać. Pomoże tylko Zielony, czyli Latarka UV.',
+          'There is something on the bow, but you cannot see it. Only Green, the UV Torch, can help.',
+        ],
+      ],
+      helper: 'uvTorch',
+    },
+  },
+  safe: {
+    name: ['Sejf', 'Safe'],
+    special: 'keenEar',
+    forSpecial: {
+      title: ['Sejf', 'Safe'],
+      lines: [
+        [
+          'Słyszysz cichy trzask zapadek. Ten sejf ma 4 cyfry.',
+          'You hear a quiet click inside. This safe has 4 digits.',
+        ],
+      ],
+    },
+    others: {
+      title: ['Sejf', 'Safe'],
+      lines: [['Zamknięty. Otworzy go tylko kod.', 'Locked. Only a code will open it.']],
+    },
+  },
+  door: {
+    name: ['Drzwi wyjściowe', 'Exit door'],
+    others: {
+      title: ['Zamknięte na klucz', 'Locked'],
+      lines: [
+        [
+          'Na drzwiach wisi tabliczka: „Klucz w sejfie. Kod znają wszyscy po trochu.”',
+          'A sign on the door says: “The key is in the safe. Everyone knows a bit of the code.”',
+        ],
+      ],
+    },
+  },
+  crate: {
+    name: ['Skrzynia', 'Crate'],
+    special: 'strongman',
+    forSpecial: {
+      title: ['Ciężka skrzynia', 'Heavy crate'],
+      lines: [['Dla ciebie to nie problem, ale jeszcze nie teraz.', 'No problem for you, but not just yet.']],
+    },
+    others: {
+      title: ['Ani drgnie', "It won't budge"],
+      lines: [
+        [
+          'Spod skrzyni czuć przeciąg. Przesunie ją tylko Czerwony, czyli Siłacz.',
+          'You feel a draught from under the crate. Only Red, the Strongman, can move it.',
+        ],
+      ],
+      helper: 'strongman',
+    },
+  },
+};
+
+const localized = ([pl, en]: [string, string]) => ({ pl, en });
+
+describe('the close-ups of the packing room', () => {
+  it('belong to these objects', () => {
+    const named = room.objects.filter(({ name }) => name !== null).map(({ id, name }) => [id, name]);
+    const expected = Object.entries(CLOSE_UPS).map(([id, { name }]) => [id, localized(name)]);
+    expect(named).toEqual(expected);
+  });
+
+  it.each(Object.keys(CLOSE_UPS).flatMap((id) => ELF_IDS.map((elf): [string, ElfId] => [id, elf])))(
+    'at the object %s are right for %s',
+    (id, elf) => {
+      const entry = CLOSE_UPS[id];
+      const expected = entry?.special === elf ? entry.forSpecial : entry?.others;
+      if (!expected) throw new Error('nothing expected');
+      const object = room.objects.find((other) => other.id === id);
+      expect(firstMet(object?.closeUps ?? [], { elf, flags: [] })).toMatchObject({
+        title: localized(expected.title),
+        lines: expected.lines.map((text, i) => ({
+          text: localized(text),
+          crossedOut: expected.crossedOut?.includes(i) ?? false,
+        })),
+        digit: expected.digit ?? null,
+        helper: expected.helper ?? null,
+      });
+    },
+  );
 });
