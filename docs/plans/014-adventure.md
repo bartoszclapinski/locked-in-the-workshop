@@ -185,7 +185,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 1. **The list in shared.** `src/shared/rooms/adventure.test.ts`: one and three ids in their order; every mistake of the list with its place (not an object, unknown field, no list, empty list, number, `''`, `Room-2`, `../x`, `a.json`, the same id twice);
       `canBeCompleted` with and without the effect; `roomOf` for `null`, every id and an unknown one; `roomAfter` in the middle and at the end. Code: `adventure.ts`, export in `index.ts`.
       Commit `feat(014): the list of rooms of an adventure`.
-- [ ] 2. **The server plays an adventure.** Still only its first room.
+- [x] 2. **The server plays an adventure.** Still only its first room.
   - `src/server/adventureFile.test.ts` (temporary folder, like `roomFile.test.ts`): `content/` is the Packing Room (1); a valid second room added only to the list is the second one (3); every row of the table of mistakes, with the name of the file and the problem (2); an unlisted broken room file does no harm;
     the test adventure loads, has three different sizes, and the same object ids and flags.
   - `content/adventure.test.ts`: the list is exactly `['packing-room-v1']`. `config.test.ts`: `ADVENTURE_DIR` is read, missing = `null`, `''` is refused.

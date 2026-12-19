@@ -1,0 +1,194 @@
+{
+  "cols": 5,
+  "rows": 5,
+  "tileWidth": 96,
+  "startTiles": {
+    "strongman": {
+      "x": 3,
+      "y": 0
+    },
+    "handyman": {
+      "x": 0,
+      "y": 0
+    },
+    "tiny": {
+      "x": 1,
+      "y": 3
+    },
+    "uvTorch": {
+      "x": 0,
+      "y": 2
+    },
+    "runeReader": {
+      "x": 2,
+      "y": 1
+    },
+    "keenEar": {
+      "x": 3,
+      "y": 2
+    }
+  },
+  "objects": [
+    {
+      "id": "safe",
+      "look": "safe",
+      "tiles": [
+        {
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "openWhen": "open",
+      "lastWhen": "open",
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Sejf w korytarzu",
+        "en": "Hall safe"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "open"
+            }
+          ],
+          "title": {
+            "pl": "Sejf w korytarzu jest otwarty",
+            "en": "The hall safe is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wyjdź z korytarza przez drzwi.",
+                "en": "Leave the hall through the door."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Sejf w korytarzu",
+            "en": "Hall safe"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Kod to 57.",
+                "en": "The code is 57."
+              }
+            }
+          ],
+          "keypad": {
+            "code": "57",
+            "flag": "open",
+            "message": {
+              "pl": "Klik! To był sejf w korytarzu.",
+              "en": "Click! That was the hall safe."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "useFrom": [
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "openWhen": "open",
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "open"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Korytarz otwarty!",
+                "en": "The hall is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi korytarza są zamknięte.",
+                "en": "The hall door is locked."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [
+        {
+          "x": 2,
+          "y": 3
+        }
+      ],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "push",
+              "blockedText": {
+                "pl": "W korytarzu nie ma już miejsca.",
+                "en": "There is no more room in the hall."
+              }
+            },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Skrzynia w korytarzu przesunięta!",
+                "en": "The hall crate has moved!"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

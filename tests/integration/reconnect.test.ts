@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { createConnection, type Connection, type ConnectionStatus } from '../../src/client/common/connection';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
-import { FIRST_ROOM, loadRoom } from '../../src/server/roomFile';
+import { loadAdventure } from '../../src/server/adventureFile';
 import type { ServerMessage } from '../../src/shared/protocol';
 import { waitFor } from './waitFor';
 
-const options = { host: '127.0.0.1', room: 'MRÓZ', gameRoom: loadRoom(FIRST_ROOM), lanAddress: null };
+const options = { host: '127.0.0.1', room: 'MRÓZ', adventure: loadAdventure(), lanAddress: null };
 let server: GameServer | undefined;
 let connection: Connection | undefined;
 

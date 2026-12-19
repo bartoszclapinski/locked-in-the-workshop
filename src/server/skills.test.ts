@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Tile } from '../shared/grid/tile';
 import type { GameServer } from './gameServer';
-import { FIRST_ROOM, loadRoom } from './roomFile';
+import { loadRoom } from './roomFile';
 import {
   FURNITURE,
   SILENCE_MS,
@@ -37,7 +37,7 @@ const IN_THE_SHAFT = {
   helper: null,
 };
 
-const { objects } = loadRoom(FIRST_ROOM);
+const { objects } = loadRoom('packing-room-v1');
 /** The titles and lines of these objects in both languages. */
 const textsOf = (ids: readonly string[]): string[] =>
   objects

@@ -275,7 +275,7 @@ describe('a flag set by another player', () => {
   });
 
   it('changes the open close-up at once, and the tv does not notice', async () => {
-    const server = await startTestServer(running, { gameRoom });
+    const server = await startTestServer(running, { adventure: { rooms: [gameRoom] } });
     const { ola, kuba } = await startedPair(server);
     inspect(ola);
     expect(await ola.next()).toMatchObject({ closeUp: { lines: [{ text: { pl: 'Ciemno.' } }] } });

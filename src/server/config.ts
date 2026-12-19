@@ -8,6 +8,11 @@ export interface ServerConfig {
   host: string;
   /** Laptop address for the QR code, set by the host in `LAN_IP`; `null` = choose automatically. */
   lanIp: string | null;
+  /**
+   * The folder of another adventure, set in `ADVENTURE_DIR` for tests; `null` = the one in `content/`. A relative one
+   * counts from the folder where the server is started.
+   */
+  adventureDir: string | null;
   /** How long seats wait for absent players; the variables that change it are meant for tests. */
   seatLimits: SeatLimits;
 }
@@ -23,6 +28,7 @@ export function parseConfig(
     port: parsePort(env.PORT),
     host: '0.0.0.0',
     lanIp: parseLanIp(env.LAN_IP),
+    adventureDir: parseAdventureDir(env.ADVENTURE_DIR),
     seatLimits: {
       lobbyMs: parseMs('LOBBY_SEAT_MS', env.LOBBY_SEAT_MS, SEAT_LIMITS.lobbyMs),
       gameMs: parseMs('GAME_SEATS_MS', env.GAME_SEATS_MS, SEAT_LIMITS.gameMs),
@@ -46,6 +52,12 @@ function parseMs(name: string, raw: string | undefined, defaultMs: number): numb
     throw new Error(`${name} must be a whole number of milliseconds above 0, got "${raw}".`);
   }
   return ms;
+}
+
+function parseAdventureDir(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  if (raw.trim() === '') throw new Error(`ADVENTURE_DIR must be a folder with adventure.json, got "${raw}".`);
+  return raw;
 }
 
 function parseLanIp(raw: string | undefined): string | null {

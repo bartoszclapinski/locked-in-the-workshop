@@ -3,8 +3,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseRoom, type Room } from '../shared/rooms/room';
 
-/** The room that opens after Start. */
-export const FIRST_ROOM = 'packing-room-v1';
 export const ROOMS_DIR = fileURLToPath(new URL('../../content/rooms', import.meta.url));
 
 /** Throws an `Error` naming the file and the problem when it is missing or invalid. */

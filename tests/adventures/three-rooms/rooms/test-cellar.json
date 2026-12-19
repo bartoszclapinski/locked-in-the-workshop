@@ -1,0 +1,194 @@
+{
+  "cols": 8,
+  "rows": 6,
+  "tileWidth": 96,
+  "startTiles": {
+    "strongman": {
+      "x": 6,
+      "y": 0
+    },
+    "handyman": {
+      "x": 1,
+      "y": 1
+    },
+    "tiny": {
+      "x": 3,
+      "y": 4
+    },
+    "uvTorch": {
+      "x": 1,
+      "y": 3
+    },
+    "runeReader": {
+      "x": 4,
+      "y": 2
+    },
+    "keenEar": {
+      "x": 6,
+      "y": 3
+    }
+  },
+  "objects": [
+    {
+      "id": "safe",
+      "look": "safe",
+      "tiles": [
+        {
+          "x": 7,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "openWhen": "open",
+      "lastWhen": "open",
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Sejf w piwnicy",
+        "en": "Cellar safe"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "open"
+            }
+          ],
+          "title": {
+            "pl": "Sejf w piwnicy jest otwarty",
+            "en": "The cellar safe is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wyjdź z piwnicy przez drzwi.",
+                "en": "Leave the cellar through the door."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Sejf w piwnicy",
+            "en": "Cellar safe"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Kod to 38.",
+                "en": "The code is 38."
+              }
+            }
+          ],
+          "keypad": {
+            "code": "38",
+            "flag": "open",
+            "message": {
+              "pl": "Klik! To był sejf w piwnicy.",
+              "en": "Click! That was the cellar safe."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "useFrom": [
+        {
+          "x": 5,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        }
+      ],
+      "openWhen": "open",
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "open"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Piwnica otwarta!",
+                "en": "The cellar is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi piwnicy są zamknięte.",
+                "en": "The cellar door is locked."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [
+        {
+          "x": 3,
+          "y": 3
+        }
+      ],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "push",
+              "blockedText": {
+                "pl": "W piwnicy nie ma już miejsca.",
+                "en": "There is no more room in the cellar."
+              }
+            },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Skrzynia w piwnicy przesunięta!",
+                "en": "The cellar crate has moved!"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

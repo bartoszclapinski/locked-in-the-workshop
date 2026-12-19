@@ -23,6 +23,7 @@ import {
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
+import { roomOf, type Adventure } from '../shared/rooms/adventure';
 import type { Room } from '../shared/rooms/room';
 
 export interface Peer<M> {
@@ -53,10 +54,15 @@ export class Hub {
   constructor(
     room: string,
     private readonly joinUrl: string | null,
-    private readonly gameRoom: Room,
+    private readonly adventure: Adventure,
     private readonly seatLimits: SeatLimits,
   ) {
     this.lobby = createLobby(room);
+  }
+
+  /** The one that is played now; before Start the first one. */
+  private get room(): Room {
+    return roomOf(this.adventure, this.game?.roomId ?? null);
   }
 
   addTv(tv: TvPeer): void {
@@ -179,7 +185,7 @@ export class Hub {
   /** Only the TVs and the phones whose view has changed get a message. */
   private play(phone: PhonePeer, action: GameAction): void {
     const id = this.players.get(phone);
-    const result = reduceGame(this.game, this.lobby, id, action, this.gameRoom, performance.now());
+    const result = reduceGame(this.game, this.lobby, id, action, this.room, performance.now());
     if (!result.ok) {
       phone.send(error(result.code, `${action.t} refused: ${result.code}`));
       return;
@@ -199,7 +205,7 @@ export class Hub {
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
     this.lobby = next;
-    this.game = gameAfterLobbyChange(this.game, next, this.gameRoom, performance.now());
+    this.game = gameAfterLobbyChange(this.game, next, this.room, performance.now());
     this.forgetEndedSeats();
     for (const [phone, id] of this.players) this.sendPhoneView(phone, id);
     this.sendToTvs();
@@ -215,7 +221,7 @@ export class Hub {
   }
 
   private phoneView(id: PlayerId): PhoneView {
-    return viewForPhone(this.game, this.lobby, id, this.gameRoom);
+    return viewForPhone(this.game, this.lobby, id, this.room);
   }
 
   private sendToTvs(): void {
@@ -225,7 +231,7 @@ export class Hub {
 
   private tvMessage(): ServerToTvMessage {
     if (this.game !== null) {
-      return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.game, this.lobby, this.gameRoom) };
+      return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.game, this.lobby, this.room) };
     }
     return { v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: this.joinUrl, ...lobbyForTv(this.lobby) };
   }

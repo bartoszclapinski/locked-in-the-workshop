@@ -2,25 +2,25 @@ import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { pickRoomCode } from '../shared/lobby/roomCode';
-import type { Room } from '../shared/rooms/room';
+import type { Adventure } from '../shared/rooms/adventure';
+import { CONTENT_DIR, loadAdventure } from './adventureFile';
 import { parseConfig, type ServerConfig } from './config';
 import { DEV_CLIENT_PORT } from './devClientPort';
 import { createGameServer, type GameServer } from './gameServer';
 import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
 import { describeListenError } from './listenError';
 import { loadRoomCodes } from './roomCodesFile';
-import { FIRST_ROOM, loadRoom } from './roomFile';
 
 const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 
 async function main(): Promise<void> {
   let config: ServerConfig;
   let room: string;
-  let gameRoom: Room;
+  let adventure: Adventure;
   try {
     config = parseConfig(process.argv.slice(2), process.env);
     room = pickRoomCode(loadRoomCodes(), Math.random);
-    gameRoom = loadRoom(FIRST_ROOM);
+    adventure = loadAdventure(config.adventureDir ?? CONTENT_DIR);
   } catch (err) {
     fail((err as Error).message);
   }
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
       port: config.port,
       host: config.host,
       room,
-      gameRoom,
+      adventure,
       lanAddress: qrAddress,
       seatLimits: config.seatLimits,
       ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
@@ -49,6 +49,8 @@ async function main(): Promise<void> {
   }
 
   console.log(`Server listening on port ${server.port}.`);
+  // A variable forgotten in the terminal would give the family the wrong rooms.
+  if (config.adventureDir !== null) console.log(`Test adventure: ${config.adventureDir}`);
   const warning = foreignLanIpWarning(config.lanIp, interfaces);
   if (warning !== null) console.error(warning);
   // In dev the pages come from Vite, so its port goes into the addresses.

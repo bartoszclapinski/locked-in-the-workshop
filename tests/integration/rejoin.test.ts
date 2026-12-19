@@ -4,7 +4,7 @@ import { canAct, screenOf, type PhoneModel } from '../../src/client/phone/phoneM
 import { createPhoneSession, type PhoneSession } from '../../src/client/phone/phoneSession';
 import { createSeatStorage } from '../../src/client/phone/seatStorage';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
-import { FIRST_ROOM, loadRoom } from '../../src/server/roomFile';
+import { loadAdventure } from '../../src/server/adventureFile';
 import { connect, type TestClient } from '../../src/server/wsTestClient';
 import { SEAT_LIMITS } from '../../src/shared/lobby/lobby';
 import { waitFor } from './waitFor';
@@ -32,7 +32,7 @@ const startServer = (port: number, room: string, seatLimits = SEAT_LIMITS): Prom
     port,
     host: '127.0.0.1',
     room,
-    gameRoom: loadRoom(FIRST_ROOM),
+    adventure: loadAdventure(),
     lanAddress: null,
     seatLimits,
   });

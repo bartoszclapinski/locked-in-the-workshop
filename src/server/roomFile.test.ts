@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FIRST_ROOM, ROOMS_DIR, loadRoom } from './roomFile';
+import { ROOMS_DIR, loadRoom } from './roomFile';
 
 let dir: string;
 beforeAll(() => {
@@ -11,8 +11,8 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true }));
 
 describe('loadRoom', () => {
-  it('loads the first room of the game', () => {
-    expect(loadRoom(FIRST_ROOM)).toMatchObject({ id: 'packing-room-v1', cols: 8, rows: 7 });
+  it('loads a room by its id', () => {
+    expect(loadRoom('packing-room-v1')).toMatchObject({ id: 'packing-room-v1', cols: 8, rows: 7 });
   });
 
   it('names a missing file', () => {
@@ -29,7 +29,7 @@ describe('loadRoom', () => {
   });
 
   it('names the file, the place and the problem of an object in one error', () => {
-    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, 'packing-room-v1.json'), 'utf8')) as object;
     const objects = [{ id: 'tree', look: 'oak', tiles: [{ x: 0, y: 0 }], blocks: true }];
     writeFileSync(join(dir, 'bad-object.json'), JSON.stringify({ ...room, objects }));
     expect(() => loadRoom('bad-object', dir)).toThrow(
@@ -38,7 +38,7 @@ describe('loadRoom', () => {
   });
 
   it('names the file, the place and the problem of a pushed object in one error', () => {
-    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, 'packing-room-v1.json'), 'utf8')) as object;
     const rules = [{ conditions: [], effects: [{ type: 'push', blockedText: { pl: 'Nie.', en: 'No.' } }] }];
     const objects = [{ id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], blocks: false, rules }];
     writeFileSync(join(dir, 'bad-push.json'), JSON.stringify({ ...room, objects }));
@@ -48,7 +48,7 @@ describe('loadRoom', () => {
   });
 
   it('names the file, the place and the problem of a close-up in one error', () => {
-    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, 'packing-room-v1.json'), 'utf8')) as object;
     const name = { pl: 'Choinka', en: 'Tree' };
     const closeUps = [{ conditions: [], title: name, lines: [{ text: name }], helper: 'santa' }];
     const objects = [{ id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], blocks: true, name, closeUps }];
@@ -59,7 +59,7 @@ describe('loadRoom', () => {
   });
 
   it('names the file, the place and the problem of a keypad in one error', () => {
-    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, 'packing-room-v1.json'), 'utf8')) as object;
     const name = { pl: 'Sejf', en: 'Safe' };
     const keypad = { code: 4719, flag: 'safeOpen', message: name };
     const closeUps = [{ conditions: [], title: name, lines: [{ text: name }], keypad }];

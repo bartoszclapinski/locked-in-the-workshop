@@ -1,0 +1,194 @@
+{
+  "cols": 10,
+  "rows": 7,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": {
+      "x": 8,
+      "y": 0
+    },
+    "handyman": {
+      "x": 1,
+      "y": 1
+    },
+    "tiny": {
+      "x": 5,
+      "y": 5
+    },
+    "uvTorch": {
+      "x": 1,
+      "y": 4
+    },
+    "runeReader": {
+      "x": 3,
+      "y": 2
+    },
+    "keenEar": {
+      "x": 7,
+      "y": 4
+    }
+  },
+  "objects": [
+    {
+      "id": "safe",
+      "look": "safe",
+      "tiles": [
+        {
+          "x": 9,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "openWhen": "open",
+      "lastWhen": "open",
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Sejf na strychu",
+        "en": "Attic safe"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "open"
+            }
+          ],
+          "title": {
+            "pl": "Sejf na strychu jest otwarty",
+            "en": "The attic safe is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wyjdź ze strychu przez drzwi.",
+                "en": "Leave the attic through the door."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Sejf na strychu",
+            "en": "Attic safe"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Kod to 92.",
+                "en": "The code is 92."
+              }
+            }
+          ],
+          "keypad": {
+            "code": "92",
+            "flag": "open",
+            "message": {
+              "pl": "Klik! To był sejf na strychu.",
+              "en": "Click! That was the attic safe."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "useFrom": [
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        }
+      ],
+      "openWhen": "open",
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "open"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Strych otwarty!",
+                "en": "The attic is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi strychu są zamknięte.",
+                "en": "The attic door is locked."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [
+        {
+          "x": 5,
+          "y": 4
+        }
+      ],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "push",
+              "blockedText": {
+                "pl": "Na strychu nie ma już miejsca.",
+                "en": "There is no more room in the attic."
+              }
+            },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Skrzynia na strychu przesunięta!",
+                "en": "The attic crate has moved!"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

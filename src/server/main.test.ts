@@ -46,6 +46,18 @@ function occupyPort(): Promise<Server> {
 }
 
 describe('main', () => {
+  it('starts with another adventure and says so', async () => {
+    const run = await runMain({ PORT: '0', ADVENTURE_DIR: 'tests/adventures/three-rooms' }, /Room code/);
+    expect(run.code).toBeNull();
+    expect(run.stdout).toContain('Test adventure: tests/adventures/three-rooms');
+  }, 15_000);
+
+  it('does not start without the list of rooms', async () => {
+    const run = await runMain({ PORT: '0', ADVENTURE_DIR: 'tests/adventures' });
+    expect(run.code).toBe(1);
+    expect(run.stderr).toMatch(/Cannot load the adventure from .*adventure\.json: ENOENT/);
+  }, 15_000);
+
   it('exits with a readable message when the port is busy', async () => {
     const blocker = await occupyPort();
     const port = (blocker.address() as AddressInfo).port;
@@ -62,6 +74,7 @@ describe('main', () => {
     const run = await runMain({ PORT: '0' }, /listening/);
     expect(run.code).toBeNull();
     expect(run.stdout).toMatch(/listening on port \d+/);
+    expect(run.stdout).not.toContain('Test adventure');
   }, 15_000);
 
   it('rejects an invalid PORT', async () => {

@@ -8,6 +8,7 @@ describe('parseConfig', () => {
       port: 3000,
       host: '0.0.0.0',
       lanIp: null,
+      adventureDir: null,
       seatLimits: { lobbyMs: 60_000, gameMs: 600_000 },
     });
   });
@@ -39,6 +40,14 @@ describe('parseConfig', () => {
     it.each(['abc', '0', '-1', '1.5', ''])('=%s is rejected with a readable error', (value) => {
       expect(() => parseConfig([], { [name]: value })).toThrow(new RegExp(`${name}.*"${value}"`));
     });
+  });
+
+  it('reads ADVENTURE_DIR', () => {
+    expect(parseConfig([], { ADVENTURE_DIR: 'tests/adventures/x' }).adventureDir).toBe('tests/adventures/x');
+  });
+
+  it.each(['', ' '])('rejects ADVENTURE_DIR="%s" with a readable error', (dir) => {
+    expect(() => parseConfig([], { ADVENTURE_DIR: dir })).toThrow(/ADVENTURE_DIR/);
   });
 
   it('reads LAN_IP', () => {
