@@ -11,7 +11,7 @@ import type { Tile } from '../../src/shared/grid/tile';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import { firstMet } from '../../src/shared/rooms/conditions';
 
-// The playthrough. It ends at the closed safe and door, because the room cannot be finished before S-10.
+// The playthrough, from Start to the open door.
 
 const room = loadRoom('packing-room-v1');
 
@@ -52,6 +52,19 @@ function play(...elves: ElfId[]) {
       const digit = viewForPhone(game, lobby, elf, room).closeUp?.digit;
       return digit ? `${digit.value} at ${digit.place}` : null;
     },
+    /** The close-up on the phone after Action. */
+    look(elf: ElfId) {
+      take(elf, { t: 'action' });
+      return viewForPhone(game, lobby, elf, room).closeUp;
+    },
+    /** The message after this code. */
+    type(elf: ElfId, digits: string) {
+      take(elf, { t: 'keypad', digits });
+      return game.toasts[elf]?.text;
+    },
+    nearby: (elf: ElfId) => viewForPhone(game, lobby, elf, room).nearby?.en,
+    /** The title of the end screen; `null` = the game goes on. */
+    ending: () => game.completed?.title ?? null,
     /** Where the crate is now. */
     crate: () => roomNow(room, game).objects.find(({ id }) => id === 'crate')?.tiles,
   };
@@ -66,6 +79,19 @@ const WAY_TO_THE_CRATE: Record<ElfId, Direction[]> = {
   runeReader: ['sw', 'sw', 'sw', 'sw', 'se', 'se'],
   keenEar: ['se', 'sw', 'sw', 'sw', 'sw', 'sw', 'nw', 'nw', 'nw'],
 };
+
+const ENDING = { pl: 'Pakowalnia otwarta!', en: 'The Packing Room is open!' };
+const LOCKED = { pl: 'Zamknięte na klucz.', en: 'The door is locked.' };
+const CLICK = { pl: 'Klik! Sejf otwarty.', en: 'Click! The safe is open.' };
+
+/** The code made of what the players have read, e.g. `9 at 4`. */
+function codeOf(...found: (string | null)[]): string {
+  const digits = found.map((text) => /^(\d) at (\d)$/.exec(text ?? '') ?? []);
+  return digits
+    .sort(([, , a = ''], [, , b = '']) => Number(a) - Number(b))
+    .map(([, digit]) => digit)
+    .join('');
+}
 
 const MOVED = { pl: 'Skrzynia przesunięta!', en: 'The crate has moved!' };
 
@@ -102,15 +128,35 @@ describe('the packing room', () => {
     },
   );
 
-  it('has a locked door, and next to it a locked safe, which is first', () => {
-    const { walk, act } = play('strongman', 'keenEar');
-    const safe = { pl: 'Sejf jest zamknięty. Potrzebny kod.', en: 'The safe is locked. It needs a code.' };
+  it('has a locked door, which does not end the game', () => {
+    const { walk, act, nearby, ending } = play('strongman', 'keenEar');
     expect(walk('strongman', 'ne', 'ne', 'ne', 'se', 'ne')).toEqual({ x: 5, y: 0 });
-    expect(act('strongman')).toEqual({ pl: 'Zamknięte na klucz.', en: 'The door is locked.' });
-    expect(walk('strongman', 'se')).toEqual({ x: 6, y: 0 });
-    expect(act('strongman')).toEqual(safe);
+    expect(nearby('strongman')).toBe('Exit door');
+    expect(act('strongman')).toEqual(LOCKED);
+    expect(ending()).toBeNull();
+  });
+
+  it('has the safe before the door until it is open, and after it later', () => {
+    const { walk, look, inspect, type, act, nearby, ending } = play('strongman', 'keenEar');
+    // Strongman on the tile of both, the Keen Ear on the other side of the safe.
+    walk('strongman', 'ne', 'ne', 'ne', 'se', 'ne', 'se');
     expect(walk('keenEar', 'se')).toEqual({ x: 7, y: 1 });
-    expect(act('keenEar')).toEqual(safe);
+    for (const elf of ['strongman', 'keenEar'] as const) {
+      expect(nearby(elf)).toBe('Safe');
+      expect(look(elf)).toMatchObject({ look: 'safe', keypad: { length: 4, wrongCodes: 0 } });
+    }
+    expect(type('strongman', '4791')).toBeUndefined();
+    expect(type('strongman', '4719')).toEqual(CLICK);
+
+    expect(nearby('strongman')).toBe('Exit door');
+    expect(nearby('keenEar')).toBe('Safe');
+    // Away and back, because the close-up of the safe is still open.
+    walk('strongman', 'nw', 'se');
+    expect(inspect('strongman')).toBe('door');
+    expect(look('keenEar')).toMatchObject({ look: 'safe', open: true, keypad: null });
+    expect(ending()).toBeNull();
+    act('strongman');
+    expect(ending()).toEqual(ENDING);
   });
 
   it('has a note on the table, two steps from the Strongman', () => {
@@ -126,32 +172,55 @@ describe('the packing room', () => {
   });
 });
 
-describe('the four digits of the safe', () => {
-  it('are found by the six elves, each with the own skill', () => {
-    const { walk, act, digit, crate } = play(...ELF_IDS);
+describe('the whole room', () => {
+  it('is completed by the six elves, each with the own skill', () => {
+    const { walk, act, digit, crate, look, type, ending } = play(...ELF_IDS);
     expect(act('strongman')).toEqual(MOVED);
     expect(crate()).toEqual([{ x: 4, y: 6 }]);
-    expect(digit('tiny')).toBe('9 at 4');
+    const fourth = digit('tiny');
+    expect(fourth).toBe('9 at 4');
     expect(walk('runeReader', 'sw', 'nw')).toEqual({ x: 0, y: 2 });
-    expect(digit('runeReader')).toBe('7 at 2');
+    const second = digit('runeReader');
+    expect(second).toBe('7 at 2');
     expect(walk('uvTorch', 'sw')).toEqual({ x: 1, y: 4 });
-    expect(digit('uvTorch')).toBe('1 at 3');
+    const third = digit('uvTorch');
+    expect(third).toBe('1 at 3');
     expect(walk('strongman', 'ne', 'ne')).toEqual({ x: 4, y: 2 });
-    expect(digit('strongman')).toBe('4 at 1');
+    const first = digit('strongman');
+    expect(first).toBe('4 at 1');
+
+    expect(walk('keenEar', 'ne')).toEqual({ x: 6, y: 0 });
+    expect(look('keenEar')?.keypad?.length).toBe(4);
+    expect(type('keenEar', codeOf(first, second, third, fourth))).toEqual(CLICK);
+    expect(ending()).toBeNull();
+    act('keenEar');
+    expect(ending()).toEqual(ENDING);
   });
 
-  it('are found by the Handyman and the Keen Ear alone', () => {
-    const { walk, act, digit, crate } = play('handyman', 'keenEar');
+  it('is completed by the Handyman and the Keen Ear alone', () => {
+    const { walk, act, digit, crate, look, type, ending } = play('handyman', 'keenEar');
     expect(walk('handyman', 'nw', 'nw')).toEqual({ x: 4, y: 4 });
     expect(act('handyman')).toEqual(MOVED);
     expect(crate()).toEqual([{ x: 4, y: 6 }]);
-    expect(digit('handyman')).toBe('9 at 4');
+    const fourth = digit('handyman');
+    expect(fourth).toBe('9 at 4');
     expect(walk('handyman', 'ne', 'nw', 'nw', 'nw', 'nw')).toEqual({ x: 0, y: 3 });
-    expect(digit('handyman')).toBe('7 at 2');
+    const second = digit('handyman');
+    expect(second).toBe('7 at 2');
     expect(walk('handyman', 'sw', 'se')).toEqual({ x: 1, y: 4 });
-    expect(digit('handyman')).toBe('1 at 3');
+    const third = digit('handyman');
+    expect(third).toBe('1 at 3');
     expect(walk('keenEar', 'nw')).toEqual({ x: 5, y: 1 });
-    expect(digit('keenEar')).toBe('4 at 1');
+    const first = digit('keenEar');
+    expect(first).toBe('4 at 1');
+
+    expect(walk('keenEar', 'se', 'ne')).toEqual({ x: 6, y: 0 });
+    expect(look('keenEar')?.keypad?.length).toBe(4);
+    expect(type('keenEar', codeOf(first, second, third, fourth))).toEqual(CLICK);
+    // One tile to the side, still at the door.
+    expect(walk('keenEar', 'nw')).toEqual({ x: 5, y: 0 });
+    act('keenEar');
+    expect(ending()).toEqual(ENDING);
   });
 });
 
@@ -161,9 +230,12 @@ interface Expected {
   crossedOut?: number[];
   digit?: { value: number; place: number; of: number };
   helper?: ElfId;
+  hasKeypad?: boolean;
 }
 
-/** The tables of specs 009 and 010: what `special` sees and what everybody else sees. */
+const KEYPAD = { code: '4719', flag: 'safeOpen', message: CLICK };
+
+/** The tables of specs 009–011 for the closed safe and door: what `special` sees and what everybody else sees. */
 const CLOSE_UPS: Record<
   string,
   { name: [string, string]; special?: ElfId; forSpecial?: Expected; others: Expected }
@@ -247,15 +319,18 @@ const CLOSE_UPS: Record<
     forSpecial: {
       title: ['Sejf', 'Safe'],
       lines: [
+        ['Wpisz 4 cyfry i naciśnij OK.', 'Type 4 digits and press OK.'],
         [
           'Słyszysz cichy trzask zapadek. Ten sejf ma 4 cyfry.',
           'You hear a quiet click inside. This safe has 4 digits.',
         ],
       ],
+      hasKeypad: true,
     },
     others: {
       title: ['Sejf', 'Safe'],
-      lines: [['Zamknięty. Otworzy go tylko kod.', 'Locked. Only a code will open it.']],
+      lines: [['Wpisz 4 cyfry i naciśnij OK.', 'Type 4 digits and press OK.']],
+      hasKeypad: true,
     },
   },
   door: {
@@ -295,14 +370,37 @@ const CLOSE_UPS: Record<
   },
 };
 
+/** After the right code, the same for everybody. */
+const OPEN: Record<string, Expected> = {
+  safe: {
+    title: ['Sejf otwarty', 'The safe is open'],
+    lines: [
+      [
+        'Klucz już tkwi w drzwiach. Podejdź do nich i naciśnij Akcję.',
+        'The key is already in the door. Walk up to it and press Action.',
+      ],
+    ],
+  },
+  door: {
+    title: ['Drzwi otwarte', 'The door is open'],
+    lines: [['Naciśnij Akcję, żeby wyjść z pakowalni.', 'Press Action to leave the Packing Room.']],
+  },
+};
+
 const localized = ([pl, en]: [string, string]) => ({ pl, en });
 
 /** What this elf sees at the object when these elves are on the floor. */
-function expectCloseUp(id: string, elf: ElfId, onFloor: readonly ElfId[], expected?: Expected): void {
+function expectCloseUp(
+  id: string,
+  elf: ElfId,
+  onFloor: readonly ElfId[],
+  expected?: Expected,
+  flags: string[] = [],
+): void {
   if (!expected) throw new Error('nothing expected');
   const object = room.objects.find((other) => other.id === id);
   const tiles = Object.fromEntries(onFloor.map((other) => [other, room.startTiles[other]]));
-  expect(firstMet(object?.closeUps ?? [], finderOf({ tiles, flags: [] }, elf))).toMatchObject({
+  expect(firstMet(object?.closeUps ?? [], finderOf({ tiles, flags }, elf))).toMatchObject({
     title: localized(expected.title),
     lines: expected.lines.map((text, i) => ({
       text: localized(text),
@@ -310,6 +408,7 @@ function expectCloseUp(id: string, elf: ElfId, onFloor: readonly ElfId[], expect
     })),
     digit: expected.digit ?? null,
     helper: expected.helper ?? null,
+    keypad: expected.hasKeypad ? KEYPAD : null,
   });
 }
 
@@ -338,6 +437,13 @@ describe('the close-ups of the packing room', () => {
     const onFloor = ELF_IDS.filter((other) => other !== special);
     expectCloseUp(id, elf, onFloor, CLOSE_UPS[id]?.forSpecial);
   });
+
+  it.each(Object.keys(OPEN).flatMap((id) => ELF_IDS.map((elf): [string, ElfId] => [id, elf])))(
+    'at the open object %s are the same for %s',
+    (id, elf) => {
+      expectCloseUp(id, elf, ELF_IDS, OPEN[id], ['safeOpen']);
+    },
+  );
 
   it('of the shaft and its name are on no phone while the crate is on it', () => {
     const lobby = playing(...ELF_IDS);

@@ -343,16 +343,14 @@
         }
       ],
       "blocks": true,
+      "openWhen": "safeOpen",
+      "lastWhen": "safeOpen",
       "rules": [
         {
           "conditions": [],
           "effects": [
             {
-              "type": "message",
-              "text": {
-                "pl": "Sejf jest zamknięty. Potrzebny kod.",
-                "en": "The safe is locked. It needs a code."
-              }
+              "type": "showCloseUp"
             }
           ]
         }
@@ -362,6 +360,26 @@
         "en": "Safe"
       },
       "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "safeOpen"
+            }
+          ],
+          "title": {
+            "pl": "Sejf otwarty",
+            "en": "The safe is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Klucz już tkwi w drzwiach. Podejdź do nich i naciśnij Akcję.",
+                "en": "The key is already in the door. Walk up to it and press Action."
+              }
+            }
+          ]
+        },
         {
           "conditions": [
             {
@@ -376,11 +394,25 @@
           "lines": [
             {
               "text": {
+                "pl": "Wpisz 4 cyfry i naciśnij OK.",
+                "en": "Type 4 digits and press OK."
+              }
+            },
+            {
+              "text": {
                 "pl": "Słyszysz cichy trzask zapadek. Ten sejf ma 4 cyfry.",
                 "en": "You hear a quiet click inside. This safe has 4 digits."
               }
             }
-          ]
+          ],
+          "keypad": {
+            "code": "4719",
+            "flag": "safeOpen",
+            "message": {
+              "pl": "Klik! Sejf otwarty.",
+              "en": "Click! The safe is open."
+            }
+          }
         },
         {
           "conditions": [],
@@ -391,11 +423,19 @@
           "lines": [
             {
               "text": {
-                "pl": "Zamknięty. Otworzy go tylko kod.",
-                "en": "Locked. Only a code will open it."
+                "pl": "Wpisz 4 cyfry i naciśnij OK.",
+                "en": "Type 4 digits and press OK."
               }
             }
-          ]
+          ],
+          "keypad": {
+            "code": "4719",
+            "flag": "safeOpen",
+            "message": {
+              "pl": "Klik! Sejf otwarty.",
+              "en": "Click! The safe is open."
+            }
+          }
         }
       ]
     },
@@ -413,6 +453,7 @@
         }
       ],
       "blocks": false,
+      "openWhen": "safeOpen",
       "useFrom": [
         {
           "x": 5,
@@ -424,6 +465,23 @@
         }
       ],
       "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "safeOpen"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Pakowalnia otwarta!",
+                "en": "The Packing Room is open!"
+              }
+            }
+          ]
+        },
         {
           "conditions": [],
           "effects": [
@@ -442,6 +500,26 @@
         "en": "Exit door"
       },
       "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "safeOpen"
+            }
+          ],
+          "title": {
+            "pl": "Drzwi otwarte",
+            "en": "The door is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z pakowalni.",
+                "en": "Press Action to leave the Packing Room."
+              }
+            }
+          ]
+        },
         {
           "conditions": [],
           "title": {

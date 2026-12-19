@@ -199,20 +199,24 @@ test('no message and no line of a room file is in the pages that everybody can d
   for (const known of ['Podejdź bliżej czegoś.', 'Move closer to something.']) expect(pages).toContain(known);
 
   const rooms = readdirSync(ROOMS_DIR).filter((file) => file.endsWith('.json'));
-  const texts = rooms.flatMap((file) =>
-    loadRoom(file.slice(0, -'.json'.length)).objects.flatMap(({ rules, closeUps }) => [
-      ...rules.flatMap(({ effects }) =>
-        effects.flatMap((effect) => {
-          if (effect.type === 'message') return [effect.text];
-          return effect.type === 'push' ? [effect.blockedText] : [];
-        }),
-      ),
-      ...closeUps.flatMap(({ lines }) => lines.map(({ text }) => text)),
-    ]),
-  );
+  const objects = rooms.flatMap((file) => loadRoom(file.slice(0, -'.json'.length)).objects);
+  const codes = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad?.code ?? []));
+  const texts = objects.flatMap(({ rules, closeUps }) => [
+    ...rules.flatMap(({ effects }) =>
+      effects.flatMap((effect) => {
+        if (effect.type === 'message') return [effect.text];
+        if (effect.type === 'completeRoom') return [effect.title];
+        return effect.type === 'push' ? [effect.blockedText] : [];
+      }),
+    ),
+    ...closeUps.flatMap(({ lines }) => lines.map(({ text }) => text)),
+    ...closeUps.flatMap(({ keypad }) => (keypad === null ? [] : [keypad.message])),
+  ]);
   expect(texts.length).toBeGreaterThan(10);
   for (const { pl, en } of texts) {
     expect(pages).not.toContain(pl);
     expect(pages).not.toContain(en);
   }
+  expect(codes.length).toBeGreaterThan(0);
+  for (const code of codes) expect(pages).not.toMatch(new RegExp(`["'\`]${code}["'\`]`));
 });

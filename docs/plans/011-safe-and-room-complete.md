@@ -245,7 +245,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       game: `notAllowed`; the next player after the host is gone yes. `gameState.test.ts`: Start after it has no flags, moved tiles, wrong codes, and `startedAt` is new (26). `protocol.test.ts`.
       Code: `lobby.ts`, `playAgain.ts`, `protocol.ts`, `hub.ts`.
       Commit `feat(011): the host can play again`.
-- [ ] 8. **The Packing Room** — tests: `packing-room-v1.test.ts`: the new texts for all elves, closed and open; (6, 0) safe → door, (7, 1) always the safe, (5, 0) „Zamknięte na klucz.” and not completed (1, 15, 16). The playthroughs of S-09 go on (29): with six elves the Keen Ear
+- [x] 8. **The Packing Room** — tests: `packing-room-v1.test.ts`: the new texts for all elves, closed and open; (6, 0) safe → door, (7, 1) always the safe, (5, 0) „Zamknięte na klucz.” and not completed (1, 15, 16). The playthroughs of S-09 go on (29): with six elves the Keen Ear
       steps `ne` from the start to (6, 0); with two she goes `se ne` from (5, 1) to (6, 0). Action, the code **joined from the found digits by their places**, then Action (or `nw` to (5, 0) and Action) → completed. _Measured_, both work.
       `rooms.test.ts`: the digits of all close-ups in order are the code of every keypad (31); for all 57 choices and 45 tiles of the crate somebody reaches the safe, types the code and then reaches the door (30). _Measured_ only: for each of the 45 tiles there is a free tile next to the safe and one next to the door; with the
       crate on (7, 1) only (6, 0) is left for the safe. The way there and the 57 choices are not measured.

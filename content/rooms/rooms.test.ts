@@ -120,12 +120,30 @@ describe.each(ids)('the texts of the room %s', (id) => {
     }
   });
 
+  it('have digits that make the code of every keypad', () => {
+    const digits = room.objects
+      .flatMap(({ closeUps }) => closeUps.flatMap(({ digit }) => digit ?? []))
+      .sort((a, b) => a.place - b.place);
+    const code = digits.map(({ value }) => value).join('');
+    const keypads = room.objects.map(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
+    expect(keypads.flat().length).toBeGreaterThan(0);
+    for (const ofObject of keypads) {
+      for (const keypad of ofObject) {
+        expect(keypad.code).toBe(code);
+        // The same one for every elf.
+        expect(keypad).toEqual(ofObject[0]);
+      }
+    }
+  });
+
   it('have messages short enough for their place on a small phone', () => {
     const effects = room.objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
     const messages = effects.flatMap((effect) => {
       if (effect.type === 'message') return [effect.text];
       return effect.type === 'push' ? [effect.blockedText] : [];
     });
+    const keypads = room.objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
+    messages.push(...keypads.map(({ message }) => message));
     for (const text of messages.flatMap(({ pl, en }) => [pl, en])) {
       expect(text.length, text).toBeLessThanOrEqual(70);
     }
@@ -308,6 +326,42 @@ describe('in packing-room-v1 there is no dead end', () => {
         expect(isUsable, `${id}, the crate on ${nameOf(tile)}`).toBe(true);
       }
     }
+  });
+
+  it('at the safe and at the door, wherever the crate is and whoever plays', () => {
+    const useFromOf = (now: PlacedRoom, id: string): Tile[] =>
+      now.objects.find((object) => object.id === id)?.useFrom.filter((tile) => isFree({}, now, tile)) ?? [];
+    const take = (game: GameState, lobby: LobbyState, elf: ElfId, action: GameAction): GameState => {
+      const result = reduceGame(game, lobby, elf, action, room, 0);
+      if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
+      return result.state;
+    };
+    let tried = 0;
+    for (const { tile: crate } of allPushes().values()) {
+      const now = roomNow(room, { movedTiles: { crate }, flags: [] });
+      const [atTheSafe] = useFromOf(now, 'safe');
+      if (atTheSafe === undefined) throw new Error(`no way to the safe, the crate on ${nameOf(crate)}`);
+      const places = reachable(now, atTheSafe);
+      const atTheDoor = useFromOf(now, 'door').find((tile) => places.has(nameOf(tile)));
+      if (atTheDoor === undefined) throw new Error(`no way to the door, the crate on ${nameOf(crate)}`);
+      // All free tiles are connected, so any elf can come to the safe from where it stands.
+      expect(places.size).toBe(freeTiles(now).length);
+      for (const elves of CHOICES) {
+        for (const elf of elves) {
+          const others = elves.filter((other) => other !== elf);
+          const aside = Object.fromEntries(others.map((other, i) => [other, ASIDE[i]])) as GameState['tiles'];
+          const { lobby, game } = playing({ ...aside, [elf]: atTheSafe }, { crate });
+          const typing = take(game, lobby, elf, { t: 'action' });
+          const opened = take(typing, lobby, elf, { t: 'keypad', digits: '4719' });
+          const walked = { ...opened, tiles: { ...opened.tiles, [elf]: atTheDoor } };
+          if (take(walked, lobby, elf, { t: 'action' }).completed === null) {
+            throw new Error(`${elf} of ${elves.join()} cannot leave, the crate on ${nameOf(crate)}`);
+          }
+          tried++;
+        }
+      }
+    }
+    expect(tried).toBe(45 * CHOICES.flat().length);
   });
 
   it.each(CHOICES.map((elves) => [elves.join(', '), elves] as const))('for %s', (_names, elves) => {
