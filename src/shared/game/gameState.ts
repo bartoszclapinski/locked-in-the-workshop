@@ -52,6 +52,8 @@ export interface GameState {
   readonly toasts: Readonly<Record<PlayerId, Toast>>;
   /** The id of the object whose close-up the player has open. */
   readonly inspecting: Readonly<Record<PlayerId, string>>;
+  /** How many wrong codes the player has typed since the close-up was opened; left out = none. */
+  readonly wrongCodes: Readonly<Record<PlayerId, number>>;
 }
 
 /**
@@ -88,7 +90,7 @@ export function gameAfterLobbyChange(
   if (game === null)
     return {
       ...{ roomId: room.id, startedAt: now, completed: null },
-      ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {} },
+      ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {}, wrongCodes: {} },
     };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
@@ -109,6 +111,12 @@ export function withoutPrivate(game: GameState | null, id: PlayerId): GameState 
   const closed = withoutCloseUp(game, id);
   const toasts = withoutPlayer(closed.toasts, id);
   return toasts === closed.toasts ? closed : { ...closed, toasts };
+}
+
+/** Opens the close-up of the object for the player and forgets the wrong codes typed before. */
+export function withCloseUp(game: GameState, id: PlayerId, objectId: string): GameState {
+  const inspecting = { ...game.inspecting, [id]: objectId };
+  return { ...game, inspecting, wrongCodes: withoutPlayer(game.wrongCodes, id) };
 }
 
 /** The same object when the player has no close-up open. */

@@ -11,6 +11,8 @@ export type Effect =
    * the effects after this one are not applied.
    */
   | { readonly type: 'push'; readonly blockedText: LocalizedText }
+  /** Does what the Magnifier does at the object of the rule. */
+  | { readonly type: 'showCloseUp' }
   /** Ends the game for everybody, so the effects after this one are not applied; `title` is for the end screen. */
   | { readonly type: 'completeRoom'; readonly title: LocalizedText };
 
@@ -47,6 +49,9 @@ function readEffect(value: unknown, place: string): Effect {
       const { blockedText } = readFields(value, place, ['type', 'blockedText']);
       return { type, blockedText: readLocalized(blockedText, `${place}.blockedText`) };
     }
+    case 'showCloseUp':
+      readFields(value, place, ['type']);
+      return { type };
     case 'completeRoom': {
       const { title } = readFields(value, place, ['type', 'title']);
       return { type, title: readLocalized(title, `${place}.title`) };

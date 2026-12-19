@@ -31,6 +31,7 @@ const game: GameState = {
   roomId: 'test-room',
   startedAt: 0,
   completed: null,
+  wrongCodes: {},
   tiles: { strongman: { x: 0, y: 2 }, keenEar: { x: 6, y: 1 } },
   absentTiles: {},
   movedTiles: {},

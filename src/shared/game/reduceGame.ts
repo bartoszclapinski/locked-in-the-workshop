@@ -9,7 +9,8 @@ import type { Room } from '../rooms/room';
 import type { Effect } from '../rooms/rules';
 import { finderOf } from './finder';
 import { isFree } from './floor';
-import { withoutCloseUp, type GameState, type Toast } from './gameState';
+import { withCloseUp, withoutCloseUp, type GameState, type Toast } from './gameState';
+import { openCloseUp } from './openCloseUp';
 import { pushObject } from './push';
 
 /** What a player can do in the room. No action says which object it concerns: it is the one next to the elf. */
@@ -18,7 +19,9 @@ export type GameAction =
   | { t: 'action' }
   /** The Magnifier. */
   | { t: 'inspect' }
-  | { t: 'closePanel' };
+  | { t: 'closePanel' }
+  /** A code for the keypad in the open close-up. */
+  | { t: 'keypad'; digits: string };
 
 export type GameResult =
   /** The same state object when nothing changed. */
@@ -70,6 +73,8 @@ function play(game: GameState, actor: Actor, action: GameAction, around: Surroun
       return inspect(game, actor, room);
     case 'closePanel':
       return withoutCloseUp(game, actor.id);
+    case 'keypad':
+      return typeCode(game, actor, action.digits, room);
   }
 }
 
@@ -85,7 +90,17 @@ function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
   if (game.inspecting[id] !== undefined) return game;
   const object = objectToInspect(roomNow(room, game).objects, tile);
   if (object === null) return withToast(game, id, 'moveCloser');
-  return { ...game, inspecting: { ...game.inspecting, [id]: object.id } };
+  return withCloseUp(game, id, object.id);
+}
+
+/** Without an open keypad nothing happens, e.g. when somebody else has just opened the safe. */
+function typeCode(game: GameState, { id, elf }: Actor, digits: string, room: Room): GameState {
+  const keypad = openCloseUp(game, { id, elf }, roomNow(room, game).objects)?.closeUp.keypad ?? null;
+  if (keypad === null) return game;
+  if (digits !== keypad.code) {
+    return { ...game, wrongCodes: { ...game.wrongCodes, [id]: (game.wrongCodes[id] ?? 0) + 1 } };
+  }
+  return withToast(withFlag(game, keypad.flag), id, keypad.message);
 }
 
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
@@ -105,7 +120,7 @@ function use(game: GameState, { id, elf, tile }: Actor, { lobby, room, now }: Su
       if (pushed === null) return withToast(state, id, effect.blockedText);
       state = pushed;
     } else {
-      state = applyEffect(state, id, effect);
+      state = applyEffect(state, id, object.id, effect);
     }
   }
   return state;
@@ -116,15 +131,21 @@ function complete(game: GameState, title: LocalizedText, now: number): GameState
   return { ...game, toasts: {}, inspecting: {}, completed: { durationMs: now - game.startedAt, title } };
 }
 
-type SimpleEffect = Extract<Effect, { type: 'message' | 'setFlag' }>;
+type SimpleEffect = Exclude<Effect, { type: 'push' | 'completeRoom' }>;
 
-function applyEffect(game: GameState, id: PlayerId, effect: SimpleEffect): GameState {
+function applyEffect(game: GameState, id: PlayerId, objectId: string, effect: SimpleEffect): GameState {
   switch (effect.type) {
     case 'message':
       return withToast(game, id, effect.text);
     case 'setFlag':
-      return game.flags.includes(effect.flag) ? game : { ...game, flags: [...game.flags, effect.flag] };
+      return withFlag(game, effect.flag);
+    case 'showCloseUp':
+      return game.inspecting[id] === objectId ? game : withCloseUp(game, id, objectId);
   }
+}
+
+function withFlag(game: GameState, flag: string): GameState {
+  return game.flags.includes(flag) ? game : { ...game, flags: [...game.flags, flag] };
 }
 
 function withToast(game: GameState, id: PlayerId, text: Toast['text']): GameState {

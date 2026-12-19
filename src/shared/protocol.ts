@@ -13,6 +13,7 @@ import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
 import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
+import { isDigits } from './rooms/keypad';
 import { isObjectLook } from './rooms/objects';
 
 export const PROTOCOL_VERSION = 0;
@@ -265,6 +266,9 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
     case 'inspect':
     case 'closePanel':
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: m.t } };
+    case 'keypad':
+      if (!isDigits(m.digits)) return invalidField(m.t, 'digits');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'keypad', digits: m.digits } };
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }

@@ -221,6 +221,27 @@ describe('parseRoom', () => {
     });
   });
 
+  describe('an effect that shows the close-up', () => {
+    const text = { pl: 'Skrzynia', en: 'Crate' };
+    const rules = [
+      { conditions: [], effects: [{ type: 'message', text }] },
+      { conditions: [], effects: [{ type: 'message', text }, { type: 'showCloseUp' }] },
+    ];
+    const parse = (more: object) =>
+      parseRoom('test-room', { ...valid, objects: [tree, { ...crate, rules, ...more }] });
+
+    it('is fine at an object with close-ups', () => {
+      const closeUps = [{ conditions: [], title: text, lines: [{ text }] }];
+      expect(parse({ name: text, closeUps }).objects[1]?.rules).toEqual(rules);
+    });
+
+    it('is refused at another one', () => {
+      expect(() => parse({})).toThrow(
+        'objects[1].closeUps is missing, but rules[1].effects[1] shows a close-up',
+      );
+    });
+  });
+
   describe('an object that a rule pushes', () => {
     const text = { pl: 'Nie ma miejsca.', en: 'There is no room.' };
     const message = { type: 'message', text };

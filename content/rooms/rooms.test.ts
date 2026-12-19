@@ -194,6 +194,7 @@ describe('packing-room-v1', () => {
     roomId: room.id,
     startedAt: 0,
     completed: null,
+    wrongCodes: {},
     tiles: { strongman: tile },
     absentTiles: {},
     movedTiles: {},
@@ -247,7 +248,15 @@ describe('in packing-room-v1 there is no dead end', () => {
     const players = elves.map((elf) => ({ id: elf, name: elf, elf, ready: true, absentSince: null }));
     const lobby: LobbyState = { ...createLobby('MRÓZ'), players, started: true };
     const game: GameState = {
-      ...{ roomId: room.id, startedAt: 0, completed: null, tiles, absentTiles: {}, movedTiles },
+      ...{
+        roomId: room.id,
+        startedAt: 0,
+        completed: null,
+        wrongCodes: {},
+        tiles,
+        absentTiles: {},
+        movedTiles,
+      },
       ...{ flags: [], toasts: {}, inspecting: {} },
     };
     return { lobby, game };

@@ -17,6 +17,7 @@ describe('readRules', () => {
           { type: 'setFlag', flag: 'seen' },
           { type: 'push', blockedText: text },
           message,
+          { type: 'showCloseUp' },
           { type: 'completeRoom', title: text },
         ],
       },
@@ -103,6 +104,11 @@ describe('readRules', () => {
       'an unknown field of push',
       effect({ type: 'push', blockedText: text, dir: 'ne' }),
       'rules[0].effects[1].dir is not a known field',
+    ],
+    [
+      'an unknown field of showCloseUp',
+      effect({ type: 'showCloseUp', object: 'safe' }),
+      'rules[0].effects[1].object is not a known field',
     ],
     [
       'completeRoom without a title',

@@ -93,12 +93,14 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
     fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
   const rules = fields.rules === undefined ? [] : readRules(fields.rules, `${place}.rules`);
   refuseWrongPush(rules, { blocks, tiles, hasUseFrom: fields.useFrom !== undefined }, place);
+  const lookingAt = readLookingAt(fields, place);
+  if (lookingAt.closeUps.length === 0) refuseShowCloseUp(rules, place);
   const openWhen = readOptionalFlag(fields, 'openWhen', place);
   if (openWhen !== null && !OPENING_LOOKS.includes(look)) {
     throw new Error(`${place}.openWhen is only for the looks ${OPENING_LOOKS.join(', ')}`);
   }
   const lastWhen = readOptionalFlag(fields, 'lastWhen', place);
-  return { id, look, tiles, blocks, useFrom, rules, ...readLookingAt(fields, place), openWhen, lastWhen };
+  return { id, look, tiles, blocks, useFrom, rules, ...lookingAt, openWhen, lastWhen };
 }
 
 function readOptionalFlag(fields: Fields, name: 'openWhen' | 'lastWhen', place: string): string | null {
@@ -120,6 +122,14 @@ function refuseWrongPush(
       if (hasUseFrom) throw new Error(`${place}.useFrom must be left out, ${because}`);
     }),
   );
+}
+
+function refuseShowCloseUp(rules: readonly Rule[], place: string): void {
+  rules.forEach(({ effects }, i) => {
+    const j = effects.findIndex(({ type }) => type === 'showCloseUp');
+    if (j === -1) return;
+    throw new Error(`${place}.closeUps is missing, but rules[${i}].effects[${j}] shows a close-up`);
+  });
 }
 
 /** The name and the close-ups: both or neither. */

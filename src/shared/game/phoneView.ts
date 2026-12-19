@@ -1,14 +1,12 @@
 import type { LocalizedText } from '../i18n/localizedText';
-import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { viewForPlayer, type LobbyPhoneView } from '../lobby/views';
 import type { CloseUpContent } from '../rooms/closeUps';
-import { firstMet } from '../rooms/conditions';
 import type { ObjectLook } from '../rooms/objects';
-import { objectToInspect, roomNow, type PlacedObject } from '../rooms/placedRoom';
+import { objectToInspect, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
-import { finderOf } from './finder';
 import type { GameState, Toast } from './gameState';
+import { openCloseUp, type OpenCloseUp } from './openCloseUp';
 
 export interface CloseUpView extends CloseUpContent {
   /** Of the object; decides the colors and the drawing. */
@@ -32,23 +30,17 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
   if (game === null || elf === null) return { ...view, toast: null, nearby: null, closeUp: null };
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);
+  const open = openCloseUp(game, { id, elf }, objects);
   return {
     ...view,
     toast: game.toasts[id] ?? null,
     nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
-    closeUp: openCloseUp(game, { id, elf }, objects),
+    closeUp: open === null ? null : viewOf(open),
   };
 }
 
-/** Chosen again for every view, so a changed flag or an elf that leaves the floor changes an open close-up. */
-function openCloseUp(
-  game: GameState,
-  { id, elf }: { id: PlayerId; elf: ElfId },
-  objects: readonly PlacedObject[],
-): CloseUpView | null {
-  const object = objects.find((other) => other.id === game.inspecting[id]);
-  const closeUp = object ? firstMet(object.closeUps, finderOf(game, elf)) : null;
-  if (!object || closeUp === null) return null;
+/** Picks the fields one by one, so that nothing secret from the room file gets to the phone. */
+function viewOf({ object, closeUp }: OpenCloseUp): CloseUpView {
   const { title, lines, digit, helper } = closeUp;
   return { look: object.look, title, lines, digit, helper };
 }

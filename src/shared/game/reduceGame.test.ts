@@ -41,6 +41,7 @@ function withTiles(tiles: GameState['tiles']): GameState {
     roomId: room.id,
     startedAt: 0,
     completed: null,
+    wrongCodes: {},
     tiles: Object.freeze(tiles),
     absentTiles: {},
     movedTiles: {},
@@ -71,6 +72,7 @@ describe('a move', () => {
       roomId: 'test-room',
       startedAt: 0,
       completed: null,
+      wrongCodes: {},
       tiles: { strongman: expected, tiny: { x: 5, y: 5 } },
       absentTiles: {},
       movedTiles: {},
@@ -633,6 +635,93 @@ describe('the Magnifier', () => {
   });
 });
 
+describe('a keypad', () => {
+  const text = (pl: string, en: string) => ({ pl, en });
+  const [name, open, message] = [text('Prezent', 'Present'), text('Otwarty', 'Open'), text('Pyk!', 'Pop!')];
+  const keypad = { code: '071', flag: 'unwrapped', message };
+  const lines = [{ text: name }];
+  const { id, ...file } = room;
+  /** A code of three digits on a present: the engine names neither the safe nor the door. */
+  const party = parseRoom(id, {
+    ...file,
+    objects: [
+      {
+        ...{ id: 'gift', look: 'present', tiles: [{ x: 2, y: 2 }], blocks: true, name },
+        rules: [{ conditions: [], effects: [{ type: 'showCloseUp' }] }],
+        closeUps: [
+          { conditions: [{ type: 'flag', flag: 'unwrapped' }], title: open, lines },
+          { conditions: [], title: name, lines, keypad },
+        ],
+      },
+      {
+        ...{ id: 'note', look: 'table', tiles: [{ x: 5, y: 1 }], blocks: true, name },
+        closeUps: [{ conditions: [], title: name, lines }],
+      },
+    ],
+  });
+  const take = (game: GameState, id: string, action: GameAction): GameState => {
+    const result = reduceGame(game, pair, id, action, party, 0);
+    if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
+    return result.state;
+  };
+  const type = (game: GameState, digits: string, id = 'p1') => take(game, id, { t: 'keypad', digits });
+  /** Both at the present: p1 above it, p2 on its left. */
+  const atTheGift = withTiles({ strongman: { x: 2, y: 1 }, tiny: { x: 1, y: 2 } });
+  const typing = take(atTheGift, 'p1', { t: 'action' });
+  const bothTyping = take(typing, 'p2', { t: 'inspect' });
+
+  it('is opened by Action like by the Magnifier, and a second press changes nothing', () => {
+    expect(typing).toEqual({ ...atTheGift, inspecting: { p1: 'gift' } });
+    expect(take(atTheGift, 'p1', { t: 'inspect' })).toEqual(typing);
+    expect(take(typing, 'p1', { t: 'action' })).toBe(typing);
+    expect(take(typing, 'p1', { t: 'inspect' })).toBe(typing);
+  });
+
+  it('counts the wrong codes, also the same one again and one of another length', () => {
+    const once = type(typing, '170');
+    expect(once).toEqual({ ...typing, wrongCodes: { p1: 1 } });
+    const twice = type(once, '170');
+    expect(twice).toEqual({ ...typing, wrongCodes: { p1: 2 } });
+    expect(type(twice, '71')).toEqual({ ...typing, wrongCodes: { p1: 3 } });
+    expect(type(twice, '0710').flags).toEqual([]);
+  });
+
+  it('counts from the start again after closing and opening', () => {
+    const closed = take(type(typing, '170'), 'p1', { t: 'closePanel' });
+    for (const t of ['action', 'inspect'] as const) {
+      expect(take(closed, 'p1', { t })).toEqual(typing);
+    }
+  });
+
+  it('counts for every player separately', () => {
+    const wrong = type(type(bothTyping, '170'), '999', 'p2');
+    expect(wrong.wrongCodes).toEqual({ p1: 1, p2: 1 });
+    const again = take(take(wrong, 'p1', { t: 'closePanel' }), 'p1', { t: 'action' });
+    expect(again.wrongCodes).toEqual({ p2: 1 });
+  });
+
+  it('with the right code sets the flag, tells the player and stays open', () => {
+    expect(type(bothTyping, '071')).toEqual({
+      ...bothTyping,
+      flags: ['unwrapped'],
+      toasts: { p1: { number: 1, text: message } },
+    });
+  });
+
+  it('after the right code of another player takes no more codes', () => {
+    const opened = type(bothTyping, '071');
+    expect(type(opened, '071', 'p2')).toBe(opened);
+    expect(type(opened, '999', 'p2')).toBe(opened);
+  });
+
+  it('is needed to type a code', () => {
+    expect(type(atTheGift, '071')).toBe(atTheGift);
+    expect(type(typing, '071', 'p2')).toBe(typing);
+    const reading = { ...atTheGift, inspecting: { p1: 'note' } };
+    expect(type(reading, '071')).toBe(reading);
+  });
+});
+
 describe('completing the room', () => {
   const title = { pl: 'Otwarte!', en: 'It is open!' };
   const name = { pl: 'Dzwon', en: 'Bell' };
@@ -671,17 +760,20 @@ describe('completing the room', () => {
     });
   });
 
-  it.each<GameAction>([{ t: 'move', dir: 'ne' }, { t: 'action' }, { t: 'inspect' }, { t: 'closePanel' }])(
-    'is the end: $t changes nothing and is no error',
-    (action) => {
-      for (const player of ['p1', 'p2']) {
-        const late = take(over, player, action, 200_000);
-        expect(late).toEqual({ ok: true, state: over });
-        expect(late.ok && late.state).toBe(over);
-      }
-      expect(take(over, 'p9', action, 200_000)).toEqual({ ok: false, code: 'notAllowed' });
-    },
-  );
+  it.each<GameAction>([
+    { t: 'move', dir: 'ne' },
+    { t: 'action' },
+    { t: 'inspect' },
+    { t: 'closePanel' },
+    { t: 'keypad', digits: '071' },
+  ])('is the end: $t changes nothing and is no error', (action) => {
+    for (const player of ['p1', 'p2']) {
+      const late = take(over, player, action, 200_000);
+      expect(late).toEqual({ ok: true, state: over });
+      expect(late.ok && late.state).toBe(over);
+    }
+    expect(take(over, 'p9', action, 200_000)).toEqual({ ok: false, code: 'notAllowed' });
+  });
 
   it('answers also a player without a tile with no error', () => {
     const asleep = { ...over, tiles: {} };
@@ -689,22 +781,25 @@ describe('completing the room', () => {
   });
 });
 
-describe.each([{ t: 'move', dir: 'ne' }, { t: 'action' }, { t: 'inspect' }, { t: 'closePanel' }] as const)(
-  'notAllowed for $t',
-  (action) => {
-    const game = withTiles({ strongman: { x: 4, y: 4 } });
-    const refused = { ok: false, code: 'notAllowed' };
+describe.each([
+  { t: 'move', dir: 'ne' },
+  { t: 'action' },
+  { t: 'inspect' },
+  { t: 'closePanel' },
+  { t: 'keypad', digits: '071' },
+] as const)('notAllowed for $t', (action) => {
+  const game = withTiles({ strongman: { x: 4, y: 4 } });
+  const refused = { ok: false, code: 'notAllowed' };
 
-    it('is the answer before Start', () => {
-      expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room, 0)).toEqual(refused);
-    });
+  it('is the answer before Start', () => {
+    expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room, 0)).toEqual(refused);
+  });
 
-    it.each([['p9'], [undefined]])('is the answer for the player %s', (id) => {
-      expect(reduceGame(game, pair, id, action, room, 0)).toEqual(refused);
-    });
+  it.each([['p9'], [undefined]])('is the answer for the player %s', (id) => {
+    expect(reduceGame(game, pair, id, action, room, 0)).toEqual(refused);
+  });
 
-    it('is the answer for an elf without a tile', () => {
-      expect(reduceGame(game, pair, 'p2', action, room, 0)).toEqual(refused);
-    });
-  },
-);
+  it('is the answer for an elf without a tile', () => {
+    expect(reduceGame(game, pair, 'p2', action, room, 0)).toEqual(refused);
+  });
+});

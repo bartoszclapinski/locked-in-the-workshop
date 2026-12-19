@@ -92,9 +92,22 @@ describe('parsePhoneMessage', () => {
     { v: 0, t: 'action' },
     { v: 0, t: 'inspect' },
     { v: 0, t: 'closePanel' },
+    { v: 0, t: 'keypad', digits: '4719' },
+    { v: 0, t: 'keypad', digits: '0' },
+    { v: 0, t: 'keypad', digits: '012345' },
   ])('accepts %o and drops extra fields', (msg) => {
     expect(parsePhoneMessage(JSON.stringify({ ...msg, playerId: 'p1' }))).toEqual({ ok: true, msg });
   });
+
+  it.each([undefined, null, 4719, '', '1234567', '47a9', '47 9', [['4', '7']]])(
+    'rejects a keypad with the digits %j and does not repeat them',
+    (digits) => {
+      expect(parsePhoneMessage(JSON.stringify({ v: 0, t: 'keypad', digits }))).toEqual({
+        ok: false,
+        reason: 'invalid field digits in keypad',
+      });
+    },
+  );
 
   it.each([
     ['chooseElf without an elf', '{"v":0,"t":"chooseElf"}'],

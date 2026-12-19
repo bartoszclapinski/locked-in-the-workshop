@@ -229,7 +229,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       in a room of the test: `completeRoom` at 161 999 ms gives this `durationMs` (19), empties messages and close-ups; afterwards `move`, `action`, `inspect`, `closePanel` of both players give the same object (21), a stranger `notAllowed`.
       Code: `rules.ts`, `gameState.ts`, `reduceGame.ts`, `hub.ts` (passes the time).
       Commit `feat(011): an effect completes the room`.
-- [ ] 4. **The keypad on the server** — tests: `reduceGame.test.ts` with a **present** that has a keypad `071` (33): `showCloseUp` opens the close-up, twice = the same object; wrong, the same wrong one again, a too short one: 1, 2, 3, no flag (4); the number starts again after
+- [x] 4. **The keypad on the server** — tests: `reduceGame.test.ts` with a **present** that has a keypad `071` (33): `showCloseUp` opens the close-up, twice = the same object; wrong, the same wrong one again, a too short one: 1, 2, 3, no flag (4); the number starts again after
       closing and opening; right: flag, message, close-up still open; a player without an open keypad, and one whose safe was just opened by another: the same object (14); two players count separately; a code after the end gives the same object (21). `rules.test.ts`,
       `room.test.ts`: rows marked 4. `protocol.test.ts`: `keypad` accepted and refused, the reason without the digits.
       Code: `openCloseUp.ts`, `rules.ts`, `objects.ts`, `gameState.ts`, `reduceGame.ts`, `protocol.ts`, the case in `hub.ts`.

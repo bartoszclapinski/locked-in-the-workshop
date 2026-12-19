@@ -99,6 +99,7 @@ export class Hub {
       case 'action':
       case 'inspect':
       case 'closePanel':
+      case 'keypad':
         this.play(phone, msg);
         break;
       default:
