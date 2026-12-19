@@ -1,7 +1,7 @@
 # Plan 014. Adventure: from room to room
 
 - Spec: `docs/specs/014-adventure.md` (story S-31)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/014-adventure`)
 
@@ -182,7 +182,7 @@ No S-10 test changes what it expects from the game; `tests/e2e/safe.spec.ts` and
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game (one room) is playable after every step. The **test** adventure can be started from step 2 and can be played to its end from step 6.
 
-- [ ] 1. **The list in shared.** `src/shared/rooms/adventure.test.ts`: one and three ids in their order; every mistake of the list with its place (not an object, unknown field, no list, empty list, number, `''`, `Room-2`, `../x`, `a.json`, the same id twice);
+- [x] 1. **The list in shared.** `src/shared/rooms/adventure.test.ts`: one and three ids in their order; every mistake of the list with its place (not an object, unknown field, no list, empty list, number, `''`, `Room-2`, `../x`, `a.json`, the same id twice);
       `canBeCompleted` with and without the effect; `roomOf` for `null`, every id and an unknown one; `roomAfter` in the middle and at the end. Code: `adventure.ts`, export in `index.ts`.
       Commit `feat(014): the list of rooms of an adventure`.
 - [ ] 2. **The server plays an adventure.** Still only its first room.
