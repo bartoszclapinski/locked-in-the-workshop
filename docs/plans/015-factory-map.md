@@ -290,7 +290,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Code: `FactoryScene.ts`, `main.ts`, `roomView.ts`, `tvModel.ts`, `mirror.ts` (`tv-map-title`, `tv-map-floor`, `tv-map-room` with `data-state`, `tv-map-elf` with `data-elf` and `data-connected`, `tv-map-next`).
   - Colors from the design, converted once: finished `oklch(0.5 0.08 60)`, next `oklch(0.3 0.03 265)` with a golden frame, later `oklch(0.24 0.03 265)`. The name of a later room is in `palette.soft` and not at half opacity as in the design, because it must be readable. A napping elf has `NAPPING_ALPHA`.
   - Look at pictures of both walks in both languages and of a map with all ten rooms, and compare them with the design.
-- [ ] 7. **E2E** (45 min). Commit `test(015): the walk through the factory with a tv and two phones`. Run the file, then the whole suite. The server of this file keeps the real 6 seconds.
+- [x] 7. **E2E** (45 min). Commit `test(015): the walk through the factory with a tv and two phones`. Run the file, then the whole suite. The server of this file keeps the real 6 seconds.
   - Two taps at once: the map within 1 s, both phones on `on-the-way` without a pad, two `nextRoom` sent, no error (4, 7). Two floors, three names, the states finished, next, later, and the sentence (10).
   - On the canvas, with `countPixels`: the color of the Strongman is in the first room at the beginning and only in the second one at the end. `L` on the map changes the texts, and the elves do not go back (15).
   - The second room 5–7.5 s after the map, measured in the test. These limits are wide for a slow test machine; the exact ones are in step 4. Then everything the test checks today.

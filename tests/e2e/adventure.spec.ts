@@ -2,12 +2,14 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { loadAdventure } from '../../src/server/adventureFile';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
+import { elfColors } from '../../src/client/common/palette';
 import { TEST_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM } from '../../src/server/testServer';
 import {
   CANVAS,
   NO_HURRY,
   WITHIN_A_SECOND,
   changedPixels,
+  countAllPixels,
   drawn,
   expectNoProblems,
   finish,
@@ -19,6 +21,7 @@ import {
   takesTaps,
   tapReady,
   walk,
+  type Part,
 } from './pages';
 
 // From room to room. The game of the family has one room, so these tests have their own server with the test adventure;
@@ -56,11 +59,42 @@ async function expectTiles(tv: Page, strongman: string, tiny: string, crate: str
   await expect(tv.locator('[data-id="crate"]')).toHaveAttribute('data-tiles', crate);
 }
 
-/** A preparation: this phone opens the next room. */
-async function goOn(host: Page): Promise<void> {
+/** The walk of 6 seconds and some time for a slow machine. */
+const AFTER_THE_WALK = { timeout: 10_000 };
+
+async function setOff(host: Page): Promise<void> {
   await expect(host.getByTestId('done')).not.toHaveAttribute('inert');
   await host.getByTestId('next-room-button').tap();
-  await takesTaps(host, 'pad', NO_HURRY);
+}
+
+/** A preparation: this phone opens the next room. */
+async function goOn(host: Page): Promise<void> {
+  await setOff(host);
+  await takesTaps(host, 'pad', AFTER_THE_WALK);
+}
+
+/** The names on the map, from the lowest floor; every floor before its rooms. */
+const namesOnMap = (tv: Page): Promise<string[]> =>
+  tv.locator('[data-testid="tv-map-floor"], [data-testid="tv-map-room"]').allTextContents();
+
+const roomStates = (tv: Page): Promise<(string | undefined)[]> =>
+  tv
+    .getByTestId('tv-map-room')
+    .evaluateAll((rooms) => rooms.map((room) => (room as HTMLElement).dataset.state));
+
+/** The two rooms on the lower floor of the map, under their names. */
+const CELLAR_ON_MAP: Part = { x: 342, y: 520, width: 384, height: 112 };
+const HALL_ON_MAP: Part = { x: 738, y: 520, width: 384, height: 112 };
+
+/** In which of these two rooms the whole Strongman is drawn; `null` = between them or nowhere. */
+async function strongmanOnMap(tv: Page): Promise<'cellar' | 'hall' | null> {
+  const color = elfColors.strongman.css;
+  const [cellar = 0, hall = 0] = await countAllPixels(tv, [
+    { part: CELLAR_ON_MAP, color },
+    { part: HALL_ON_MAP, color },
+  ]);
+  if (cellar > 100 && hall === 0) return 'cellar';
+  return hall > 100 && cellar === 0 ? 'hall' : null;
 }
 
 test('the host opens the second room, and nothing is left of the first one', async ({ browser }) => {
@@ -84,15 +118,43 @@ test('the host opens the second room, and nothing is left of the first one', asy
   await expect(kuba.getByTestId('next-room-button')).toBeHidden();
   for (const phone of [ola, kuba]) await expect(phone.getByTestId('play-again-button')).toBeHidden();
 
-  await test.step('two quick taps open exactly one room', async () => {
+  await test.step('two quick taps show the map, and the elves walk to the second room', async () => {
     await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
     await button.evaluate((el: HTMLButtonElement) => {
       el.click();
       el.click();
     });
-    await roomOnTv(tv, 'test-hall', WITHIN_A_SECOND);
-    for (const phone of [ola, kuba]) await takesTaps(phone, 'pad');
+    await expect(tv.getByTestId('tv-map-title')).toHaveText('Fabryka Mikołaja', WITHIN_A_SECOND);
+    const start = performance.now();
+    await expect.poll(() => strongmanOnMap(tv)).toBe('cellar');
+    for (const phone of [ola, kuba]) {
+      await expect(phone.getByTestId('on-the-way')).toBeVisible(WITHIN_A_SECOND);
+      await expect(phone.getByTestId('on-the-way')).toContainText('W drogę!');
+      await expect(phone.getByTestId('pad')).toBeHidden();
+    }
     expect(sentCount(ola, 'nextRoom')).toBe(2);
+    expect(await namesOnMap(tv)).toEqual([
+      ...['Na dole', 'Testowa piwnica', 'Testowy korytarz'],
+      ...['Na górze', 'Testowy strych'],
+    ]);
+    expect(await roomStates(tv)).toEqual(['finished', 'next', 'later']);
+    await expect(tv.getByTestId('tv-map-next')).toHaveText('Następny pokój: Testowy korytarz');
+    await expect(tv.locator('[data-testid="tv-map-elf"][data-connected="true"]')).toHaveCount(2);
+
+    // With another language the walk does not start again.
+    await expect.poll(() => strongmanOnMap(tv)).toBe('hall');
+    await tv.keyboard.press('l');
+    await expect(tv.getByTestId('tv-map-title')).toHaveText("Santa's Factory");
+    await expect(tv.getByTestId('tv-map-next')).toHaveText('Next room: Test hall');
+    await drawn(tv);
+    expect(await strongmanOnMap(tv)).toBe('hall');
+    await tv.keyboard.press('l');
+
+    await roomOnTv(tv, 'test-hall', AFTER_THE_WALK);
+    const took = performance.now() - start;
+    expect(took).toBeGreaterThan(5000);
+    expect(took).toBeLessThan(7500);
+    for (const phone of [ola, kuba]) await takesTaps(phone, 'pad');
     await expect(ola.getByTestId('toast')).toHaveText('');
     await expect(tv.getByTestId('tv-done-heading')).toHaveCount(0);
     await expect(tv.locator('[data-open="true"]')).toHaveCount(0);
@@ -132,7 +194,14 @@ test('the adventure ends after the last room, and a new one starts in the first'
     await expect(kuba.getByTestId('next-room-button')).toBeEnabled();
     await expect(kuba.getByTestId('next-room-hint')).toBeHidden();
     await expect(tv.getByTestId('tv-done-again')).toHaveText('Idziemy dalej? Kuba naciska Następny pokój');
-    await goOn(kuba);
+    await setOff(kuba);
+    await expect(tv.getByTestId('tv-map-next')).toHaveText('Następny pokój: Testowy strych');
+    expect(await roomStates(tv)).toEqual(['finished', 'finished', 'next']);
+    await expect(tv.locator('[data-testid="tv-map-elf"][data-elf="strongman"]')).toHaveAttribute(
+      'data-connected',
+      'false',
+    );
+    await takesTaps(kuba, 'pad', AFTER_THE_WALK);
     await roomOnTv(tv, 'test-attic');
     await expect(tv.locator('[data-elf="strongman"]')).toHaveAttribute('data-connected', 'false');
   });
