@@ -11,6 +11,14 @@ const DIRECTION_OF_KEY = new Map<string, Direction>([
 
 /** For playing on a computer. Arrows with a modifier belong to the browser: Alt+Left goes back. */
 export function directionOfKey(event: KeyPress): Direction | null {
-  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return null;
-  return DIRECTION_OF_KEY.get(event.key) ?? null;
+  return hasModifier(event) ? null : (DIRECTION_OF_KEY.get(event.key) ?? null);
+}
+
+/** Space, as in the GDD; not with a modifier, like the arrows. */
+export function isActionKey(event: KeyPress): boolean {
+  return event.key === ' ' && !hasModifier(event);
+}
+
+function hasModifier({ ctrlKey, altKey, metaKey, shiftKey }: KeyPress): boolean {
+  return ctrlKey || altKey || metaKey || shiftKey;
 }

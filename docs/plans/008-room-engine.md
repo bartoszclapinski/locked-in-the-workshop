@@ -370,7 +370,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       place, Action is at least 56×56, inside the screen and outside the D-pad, and the rectangles of all four arrows are the same with and without a message (23).
       Code: `pressButton.ts`, `dpad.ts`, `index.html` (`action-button`, `toast`), `styles.css`, `strings.ts`, `main.ts`. `touch` and the sent messages move from `pad.spec.ts` to `pages.ts`.
       Commit `feat(008): action button and private message on the phone`.
-- [ ] 10. **Space** — tests: `padKeys.test.ts`: Space yes, with a modifier no, other keys no. `pad.spec.ts`: the last part of the walk; Space with the focus on an arrow, on Action, on the language button and on
+- [x] 10. **Space** — tests: `padKeys.test.ts`: Space yes, with a modifier no, other keys no. `pad.spec.ts`: the last part of the walk; Space with the focus on an arrow, on Action, on the language button and on
       nothing gives one `action`, no step and no other language; Enter on the language button still switches it; Space held for 3 s → one `action`, no scrolling (13, 14). Before Start Space types into the name and presses the focused
       Ready and Start buttons (14). The test of the first 400 ms also presses Space: swallowed and not sent.
       Code: `padKeys.ts`, the two listeners in `main.ts`.

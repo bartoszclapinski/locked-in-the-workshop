@@ -57,6 +57,9 @@ export function sentMessages(phone: Page): { t: string; dir?: string }[] {
   return socketActivity(phone).sent.map((frame) => JSON.parse(frame) as { t: string; dir?: string });
 }
 
+export const actionsSent = (phone: Page): number =>
+  sentMessages(phone).filter(({ t }) => t === 'action').length;
+
 export interface TouchPoint {
   x: number;
   y: number;

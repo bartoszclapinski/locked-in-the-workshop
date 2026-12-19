@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import { DIRECTIONS, type Direction } from '../../src/shared/grid/direction';
 import {
+  actionsSent,
   countPixels,
   elfPlace,
   expectNoProblems,
@@ -247,22 +248,88 @@ test('one press is exactly one step, with fingers and with keys', async ({ brows
     expect(await ola.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  await test.step('Enter and Space on an arrow with the focus', async () => {
+  await test.step('Enter on an arrow with the focus is a step, and Space is Action', async () => {
     await ola.getByTestId('arrow-ne').focus();
     await ola.keyboard.press('Enter');
     await expectSteps(['ne'], '7,4');
+    expect(actionsSent(ola)).toBe(0);
     await ola.keyboard.press('Space');
-    await expectSteps(['ne'], '7,3');
+    await expect.poll(() => actionsSent(ola)).toBe(1);
+    await expectSteps([], '7,4');
     for (let i = 0; i < 5; i++) await ola.keyboard.down('Enter');
     await ola.keyboard.up('Enter');
-    await expectSteps(['ne'], '7,2');
+    await expectSteps(['ne'], '7,3');
   });
 
   await expect(tv.getByTestId('tv-player').nth(1)).toHaveAttribute('data-tile', '5,5');
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
-test('arrow keys do nothing in the game before the pad is ready', async ({ browser }) => {
+test('Space is Action wherever the focus is, also when it is held', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const html = ola.locator('html');
+  const language = ola.getByTestId('language-button');
+  const focusOn: [string, () => Promise<unknown>][] = [
+    ['nothing', () => ola.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())],
+    ['Action', () => ola.getByTestId('action-button').focus()],
+    ['the language button', () => language.focus()],
+  ];
+  for (const [i, [name, focus]] of focusOn.entries()) {
+    await test.step(`with the focus on ${name}`, async () => {
+      await focus();
+      await ola.keyboard.press('Space');
+      await expect.poll(() => actionsSent(ola)).toBe(i + 1);
+      await expect(html).toHaveAttribute('lang', 'pl');
+    });
+  }
+  await ola.keyboard.press('Enter');
+  await expect(html).toHaveAttribute('lang', 'en');
+
+  // Every further `down` of the same key is a repeat.
+  for (let i = 0; i < 6; i++) {
+    await ola.keyboard.down('Space');
+    await ola.waitForTimeout(500);
+  }
+  await ola.keyboard.up('Space');
+  expect(actionsSent(ola)).toBe(focusOn.length + 1);
+  expect(stepsSent(ola)).toEqual([]);
+  expect(await ola.evaluate(() => window.scrollY)).toBe(0);
+  await expect(html).toHaveAttribute('lang', 'en');
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('before Start Space types and presses the focused button', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const path = await joinPath(tv);
+  const kuba = await openPhone(browser, path);
+  const name = kuba.getByTestId('name-input');
+  await name.fill('Jan');
+  await name.press('Space');
+  await kuba.keyboard.type('K');
+  await expect(name).toHaveValue('Jan K');
+  await kuba.getByTestId('join-button').tap();
+  await takeElf(kuba, 'tiny');
+  await expect(kuba.getByTestId('choose')).not.toHaveAttribute('inert');
+  await kuba.getByTestId('ready-button').focus();
+  await kuba.keyboard.press('Space');
+  await expect(kuba.getByTestId('waiting')).toBeVisible();
+
+  const ola = await openPhone(browser, path);
+  await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
+  // The one who joined first is the host.
+  const start = kuba.getByTestId('start-button');
+  await expect(start).toBeEnabled();
+  await start.focus();
+  await kuba.keyboard.press('Space');
+  await expect(kuba.getByTestId('pad')).toBeVisible();
+  for (const phone of [ola, kuba]) expect(actionsSent(phone)).toBe(0);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('keys do nothing in the game before the pad is ready', async ({ browser }) => {
   const tv = await openTv(browser);
   const form = await openPhone(browser, await joinPath(tv));
   const name = form.getByTestId('name-input');
@@ -280,22 +347,26 @@ test('arrow keys do nothing in the game before the pad is ready', async ({ brows
   await ola.keyboard.press('ArrowUp');
   await tapReady(ola);
 
-  // Presses the key in the very moment the pad appears, long before its pause is over.
+  // Presses the keys in the very moment the pad appears, long before its pause is over.
   await ola.evaluate(() => {
     const main = document.querySelector('main');
     if (!main) throw new Error('no main element');
     new MutationObserver(() => {
-      const press = new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true });
-      window.dispatchEvent(press);
-      main.dataset.earlyKey = press.defaultPrevented ? 'swallowed' : 'left to the browser';
+      const results = ['ArrowUp', ' '].map((key) => {
+        const press = new KeyboardEvent('keydown', { key, cancelable: true });
+        window.dispatchEvent(press);
+        return press.defaultPrevented ? 'swallowed' : 'left to the browser';
+      });
+      main.dataset.earlyKeys = results.join(', ');
     }).observe(main, { attributeFilter: ['data-screen'] });
   });
   await ola.getByTestId('start-button').tap();
   const pad = ola.getByTestId('pad');
   await expect(pad).toBeVisible();
-  await expect(ola.locator('main')).toHaveAttribute('data-early-key', 'swallowed');
+  await expect(ola.locator('main')).toHaveAttribute('data-early-keys', 'swallowed, swallowed');
   await expect(pad).not.toHaveAttribute('inert');
   expect(stepsSent(ola)).toEqual([]);
+  expect(actionsSent(ola)).toBe(0);
 
   await ola.keyboard.press('ArrowUp');
   await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', '4,3', WITHIN_A_SECOND);

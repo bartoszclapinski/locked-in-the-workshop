@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { directionOfKey } from './arrowKeys';
+import { directionOfKey, isActionKey } from './padKeys';
 
 const press = (key: string, modifiers: object = {}) => ({
   key,
@@ -30,4 +30,18 @@ describe('directionOfKey', () => {
       expect(directionOfKey(press('ArrowLeft', { [modifier]: true }))).toBeNull();
     },
   );
+});
+
+describe('isActionKey', () => {
+  it('is true for Space', () => {
+    expect(isActionKey(press(' '))).toBe(true);
+  });
+
+  it.each(['Enter', 'ArrowUp', 'a', 'Spacebar', ''])('is false for %j', (key) => {
+    expect(isActionKey(press(key))).toBe(false);
+  });
+
+  it.each(['ctrlKey', 'altKey', 'metaKey', 'shiftKey'])('leaves Space with %s to the browser', (modifier) => {
+    expect(isActionKey(press(' ', { [modifier]: true }))).toBe(false);
+  });
 });

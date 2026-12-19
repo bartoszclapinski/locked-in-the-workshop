@@ -5,10 +5,10 @@ import { createLanguageSetting } from '../common/languageSetting';
 import { elfColors } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
-import { directionOfKey } from './arrowKeys';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { watchNetwork } from './networkEvents';
+import { directionOfKey, isActionKey } from './padKeys';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
@@ -213,11 +213,18 @@ startButton.addEventListener('click', () => session.start());
 onPress(actionButton, () => session.pressAction());
 // A long press would open the menu of the browser.
 find('#controls').addEventListener('contextmenu', (event) => event.preventDefault());
-// For a computer: the arrow keys work wherever the focus is, but only on the pad.
+// For a computer: the arrow keys and Space work wherever the focus is, but only on the pad.
 window.addEventListener('keydown', (event) => {
-  const dir = shownScreen === 'pad' ? directionOfKey(event) : null;
-  if (dir === null) return;
+  if (shownScreen !== 'pad') return;
+  const dir = directionOfKey(event);
+  if (dir === null && !isActionKey(event)) return;
   event.preventDefault();
   // `inert` stops taps on a new screen, but not this listener.
-  if (!event.repeat && !pad.inert) session.move(dir);
+  if (event.repeat || pad.inert) return;
+  if (dir === null) session.pressAction();
+  else session.move(dir);
+});
+// Some browsers click the focused button at the release of Space, although its `keydown` was cancelled.
+window.addEventListener('keyup', (event) => {
+  if (shownScreen === 'pad' && isActionKey(event)) event.preventDefault();
 });

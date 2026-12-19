@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { expectNoProblems, fingersOf, openTv, sentMessages, startedPair } from './pages';
+import { expect, test } from '@playwright/test';
+import { actionsSent, expectNoProblems, fingersOf, openTv, startedPair } from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
@@ -7,7 +7,6 @@ test.afterEach(async ({ browser }) => {
 });
 
 const WITHIN_A_SECOND = { timeout: 1000 };
-const actionsSent = (phone: Page): number => sentMessages(phone).filter(({ t }) => t === 'action').length;
 
 test('only the player who pressed Action reads what is next to the elf', async ({ browser }) => {
   const tv = await openTv(browser);
