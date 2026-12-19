@@ -1,7 +1,11 @@
 import type { Language } from '../../shared/i18n/language';
 import { createLanguageSetting } from '../common/languageSetting';
+import { elfColors } from '../common/palette';
+import { strings as elfNames } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
-import { canSubmit, type PhoneModel } from './phoneModel';
+import { createElfList } from './elfList';
+import { canAct, canSubmit, screenOf, type PhoneModel } from './phoneModel';
+import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
 import { strings } from './strings';
 
@@ -11,6 +15,7 @@ function find<T extends HTMLElement>(selector: string): T {
   return found;
 }
 
+const main = find('main');
 const statusEl = find('[data-testid="phone-status"]');
 const languageButton = find<HTMLButtonElement>('[data-testid="language-button"]');
 const form = find<HTMLFormElement>('[data-testid="join-form"]');
@@ -24,9 +29,44 @@ const nameInput = find<HTMLInputElement>('#name');
 const nameError = find('#name-error');
 const formError = find('[data-testid="form-error"]');
 const joinButton = find<HTMLButtonElement>('[data-testid="join-button"]');
+const choose = find('[data-testid="choose"]');
+const chooseTitle = find('#choose-title');
+const chooseText = find('#choose-text');
+const chooseError = find('[data-testid="choose-error"]');
+const readyButton = find<HTMLButtonElement>('[data-testid="ready-button"]');
 const waiting = find('[data-testid="waiting"]');
 const waitingName = find('[data-testid="waiting-name"]');
-const waitingText = find('#waiting-text');
+const waitingElf = find('[data-testid="waiting-elf"]');
+const waitingSkill = find('#waiting-skill');
+const changeButton = find<HTMLButtonElement>('[data-testid="change-button"]');
+const startBlockerText = find('[data-testid="start-blocker"]');
+const startButton = find<HTMLButtonElement>('[data-testid="start-button"]');
+const hostHint = find('[data-testid="host-hint"]');
+const started = find('[data-testid="started"]');
+const startedElf = find('[data-testid="started-elf"]');
+const startedText = find('#started-text');
+
+type Screen = ReturnType<typeof screenOf>;
+const sections: Record<Screen, HTMLElement> = { form, chooseElf: choose, lobby: waiting, pad: started };
+
+/** A new screen ignores taps for this long, so a double tap does not press what appears under the finger. */
+const NEW_SCREEN_PAUSE_MS = 400;
+let shownScreen: Screen = 'form';
+let pause: ReturnType<typeof setTimeout> | undefined;
+
+function showScreen(screen: Screen): void {
+  if (screen === shownScreen) return;
+  shownScreen = screen;
+  main.dataset.screen = screen;
+  for (const [name, section] of Object.entries(sections)) {
+    section.hidden = name !== screen;
+    section.inert = true;
+  }
+  clearTimeout(pause);
+  pause = setTimeout(() => {
+    for (const section of Object.values(sections)) section.inert = false;
+  }, NEW_SCREEN_PAUSE_MS);
+}
 
 /** Writing an equal value would still move the cursor to the end. */
 function setValue(input: HTMLInputElement, value: string): void {
@@ -35,6 +75,7 @@ function setValue(input: HTMLInputElement, value: string): void {
 
 function render(model: PhoneModel, language: Language): void {
   const t = strings[language];
+  showScreen(screenOf(model));
   document.documentElement.lang = language;
   document.title = t.title;
   languageButton.textContent = t.switchLanguage;
@@ -42,13 +83,13 @@ function render(model: PhoneModel, language: Language): void {
   codeLabel.textContent = t.codeLabel;
   nameLabel.textContent = t.nameLabel;
   joinButton.textContent = t.join;
-  waitingText.textContent = t.waiting;
   statusEl.textContent = t[model.status];
 
-  form.hidden = model.joinedName !== null;
-  waiting.hidden = model.joinedName === null;
-  waitingName.textContent = model.joinedName === null ? '' : t.greeting(model.joinedName);
+  renderForm(model, t);
+  renderJoined(model, language);
+}
 
+function renderForm(model: PhoneModel, t: (typeof strings)[Language]): void {
   codeField.hidden = !model.askCode;
   setValue(codeInput, model.code);
   setValue(nameInput, model.name);
@@ -61,6 +102,47 @@ function render(model: PhoneModel, language: Language): void {
   }
 }
 
+/** The choice, the waiting screen and the screen after Start. */
+function renderJoined(model: PhoneModel, language: Language): void {
+  const { view, joinedName } = model;
+  if (view === null || joinedName === null) return;
+  const t = strings[language];
+  const { elf } = view;
+  const enabled = canAct(model);
+
+  chooseTitle.textContent = t.chooseTitle;
+  chooseText.textContent = t.chooseText;
+  updateElfList(elfRows(view, language), language, enabled);
+  chooseError.textContent = model.error === null ? '' : t[model.error];
+  readyButton.textContent = t.ready;
+  readyButton.disabled = !enabled || elf === null;
+
+  waitingName.textContent = t.greeting(joinedName);
+  changeButton.textContent = t.changeElf;
+  changeButton.disabled = !enabled;
+  const blocker = view.isHost ? startBlocker(view, language) : '';
+  startBlockerText.textContent = blocker;
+  startBlockerText.hidden = blocker === '';
+  startButton.textContent = t.start;
+  startButton.hidden = !view.isHost;
+  startButton.disabled = !enabled || !view.canStart;
+  hostHint.textContent = t.hostWillStart(view.hostName);
+  hostHint.hidden = view.isHost;
+
+  startedText.textContent = t.started;
+
+  if (elf === null) {
+    main.style.removeProperty('--elf');
+    return;
+  }
+  main.style.setProperty('--elf', elfColors[elf].css);
+  const elfLabel = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
+  waitingElf.textContent = elfLabel;
+  waitingSkill.textContent = t[`${elf}Skill`];
+  startedElf.textContent = elfLabel;
+}
+
+const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
 const language = createLanguageSetting('phone', () => localStorage);
 let shown: PhoneModel;
 
@@ -84,3 +166,6 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   session.submit();
 });
+readyButton.addEventListener('click', () => session.setReady(true));
+changeButton.addEventListener('click', () => session.setReady(false));
+startButton.addEventListener('click', () => session.start());

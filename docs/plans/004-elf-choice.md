@@ -281,7 +281,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       strongman `#f97770`, handyman `#eb881f`, tiny `#c4a200`, uvTorch `#4ac06c`, runeReader `#36acff`, keenEar `#bc88f4`
       (`night` text on them has a contrast of at least 6.8).
       Commit `feat(004): elf names, colors and phone texts`.
-- [ ] 7. **Page** — tests (E2E, they fail first): `lobby.spec.ts` and `language.spec.ts`: after joining the phone shows the choice
+- [x] 7. **Page** — tests (E2E, they fail first): `lobby.spec.ts` and `language.spec.ts`: after joining the phone shows the choice
       screen; the greeting is on the waiting screen, after choosing an elf and "Gotowe"; frames sent by Ola are `join`,
       `chooseElf`, `ready`. The check that a phone never shows the other name goes, because the spec now shows it. New helpers in
       `pages.ts`: `takeElf(phone, elf)`, `tapReady(phone)`, an optional viewport in `openPhone`. `elf-choice.spec.ts` starts with two

@@ -1,0 +1,94 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ELF_IDS } from '../../src/shared/lobby/elves';
+import { expectNoProblems, joinAs, joinPath, openPhone, openTv, takeElf, tapReady } from './pages';
+
+// The server is shared: a phone left open would stay in the lobby of the next test.
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
+
+const SMALL_PHONE = { width: 360, height: 640 };
+const MIN_TAP_HEIGHT = 56;
+
+async function boxOf(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('the element is not visible');
+  return box;
+}
+
+async function expectInsideScreen(phone: Page, testId: string): Promise<void> {
+  const box = await boxOf(phone.getByTestId(testId));
+  expect(box.height).toBeGreaterThanOrEqual(MIN_TAP_HEIGHT);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(SMALL_PHONE.height);
+}
+
+async function expectNoSidewaysScroll(phone: Page): Promise<void> {
+  const width = await phone.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(SMALL_PHONE.width);
+}
+
+test('on a small phone everything is big enough to tap and "Gotowe" is always visible', async ({
+  browser,
+}) => {
+  const tv = await openTv(browser);
+  const phone = await openPhone(browser, await joinPath(tv), SMALL_PHONE);
+  await joinAs(phone, 'Maksymiliana');
+  await expect(phone.getByTestId('choose')).toBeVisible();
+
+  for (const language of ['pl', 'en']) {
+    await expect(phone.locator('html')).toHaveAttribute('lang', language);
+    for (const elf of ELF_IDS) {
+      const { height } = await boxOf(phone.getByTestId(`elf-${elf}`));
+      expect(height).toBeGreaterThanOrEqual(MIN_TAP_HEIGHT);
+    }
+    await expectInsideScreen(phone, 'ready-button');
+    await expectNoSidewaysScroll(phone);
+
+    // The last row can be reached and is not covered by the button.
+    await phone.getByTestId('elf-keenEar').scrollIntoViewIfNeeded();
+    const last = await boxOf(phone.getByTestId('elf-keenEar'));
+    const button = await boxOf(phone.getByTestId('ready-button'));
+    expect(last.y + last.height).toBeLessThanOrEqual(button.y);
+
+    await takeElf(phone, 'keenEar');
+    await tapReady(phone);
+    await expectInsideScreen(phone, 'start-button');
+    await expectInsideScreen(phone, 'change-button');
+    await expectNoSidewaysScroll(phone);
+    await phone.getByTestId('change-button').tap();
+    await expect(phone.getByTestId('choose')).toBeVisible();
+    await phone.getByTestId('language-button').tap();
+  }
+  expectNoProblems(phone);
+});
+
+test('a double tap on "Gotowe" does not start the game', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const path = await joinPath(tv);
+  const ola = await openPhone(browser, path);
+  await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  const kuba = await openPhone(browser, path);
+  await joinAs(kuba, 'Kuba');
+  await takeElf(kuba, 'tiny');
+  await tapReady(kuba);
+
+  const ready = await boxOf(ola.getByTestId('ready-button'));
+  const place = { x: ready.x + ready.width / 2, y: ready.y + ready.height / 2 };
+  await ola.touchscreen.tap(place.x, place.y);
+  await ola.waitForSelector('[data-testid="start-button"]:enabled');
+  await ola.touchscreen.tap(place.x, place.y);
+
+  // Start really is in this place, so the second tap would have pressed it.
+  const start = await boxOf(ola.getByTestId('start-button'));
+  expect(place.y).toBeGreaterThan(start.y);
+  expect(place.y).toBeLessThan(start.y + start.height);
+  // After the pause the button works; a game started by the double tap would have no button to tap.
+  await ola.waitForTimeout(600);
+  await expect(ola.getByTestId('waiting')).toBeVisible();
+  await expect(kuba.getByTestId('waiting')).toBeVisible();
+  await ola.touchscreen.tap(place.x, place.y);
+  await expect(ola.getByTestId('started')).toBeVisible();
+  for (const phone of [ola, kuba]) expectNoProblems(phone);
+});

@@ -7,6 +7,8 @@
   --tile-border: #353d4d;
   --soft: #cac3b6;
   --error: #ffb4a2;
+  --row: #1a2130;
+  --row-mine: #2a3142;
   color-scheme: dark;
 }
 
@@ -134,7 +136,8 @@ body {
   display: none;
 }
 
-.join {
+.main-button {
+  flex: none;
   margin-top: auto;
   width: 100%;
   min-height: 64px;
@@ -148,26 +151,191 @@ body {
   touch-action: manipulation;
 }
 
-.join:active {
+.main-button:active {
   transform: scale(0.97);
 }
 
-.join:disabled {
+.main-button:disabled {
+  opacity: 0.4;
+}
+
+.text {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.drawings {
+  position: absolute;
+}
+
+.elf-color {
+  fill: var(--elf);
+}
+
+.elf-fur {
+  fill: var(--cream);
+}
+
+.elf-face {
+  fill: #eacab1;
+}
+
+.elf-eye {
+  fill: var(--tile);
+}
+
+.elf-shadow {
+  fill: rgb(0 0 0 / 0.3);
+}
+
+.elf-belt {
+  fill: rgb(0 0 0 / 0.22);
+}
+
+.elf-picture {
+  flex: none;
+  width: 40px;
+  height: 52px;
+}
+
+.elf-picture-big {
+  width: 120px;
+  height: 156px;
+}
+
+/* The list scrolls inside, so the button below it is always visible. */
+.phone[data-screen='chooseElf'] {
+  height: 100vh;
+  height: 100dvh;
+  gap: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.choose {
+  min-height: 0;
+  gap: 8px;
+}
+
+.choose .text {
+  font-size: 16px;
+}
+
+.elf-list {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.elf {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 4px 12px 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--row);
+  color: var(--cream);
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.elf[data-state='mine'] {
+  border-color: var(--elf);
+  background: var(--row-mine);
+}
+
+.elf:disabled:not([data-state='mine']) {
+  opacity: 0.45;
+}
+
+.elf-texts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.elf-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.elf-skill {
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--soft);
+}
+
+.elf-owner {
+  flex: none;
+  max-width: 84px;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+  color: var(--elf);
+}
+
+.elf[data-state='taken'] .elf-owner {
+  color: var(--cream);
+}
+
+.elf[data-state='mine'] .elf-owner {
+  font-weight: 700;
+}
+
+.elf-button {
+  margin-top: 0;
+  background: var(--elf, var(--gold));
+}
+
+.small-button {
+  flex: none;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 2px solid var(--tile-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+
+.small-button:disabled {
   opacity: 0.4;
 }
 
 .waiting {
-  justify-content: center;
+  align-items: center;
+  gap: 10px;
   text-align: center;
 }
 
-.waiting .title {
-  font-size: 40px;
-}
-
-.waiting-text {
+.elf-label {
   margin: 0;
   font-size: 22px;
-  line-height: 1.4;
-  color: var(--soft);
+  font-weight: 600;
+  color: var(--elf);
+}
+
+.bottom {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }

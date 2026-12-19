@@ -68,7 +68,6 @@ const pl = {
   codeLabel: 'Kod z telewizora',
   join: 'Dołącz',
   greeting: (name: string) => `Cześć, ${name}!`,
-  waiting: 'Jesteś w warsztacie. Patrz na telewizor.',
   /** The language to switch to, in that language. */
   switchLanguage: 'English',
   chooseTitle: 'Wybierz elfa',
@@ -95,7 +94,6 @@ const en: typeof pl = {
   codeLabel: 'Code from the TV',
   join: 'Join',
   greeting: (name: string) => `Hi, ${name}!`,
-  waiting: 'You are in the workshop. Look at the TV.',
   switchLanguage: 'Polski',
   chooseTitle: 'Choose your elf',
   chooseText: 'Every elf can do something the others cannot.',

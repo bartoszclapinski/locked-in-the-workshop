@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import codes from '../../content/room-codes.json' with { type: 'json' };
 import { normalizeRoomCode } from '../../src/shared/lobby/roomCode';
-import { expectNoProblems, joinAs, joinPath, openPhone, openTv, roomCode } from './pages';
+import { expectNoProblems, joinAs, joinPath, openPhone, openTv, roomCode, takeElf, tapReady } from './pages';
 
 const WITHIN_A_SECOND = { timeout: 1000 };
 
@@ -40,11 +40,13 @@ test('two phones join from the QR code and show up on the tv', async ({ browser 
   await expect(tv.getByTestId('tv-counter')).toHaveText('2 / 6');
   await expect(tv.getByTestId('tv-empty')).toHaveCount(4);
 
+  for (const phone of [ola, kuba]) {
+    await expect(phone.getByTestId('choose')).toBeVisible();
+    await expect(phone.getByTestId('join-form')).toBeHidden();
+  }
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
   await expect(ola.getByTestId('waiting-name')).toHaveText('Cześć, Ola!');
-  await expect(kuba.getByTestId('waiting-name')).toHaveText('Cześć, Kuba!');
-  await expect(ola.getByTestId('join-form')).toBeHidden();
-  await expect(ola.locator('main')).not.toContainText('Kuba');
-  await expect(kuba.locator('main')).not.toContainText('Ola');
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 
   await ola.context().close();
@@ -67,7 +69,7 @@ test('a typed code: a wrong one is explained, the right one works without diacri
 
   await phone.getByTestId('code-input').fill(` ${code.toLowerCase()} `);
   await phone.getByTestId('join-button').tap();
-  await expect(phone.getByTestId('waiting')).toBeVisible();
+  await expect(phone.getByTestId('choose')).toBeVisible();
   await expect(tv.getByTestId('tv-player')).toHaveText(['Ola'], WITHIN_A_SECOND);
 });
 

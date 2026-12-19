@@ -8,6 +8,20 @@
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
+    <svg width="0" height="0" class="drawings" aria-hidden="true">
+      <!-- The elf from the design; its color is the CSS variable --elf. -->
+      <symbol id="elf" viewBox="0 0 60 78">
+        <ellipse cx="30" cy="73" rx="17" ry="5" class="elf-shadow" />
+        <rect x="16" y="40" width="28" height="33" rx="12" class="elf-color" />
+        <rect x="16" y="55" width="28" height="5" class="elf-belt" />
+        <circle cx="30" cy="31" r="12" class="elf-face" />
+        <polygon points="17,27 43,27 35,3" class="elf-color" />
+        <rect x="15" y="23" width="30" height="7" rx="3.5" class="elf-fur" />
+        <circle cx="35" cy="4" r="4.5" class="elf-fur" />
+        <circle cx="25.5" cy="33" r="1.8" class="elf-eye" />
+        <circle cx="34.5" cy="33" r="1.8" class="elf-eye" />
+      </symbol>
+    </svg>
     <main class="phone">
       <header class="header">
         <p class="status" data-testid="phone-status" role="status"></p>
@@ -47,11 +61,35 @@
           <p class="error" id="name-error" data-testid="name-error" role="alert"></p>
         </div>
         <p class="error" data-testid="form-error" role="alert"></p>
-        <button class="join" type="submit" data-testid="join-button" disabled></button>
+        <button class="main-button" type="submit" data-testid="join-button" disabled></button>
       </form>
+      <section class="screen choose" data-testid="choose" hidden>
+        <h1 class="title" id="choose-title"></h1>
+        <p class="text" id="choose-text"></p>
+        <div class="elf-list" id="elf-list"></div>
+        <p class="error" data-testid="choose-error" role="alert"></p>
+        <button class="main-button elf-button" type="button" data-testid="ready-button" disabled></button>
+      </section>
       <section class="screen waiting" data-testid="waiting" hidden>
+        <svg class="elf-picture elf-picture-big" viewBox="0 0 60 78" aria-hidden="true">
+          <use href="#elf" />
+        </svg>
         <h1 class="title" data-testid="waiting-name"></h1>
-        <p class="waiting-text" id="waiting-text"></p>
+        <p class="elf-label" data-testid="waiting-elf"></p>
+        <p class="text" id="waiting-skill"></p>
+        <button class="small-button" type="button" data-testid="change-button"></button>
+        <div class="bottom">
+          <p class="text" data-testid="start-blocker" role="status"></p>
+          <button class="main-button" type="button" data-testid="start-button" disabled></button>
+          <p class="text" data-testid="host-hint"></p>
+        </div>
+      </section>
+      <section class="screen waiting" data-testid="started" hidden>
+        <svg class="elf-picture elf-picture-big" viewBox="0 0 60 78" aria-hidden="true">
+          <use href="#elf" />
+        </svg>
+        <p class="elf-label" data-testid="started-elf"></p>
+        <h1 class="title" id="started-text"></h1>
       </section>
     </main>
   </body>

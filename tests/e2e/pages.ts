@@ -1,4 +1,5 @@
-import { devices, expect, type Browser, type Page } from '@playwright/test';
+import { devices, expect, type Browser, type Page, type ViewportSize } from '@playwright/test';
+import type { ElfId } from '../../src/shared/lobby/elves';
 
 /** Page errors and console errors collected since the page was opened. */
 const problems = new WeakMap<Page, string[]>();
@@ -47,8 +48,12 @@ export async function openTv(browser: Browser): Promise<Page> {
 }
 
 /** `path` is `/phone/` or the path and query from the QR code. */
-export function openPhone(browser: Browser, path: string): Promise<Page> {
-  return openPage(browser, devices['Pixel 7'], path);
+export function openPhone(
+  browser: Browser,
+  path: string,
+  viewport: ViewportSize = devices['Pixel 7'].viewport,
+): Promise<Page> {
+  return openPage(browser, { ...devices['Pixel 7'], viewport }, path);
 }
 
 export async function roomCode(tv: Page): Promise<string> {
@@ -66,4 +71,17 @@ export async function joinPath(tv: Page): Promise<string> {
 export async function joinAs(phone: Page, name: string): Promise<void> {
   await phone.getByTestId('name-input').fill(name);
   await phone.getByTestId('join-button').tap();
+}
+
+/** Takes a free elf on the choice screen and waits until it belongs to this phone. */
+export async function takeElf(phone: Page, elf: ElfId): Promise<void> {
+  const row = phone.getByTestId(`elf-${elf}`);
+  await row.tap();
+  await expect(row).toHaveAttribute('aria-pressed', 'true');
+}
+
+/** Confirms the elf and waits for the waiting screen. */
+export async function tapReady(phone: Page): Promise<void> {
+  await phone.getByTestId('ready-button').tap();
+  await expect(phone.getByTestId('waiting')).toBeVisible();
 }

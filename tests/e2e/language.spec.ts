@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoProblems, joinAs, joinPath, openPhone, openTv, socketActivity } from './pages';
+import {
+  expectNoProblems,
+  joinAs,
+  joinPath,
+  openPhone,
+  openTv,
+  socketActivity,
+  takeElf,
+  tapReady,
+} from './pages';
 
 // The server is shared: a phone left open would stay in the lobby of the next test.
 test.afterEach(async ({ browser }) => {
@@ -59,12 +68,14 @@ test('a joined player switches only their own phone and stays in the lobby', asy
   const ola = await openPhone(browser, path);
   const kuba = await openPhone(browser, path);
   await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
   await expect(ola.getByTestId('waiting-name')).toHaveText('Cześć, Ola!');
   await expect(tv.getByTestId('tv-player')).toHaveText(['Ola']);
 
   await ola.getByTestId('language-button').tap();
   await expect(ola.getByTestId('waiting-name')).toHaveText('Hi, Ola!');
-  await expect(ola.getByTestId('waiting')).toContainText('You are in the workshop. Look at the TV.');
+  await expect(ola.getByTestId('waiting')).toContainText('At least 2 elves are needed');
   await expect(ola.getByTestId('phone-status')).toHaveText('Connected');
   await expectPageLanguage(ola, 'en');
 
@@ -76,10 +87,10 @@ test('a joined player switches only their own phone and stays in the lobby', asy
   // Kuba's join gives a message wrongly sent by Ola's phone the time to show up, and the order shows she never left.
   await joinAs(kuba, 'Kuba');
   await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
-  await expect(kuba.getByTestId('waiting-name')).toHaveText('Cześć, Kuba!');
+  await expect(kuba.getByTestId('choose')).toContainText('Wybierz elfa');
   const { opened, sent } = socketActivity(ola);
   expect(opened).toBe(1);
-  expect(sent.map((frame) => (JSON.parse(frame) as { t: string }).t)).toEqual(['join']);
+  expect(sent.map((frame) => (JSON.parse(frame) as { t: string }).t)).toEqual(['join', 'chooseElf', 'ready']);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
