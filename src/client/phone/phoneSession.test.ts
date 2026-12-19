@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Toast } from '../../shared/game/gameState';
+import type { CloseUpView } from '../../shared/game/phoneView';
 import type { ServerToPhoneMessage } from '../../shared/protocol';
 import type { SocketLike } from '../common/connection';
 import type { PhoneModel } from './phoneModel';
@@ -34,7 +35,7 @@ const last = (): FakeSocket => sockets[sockets.length - 1] as FakeSocket;
 
 const text = { pl: 'Zamknięte.', en: 'Locked.' };
 /** The view of the pad with the last message as the server has it. */
-const receiveView = (toast: Toast | null): void =>
+const receiveView = (toast: Toast | null, closeUp: CloseUpView | null = null): void =>
   last().receive({
     v: 0,
     t: 'phoneView',
@@ -46,7 +47,7 @@ const receiveView = (toast: Toast | null): void =>
     canStart: false,
     waitingFor: [],
     nearby: null,
-    closeUp: null,
+    closeUp,
     toast,
   });
 const welcome = (): void =>
@@ -134,5 +135,41 @@ describe('Action', () => {
     welcome();
     receiveView(null);
     expect(sockets.flatMap(({ sent }) => sent)).not.toContainEqual({ v: 0, t: 'action' });
+  });
+});
+
+describe('the Magnifier', () => {
+  const closeUp = { look: 'safe', title: text, lines: [{ text, crossedOut: false }] } as const;
+  const receiveCloseUp = (): void => receiveView(null, { ...closeUp, digit: null, helper: null });
+
+  it('opens and closes by what the server has shown', () => {
+    const before = last().sent.length;
+    session.closeCloseUp();
+    session.pressMagnifier();
+    receiveCloseUp();
+    session.pressMagnifier();
+    session.closeCloseUp();
+    expect(last().sent.slice(before)).toEqual([
+      { v: 0, t: 'inspect' },
+      { v: 0, t: 'closePanel' },
+      { v: 0, t: 'closePanel' },
+    ]);
+  });
+
+  it('pressed without a connection is not sent after it returns', () => {
+    receiveCloseUp();
+    last().close();
+    session.pressMagnifier();
+    session.closeCloseUp();
+    vi.advanceTimersByTime(10_000);
+    expect(sockets.length).toBeGreaterThan(1);
+    last().open();
+    session.pressMagnifier();
+    session.closeCloseUp();
+    welcome();
+    receiveView(null);
+    const types = sockets.flatMap(({ sent }) => sent as { t: string }[]).map(({ t }) => t);
+    expect(types).not.toContain('inspect');
+    expect(types).not.toContain('closePanel');
   });
 });

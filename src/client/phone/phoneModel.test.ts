@@ -8,11 +8,13 @@ import {
   canAct,
   canSubmit,
   chooseElf,
+  closeCloseUp,
   hideToast,
   initialPhoneModel,
   move,
   playHere,
   pressAction,
+  pressMagnifier,
   screenOf,
   setReady,
   start,
@@ -212,6 +214,42 @@ describe('Action', () => {
     ['on a replaced page', applyMessage(onPad(), error('replaced'))],
   ])('is not sent %s', (_case, model) => {
     expect(pressAction(model)).toEqual({ model, send: null });
+  });
+});
+
+describe('the Magnifier', () => {
+  const text = { pl: 'Stół', en: 'Table' };
+  const lines = [{ text, crossedOut: false }];
+  const closeUp = { look: 'table', title: text, lines, digit: null, helper: null } as const;
+  const onPad = (open: PhoneView['closeUp'] = null): PhoneModel =>
+    applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny', nearby: text, closeUp: open }));
+  const looking = onPad(closeUp);
+
+  it('opens a close-up, and with one open closes it', () => {
+    expect(pressMagnifier(onPad())).toEqual({ model: onPad(), send: { v: 0, t: 'inspect' } });
+    expect(pressMagnifier(looking)).toEqual({ model: looking, send: { v: 0, t: 'closePanel' } });
+  });
+
+  it('pressed twice before the answer asks to open twice, so the close-up is open', () => {
+    const once = pressMagnifier(onPad());
+    expect(pressMagnifier(once.model).send).toEqual({ v: 0, t: 'inspect' });
+  });
+
+  it('can be closed in another way, but only when a close-up is open', () => {
+    expect(closeCloseUp(looking)).toEqual({ model: looking, send: { v: 0, t: 'closePanel' } });
+    expect(closeCloseUp(onPad())).toEqual({ model: onPad(), send: null });
+  });
+
+  it.each([
+    ['on the form', ready()],
+    ['on the choice', joined()],
+    ['on the waiting screen', applyMessage(joined(), phoneView({ screen: 'lobby', elf: 'tiny' }))],
+    ['while disconnected', applyStatus(looking, 'disconnected').model],
+    ['while joining again', rejoining(looking)],
+    ['on a replaced page', applyMessage(looking, error('replaced'))],
+  ])('sends nothing %s', (_case, model) => {
+    expect(pressMagnifier(model)).toEqual({ model, send: null });
+    expect(closeCloseUp(model)).toEqual({ model, send: null });
   });
 });
 

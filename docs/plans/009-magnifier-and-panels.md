@@ -290,7 +290,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Phone
 
-- [ ] 9. **Pressing, without the page** — tests: `phoneModel.test.ts`: `inspect` without a close-up, `closePanel` with one; two presses before the answer → two `inspect` (15); `closeCloseUp` with nothing open
+- [x] 9. **Pressing, without the page** — tests: `phoneModel.test.ts`: `inspect` without a close-up, `closePanel` with one; two presses before the answer → two `inspect` (15); `closeCloseUp` with nothing open
       sends nothing; nothing is sent off the pad, disconnected, joining again or replaced (18). `phoneSession.test.ts`: nothing is sent later, after the connection returns. `phoneScreens.test.ts`: `cardKind`.
       Code: `phoneModel.ts`, `phoneSession.ts`, `phoneScreens.ts`.
       Commit `feat(009): phone decides between inspect and close`.

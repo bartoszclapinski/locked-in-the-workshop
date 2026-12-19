@@ -5,11 +5,13 @@ import {
   applyMessage,
   applyStatus,
   chooseElf,
+  closeCloseUp,
   hideToast,
   initialPhoneModel,
   move,
   playHere,
   pressAction,
+  pressMagnifier,
   setReady,
   start,
   submit,
@@ -44,6 +46,8 @@ export interface PhoneSession {
   start(): void;
   move(dir: Direction): void;
   pressAction(): void;
+  pressMagnifier(): void;
+  closeCloseUp(): void;
   /** The browser says that the network is gone. */
   networkGone(): void;
   /** The network is back, or the page is visible again. */
@@ -102,6 +106,8 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     start: () => take(start(model)),
     move: (dir) => take(move(model, dir)),
     pressAction: () => take(pressAction(model)),
+    pressMagnifier: () => take(pressMagnifier(model)),
+    closeCloseUp: () => take(closeCloseUp(model)),
     networkGone: () => connection.drop(),
     networkBack: () => connection.renew(),
     close: () => {

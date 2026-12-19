@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS } from '../../shared/lobby/elves';
 import type { LobbyPhoneView } from '../../shared/lobby/views';
-import { elfRows, startBlocker } from './phoneScreens';
+import { cardKind, elfRows, startBlocker } from './phoneScreens';
 
 const view: LobbyPhoneView = {
   screen: 'chooseElf',
@@ -52,5 +52,19 @@ describe('startBlocker', () => {
 
   it('is empty when Start is possible', () => {
     expect(startBlocker({ ...view, canStart: true }, 'pl')).toBe('');
+  });
+});
+
+describe('cardKind', () => {
+  const name = { pl: 'Stół', en: 'Table' };
+  const lines = [{ text: name, crossedOut: false }];
+  const closeUp = { look: 'table', title: name, lines, digit: null, helper: null } as const;
+
+  it.each([
+    ['empty', { nearby: null, closeUp: null }],
+    ['nearby', { nearby: name, closeUp: null }],
+    ['closeUp', { nearby: name, closeUp }],
+  ] as const)('is %s', (kind, shown) => {
+    expect(cardKind(shown)).toBe(kind);
   });
 });

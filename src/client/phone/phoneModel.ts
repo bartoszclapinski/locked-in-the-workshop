@@ -210,6 +210,23 @@ export function pressAction(model: PhoneModel): PhoneStep {
   return actOnPad(model, { t: 'action' });
 }
 
+/**
+ * Only on the pad. Closes the close-up on the screen, otherwise asks to open one. The phone does not guess that one is
+ * already opening, so two quick presses leave it open.
+ */
+export function pressMagnifier(model: PhoneModel): PhoneStep {
+  return actOnPad(model, { t: hasCloseUp(model) ? 'closePanel' : 'inspect' });
+}
+
+/** For the other ways to close; does nothing without a close-up. */
+export function closeCloseUp(model: PhoneModel): PhoneStep {
+  return hasCloseUp(model) ? actOnPad(model, { t: 'closePanel' }) : { model, send: null };
+}
+
+function hasCloseUp({ view }: PhoneModel): boolean {
+  return view !== null && view.closeUp !== null;
+}
+
 function actOnPad(model: PhoneModel, action: GameAction): PhoneStep {
   return screenOf(model) === 'pad' ? act(model, action) : { model, send: null };
 }

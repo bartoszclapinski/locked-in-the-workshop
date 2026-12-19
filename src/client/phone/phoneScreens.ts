@@ -1,3 +1,4 @@
+import type { PhoneView } from '../../shared/game/phoneView';
 import type { Language } from '../../shared/i18n/language';
 import { ELF_IDS, type ElfId } from '../../shared/lobby/elves';
 import type { LobbyPhoneView } from '../../shared/lobby/views';
@@ -25,4 +26,12 @@ export function startBlocker(view: LobbyPhoneView, language: Language): string {
   if (view.canStart) return '';
   const t = strings[language];
   return view.waitingFor.length > 0 ? t.waitingFor(view.waitingFor.join(', ')) : t.tooFewElves;
+}
+
+/** What the card above the buttons shows. */
+export type CardKind = 'empty' | 'nearby' | 'closeUp';
+
+export function cardKind({ nearby, closeUp }: Pick<PhoneView, 'nearby' | 'closeUp'>): CardKind {
+  if (closeUp !== null) return 'closeUp';
+  return nearby === null ? 'empty' : 'nearby';
 }
