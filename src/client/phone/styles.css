@@ -362,7 +362,8 @@ body {
 }
 
 /* Quick taps must not zoom, select or open a menu; landscape can still scroll outside the D-pad. */
-.phone[data-screen='pad'] {
+.phone[data-screen='pad'],
+.phone[data-screen='keypad'] {
   min-height: 100vh;
   min-height: 100dvh;
   touch-action: manipulation;
@@ -642,6 +643,107 @@ s.close-up-line {
   .digit {
     font-size: 96px;
   }
+}
+
+/* The keypad of a safe, as gray as its card. */
+.keypad {
+  --line: var(--cream);
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 24px;
+  background: #202730;
+}
+
+.keypad-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.keypad .close-button {
+  min-height: 56px;
+  padding: 0 22px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.keypad .close-button[data-pressed] {
+  background: var(--gold);
+}
+
+/* The free height of a bigger phone is above the slots, so the slots, the error and the keys stay together. */
+.slots {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Six of them are narrower. */
+.slot {
+  flex: 0 1 52px;
+  min-width: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #0c121a;
+  color: var(--gold);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.slot[data-next] {
+  border-color: var(--gold);
+}
+
+.slots[data-wrong] .slot {
+  border-color: var(--error);
+}
+
+/* Always there, so the error does not move the keys. */
+.wrong-code {
+  flex: none;
+  min-height: 22px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+  color: var(--error);
+}
+
+.keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.key {
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: #343b45;
+  color: var(--cream);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.key[data-pressed] {
+  background: var(--gold);
+  color: var(--night);
+}
+
+.key:disabled {
+  opacity: 0.4;
 }
 
 /* Always there, so a message does not move the arrows. Three lines fit. */

@@ -12,7 +12,7 @@ import { strings } from './strings';
 /** The signs on the rune board. Everybody sees them, also on the TV, so they are not in the room file. */
 const RUNES = '◆ ○ ▲ ▼ ◆ ··';
 
-function element(tag: string, className: string, testId?: string): HTMLElement {
+export function element(tag: string, className: string, testId?: string): HTMLElement {
   const el = document.createElement(tag);
   el.className = className;
   if (testId !== undefined) el.dataset.testid = testId;
@@ -93,12 +93,7 @@ function createCloseUp(onClose: () => void) {
   const helperColor = element('span', 'helper-color');
   const helper = element('div', 'helper', 'close-up-helper');
   helper.append(elfPicture(), helperColor);
-  const closeButton = document.createElement('button');
-  closeButton.type = 'button';
-  closeButton.className = 'close-button';
-  closeButton.dataset.testid = 'close-button';
-  closeButton.dataset.keepsEnter = '';
-  onPress(closeButton, onClose);
+  const closeButton = createCloseButton('close-button', onClose);
   const bottom = element('div', 'close-up-bottom');
   bottom.append(digitBox, helper, closeButton);
   root.append(runes, title, lines, bottom);
@@ -124,7 +119,18 @@ function createCloseUp(onClose: () => void) {
   return { root, update, setEnabled: (enabled: boolean) => setEnabled(closeButton, enabled) };
 }
 
-function lineElement({ text, crossedOut }: CloseUpLine, language: Language): HTMLElement {
+/** The caller writes its text. */
+export function createCloseButton(testId: string, onClose: () => void): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'close-button';
+  button.dataset.testid = testId;
+  button.dataset.keepsEnter = '';
+  onPress(button, onClose);
+  return button;
+}
+
+export function lineElement({ text, crossedOut }: CloseUpLine, language: Language): HTMLElement {
   const line = element(crossedOut ? 's' : 'p', 'close-up-line', 'close-up-line');
   line.textContent = localize(text, language);
   return line;

@@ -267,7 +267,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       joining again: no key changes anything; after the return closed (9). `phoneSession.test.ts`: OK without a connection is not sent later.
       Code: `keypad.ts`, `padKeys.ts`, `phoneModel.ts`, `phoneSession.ts`, an empty section `keypad` for the same reason as in step 6.
       Commit `feat(011): the phone collects the digits`.
-- [ ] 11. **The keypad screen** — tests, `safe.spec.ts` (new), Ola (Keen Ear, `ne` = safe) and Kuba (Handyman, `ne se ne ne` = (7, 1)): tap and read the slots, fifth digit, C, inactive OK (2, 3); wrong twice (4); language (5); close and reopen (6);
+- [x] 11. **The keypad screen** — tests, `safe.spec.ts` (new), Ola (Keen Ear, `ne` = safe) and Kuba (Handyman, `ne se ne ne` = (7, 1)): tap and read the slots, fifth digit, C, inactive OK (2, 3); wrong twice (4); language (5); close and reopen (6);
       two phones with different digits (7); quick second tap on Action and at once after „Zamknij” (10); all keys, also with the focus on the two buttons and Space on a focused key (11); keys look inactive offline (9).
       `card-layout.spec.ts`: keypads of all room files and one with 6 digits, both languages, with and without the error: sizes of (34), keys on the same places.
       Code: `keypadScreen.ts`, `main.ts`, `index.html`, `styles.css`, `strings.ts`, `translationCheck.ts`.

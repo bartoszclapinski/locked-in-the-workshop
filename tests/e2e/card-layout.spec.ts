@@ -3,10 +3,11 @@ import { expect, test, type Browser, type Page, type WebSocketRoute } from '@pla
 import { strings } from '../../src/client/phone/strings';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { TOAST_CODES } from '../../src/shared/game/gameState';
-import type { PhoneView } from '../../src/shared/game/phoneView';
+import type { CloseUpView, PhoneView } from '../../src/shared/game/phoneView';
 import type { Language } from '../../src/shared/i18n/language';
 import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
+import { MAX_CODE_LENGTH } from '../../src/shared/rooms/keypad';
 import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
 import { expectNoProblems, openPhone } from './pages';
 
@@ -21,6 +22,7 @@ const MIN_TEXT = 16;
 const MIN_DIGIT = 64;
 const MIN_CLOSE = 44;
 const MIN_MAGNIFIER = 56;
+const MIN_KEY = 56;
 
 const rooms = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
@@ -61,7 +63,7 @@ interface Case {
   readonly shows: [testId: string, text: LocalizedText | null];
 }
 
-/** Everything the card can show. */
+/** Everything the card can show. A close-up with a keypad has its own screen and its own test. */
 const cases: Case[] = [
   ...ELF_IDS.flatMap((elf): Case[] => [
     { name: `${elf} away from everything`, view: { ...onPad, elf }, shows: ['nearby', null] },
@@ -72,15 +74,18 @@ const cases: Case[] = [
     ),
   ]),
   ...objects.flatMap(({ id, look, name, closeUps }) =>
-    closeUps.map(({ title, lines, digit, helper }, i): Case => {
+    closeUps.flatMap(({ title, lines, digit, helper, keypad }, i): Case[] => {
+      if (keypad !== null) return [];
       const last = lines.at(-1);
       if (!last) throw new Error('a close-up without lines');
       const closeUp = { look, open: false, title, lines, digit, helper, keypad: null };
-      return {
-        name: `close-up ${i} of ${id}`,
-        view: { ...onPad, nearby: name, closeUp },
-        shows: ['close-up-line', last.text],
-      };
+      return [
+        {
+          name: `close-up ${i} of ${id}`,
+          view: { ...onPad, nearby: name, closeUp },
+          shows: ['close-up-line', last.text],
+        },
+      ];
     }),
   ),
 ];
@@ -126,7 +131,7 @@ function measure(phone: Page) {
     const parts = [...main.querySelectorAll('*')].filter(
       (el) =>
         isSeen(el) &&
-        (ownText(el) !== '' || el.matches('button, svg:not(svg svg), .helper, .digit-dot, .toast')),
+        (ownText(el) !== '' || el.matches('button, svg:not(svg svg), .helper, .digit-dot, .toast, .slot')),
     );
     const nameOf = (el: Element): string =>
       el.getAttribute('data-testid') ?? `${el.tagName} ${el.getAttribute('class') ?? ''} ${ownText(el)}`;
@@ -150,9 +155,11 @@ function measure(phone: Page) {
       return p.left >= q.left && p.right <= q.right && p.top >= q.top && p.bottom <= q.bottom;
     };
     const outside = parts.filter((el) => {
-      const outer = el.parentElement?.closest('button, .helper, #card, .toast-place, .header') ?? main;
+      const outer =
+        el.parentElement?.closest('button, .helper, #card, .toast-place, .slot, .keypad, .header') ?? main;
       return !isWithin(el, outer);
     });
+    const keypad = main.querySelector('[data-testid="keypad"]');
     const sizeOf = (testId: string): { width: number; height: number; font: number } | null => {
       const el = main.querySelector(`[data-testid="${testId}"]`);
       if (!el || !isSeen(el)) return null;
@@ -173,6 +180,7 @@ function measure(phone: Page) {
       magnifier: sizeOf('magnifier-button'),
       isMessageSeen: sizeOf('toast') !== null,
       controls: [...main.querySelectorAll('#controls button')].map(rectOf),
+      keys: [...(keypad?.querySelectorAll('button') ?? [])].map(rectOf),
     };
   });
 }
@@ -223,6 +231,60 @@ test('on a small phone every close-up and every name fits, and the buttons never
       expect(seen.controls, where).toHaveLength(6);
       places ??= seen.controls;
       expect(seen.controls, where).toEqual(places);
+    }
+  }
+  expectNoProblems(phone);
+});
+
+/** The keypads of all room files, and one with the longest code. */
+function keypadCloseUps(): [name: string, closeUp: CloseUpView & { keypad: object }][] {
+  const all = objects.flatMap(({ id, look, closeUps }) =>
+    closeUps.flatMap(({ title, lines, keypad }, i) => {
+      if (keypad === null) return [];
+      const view = { look, open: false, title, lines, digit: null, helper: null };
+      const closeUp = { ...view, keypad: { length: keypad.code.length, wrongCodes: 0 } };
+      return [[`close-up ${i} of ${id}`, closeUp] as [string, typeof closeUp]];
+    }),
+  );
+  const [first] = all;
+  if (!first) throw new Error('no keypad in the room files');
+  const longest = { ...first[1], keypad: { length: MAX_CODE_LENGTH, wrongCodes: 0 } };
+  return [...all, [`${MAX_CODE_LENGTH} digits`, longest]];
+}
+
+test('on a small phone the keypad fits, and the error does not move the keys', async ({ browser }) => {
+  const { phone, show } = await openPad(browser);
+  let places: unknown = null;
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await phone.getByTestId('language-button').tap();
+    await expect(phone.locator('html')).toHaveAttribute('lang', language);
+    for (const [name, closeUp] of keypadCloseUps()) {
+      show(onPad);
+      await expect(phone.getByTestId('pad')).toBeVisible();
+      for (const wrongCodes of [0, 1]) {
+        const where = `${name}, ${wrongCodes} wrong, ${language}`;
+        show({ ...onPad, closeUp: { ...closeUp, keypad: { ...closeUp.keypad, wrongCodes } } });
+        await expect(phone.getByTestId('slot'), where).toHaveCount(closeUp.keypad.length);
+        await expect(phone.getByTestId('keypad-lines'), where).toContainText(
+          closeUp.lines.at(-1)?.text[language] ?? 'no line',
+        );
+        const error = wrongCodes === 0 ? '' : strings[language].wrongCode;
+        await expect(phone.getByTestId('wrong-code'), where).toHaveText(error);
+
+        const seen = await measure(phone);
+        expect(seen.page, where).toEqual(SMALL_PHONE);
+        expect(seen.overlaps, where).toEqual([]);
+        expect(seen.outside, where).toEqual([]);
+        for (const { name, font } of seen.fonts) {
+          expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
+        }
+        expect(seen.keys, where).toHaveLength(13);
+        for (const { left, top, right, bottom } of seen.keys) {
+          expect(Math.min(right - left, bottom - top), where).toBeGreaterThanOrEqual(MIN_KEY);
+        }
+        places ??= seen.keys.slice(1);
+        expect(seen.keys.slice(1), where).toEqual(places);
+      }
     }
   }
   expectNoProblems(phone);

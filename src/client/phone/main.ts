@@ -9,7 +9,8 @@ import { createCard } from './card';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { watchNetwork } from './networkEvents';
-import { directionOfKey, isActionKey, isCloseKey, isMagnifierKey } from './padKeys';
+import { createKeypadScreen } from './keypadScreen';
+import { directionOfKey, isActionKey, isCloseKey, isMagnifierKey, keypadKeyOf } from './padKeys';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
@@ -136,7 +137,7 @@ function renderForm(model: PhoneModel, t: (typeof strings)[Language]): void {
   }
 }
 
-/** The choice, the waiting screen and the pad. */
+/** The choice, the waiting screen, the pad, the keypad and the end. */
 function renderJoined(model: PhoneModel, language: Language): void {
   const { view, joinedName } = model;
   if (view === null || joinedName === null) return;
@@ -165,6 +166,7 @@ function renderJoined(model: PhoneModel, language: Language): void {
 
   updateCard(view, language, enabled);
   updateDpad(language, enabled);
+  updateKeypad(view.closeUp, model.entry, language, enabled);
   toastText.textContent = model.toast === null ? '' : toastIn(model.toast, language);
   actionButton.textContent = t.action;
   setEnabled(actionButton, enabled);
@@ -190,6 +192,11 @@ function toastIn({ text }: Toast, language: Language): string {
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
 const updateCard = createCard(find('#card'), () => session.closeCloseUp());
 const updateDpad = createDpad(find('#dpad'), (dir) => session.move(dir));
+const updateKeypad = createKeypadScreen(
+  keypad,
+  (key) => session.pressKey(key),
+  () => session.closeCloseUp(),
+);
 const language = createLanguageSetting('phone', () => localStorage);
 let shown: PhoneModel;
 
@@ -224,7 +231,7 @@ onPress(magnifierButton, () => session.pressMagnifier());
 // A long press would open the menu of the browser.
 find('#controls').addEventListener('contextmenu', (event) => event.preventDefault());
 
-/** Without a mouse Enter is the only way to press these two. */
+/** Without a mouse Enter is the only way to press the language and "Close". */
 const keepsEnter = (): boolean => document.activeElement?.matches('[data-keeps-enter]') ?? false;
 
 /** What the key does on the pad; `null` = it belongs to the browser. */
@@ -237,18 +244,33 @@ function pressOfKey(event: KeyboardEvent): (() => void) | null {
   return null;
 }
 
-// For a computer: the keys work wherever the focus is, but only on the pad.
+/** What the key does on the keypad; `null` = it belongs to the browser. */
+function pressOfKeypadKey(event: KeyboardEvent): (() => void) | null {
+  if (isCloseKey(event)) return () => session.closeCloseUp();
+  // Otherwise the page would scroll, or Space would click the focused button.
+  if (directionOfKey(event) !== null || isActionKey(event)) return () => {};
+  const key = keypadKeyOf(event);
+  if (key === null || (key === 'ok' && keepsEnter())) return null;
+  return () => session.pressKey(key);
+}
+
+const keysOfScreen = new Map<PhoneScreen | null, typeof pressOfKey>([
+  ['pad', pressOfKey],
+  ['keypad', pressOfKeypadKey],
+]);
+
+// For a computer: the keys work wherever the focus is, but only on the pad and on the keypad.
 window.addEventListener('keydown', (event) => {
-  if (shownScreen !== 'pad') return;
-  const press = pressOfKey(event);
+  if (shownScreen === null) return;
+  const press = keysOfScreen.get(shownScreen)?.(event) ?? null;
   if (press === null) return;
   // Escape also leaves the full screen.
   if (!isCloseKey(event)) event.preventDefault();
   // `inert` stops taps on a new screen, but not this listener.
-  if (event.repeat || pad.inert) return;
+  if (event.repeat || sections[shownScreen].inert) return;
   press();
 });
 // Some browsers click the focused button at the release of Space, although its `keydown` was cancelled.
 window.addEventListener('keyup', (event) => {
-  if (shownScreen === 'pad' && isActionKey(event)) event.preventDefault();
+  if (keysOfScreen.has(shownScreen) && isActionKey(event)) event.preventDefault();
 });

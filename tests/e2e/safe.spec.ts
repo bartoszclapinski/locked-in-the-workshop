@@ -1,0 +1,264 @@
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expectNoProblems, openTv, sentCount, sentMessages, startedPlayers } from './pages';
+
+// The server is shared: a phone left open would stay in the game of the next test.
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
+
+const WITHIN_A_SECOND = { timeout: 1000 };
+const CODE = '4719';
+const RIGHT_AWAY = { timeout: 300 };
+
+interface Evening {
+  tv: Page;
+  /** The Keen Ear, the host. */
+  ola: Page;
+  /** The Handyman. */
+  kuba: Page;
+}
+
+async function startedEvening(browser: Browser): Promise<Evening> {
+  const tv = await openTv(browser);
+  const [ola, kuba] = await startedPlayers(browser, tv, [
+    { name: 'Ola', elf: 'keenEar' },
+    { name: 'Kuba', elf: 'handyman' },
+  ]);
+  if (!ola || !kuba) throw new Error('a phone is missing');
+  return { tv, ola, kuba };
+}
+
+async function walk(phone: Page, ...dirs: string[]): Promise<void> {
+  for (const dir of dirs) await phone.getByTestId(`arrow-${dir}`).tap();
+}
+
+/** Ola at (6, 0), from where the door can be used, too. */
+async function walkOlaToTheSafe(ola: Page): Promise<void> {
+  await walk(ola, 'ne');
+  await expect(ola.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
+}
+
+/** Kuba at (7, 1). */
+async function walkKubaToTheSafe(kuba: Page): Promise<void> {
+  await walk(kuba, 'ne', 'se', 'ne', 'ne');
+  await expect(kuba.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
+}
+
+/** Waits until the new screen takes taps. */
+async function takesTaps(phone: Page, screen: 'pad' | 'keypad'): Promise<void> {
+  await expect(phone.getByTestId(screen)).toBeVisible(WITHIN_A_SECOND);
+  await expect(phone.getByTestId(screen)).not.toHaveAttribute('inert');
+}
+
+async function openKeypad(phone: Page, button: 'action' | 'magnifier' = 'action'): Promise<void> {
+  await phone.getByTestId(`${button}-button`).tap();
+  await takesTaps(phone, 'keypad');
+}
+
+async function closeKeypad(phone: Page): Promise<void> {
+  await phone.getByTestId('keypad-close').tap();
+  await takesTaps(phone, 'pad');
+}
+
+async function tapKeys(phone: Page, ...keys: string[]): Promise<void> {
+  for (const key of keys) await phone.getByTestId(`key-${key}`).tap();
+}
+
+const expectSlots = (phone: Page, digits: string): Promise<void> =>
+  expect(phone.getByTestId('slot')).toHaveText(Array.from({ length: 4 }, (_, i) => digits[i] ?? ''));
+
+const codesSent = (phone: Page): unknown[] => sentMessages(phone).filter(({ t }) => t === 'keypad');
+const codeMessage = (digits: string): object => ({ v: 0, t: 'keypad', digits });
+
+test('the keypad collects four digits, and only OK sends them', async ({ browser }) => {
+  const { tv, ola, kuba } = await startedEvening(browser);
+  await walkOlaToTheSafe(ola);
+  await openKeypad(ola);
+  const ok = ola.getByTestId('key-ok');
+  const wrongCode = ola.getByTestId('wrong-code');
+  const slots = ola.getByTestId('slots');
+
+  await test.step('digits, C and a fifth digit', async () => {
+    await expect(ola.getByTestId('pad')).toBeHidden();
+    await expect(ola.getByTestId('keypad-title')).toHaveText('Sejf');
+    await expect(ola.getByTestId('close-up-line').filter({ visible: true })).toHaveText([
+      'Wpisz 4 cyfry i naciśnij OK.',
+      'Słyszysz cichy trzask zapadek. Ten sejf ma 4 cyfry.',
+    ]);
+    await expectSlots(ola, '');
+    await expect(ok).toBeDisabled();
+    await tapKeys(ola, '0', '7', '1');
+    await expectSlots(ola, '071');
+    await expect(ok).toBeDisabled();
+    await tapKeys(ola, 'clear');
+    await expectSlots(ola, '');
+    await tapKeys(ola, '4', '7', '9', '1', '5');
+    await expectSlots(ola, '4791');
+    await expect(ok).toBeEnabled();
+    expect(codesSent(ola)).toEqual([]);
+  });
+
+  await test.step('the language changes nothing in the slots', async () => {
+    await ola.getByTestId('language-button').tap();
+    await expect(ola.getByTestId('keypad-title')).toHaveText('Safe');
+    await expectSlots(ola, '4791');
+    await ola.getByTestId('language-button').tap();
+  });
+
+  await test.step('a wrong code, twice', async () => {
+    for (const count of [1, 2]) {
+      await ok.tap();
+      await expect(wrongCode).toHaveText('Zły kod. Spróbujcie jeszcze raz.', WITHIN_A_SECOND);
+      await expect(slots).toHaveAttribute('data-wrong');
+      await expectSlots(ola, '');
+      expect(codesSent(ola)).toEqual(Array.from({ length: count }, () => codeMessage('4791')));
+      await tapKeys(ola, '4');
+      await expect(wrongCode).toHaveText('');
+      await expect(slots).not.toHaveAttribute('data-wrong');
+      await tapKeys(ola, '7', '9', '1');
+    }
+  });
+
+  await test.step('closed and opened again it is empty', async () => {
+    await closeKeypad(ola);
+    await openKeypad(ola, 'magnifier');
+    await expectSlots(ola, '');
+    await expect(wrongCode).toHaveText('');
+  });
+
+  await test.step('every player sees only their own digits', async () => {
+    await walkKubaToTheSafe(kuba);
+    await openKeypad(kuba);
+    await expect(kuba.getByTestId('keypad-lines')).not.toContainText('Słyszysz');
+    await tapKeys(ola, '1', '2');
+    await tapKeys(kuba, '8');
+    await expectSlots(ola, '12');
+    await expectSlots(kuba, '8');
+  });
+
+  await test.step('the right code closes both keypads', async () => {
+    await tapKeys(ola, 'clear', ...CODE, 'ok');
+    for (const phone of [ola, kuba]) {
+      await expect(phone.getByTestId('keypad')).toBeHidden(WITHIN_A_SECOND);
+      await expect(phone.getByTestId('close-up-title')).toHaveText('Sejf otwarty');
+    }
+    await expect(ola.getByTestId('toast')).toHaveText('Klik! Sejf otwarty.');
+    await expect(kuba.getByTestId('toast')).toHaveText('');
+  });
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('a quick second tap presses nothing on a keypad that has just opened or closed', async ({ browser }) => {
+  const { tv, ola, kuba } = await startedEvening(browser);
+  await walkOlaToTheSafe(ola);
+  const centreOf = async (testId: string): Promise<[number, number]> => {
+    const box = await ola.getByTestId(testId).boundingBox();
+    if (!box) throw new Error(`${testId} is not visible`);
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const action = await centreOf('action-button');
+  await openKeypad(ola);
+  const nine = await centreOf('key-9');
+  await closeKeypad(ola);
+
+  await ola.touchscreen.tap(...action);
+  await expect(ola.getByTestId('keypad')).toBeVisible(WITHIN_A_SECOND);
+  // Where Action was is OK, which would do nothing anyway.
+  for (const place of [action, nine]) await ola.touchscreen.tap(...place);
+  await ola.keyboard.press('5');
+  await expect(ola.getByTestId('keypad')).toHaveAttribute('inert', '', RIGHT_AWAY);
+  await takesTaps(ola, 'keypad');
+  await expectSlots(ola, '');
+  await ola.touchscreen.tap(...nine);
+  await expectSlots(ola, '9');
+
+  const before = sentCount(ola, 'action');
+  await ola.getByTestId('keypad-close').tap();
+  await expect(ola.getByTestId('pad')).toBeVisible(WITHIN_A_SECOND);
+  await ola.touchscreen.tap(...action);
+  await ola.keyboard.press('Space');
+  await expect(ola.getByTestId('pad')).toHaveAttribute('inert', '', RIGHT_AWAY);
+  await takesTaps(ola, 'pad');
+  expect(sentCount(ola, 'action')).toBe(before);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the keys of a computer work on the keypad wherever the focus is', async ({ browser }) => {
+  const { tv, ola, kuba } = await startedEvening(browser);
+  await walkOlaToTheSafe(ola);
+  await openKeypad(ola);
+  const { keyboard } = ola;
+  const moves = sentCount(ola, 'move');
+
+  await test.step('digits, Backspace, and keys that do nothing', async () => {
+    await keyboard.press('4');
+    await keyboard.press('7');
+    await expectSlots(ola, '47');
+    await ola.getByTestId('key-5').focus();
+    for (const key of ['Space', 'ArrowUp', 'ArrowDown', 'a', 'Enter', 'Control+1']) await keyboard.press(key);
+    await expectSlots(ola, '47');
+    expect(codesSent(ola)).toEqual([]);
+    await keyboard.press('Backspace');
+    await expectSlots(ola, '');
+    // Every further `down` of the same key is a repeat.
+    for (let i = 0; i < 4; i++) await keyboard.down('3');
+    await keyboard.up('3');
+    await expectSlots(ola, '3');
+    expect(sentCount(ola, 'move')).toBe(moves);
+    expect(sentCount(ola, 'action')).toBe(1);
+  });
+
+  await test.step('Enter is OK, also with the focus on a key', async () => {
+    await ola.getByTestId('key-5').focus();
+    await keyboard.type('333');
+    await keyboard.press('Enter');
+    await expect(ola.getByTestId('slots')).toHaveAttribute('data-wrong', '', WITHIN_A_SECOND);
+    expect(codesSent(ola)).toEqual([codeMessage('3333')]);
+  });
+
+  await test.step('Enter belongs to the language button and to "Zamknij"', async () => {
+    await keyboard.type('1234');
+    await ola.getByTestId('language-button').focus();
+    await keyboard.press('Enter');
+    await expect(ola.locator('html')).toHaveAttribute('lang', 'en');
+    await expectSlots(ola, '1234');
+    await keyboard.press('Enter');
+    await expect(ola.locator('html')).toHaveAttribute('lang', 'pl');
+    await ola.getByTestId('keypad-close').focus();
+    await keyboard.press('Enter');
+    await takesTaps(ola, 'pad');
+    expect(codesSent(ola)).toHaveLength(1);
+  });
+
+  await test.step('Escape closes', async () => {
+    await openKeypad(ola);
+    await keyboard.press('9');
+    await keyboard.press('Escape');
+    await takesTaps(ola, 'pad');
+    expect(sentCount(ola, 'closePanel')).toBe(2);
+  });
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('without a connection the keys look inactive and send nothing, also later', async ({ browser }) => {
+  const { tv, ola, kuba } = await startedEvening(browser);
+  await walkOlaToTheSafe(ola);
+  await openKeypad(ola);
+  await tapKeys(ola, ...CODE);
+  // At once, because the page starts to connect again.
+  const offline = await ola.evaluate((code) => {
+    window.dispatchEvent(new Event('offline'));
+    for (const key of [...code, 'Enter']) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+    }
+    const slots = [...document.querySelectorAll('[data-testid="slot"]')].map((slot) => slot.textContent);
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-testid="keypad"] button');
+    return { slots, disabled: [...buttons].map(({ disabled }) => disabled) };
+  }, CODE);
+  // Twelve keys and „Zamknij”.
+  expect(offline).toEqual({ slots: ['', '', '', ''], disabled: Array(13).fill(true) });
+  await takesTaps(ola, 'pad');
+  await expect(ola.getByTestId('nearby')).toHaveText('Sejf');
+  expect(codesSent(ola)).toEqual([]);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
