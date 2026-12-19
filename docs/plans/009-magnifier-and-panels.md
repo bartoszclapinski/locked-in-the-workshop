@@ -308,7 +308,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       form and presses the focused Ready button.
       Code: `padKeys.ts`, the `keydown` listener in `main.ts`.
       Commit `feat(009): enter is the magnifier on a computer`.
-- [ ] 13. **Everything fits, and nothing secret is in the pages** — tests, `card-layout.spec.ts` at 360×640: the page talks to a fake server (`page.routeWebSocket`), which sends a view for **every close-up and every
+- [x] 13. **Everything fits, and nothing secret is in the pages** — tests, `card-layout.spec.ts` at 360×640: the page talks to a fake server (`page.routeWebSocket`), which sends a view for **every close-up and every
       name in the room file**, all six elves, nothing near, both languages, with the longest message. Each time: no scrolling of the page or the card, no two parts overlap, texts ≥ 16 px (also on the
       Magnifier), digit ≥ 64 px, „Zamknij” ≥ 44 px, Magnifier ≥ 56×56 (23), and the rectangles of the arrows, Action and the Magnifier are always the same (24). `close-up.spec.ts`: no message or line
       of a room file is in any file of `dist/` (5, 6); the same search must find a known text of the phone, so that it cannot pass by finding nothing.

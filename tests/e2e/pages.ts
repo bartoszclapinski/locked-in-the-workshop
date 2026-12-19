@@ -19,15 +19,19 @@ export interface SocketActivity {
 
 const activities = new WeakMap<Page, SocketActivity>();
 
-async function openPage(browser: Browser, options: object, path: string): Promise<Page> {
+/** Runs before the page is opened, e.g. to put a fake server behind it. */
+type Prepare = (page: Page) => Promise<void>;
+
+async function openPage(browser: Browser, options: object, path: string, prepare?: Prepare): Promise<Page> {
   // An English browser, because the game must start in Polish anyway.
   const context = await browser.newContext({ ...options, locale: 'en-US' });
-  return openTabIn(context, path);
+  return openTabIn(context, path, prepare);
 }
 
 /** A new page that shares the storage with the other pages of the context. */
-async function openTabIn(context: BrowserContext, path: string): Promise<Page> {
+async function openTabIn(context: BrowserContext, path: string, prepare?: Prepare): Promise<Page> {
   const page = await context.newPage();
+  await prepare?.(page);
   const found: string[] = [];
   problems.set(page, found);
   page.on('pageerror', (err) => found.push(err.message));
@@ -92,8 +96,9 @@ export function openPhone(
   browser: Browser,
   path: string,
   viewport: ViewportSize = devices['Pixel 7'].viewport,
+  prepare?: Prepare,
 ): Promise<Page> {
-  return openPage(browser, { ...devices['Pixel 7'], viewport }, path);
+  return openPage(browser, { ...devices['Pixel 7'], viewport }, path, prepare);
 }
 
 /** Another page in the browser of this phone, which itself may be closed already. */

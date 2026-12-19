@@ -1,5 +1,8 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
+import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { expectNoProblems, fingersOf, openTv, sentCount, startedPair } from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
@@ -140,4 +143,28 @@ test('a close-up that is not for this elf shows who can help', async ({ browser 
   await expect(ola.getByTestId('close-up-title')).toHaveText('Ciężka skrzynia', WITHIN_A_SECOND);
   await expect(ola.getByTestId('close-up-helper')).toBeHidden();
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('no message and no line of a room file is in the pages that everybody can download', () => {
+  const files = readdirSync('dist', { recursive: true, encoding: 'utf8' }).filter((file) =>
+    /\.(js|css|html|json|map)$/.test(file),
+  );
+  const pages = files.map((file) => readFileSync(join('dist', file), 'utf8')).join('\n');
+  // Otherwise the test could pass because it looks in a wrong place or for letters written in another way.
+  for (const known of ['Podejdź bliżej czegoś.', 'Move closer to something.']) expect(pages).toContain(known);
+
+  const rooms = readdirSync(ROOMS_DIR).filter((file) => file.endsWith('.json'));
+  const texts = rooms.flatMap((file) =>
+    loadRoom(file.slice(0, -'.json'.length)).objects.flatMap(({ rules, closeUps }) => [
+      ...rules.flatMap(({ effects }) =>
+        effects.flatMap((effect) => (effect.type === 'message' ? [effect.text] : [])),
+      ),
+      ...closeUps.flatMap(({ lines }) => lines.map(({ text }) => text)),
+    ]),
+  );
+  expect(texts.length).toBeGreaterThan(10);
+  for (const { pl, en } of texts) {
+    expect(pages).not.toContain(pl);
+    expect(pages).not.toContain(en);
+  }
 });

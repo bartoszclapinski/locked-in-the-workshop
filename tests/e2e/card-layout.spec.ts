@@ -1,0 +1,227 @@
+import { readdirSync } from 'node:fs';
+import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
+import { strings } from '../../src/client/phone/strings';
+import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { TOAST_CODES } from '../../src/shared/game/gameState';
+import type { PhoneView } from '../../src/shared/game/phoneView';
+import type { Language } from '../../src/shared/i18n/language';
+import type { LocalizedText } from '../../src/shared/i18n/localizedText';
+import { ELF_IDS } from '../../src/shared/lobby/elves';
+import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
+import { expectNoProblems, openPhone } from './pages';
+
+// The real page with a fake server behind it, so that every close-up of every room file can be measured.
+
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
+
+const SMALL_PHONE = { width: 360, height: 640 };
+const MIN_TEXT = 16;
+const MIN_DIGIT = 64;
+const MIN_CLOSE = 44;
+const MIN_MAGNIFIER = 56;
+
+const rooms = readdirSync(ROOMS_DIR)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => loadRoom(file.slice(0, -'.json'.length)));
+const objects = rooms.flatMap((room) => room.objects);
+
+/** The longest message a phone can get, from the room files or from its own texts. */
+function longestMessage(language: Language): NonNullable<PhoneView['toast']>['text'] {
+  const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
+  const all = [
+    ...effects.flatMap((effect) =>
+      effect.type === 'message' ? [{ text: effect.text, shown: effect.text[language] }] : [],
+    ),
+    ...TOAST_CODES.map((code) => ({ text: code, shown: strings[language][code] })),
+  ];
+  return all.reduce((longest, next) => (next.shown.length > longest.shown.length ? next : longest)).text;
+}
+
+const onPad: PhoneView = {
+  screen: 'pad',
+  elf: 'handyman',
+  takenElves: [],
+  isHost: true,
+  hostName: 'Ola',
+  canStart: false,
+  waitingFor: [],
+  toast: null,
+  nearby: null,
+  closeUp: null,
+};
+
+interface Case {
+  readonly name: string;
+  readonly view: PhoneView;
+  /** A test id and the text that says that the view is already on the screen. */
+  readonly shows: [testId: string, text: LocalizedText | null];
+}
+
+/** Everything the card can show. */
+const cases: Case[] = [
+  ...ELF_IDS.flatMap((elf): Case[] => [
+    { name: `${elf} away from everything`, view: { ...onPad, elf }, shows: ['nearby', null] },
+    ...objects.flatMap(({ id, name }): Case[] =>
+      name === null
+        ? []
+        : [{ name: `${elf} next to ${id}`, view: { ...onPad, elf, nearby: name }, shows: ['nearby', name] }],
+    ),
+  ]),
+  ...objects.flatMap(({ id, look, name, closeUps }) =>
+    closeUps.map(({ title, lines, digit, helper }, i): Case => {
+      const last = lines.at(-1);
+      if (!last) throw new Error('a close-up without lines');
+      const closeUp = { look, title, lines, digit, helper };
+      return {
+        name: `close-up ${i} of ${id}`,
+        view: { ...onPad, nearby: name, closeUp },
+        shows: ['close-up-line', last.text],
+      };
+    }),
+  ),
+];
+
+/** Opens the pad and returns a function that sends views to it. */
+async function openPad(browser: Browser): Promise<{ phone: Page; show: (view: PhoneView) => void }> {
+  let socket: WebSocketRoute | undefined;
+  const send = (msg: ServerToPhoneMessage): void => {
+    if (!socket) throw new Error('the page has not connected');
+    socket.send(JSON.stringify(msg));
+  };
+  const show = (view: PhoneView): void => send({ v: PROTOCOL_VERSION, t: 'phoneView', ...view });
+  const phone = await openPhone(browser, '/phone/?room=MROZ', SMALL_PHONE, async (page) => {
+    await page.routeWebSocket(/\/ws/, (route) => {
+      socket = route;
+      route.onMessage((raw) => {
+        if (!String(raw).includes('"join"')) return;
+        send({ v: PROTOCOL_VERSION, t: 'welcome', playerId: 'p1', name: 'Ola', sessionToken: 'abc' });
+        show(onPad);
+      });
+    });
+  });
+  await phone.getByTestId('name-input').fill('Ola');
+  await phone.getByTestId('join-button').tap();
+  await expect(phone.getByTestId('pad')).not.toHaveAttribute('inert');
+  return { phone, show };
+}
+
+/** Measures everything that can be seen now. */
+function measure(phone: Page) {
+  return phone.evaluate(() => {
+    const main = document.querySelector('main');
+    const card = document.querySelector('#card');
+    if (!main || !card) throw new Error('no pad');
+    const rectOf = (el: Element): { left: number; top: number; right: number; bottom: number } => {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      return { left, top, right, bottom };
+    };
+    const ownText = (el: Element): string =>
+      [...el.childNodes].map((node) => (node.nodeType === 3 ? (node.textContent ?? '').trim() : '')).join('');
+    const isSeen = (el: Element): boolean =>
+      el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const parts = [...main.querySelectorAll('*')].filter(
+      (el) =>
+        isSeen(el) &&
+        (ownText(el) !== '' || el.matches('button, svg:not(svg svg), .helper, .digit-dot, .toast')),
+    );
+    const nameOf = (el: Element): string =>
+      el.getAttribute('data-testid') ?? `${el.tagName} ${el.getAttribute('class') ?? ''} ${ownText(el)}`;
+
+    const overlaps: string[] = [];
+    parts.forEach((a, i) => {
+      for (const b of parts.slice(i + 1)) {
+        if (a.contains(b) || b.contains(a)) continue;
+        const [p, q] = [rectOf(a), rectOf(b)];
+        // Less than a pixel is only rounding.
+        const isApart =
+          p.right <= q.left + 0.5 ||
+          q.right <= p.left + 0.5 ||
+          p.bottom <= q.top + 0.5 ||
+          q.bottom <= p.top + 0.5;
+        if (!isApart) overlaps.push(`${nameOf(a)} and ${nameOf(b)}`);
+      }
+    });
+    const isWithin = (el: Element, outer: Element): boolean => {
+      const [p, q] = [rectOf(el), rectOf(outer)];
+      return p.left >= q.left && p.right <= q.right && p.top >= q.top && p.bottom <= q.bottom;
+    };
+    const outside = parts.filter((el) => {
+      const outer = el.parentElement?.closest('button, .helper, #card, .toast-place, .header') ?? main;
+      return !isWithin(el, outer);
+    });
+    const sizeOf = (testId: string): { width: number; height: number; font: number } | null => {
+      const el = main.querySelector(`[data-testid="${testId}"]`);
+      if (!el || !isSeen(el)) return null;
+      const { width, height } = el.getBoundingClientRect();
+      return { width, height, font: parseFloat(getComputedStyle(el).fontSize) };
+    };
+    const page = document.documentElement;
+    return {
+      page: { width: page.scrollWidth, height: page.scrollHeight },
+      cardOverflow: [card.scrollWidth - card.clientWidth, card.scrollHeight - card.clientHeight],
+      overlaps,
+      outside: outside.map(nameOf),
+      fonts: parts
+        .filter((el) => ownText(el) !== '')
+        .map((el) => ({ name: nameOf(el), font: parseFloat(getComputedStyle(el).fontSize) })),
+      digit: sizeOf('close-up-digit'),
+      close: sizeOf('close-button'),
+      magnifier: sizeOf('magnifier-button'),
+      isMessageSeen: sizeOf('toast') !== null,
+      controls: [...main.querySelectorAll('#controls button')].map(rectOf),
+    };
+  });
+}
+
+test('on a small phone every close-up and every name fits, and the buttons never move', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const { phone, show } = await openPad(browser);
+  expect(cases.length).toBeGreaterThan(40);
+  let places: unknown = null;
+  let number = 0;
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await phone.getByTestId('language-button').tap();
+    await expect(phone.locator('html')).toHaveAttribute('lang', language);
+    const text = longestMessage(language);
+    for (const { name, view, shows } of cases) {
+      const where = `${name}, ${language}`;
+      // A new number, so the message is on the screen every time.
+      number++;
+      show({ ...view, toast: { number, text } });
+      const [testId, expected] = shows;
+      const mark = phone.getByTestId(testId).last();
+      if (expected === null) await expect(mark, where).toBeHidden();
+      else await expect(mark, where).toHaveText(expected[language]);
+      if (testId === 'nearby') {
+        const color = strings[language][`${view.elf ?? 'tiny'}Color`];
+        await expect(phone.getByTestId('pad-elf'), where).toContainText(color);
+      }
+
+      const seen = await measure(phone);
+      expect(seen.isMessageSeen, where).toBe(true);
+      expect(seen.page.width, where).toBeLessThanOrEqual(SMALL_PHONE.width);
+      expect(seen.page.height, where).toBeLessThanOrEqual(SMALL_PHONE.height);
+      expect(Math.max(...seen.cardOverflow), where).toBeLessThanOrEqual(0);
+      expect(seen.overlaps, where).toEqual([]);
+      expect(seen.outside, where).toEqual([]);
+      for (const { name, font } of seen.fonts) {
+        expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
+      }
+      expect(seen.digit !== null, where).toBe((view.closeUp?.digit ?? null) !== null);
+      if (seen.digit) expect(seen.digit.font, where).toBeGreaterThanOrEqual(MIN_DIGIT);
+      expect(seen.close !== null, where).toBe(view.closeUp !== null);
+      if (seen.close) expect(seen.close.height, where).toBeGreaterThanOrEqual(MIN_CLOSE);
+      expect(seen.magnifier?.width, where).toBeGreaterThanOrEqual(MIN_MAGNIFIER);
+      expect(seen.magnifier?.height, where).toBeGreaterThanOrEqual(MIN_MAGNIFIER);
+
+      expect(seen.controls, where).toHaveLength(6);
+      places ??= seen.controls;
+      expect(seen.controls, where).toEqual(places);
+    }
+  }
+  expectNoProblems(phone);
+});
