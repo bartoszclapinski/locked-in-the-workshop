@@ -101,14 +101,16 @@ describe('factoryLayout', () => {
   });
 
   it('has stairs at the end of every floor but the highest', () => {
-    const { stairs, floors, rooms } = layoutOf(GDD_FLOORS, 'pl');
+    const { stairs, floors, rooms, slabs } = layoutOf(GDD_FLOORS, 'pl');
     expect(stairs.map((box) => (box.x > 640 ? 'right' : 'left'))).toEqual(['right', 'left', 'right']);
     stairs.forEach((box, f) => {
       const [lower, upper] = [floors[f], floors[f + 1]];
-      if (!lower || !upper) throw new Error('no floor');
+      const ceiling = slabs[f + 1];
+      if (!lower || !upper || !ceiling) throw new Error('no floor');
       expect(box.y).toBe(upper.box.y);
       expect(box.y + box.height).toBe(lower.box.y + lower.box.height);
       for (const room of rooms) expect(isApart(box, room.box)).toBe(true);
+      expect(isApart(box, ceiling)).toBe(true);
     });
     expect(layoutOf([3], 'pl').stairs).toEqual([]);
   });
