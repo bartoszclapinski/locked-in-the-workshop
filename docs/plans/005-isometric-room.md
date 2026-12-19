@@ -1,7 +1,7 @@
 # Plan 005. Isometric room on the TV
 
 - Spec: `docs/specs/005-isometric-room.md` (story S-04)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/005-isometric-room`)
 
@@ -253,7 +253,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
 
 ### Shared
 
-- [ ] 1. **Tiles, projection, drawing order** — tests: `grid/tile.test.ts`: `isPositiveInteger` refuses 0, −1, 1.5, `'8'`, `NaN`;
+- [x] 1. **Tiles, projection, drawing order** — tests: `grid/tile.test.ts`: `isPositiveInteger` refuses 0, −1, 1.5, `'8'`, `NaN`;
       `readTile` refuses `null`, `[]`, a missing or fractional coordinate and drops extra fields; `isInside` at all four edges.
       `iso/iso.test.ts`: with origin (616, 236) and width 96 the six starting tiles give the pixels from the spec (3); `z` moves a point
       up; `inDrawingOrder` gives the same list for every order of the six elves (4), also for the Handyman (6, 4) and Tiny (5, 5),
