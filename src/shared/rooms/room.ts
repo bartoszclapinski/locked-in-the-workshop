@@ -5,6 +5,7 @@ import { readDrawnCodes, refuseWrongUses, type DrawnCode } from './drawnCodes';
 import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
 import { readLevels, withChanges } from './levels';
 import { hasTile, readObjects, type RoomObject } from './objects';
+import { readPlates, refuseCoveredPlates, type PlateGroup } from './plates';
 
 /** A checked room file from `content/rooms/`. */
 export interface Room extends GridSize {
@@ -18,6 +19,8 @@ export interface Room extends GridSize {
   readonly objects: readonly RoomObject[];
   /** The codes that are different in every game; `roomNow` draws them. */
   readonly drawnCodes: readonly DrawnCode[];
+  /** Groups of pressure plates; no object that blocks and no starting tile is on any of them. */
+  readonly plates: readonly PlateGroup[];
 }
 
 /**
@@ -26,11 +29,14 @@ export interface Room extends GridSize {
  */
 export function parseRoom(id: string, data: unknown, level: Level = 'normal'): Room {
   if (!isFields(data)) throw new Error('a room must be a JSON object');
-  refuseUnknown(data, '', ['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'drawnCodes', 'levels']);
+  refuseUnknown(data, '', [
+    ...['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'drawnCodes', 'plates', 'levels'],
+  ]);
   const normal = readRoom(id, data);
   const changes = readLevels(
     data.levels,
     normal.objects.map((object) => object.id),
+    normal.plates.map((group) => group.id),
   );
   if (level === 'normal') return normal;
   try {
@@ -45,10 +51,13 @@ function readRoom(id: string, data: Fields): Room {
   const tileWidth = readSize(data, 'tileWidth');
   const startTiles = readStartTiles(data.startTiles, size);
   const drawnCodes = readDrawnCodes(data.drawnCodes);
-  const objects = readObjects(data.objects, size);
+  const plates = readPlates(data.plates, size);
+  const flagsOfPlates = plates.map(({ flag }) => flag);
+  const objects = readObjects(data.objects, size, flagsOfPlates);
   refuseBlockedStart(startTiles, objects);
+  refuseCoveredPlates(plates, objects, startTiles);
   refuseWrongUses(drawnCodes, objects);
-  return { id, ...size, tileWidth, startTiles, objects, drawnCodes };
+  return { id, ...size, tileWidth, startTiles, objects, drawnCodes, plates };
 }
 
 function readSize(data: Fields, field: string): number {

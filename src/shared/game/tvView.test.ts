@@ -19,6 +19,7 @@ const room: Room = {
   },
   objects: [],
   drawnCodes: [],
+  plates: [],
 };
 const lobby: LobbyState = {
   ...createLobby('MRÓZ'),

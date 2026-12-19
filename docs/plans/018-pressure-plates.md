@@ -1,7 +1,7 @@
 # Plan 018. Pressure plates
 
 - Spec: `docs/specs/018-pressure-plates.md` (story S-35)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/018-pressure-plates`)
 
@@ -289,7 +289,7 @@ _Measured_ with `tsc` and a run of all unit and integration tests. The playthrou
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game can be played after every step. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **Plates in the room file** (60 min). Commit `feat(018): pressure plates in the room file`.
+- [x] 1. **Plates in the room file** (60 min). Commit `feat(018): pressure plates in the room file`.
   - `src/shared/rooms/plates.test.ts`: a valid group; `neededPlates` for 0 to 6 elves; every row of the table of errors with its exact text, also on a level (19, the part without the file). A level changes `needed`, `way` (from a hold to "same time" and back) and `message`, on the same tiles; the other level is as Normal (20). A door with `openWhen` and a rule may use the flag of a group; without the group the error of today stays.
   - `roomFile.test.ts`: the name of the file in front of one of the new errors, and of one on a level (19).
   - Code: `plates.ts`, `room.ts`, `objects.ts`, `levels.ts`.

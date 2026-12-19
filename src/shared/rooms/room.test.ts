@@ -22,7 +22,7 @@ const crate = { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], blocks: tru
 
 describe('parseRoom', () => {
   it('reads a valid room and takes the id from outside', () => {
-    expect(parseRoom('test-room', valid)).toEqual({ id: 'test-room', ...valid, drawnCodes: [] });
+    expect(parseRoom('test-room', valid)).toEqual({ id: 'test-room', ...valid, drawnCodes: [], plates: [] });
   });
 
   it.each([

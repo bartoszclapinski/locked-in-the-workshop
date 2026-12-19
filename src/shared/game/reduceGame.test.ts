@@ -23,6 +23,7 @@ const room: Room = {
   },
   objects: [],
   drawnCodes: [],
+  plates: [],
 };
 
 /** Players p1, p2, … after Start. */

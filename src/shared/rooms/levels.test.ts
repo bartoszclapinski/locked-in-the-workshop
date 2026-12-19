@@ -146,6 +146,7 @@ describe('a mistake in the levels', () => {
     ['a list of levels', [], 'levels must be an object'],
     ['null', null, 'levels must be an object'],
     ['a level that is a list', { hard: [] }, 'levels.hard must be an object'],
+    ['a level that is null', { hard: null }, 'levels.hard must be an object'],
     ['an object that is a text', { hard: { lamp: 'x' } }, 'levels.hard.lamp must be an object'],
     ['an object that is not there', { hard: { sofa: {} } }, 'levels.hard.sofa is not an object of the room'],
     ['the size', { hard: { cols: 9 } }, 'levels.hard.cols is not an object of the room'],

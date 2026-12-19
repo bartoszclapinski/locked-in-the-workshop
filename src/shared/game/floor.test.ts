@@ -19,6 +19,7 @@ const room: Room = {
   },
   objects: [],
   drawnCodes: [],
+  plates: [],
 };
 
 /** A crate on (3, 3) and a rug, which does not block, on (3, 4). */

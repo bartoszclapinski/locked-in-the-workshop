@@ -57,13 +57,20 @@ export function isObjectLook(value: unknown): value is ObjectLook {
   return (OBJECT_LOOKS as readonly unknown[]).includes(value);
 }
 
-/** Throws an `Error` that names the place and the problem. */
-export function readObjects(value: unknown, size: GridSize): RoomObject[] {
+/** In the changes of a level these stand next to the ids. */
+const NOT_IDS = ['drawnCodes', 'plates'];
+
+/** `flagsOfPlates` are set without any object. Throws an `Error` that names the place and the problem. */
+export function readObjects(
+  value: unknown,
+  size: GridSize,
+  flagsOfPlates: readonly string[] = [],
+): RoomObject[] {
   if (!Array.isArray(value)) throw new Error('objects must be a list');
   const objects = value.map((item: unknown, i) => readObject(item, `objects[${i}]`, size));
   refuseSameIds(objects);
   refuseSharedBlockedTiles(objects);
-  refuseFlagsNobodySets(objects);
+  refuseFlagsNobodySets(objects, flagsOfPlates);
   return objects;
 }
 
@@ -84,8 +91,7 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   const fields = readFields(value, place, FIELDS);
   const { look, blocks } = fields;
   const id = readText(fields.id, `${place}.id`);
-  // In the changes of a level it stands next to the ids.
-  if (id === 'drawnCodes') throw new Error(`${place}.id must not be "drawnCodes"`);
+  if (NOT_IDS.includes(id)) throw new Error(`${place}.id must not be "${id}"`);
   if (!isObjectLook(look)) throw new Error(`${place}.look is not a known look: ${JSON.stringify(look)}`);
   if (typeof blocks !== 'boolean') throw new Error(`${place}.blocks must be true or false`);
   const readTiles = (list: unknown, name: string): Tile[] =>
@@ -177,12 +183,13 @@ function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
   });
 }
 
-function refuseFlagsNobodySets(objects: readonly RoomObject[]): void {
+function refuseFlagsNobodySets(objects: readonly RoomObject[], flagsOfPlates: readonly string[]): void {
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
   const keypads = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
   const set = new Set([
     ...effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])),
     ...keypads.map(({ flag }) => flag),
+    ...flagsOfPlates,
   ]);
   const checkFlag = (flag: string, place: string): void => {
     if (!set.has(flag)) throw new Error(`${place}: no effect in the room sets the flag "${flag}"`);

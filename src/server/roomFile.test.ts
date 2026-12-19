@@ -81,6 +81,30 @@ describe('loadRoom', () => {
     );
   });
 
+  it('names the file, the place and the problem of a plate in one error, also on a level', () => {
+    const { cols, rows, tileWidth, startTiles } = loadRoom('packing-room-v1');
+    const plates = [
+      {
+        ...{ id: 'power', flag: 'lightOn', message: { pl: 'Jest prąd!', en: 'The power is on!' } },
+        ...{ needed: { 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 }, way: { holdSeconds: 3 } },
+        tiles: [
+          { x: 0, y: 2 },
+          { x: 8, y: 2 },
+        ],
+      },
+    ];
+    const room = { cols, rows, tileWidth, startTiles, objects: [], plates };
+    writeFileSync(join(dir, 'bad-plate.json'), JSON.stringify(room));
+    expect(() => loadRoom('bad-plate', dir)).toThrow(
+      /^Cannot load the room from .*bad-plate\.json: plates\[0\]\.tiles\[1\] \(8, 2\) is outside the room$/,
+    );
+    const levels = { hard: { plates: { power: { way: { holdSeconds: 11 } } } } };
+    writeFileSync(join(dir, 'bad-way.json'), JSON.stringify({ ...room, cols: 9, levels }));
+    expect(() => loadRoom('bad-way', dir, 'hard')).toThrow(
+      /^Cannot load the room from .*bad-way\.json: levels\.hard: plates\[0\]\.way\.holdSeconds must be a whole number from 1 to 10$/,
+    );
+  });
+
   describe('a room with levels', () => {
     const name = { pl: 'Choinka', en: 'Tree' };
     const closeUps = [{ conditions: [], title: name, lines: [{ text: name }] }];

@@ -31,5 +31,6 @@ export * from './rooms/keypad';
 export * from './rooms/levels';
 export * from './rooms/objects';
 export * from './rooms/placedRoom';
+export * from './rooms/plates';
 export * from './rooms/room';
 export * from './rooms/rules';

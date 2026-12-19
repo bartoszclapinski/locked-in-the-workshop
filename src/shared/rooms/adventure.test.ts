@@ -7,7 +7,7 @@ import { onOneFloor } from './testAdventure';
 
 const corner = { x: 0, y: 0 };
 const room = (id: string, objects: readonly RoomObject[] = []): Room => ({
-  ...{ id, cols: 8, rows: 7, tileWidth: 96, objects, drawnCodes: [] },
+  ...{ id, cols: 8, rows: 7, tileWidth: 96, objects, drawnCodes: [], plates: [] },
   startTiles: {
     ...{ strongman: corner, tiny: corner, handyman: corner },
     ...{ uvTorch: corner, runeReader: corner, keenEar: corner },

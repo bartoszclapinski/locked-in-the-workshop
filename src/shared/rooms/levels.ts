@@ -11,40 +11,80 @@ export interface ChangesOfLevel {
   readonly objects: ReadonlyMap<string, Fields>;
   /** All drawn codes of the room, not checked yet; `undefined` = those of Normal. */
   readonly drawnCodes: unknown;
+  /** By the id of the group of plates: whole fields. */
+  readonly plates: ReadonlyMap<string, Fields>;
 }
 export type LevelChanges = Readonly<Record<OtherLevel, ChangesOfLevel>>;
 
-/** The floor and the picture on the TV come from these. */
-const SAME_ON_EVERY_LEVEL = ['id', 'look', 'tiles', 'blocks'];
-const CHANGEABLE = ['useFrom', 'rules', 'name', 'closeUps', 'openWhen', 'lastWhen'];
+interface FieldsOnLevels {
+  readonly same: readonly string[];
+  readonly changeable: readonly string[];
+}
+
+/** The floor and the picture on the TV come from the ones that are the same. */
+const OBJECT: FieldsOnLevels = {
+  same: ['id', 'look', 'tiles', 'blocks'],
+  changeable: ['useFrom', 'rules', 'name', 'closeUps', 'openWhen', 'lastWhen'],
+};
+const PLATE_GROUP: FieldsOnLevels = {
+  same: ['id', 'tiles', 'flag'],
+  changeable: ['needed', 'way', 'message'],
+};
 
 /**
- * Checks only where the changes are; what is in them is checked together with the room. `undefined` = no changes. Throws
+ * `ids` are those of the objects, `plateIds` those of the groups of plates. Checks only where the changes are; what is in them is checked together with the room. `undefined` = no changes. Throws
  * an `Error` that names the place and the problem.
  */
-export function readLevels(value: unknown, ids: readonly string[]): LevelChanges {
+export function readLevels(
+  value: unknown,
+  ids: readonly string[],
+  plateIds: readonly string[],
+): LevelChanges {
   const levels = value === undefined ? {} : readFields(value, 'levels', OTHER_LEVELS);
-  return { easy: readLevel(levels, 'easy', ids), hard: readLevel(levels, 'hard', ids) };
+  const read = (level: OtherLevel): ChangesOfLevel =>
+    readLevel(levels[level] === undefined ? {} : levels[level], `levels.${level}`, ids, plateIds);
+  return { easy: read('easy'), hard: read('hard') };
 }
 
-function readLevel(levels: Fields, level: OtherLevel, ids: readonly string[]): ChangesOfLevel {
-  const place = `levels.${level}`;
-  if (levels[level] === undefined) return { objects: new Map(), drawnCodes: undefined };
-  const { drawnCodes, ...objects } = readAnyFields(levels[level], place);
-  const changes = new Map(
-    Object.entries(objects).map(([id, changes]) => {
-      if (!ids.includes(id)) throw new Error(`${place}.${id} is not an object of the room`);
-      return [id, readChanges(changes, `${place}.${id}`)];
+function readLevel(
+  value: unknown,
+  place: string,
+  ids: readonly string[],
+  plateIds: readonly string[],
+): ChangesOfLevel {
+  const { drawnCodes, plates = {}, ...objects } = readAnyFields(value, place);
+  return {
+    objects: readById(objects, place, (id, idPlace) => {
+      if (!ids.includes(id)) throw new Error(`${idPlace} is not an object of the room`);
+      return OBJECT;
+    }),
+    drawnCodes,
+    plates: readById(readAnyFields(plates, `${place}.plates`), `${place}.plates`, (id, idPlace) => {
+      if (!plateIds.includes(id)) throw new Error(`${idPlace} is not a group of plates of the room`);
+      return PLATE_GROUP;
+    }),
+  };
+}
+
+/** `fieldsOf` refuses an unknown id. */
+function readById(
+  all: Fields,
+  place: string,
+  fieldsOf: (id: string, place: string) => FieldsOnLevels,
+): Map<string, Fields> {
+  return new Map(
+    Object.entries(all).map(([id, changes]) => {
+      const idPlace = `${place}.${id}`;
+      return [id, readChanges(changes, idPlace, fieldsOf(id, idPlace))];
     }),
   );
-  return { objects: changes, drawnCodes };
 }
 
-function readChanges(value: unknown, place: string): Fields {
+function readChanges(value: unknown, place: string, { same, changeable }: FieldsOnLevels): Fields {
   const changes = readAnyFields(value, place);
-  const fixed = SAME_ON_EVERY_LEVEL.find((field) => Object.hasOwn(changes, field));
+  const fixed = same.find((field) => Object.hasOwn(changes, field));
   if (fixed !== undefined) throw new Error(`${place}.${fixed} must be the same on every level`);
-  return readFields(changes, place, CHANGEABLE);
+  return readFields(changes, place, changeable);
 }
 
 function readAnyFields(value: unknown, place: string): Fields {
@@ -53,10 +93,18 @@ function readAnyFields(value: unknown, place: string): Fields {
 }
 
 /** The raw room, whose Normal is already checked, with the changes of one level. */
-export function withChanges(room: Fields, { objects, drawnCodes = room.drawnCodes }: ChangesOfLevel): Fields {
-  const changed = (room.objects as Fields[]).map((object) => ({
-    ...object,
-    ...objects.get(object.id as string),
-  }));
-  return { ...room, objects: changed, drawnCodes };
+export function withChanges(
+  room: Fields,
+  { objects, drawnCodes = room.drawnCodes, plates }: ChangesOfLevel,
+): Fields {
+  return {
+    ...room,
+    objects: changeById(room.objects, objects),
+    drawnCodes,
+    plates: room.plates && changeById(room.plates, plates),
+  };
+}
+
+function changeById(all: unknown, changes: ReadonlyMap<string, Fields>): Fields[] {
+  return (all as Fields[]).map((one) => ({ ...one, ...changes.get(one.id as string) }));
 }
