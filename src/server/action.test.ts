@@ -167,15 +167,19 @@ describe('a player who returns has no old message', () => {
 });
 
 describe('a move after a message', () => {
-  it('sends nothing to the phones', async () => {
+  it('does not send the message again as a new one', async () => {
     const server = await startTestServer(running);
     const { ola, kuba } = await startedPair(server);
     const tv = await watchingTv(server);
     action(ola);
-    await receive(ola, 'phoneView');
+    const { toast } = await receive(ola, 'phoneView');
     move(ola, 'ne');
     const { players } = await receive(tv, 'tvView');
     expect(players.map(({ tile }) => tile)).toEqual([{ x: 4, y: 3 }, START_TILES.tiny]);
+    // Ola has left the crate; the number of the message tells the phone that it knows it already.
+    expect(await ola.next()).toMatchObject({ t: 'phoneView', nearby: null, toast });
+    move(ola, 'nw');
+    await receive(tv, 'tvView');
     await ola.silence(SILENCE_MS);
     await kuba.silence(0);
   });

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, withoutPrivate, type GameState } from '../shared/game/gameState';
-import { viewForPhone } from '../shared/game/phoneView';
+import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
 import {
@@ -158,18 +158,21 @@ export class Hub {
     else phone.send(error(result.code, `${action.t} refused: ${result.code}`));
   }
 
-  /** The TVs get a message only after a step, and a phone only when its own message has changed. */
+  /** Only the TVs and the phones whose view has changed get a message. */
   private play(phone: PhonePeer, action: GameAction): void {
     const result = reduceGame(this.game, this.lobby, this.players.get(phone), action, this.gameRoom);
     if (!result.ok) {
       phone.send(error(result.code, `${action.t} refused: ${result.code}`));
       return;
     }
-    const before = this.game;
+    if (result.state === this.game) return;
+    // The views are built field by field in a fixed order, so an equal text means an equal view.
+    const tvBefore = JSON.stringify(this.tvMessage());
+    const before = new Map([...this.players.values()].map((id) => [id, JSON.stringify(this.phoneView(id))]));
     this.game = result.state;
-    if (result.state.tiles !== before?.tiles) this.sendToTvs();
+    if (JSON.stringify(this.tvMessage()) !== tvBefore) this.sendToTvs();
     for (const [other, id] of this.players) {
-      if (result.state.toasts[id] !== before?.toasts[id]) this.sendPhoneView(other, id);
+      if (JSON.stringify(this.phoneView(id)) !== before.get(id)) this.sendPhoneView(other, id);
     }
   }
 
@@ -189,8 +192,11 @@ export class Hub {
   }
 
   private sendPhoneView(phone: PhonePeer, id: PlayerId): void {
-    const view = viewForPhone(this.game, this.lobby, id, this.gameRoom);
-    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...view });
+    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...this.phoneView(id) });
+  }
+
+  private phoneView(id: PlayerId): PhoneView {
+    return viewForPhone(this.game, this.lobby, id, this.gameRoom);
   }
 
   private sendToTvs(): void {

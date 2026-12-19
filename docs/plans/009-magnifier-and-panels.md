@@ -276,7 +276,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Server and protocol
 
-- [ ] 7. **A phone learns what is next to its elf** — tests: `inspect.test.ts`: Ola walks `ne`, `ne` to the table → „Stół z kartką” within 1 s, one step back → `null` (2); Kuba gets nothing, and a step that
+- [x] 7. **A phone learns what is next to its elf** — tests: `inspect.test.ts`: Ola walks `ne`, `ne` to the table → „Stół z kartką” within 1 s, one step back → `null` (2); Kuba gets nothing, and a step that
       changes nothing near gives Ola nothing either (3). The changed cases of `move.test.ts` and `action.test.ts`.
       Code: `Hub.play` compares views.
       Commit `feat(009): phones get a view after a move that changes it`.

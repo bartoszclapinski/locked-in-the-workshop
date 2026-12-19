@@ -27,13 +27,21 @@ async function nextTiles(tv: TestClient): Promise<Record<string, unknown>> {
 }
 
 describe('a move', () => {
-  it('is shown on every tv, and the phones stay silent', async () => {
+  it('is shown on every tv, and a phone gets only a change of what is next to its elf', async () => {
     const server = await startTestServer(running);
     const { ola, kuba } = await startedPair(server);
     const tvs = [await watchingTv(server), await watchingTv(server)];
     move(ola, 'ne');
     for (const tv of tvs)
       expect(await nextTiles(tv)).toEqual({ Ola: { x: 4, y: 3 }, Kuba: START_TILES.tiny });
+    // Ola has left the crate.
+    expect(await ola.next()).toMatchObject({ t: 'phoneView', nearby: null });
+    await ola.silence(SILENCE_MS);
+    await kuba.silence(0);
+
+    move(ola, 'nw');
+    for (const tv of tvs)
+      expect(await nextTiles(tv)).toEqual({ Ola: { x: 3, y: 3 }, Kuba: START_TILES.tiny });
     await ola.silence(SILENCE_MS);
     await kuba.silence(0);
   });
@@ -46,6 +54,8 @@ describe('a move', () => {
       move(ola, 'se');
       expect(await nextTiles(tv)).toMatchObject({ Ola: { x, y: 4 } });
     }
+    // Only the first step, away from the crate, changes something on the phone.
+    expect(await ola.next()).toMatchObject({ t: 'phoneView', nearby: null });
     move(ola, 'se');
     await tv.silence(SILENCE_MS);
     await ola.silence(0);
@@ -58,6 +68,7 @@ describe('a move', () => {
     const tv = await watchingTv(server);
     move(ola, 'se');
     expect(await nextTiles(tv)).toEqual({ Ola: { x: 5, y: 4 }, Kuba: { x: 5, y: 5 } });
+    expect(await ola.next()).toMatchObject({ t: 'phoneView', nearby: null });
     move(ola, 'sw');
     move(kuba, 'ne');
     await tv.silence(SILENCE_MS);
