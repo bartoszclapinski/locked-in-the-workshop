@@ -319,7 +319,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
 
 ### E2E, look and documents
 
-- [ ] 11. **E2E: 1 TV + 2 phones** — test: `elf-choice.spec.ts`, full scenarios: (a) six rows in order with name, description and
+- [x] 11. **E2E: 1 TV + 2 phones** — test: `elf-choice.spec.ts`, full scenarios: (a) six rows in order with name, description and
       "wolny", "Gotowe" disabled (1); (b) Ola takes the Strongman: "ty" on her phone, "Ola" and a disabled row on Kuba's, elf
       and skill on the TV, each within 1 s (2); ready, mark on the TV, "Zmień elfa", the row is still "ty", the mark is gone (5);
       (c) Ola alone and ready: 2 elves are needed; Kuba joins: "Czekamy na: Kuba", Start disabled; Kuba ready: he sees only
