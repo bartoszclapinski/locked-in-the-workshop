@@ -14,7 +14,7 @@ M2 and M3 are for after Christmas or for next Christmas.
 | S-03 | Elf choice on the phone (6 elves, colors, skills), the host presses Start                                     | Playtest | [004](../specs/004-elf-choice.md) / [plan](../plans/004-elf-choice.md) / [review](../reviews/004-elf-choice.md) – night run – needs Bartosz                                    |
 | S-04 | Isometric room on the TV built from tiles (Phaser 4), elves on their starting tiles                           | Playtest | [005](../specs/005-isometric-room.md) / [plan](../plans/005-isometric-room.md) / [review](../reviews/005-isometric-room.md) – night run – needs Bartosz                        |
 | S-05 | Phone pad: 45° D-pad, tile movement with collisions, visible on the TV                                        | Playtest | [006](../specs/006-phone-pad.md) / [plan](../plans/006-phone-pad.md) / [review](../reviews/006-phone-pad.md) – night run – needs Bartosz                                       |
-| S-06 | Returning after a disconnect (sessionToken), same elf                                                         | Todo     |                                                                                                                                                                                |
+| S-06 | Returning after a disconnect (sessionToken), same elf                                                         | Spec     | [007](../specs/007-return-after-disconnect.md)                                                                                                                                 |
 
 ## M1 – Packing Room, prototype (file 01) – goal for Christmas Eve
 
