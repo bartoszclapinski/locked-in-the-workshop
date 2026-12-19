@@ -82,11 +82,17 @@ describe('joining', () => {
     const kuba = await openPhone(server);
 
     sendJoin(ola, ' Ola ', ' mróz ');
-    expect(await ola.next()).toEqual({ v: 0, t: 'welcome', playerId: 'p1', name: 'Ola' });
+    expect(await ola.next()).toEqual({
+      v: 0,
+      t: 'welcome',
+      playerId: 'p1',
+      name: 'Ola',
+      sessionToken: expect.any(String) as string,
+    });
     expect(await nextNames(tv)).toEqual(['Ola']);
 
     sendJoin(kuba, 'Kuba');
-    expect(await kuba.next()).toEqual({ v: 0, t: 'welcome', playerId: 'p2', name: 'Kuba' });
+    expect(await kuba.next()).toMatchObject({ v: 0, t: 'welcome', playerId: 'p2', name: 'Kuba' });
     expect(await tv.next()).toMatchObject({
       players: [
         { id: 'p1', name: 'Ola' },

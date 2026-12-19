@@ -98,10 +98,10 @@ describe('createConnection', () => {
   it('passes valid messages on and drops invalid ones', () => {
     start();
     last().open();
-    last().receive('{"v":0,"t":"welcome","playerId":"p1","name":"Ola"}');
+    last().receive('{"v":0,"t":"welcome","playerId":"p1","name":"Ola","sessionToken":"abc"}');
     last().receive('garbage');
     last().receive(new ArrayBuffer(2));
-    expect(messages).toEqual([{ v: 0, t: 'welcome', playerId: 'p1', name: 'Ola' }]);
+    expect(messages).toEqual([{ v: 0, t: 'welcome', playerId: 'p1', name: 'Ola', sessionToken: 'abc' }]);
   });
 
   it('sends only while connected', () => {

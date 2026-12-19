@@ -15,6 +15,7 @@ const plErrors: Record<ErrorCode, string> = {
   cannotStart: 'Jeszcze nie wszyscy są gotowi.',
   gameStarted: 'Elfy już grają. Gdy skończą, spróbuj jeszcze raz.',
   notAllowed: 'Teraz nie można tego zrobić.',
+  replaced: 'Grasz już w innej karcie.',
 };
 
 const enErrors: Record<ErrorCode, string> = {
@@ -27,6 +28,7 @@ const enErrors: Record<ErrorCode, string> = {
   cannotStart: 'Not everyone is ready yet.',
   gameStarted: 'The elves are already playing. When they finish, try again.',
   notAllowed: 'You cannot do that right now.',
+  replaced: 'You are already playing in another tab.',
 };
 
 const plElves = {

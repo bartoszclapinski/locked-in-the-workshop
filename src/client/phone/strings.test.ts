@@ -12,6 +12,7 @@ const errorCodes: Record<ErrorCode, true> = {
   cannotStart: true,
   gameStarted: true,
   notAllowed: true,
+  replaced: true,
 };
 
 describe('phone strings', () => {

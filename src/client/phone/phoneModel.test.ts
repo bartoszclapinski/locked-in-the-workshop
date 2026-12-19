@@ -18,7 +18,14 @@ import {
   type PhoneModel,
 } from './phoneModel';
 
-const welcome = (name: string): ServerMessage => ({ v: 0, t: 'welcome', playerId: 'p1', name });
+const TOKEN = 'secret-of-ola';
+const welcome = (name: string, sessionToken = TOKEN): ServerMessage => ({
+  v: 0,
+  t: 'welcome',
+  playerId: 'p1',
+  name,
+  sessionToken,
+});
 const error = (code: ErrorCode): ServerMessage => ({ v: 0, t: 'error', code, message: 'technical text' });
 
 const connected = (search = '?room=MROZ'): PhoneModel =>

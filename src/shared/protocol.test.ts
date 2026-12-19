@@ -38,6 +38,19 @@ describe('parsePhoneMessage', () => {
     });
   });
 
+  it.each(['abc', ''])('accepts a join with the token %j', (sessionToken) => {
+    const msg = { v: 0, t: 'join', room: 'MROZ', name: '', sessionToken };
+    expect(parsePhoneMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
+  });
+
+  it.each([5, null, {}, ['abc']])('rejects a join with the token %j', (sessionToken) => {
+    const msg = { v: 0, t: 'join', room: 'MROZ', name: 'Ola', sessionToken };
+    expect(parsePhoneMessage(JSON.stringify(msg))).toEqual({
+      ok: false,
+      reason: 'invalid field sessionToken in join',
+    });
+  });
+
   it('accepts an empty name, which is a bad name and not a bad message', () => {
     expect(parsePhoneMessage('{"v":0,"t":"join","room":"","name":""}').ok).toBe(true);
   });
@@ -90,7 +103,8 @@ describe('parsePhoneMessage', () => {
 
 describe('parseServerMessage', () => {
   it.each<ServerMessage>([
-    { v: 0, t: 'welcome', playerId: 'p1', name: 'Ola 2' },
+    { v: 0, t: 'welcome', playerId: 'p1', name: 'Ola 2', sessionToken: 'abc' },
+    { v: 0, t: 'error', code: 'replaced', message: 'x' },
     { v: 0, t: 'error', code: 'badMessage', message: 'unknown message type' },
     { v: 0, t: 'error', code: 'wrongRoom', message: 'x' },
     { v: 0, t: 'error', code: 'roomFull', message: 'x' },
@@ -130,15 +144,17 @@ describe('parseServerMessage', () => {
   });
 
   it.each([
-    ['welcome without a name', '{"v":0,"t":"welcome","playerId":"p1"}'],
-    ['welcome without a playerId', '{"v":0,"t":"welcome","name":"Ola"}'],
+    ['welcome without a name', '{"v":0,"t":"welcome","playerId":"p1","sessionToken":"abc"}'],
+    ['welcome without a playerId', '{"v":0,"t":"welcome","name":"Ola","sessionToken":"abc"}'],
+    ['welcome without a token', '{"v":0,"t":"welcome","playerId":"p1","name":"Ola"}'],
+    ['welcome with an empty token', '{"v":0,"t":"welcome","playerId":"p1","name":"Ola","sessionToken":""}'],
     ['the old welcome', '{"v":0,"t":"welcome","phoneNumber":1}'],
     ['the removed pong', '{"v":0,"t":"pong","id":7}'],
     ['the removed pinged', '{"v":0,"t":"pinged","phoneNumber":1}'],
     ['error with unknown code', '{"v":0,"t":"error","code":"oops","message":"x"}'],
     ['error without message', '{"v":0,"t":"error","code":"badMessage"}'],
     ['the removed status', '{"v":0,"t":"status","phones":0}'],
-    ['wrong version', '{"v":1,"t":"welcome","playerId":"p1","name":"Ola"}'],
+    ['wrong version', '{"v":1,"t":"welcome","playerId":"p1","name":"Ola","sessionToken":"abc"}'],
     ['a phone-only type', '{"v":0,"t":"join","room":"MROZ","name":"Ola"}'],
     ['not JSON', '{'],
   ])('rejects %s', (_name, raw) => {

@@ -182,7 +182,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       Code: types, parser, `viewForTv`, `lobbyForTv`, `slide.ts`, `sameTexts`, `mirror.ts`; one step, because the type reaches the TV. Nobody is
       absent yet.
       Commit `feat(007): the tv knows who is connected`.
-- [ ] 5. **Token, one phone per seat** — tests: `protocol.test.ts`: `join` with and without a token, one that is not a string is refused (21); `welcome`;
+- [x] 5. **Token, one phone per seat** — tests: `protocol.test.ts`: `join` with and without a token, one that is not a string is refused (21); `welcome`;
       `replaced`. `seats.test.ts` (real WebSocket): tokens differ and have at least 22 characters; a second connection with the token gets `welcome`
       with the same id and token and a `phoneView` at once, before and after Start, and there is no "Ola 2" (5); the first gets `replaced`, its
       `move` then gets `notAllowed` and the TV is silent (19), its close changes nothing (5), or it takes the seat back with `join` (17); a made-up

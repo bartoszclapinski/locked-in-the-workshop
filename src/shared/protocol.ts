@@ -22,17 +22,21 @@ export type ErrorCode =
   | 'elfTaken'
   | 'cannotStart'
   | 'gameStarted'
-  | 'notAllowed';
+  | 'notAllowed'
+  /** A newer connection has taken the seat of this one. */
+  | 'replaced';
 
 /** Phone → server. */
 export type PhoneMessage =
-  | { v: Version; t: 'join'; room: string; name: string }
+  /** With the token of an existing seat the name does not matter. */
+  | { v: Version; t: 'join'; room: string; name: string; sessionToken?: string }
   | ({ v: Version } & LobbyAction)
   | ({ v: Version } & GameAction);
 
 /** Server → phone. */
 export type ServerToPhoneMessage =
-  | { v: Version; t: 'welcome'; playerId: PlayerId; name: string }
+  /** `sessionToken` is the secret that gives the seat back; only this phone may know it. */
+  | { v: Version; t: 'welcome'; playerId: PlayerId; name: string; sessionToken: string }
   | ({ v: Version; t: 'phoneView' } & PhoneView)
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
@@ -58,6 +62,7 @@ const ERROR_CODES: readonly string[] = [
   'cannotStart',
   'gameStarted',
   'notAllowed',
+  'replaced',
 ] satisfies ErrorCode[];
 
 function isNonEmptyString(value: unknown): value is string {
@@ -165,7 +170,19 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
     case 'join':
       if (typeof m.room !== 'string') return invalidField(m.t, 'room');
       if (typeof m.name !== 'string') return invalidField(m.t, 'name');
-      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'join', room: m.room, name: m.name } };
+      if (m.sessionToken !== undefined && typeof m.sessionToken !== 'string') {
+        return invalidField(m.t, 'sessionToken');
+      }
+      return {
+        ok: true,
+        msg: {
+          v: PROTOCOL_VERSION,
+          t: 'join',
+          room: m.room,
+          name: m.name,
+          ...(m.sessionToken === undefined ? {} : { sessionToken: m.sessionToken }),
+        },
+      };
     case 'chooseElf':
       if (!isElfId(m.elf)) return invalidField(m.t, 'elf');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'chooseElf', elf: m.elf } };
@@ -191,7 +208,11 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
     case 'welcome':
       if (!isNonEmptyString(m.playerId)) return invalidField(m.t, 'playerId');
       if (!isNonEmptyString(m.name)) return invalidField(m.t, 'name');
-      return { ok: true, msg: { v, t: 'welcome', playerId: m.playerId, name: m.name } };
+      if (!isNonEmptyString(m.sessionToken)) return invalidField(m.t, 'sessionToken');
+      return {
+        ok: true,
+        msg: { v, t: 'welcome', playerId: m.playerId, name: m.name, sessionToken: m.sessionToken },
+      };
     case 'error':
       if (typeof m.code !== 'string' || !ERROR_CODES.includes(m.code)) return invalidField(m.t, 'code');
       if (typeof m.message !== 'string') return invalidField(m.t, 'message');

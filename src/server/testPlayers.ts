@@ -42,10 +42,33 @@ export const joinRoom = (phone: TestClient, name: string): void =>
 export const openPhone = (server: GameServer): Promise<TestClient> => connect(server.port, '/ws?role=phone');
 export const openTv = (server: GameServer): Promise<TestClient> => connect(server.port, '/ws?role=tv');
 
+const tokens = new WeakMap<TestClient, string>();
+
 export async function joined(server: GameServer, name: string): Promise<TestClient> {
   const phone = await openPhone(server);
   joinRoom(phone, name);
-  expect(await phone.next()).toMatchObject({ t: 'welcome', name });
+  const welcome = await phone.next();
+  expect(welcome).toMatchObject({ t: 'welcome', name });
+  if (welcome.t === 'welcome') tokens.set(phone, welcome.sessionToken);
+  return phone;
+}
+
+/** The secret of a phone from `joined`, `readyPlayer` or `startedPair`. */
+export function tokenOf(phone: TestClient): string {
+  const token = tokens.get(phone);
+  if (token === undefined) throw new Error('this phone has not joined');
+  return token;
+}
+
+/** Asks for a seat like a page that was just loaded: with the token and without a name. */
+export const joinWithToken = (phone: TestClient, sessionToken: unknown, room = 'MROZ'): void =>
+  send(phone, { t: 'join', room, name: '', sessionToken });
+
+/** A new connection that has asked for the seat of `lost`; its first message is not read yet. */
+export async function returning(server: GameServer, lost: TestClient): Promise<TestClient> {
+  const phone = await openPhone(server);
+  joinWithToken(phone, tokenOf(lost));
+  tokens.set(phone, tokenOf(lost));
   return phone;
 }
 

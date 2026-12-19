@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
@@ -8,6 +9,7 @@ import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
   type ErrorCode,
+  type PhoneMessage,
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
@@ -19,6 +21,11 @@ export interface Peer<M> {
 export type TvPeer = Peer<ServerToTvMessage>;
 export type PhonePeer = Peer<ServerToPhoneMessage>;
 
+type JoinRequest = Extract<PhoneMessage, { t: 'join' }>;
+
+/** 128 bits cannot be guessed. */
+const TOKEN_BYTES = 16;
+
 /**
  * Holds the state of the lobby and the game and knows which connection belongs to which player.
  * The rules are in `src/shared/lobby` and `src/shared/game`.
@@ -27,6 +34,8 @@ export class Hub {
   private readonly tvs = new Set<TvPeer>();
   /** Joined phones only. */
   private readonly players = new Map<PhonePeer, PlayerId>();
+  /** Whose seat a secret token gives back. Never sent to anybody else and never logged. */
+  private readonly seats = new Map<string, PlayerId>();
   private lobby: LobbyState;
   /** `null` before Start. */
   private game: GameState | null = null;
@@ -83,20 +92,42 @@ export class Hub {
     tv.send(error('badMessage', 'the tv sends no messages in protocol v0'));
   }
 
-  private join(phone: PhonePeer, request: { room: string; name: string }): void {
+  /** A known token gives its seat to this phone, even if another connection still has it. */
+  private join(phone: PhonePeer, { room, name, sessionToken = '' }: JoinRequest): void {
     if (this.players.has(phone)) {
       phone.send(error('alreadyJoined', 'this connection has already joined'));
       return;
     }
-    const result = joinLobby(this.lobby, request);
+    const seat = this.seats.get(sessionToken);
+    const result = joinLobby(this.lobby, { room, name, seat });
     if (!result.ok) {
       phone.send(error(result.code, `join refused: ${result.code}`));
       return;
     }
-    const { id, name } = result.player;
-    this.players.set(phone, id);
-    phone.send({ v: PROTOCOL_VERSION, t: 'welcome', playerId: id, name });
-    this.updateLobby(result.state);
+    const { player, state } = result;
+    const token = player.id === seat ? sessionToken : randomBytes(TOKEN_BYTES).toString('base64url');
+    this.seats.set(token, player.id);
+    this.replaceOlderPhone(player.id);
+    this.players.set(phone, player.id);
+    phone.send({
+      v: PROTOCOL_VERSION,
+      t: 'welcome',
+      playerId: player.id,
+      name: player.name,
+      sessionToken: token,
+    });
+    // Nothing has changed for the others when the loss of the older connection was not noticed.
+    if (state === this.lobby) this.sendPhoneView(phone, player.id);
+    else this.updateLobby(state);
+  }
+
+  /** From now on the older connection counts as not joined, so its close and its late messages do nothing. */
+  private replaceOlderPhone(id: PlayerId): void {
+    for (const [older, olderId] of this.players) {
+      if (olderId !== id) continue;
+      this.players.delete(older);
+      older.send(error('replaced', 'a newer connection has taken this seat'));
+    }
   }
 
   private act(phone: PhonePeer, action: LobbyAction): void {
@@ -122,10 +153,18 @@ export class Hub {
     if (next === this.lobby) return;
     this.lobby = next;
     this.game = gameAfterLobbyChange(this.game, next, this.gameRoom);
-    for (const [phone, id] of this.players) {
-      phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPlayer(next, id) });
-    }
+    this.forgetEndedSeats();
+    for (const [phone, id] of this.players) this.sendPhoneView(phone, id);
     this.sendToTvs();
+  }
+
+  private forgetEndedSeats(): void {
+    const ids = new Set(this.lobby.players.map(({ id }) => id));
+    for (const [token, id] of this.seats) if (!ids.has(id)) this.seats.delete(token);
+  }
+
+  private sendPhoneView(phone: PhonePeer, id: PlayerId): void {
+    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPlayer(this.lobby, id) });
   }
 
   private sendToTvs(): void {
