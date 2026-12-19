@@ -1,6 +1,7 @@
 // Strict reading of a room file. Every error names the place, e.g. `objects[2].tiles[0]`.
 
 import { isInside, readTile, type GridSize, type Tile } from '../grid/tile';
+import { localizedTextProblem, type LocalizedText } from '../i18n/localizedText';
 
 export type Fields = Readonly<Record<string, unknown>>;
 
@@ -26,6 +27,18 @@ export function readText(value: unknown, place: string): string {
     throw new Error(`${place} must be a text that is not empty`);
   }
   return value;
+}
+
+/** The field `type`, which says what the rest of the object is. */
+export function readType(value: unknown, place: string): unknown {
+  if (!isFields(value)) throw new Error(`${place} must be an object`);
+  return value.type;
+}
+
+export function readLocalized(value: unknown, place: string): LocalizedText {
+  const problem = localizedTextProblem(value);
+  if (problem !== null) throw new Error(`${place}: ${problem}`);
+  return value as LocalizedText;
 }
 
 /** At least one item. */

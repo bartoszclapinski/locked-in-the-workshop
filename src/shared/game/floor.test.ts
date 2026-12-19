@@ -23,8 +23,26 @@ const room: Room = {
 const furnished: Room = {
   ...room,
   objects: [
-    { id: 'crate', look: 'crate', tiles: [{ x: 3, y: 3 }], blocks: true, useFrom: [], rules: [] },
-    { id: 'rug', look: 'shaft', tiles: [{ x: 3, y: 4 }], blocks: false, useFrom: [], rules: [] },
+    {
+      id: 'crate',
+      look: 'crate',
+      tiles: [{ x: 3, y: 3 }],
+      blocks: true,
+      useFrom: [],
+      rules: [],
+      name: null,
+      closeUps: [],
+    },
+    {
+      id: 'rug',
+      look: 'shaft',
+      tiles: [{ x: 3, y: 4 }],
+      blocks: false,
+      useFrom: [],
+      rules: [],
+      name: null,
+      closeUps: [],
+    },
   ],
 };
 

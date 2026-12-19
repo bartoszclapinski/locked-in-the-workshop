@@ -36,4 +36,15 @@ describe('loadRoom', () => {
       /bad-object\.json: objects\[0\]\.look is not a known look: "oak"$/,
     );
   });
+
+  it('names the file, the place and the problem of a close-up in one error', () => {
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const name = { pl: 'Choinka', en: 'Tree' };
+    const closeUps = [{ conditions: [], title: name, lines: [{ text: name }], helper: 'santa' }];
+    const objects = [{ id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], blocks: true, name, closeUps }];
+    writeFileSync(join(dir, 'bad-close-up.json'), JSON.stringify({ ...room, objects }));
+    expect(() => loadRoom('bad-close-up', dir)).toThrow(
+      /bad-close-up\.json: objects\[0\]\.closeUps\[0\]\.helper is not a known elf: "santa"$/,
+    );
+  });
 });

@@ -167,7 +167,16 @@ describe('an absent player', () => {
     const furnished: Room = {
       ...room,
       objects: [
-        { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 1 }], blocks: true, useFrom: [], rules: [] },
+        {
+          id: 'crate',
+          look: 'crate',
+          tiles: [{ x: 2, y: 1 }],
+          blocks: true,
+          useFrom: [],
+          rules: [],
+          name: null,
+          closeUps: [],
+        },
       ],
     };
     const without = after(walked, absent(lobby, 'p1'));

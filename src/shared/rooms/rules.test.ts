@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstRuleMet, readRules, type Rule } from './rules';
+import { readRules } from './rules';
 
 const text = { pl: 'Zamknięte.', en: 'Locked.' };
 const message = { type: 'message', text };
@@ -127,37 +127,5 @@ describe('readRules', () => {
     ],
   ])('refuses %s', (_case, value, problem) => {
     expect(() => readRules(value, 'rules')).toThrow(problem);
-  });
-});
-
-describe('firstRuleMet', () => {
-  const forTiny: Rule = {
-    conditions: [{ type: 'skill', elf: 'tiny' }],
-    effects: [{ type: 'setFlag', flag: 'a' }],
-  };
-  const forTinyInLight: Rule = {
-    conditions: [
-      { type: 'skill', elf: 'tiny' },
-      { type: 'flag', flag: 'lampOn' },
-    ],
-    effects: [{ type: 'setFlag', flag: 'b' }],
-  };
-  const forAll: Rule = { conditions: [], effects: [{ type: 'setFlag', flag: 'c' }] };
-
-  it('is the first one of several that are met', () => {
-    const by = { elf: 'tiny', flags: ['lampOn'] } as const;
-    expect(firstRuleMet([forTiny, forTinyInLight, forAll], by)).toBe(forTiny);
-    expect(firstRuleMet([forTinyInLight, forTiny, forAll], by)).toBe(forTinyInLight);
-  });
-
-  it('needs all conditions of the rule', () => {
-    const rules = [forTinyInLight, forAll];
-    expect(firstRuleMet(rules, { elf: 'tiny', flags: ['other'] })).toBe(forAll);
-    expect(firstRuleMet(rules, { elf: 'keenEar', flags: ['lampOn'] })).toBe(forAll);
-  });
-
-  it('is null when none is met', () => {
-    expect(firstRuleMet([forTiny], { elf: 'keenEar', flags: [] })).toBeNull();
-    expect(firstRuleMet([], { elf: 'tiny', flags: [] })).toBeNull();
   });
 });

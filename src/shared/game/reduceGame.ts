@@ -2,9 +2,10 @@ import { neighbour, type Direction } from '../grid/direction';
 import type { Tile } from '../grid/tile';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
+import { firstMet } from '../rooms/conditions';
 import { objectInReach } from '../rooms/objects';
 import type { Room } from '../rooms/room';
-import { firstRuleMet, type Effect } from '../rooms/rules';
+import type { Effect } from '../rooms/rules';
 import { isFree } from './floor';
 import type { GameState, Toast } from './gameState';
 
@@ -48,7 +49,7 @@ function step(game: GameState, { elf, tile }: Actor, dir: Direction, room: Room)
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
 function use(game: GameState, { id, elf, tile }: Actor, room: Room): GameState {
   const rules = objectInReach(room.objects, tile)?.rules ?? [];
-  const rule = firstRuleMet(rules, { elf, flags: game.flags });
+  const rule = firstMet(rules, { elf, flags: game.flags });
   if (rule === null) return withToast(game, id, 'nothingHere');
   return rule.effects.reduce((state, effect) => applyEffect(state, id, effect), game);
 }

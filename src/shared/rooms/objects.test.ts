@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
-import { isBlocked, objectInReach, readObjects } from './objects';
+import { isBlocked, objectInReach, objectToInspect, readObjects } from './objects';
 
 const size = { cols: 8, rows: 7 };
 
@@ -87,5 +87,37 @@ describe('objectInReach', () => {
 
   it('is null away from everything', () => {
     expect(objectInReach(objects, { x: 7, y: 6 })).toBeNull();
+  });
+});
+
+describe('objectToInspect', () => {
+  const text = { pl: 'Coś', en: 'Something' };
+  const looks = { name: text, closeUps: [{ conditions: [], title: text, lines: [{ text }] }] };
+  const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'used' }] }];
+  const at = (id: string, x: number, y: number, more: object): object => ({
+    id,
+    look: 'crate',
+    tiles: [{ x, y }],
+    blocks: true,
+    ...more,
+  });
+  const objects = readObjects(
+    [at('onlyRules', 1, 1, { rules }), at('first', 3, 1, looks), at('second', 2, 2, { ...looks, rules })],
+    size,
+  );
+
+  it('skips an object without close-ups, also when it has rules', () => {
+    expect(objectToInspect(objects, { x: 1, y: 0 })).toBeNull();
+    expect(objectToInspect(objects, { x: 1, y: 2 })?.id).toBe('second');
+    expect(objectInReach(objects, { x: 1, y: 2 })?.id).toBe('onlyRules');
+  });
+
+  it('takes the first one in the order of the file, whether it has rules or not', () => {
+    expect(objectToInspect(objects, { x: 2, y: 1 })?.id).toBe('first');
+    expect(objectToInspect([...objects].reverse(), { x: 2, y: 1 })?.id).toBe('second');
+  });
+
+  it('is null away from everything', () => {
+    expect(objectToInspect(objects, { x: 7, y: 6 })).toBeNull();
   });
 });

@@ -244,7 +244,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Shared
 
-- [ ] 1. **Close-ups in the room file, read strictly** — tests: `closeUps.test.ts` and `room.test.ts`, one case per row of "Checks of the room file" below, each with its place; a condition on a flag is fine when
+- [x] 1. **Close-ups in the room file, read strictly** — tests: `closeUps.test.ts` and `room.test.ts`, one case per row of "Checks of the room file" below, each with its place; a condition on a flag is fine when
       a rule sets it. `conditions.test.ts`: the moved cases. `objects.test.ts`: `objectToInspect` skips objects without close-ups, takes the first in the order of the file and does not depend on rules.
       `roomFile.test.ts`: file, place and problem of a close-up in one error.
       Code: `conditions.ts`, `closeUps.ts`, `fields.ts`, `rules.ts`, `objects.ts`, `index.ts`; literals in tests.

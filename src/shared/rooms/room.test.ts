@@ -85,7 +85,7 @@ describe('parseRoom', () => {
   it('reads the objects in the order of the file', () => {
     const { objects } = parseRoom('test-room', { ...valid, objects: [shaft, crate, tree] });
     expect(objects.map(({ id }) => id)).toEqual(['shaft', 'crate', 'tree']);
-    expect(objects[0]).toEqual({ ...shaft, rules: [] });
+    expect(objects[0]).toEqual({ ...shaft, rules: [], name: null, closeUps: [] });
   });
 
   it.each([
@@ -161,6 +161,52 @@ describe('parseRoom', () => {
   it('lets an object that does not block share a tile with another one and with an elf', () => {
     const rug = { ...shaft, id: 'rug', tiles: [startTiles.tiny] };
     expect(parseRoom('test-room', { ...valid, objects: [shaft, crate, rug] }).objects).toHaveLength(3);
+  });
+
+  describe('the name and the close-ups of an object', () => {
+    const name = { pl: 'Skrzynia', en: 'Crate' };
+    const closeUp = { conditions: [], title: name, lines: [{ text: name }] };
+    const parse = (more: object) => parseRoom('test-room', { ...valid, objects: [{ ...crate, ...more }] });
+
+    it('are read together', () => {
+      const lines = [{ text: name, crossedOut: false }];
+      expect(parse({ name, closeUps: [closeUp] }).objects[0]).toMatchObject({
+        name,
+        closeUps: [{ ...closeUp, lines, digit: null, helper: null }],
+      });
+    });
+
+    it.each([
+      ['a name alone', { name }, 'objects[0].closeUps is missing, but the object has a name'],
+      [
+        'close-ups alone',
+        { closeUps: [closeUp] },
+        'objects[0].name is missing, but the object has close-ups',
+      ],
+      [
+        'a name without English',
+        { name: { pl: 'Skrzynia' }, closeUps: [closeUp] },
+        'objects[0].name: "en" is missing',
+      ],
+      [
+        'an empty list of close-ups',
+        { name, closeUps: [] },
+        'objects[0].closeUps must be a list that is not empty',
+      ],
+      [
+        'a flag that nothing sets',
+        { name, closeUps: [{ ...closeUp, conditions: [{ type: 'flag', flag: 'x' }] }, closeUp] },
+        'objects[0].closeUps[0].conditions[0]: no effect in the room sets the flag "x"',
+      ],
+    ])('refuse %s', (_case, more, problem) => {
+      expect(() => parse(more)).toThrow(problem);
+    });
+
+    it('can ask for a flag that a rule sets', () => {
+      const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'x' }] }];
+      const closeUps = [{ ...closeUp, conditions: [{ type: 'flag', flag: 'x' }] }, closeUp];
+      expect(parse({ name, closeUps, rules }).objects[0]?.closeUps).toHaveLength(2);
+    });
   });
 
   describe('a condition on a flag', () => {

@@ -1,6 +1,17 @@
 import { DIRECTIONS, neighbour } from '../grid/direction';
 import { isInside, type GridSize, type Tile } from '../grid/tile';
-import { readFields, readItems, readRoomTile, readText, tileName } from './fields';
+import type { LocalizedText } from '../i18n/localizedText';
+import { readCloseUps, type CloseUp } from './closeUps';
+import type { Condition } from './conditions';
+import {
+  readFields,
+  readItems,
+  readLocalized,
+  readRoomTile,
+  readText,
+  tileName,
+  type Fields,
+} from './fields';
 import { readRules, type Rule } from './rules';
 
 /** What the TV can draw. */
@@ -29,6 +40,10 @@ export interface RoomObject {
   readonly useFrom: readonly Tile[];
   /** What Action does; empty = nothing to use. */
   readonly rules: readonly Rule[];
+  /** For "Next to you" on the phone; `null` exactly when there are no close-ups. */
+  readonly name: LocalizedText | null;
+  /** What the Magnifier shows; empty = nothing to look at. */
+  readonly closeUps: readonly CloseUp[];
 }
 
 export function isObjectLook(value: unknown): value is ObjectLook {
@@ -54,8 +69,15 @@ export function objectInReach(objects: readonly RoomObject[], tile: Tile): RoomO
   return objects.find(({ rules, useFrom }) => rules.length > 0 && hasTile(useFrom, tile)) ?? null;
 }
 
+/** The first object with close-ups that can be used from the tile. */
+export function objectToInspect(objects: readonly RoomObject[], tile: Tile): RoomObject | null {
+  return objects.find(({ closeUps, useFrom }) => closeUps.length > 0 && hasTile(useFrom, tile)) ?? null;
+}
+
+const FIELDS = ['id', 'look', 'tiles', 'blocks', 'useFrom', 'rules', 'name', 'closeUps'];
+
 function readObject(value: unknown, place: string, size: GridSize): RoomObject {
-  const fields = readFields(value, place, ['id', 'look', 'tiles', 'blocks', 'useFrom', 'rules']);
+  const fields = readFields(value, place, FIELDS);
   const { look, blocks } = fields;
   const id = readText(fields.id, `${place}.id`);
   if (!isObjectLook(look)) throw new Error(`${place}.look is not a known look: ${JSON.stringify(look)}`);
@@ -66,7 +88,18 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   const useFrom =
     fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
   const rules = fields.rules === undefined ? [] : readRules(fields.rules, `${place}.rules`);
-  return { id, look, tiles, blocks, useFrom, rules };
+  return { id, look, tiles, blocks, useFrom, rules, ...readLookingAt(fields, place) };
+}
+
+/** The name and the close-ups: both or neither. */
+function readLookingAt({ name, closeUps }: Fields, place: string): Pick<RoomObject, 'name' | 'closeUps'> {
+  if (name === undefined && closeUps === undefined) return { name: null, closeUps: [] };
+  if (closeUps === undefined) throw new Error(`${place}.closeUps is missing, but the object has a name`);
+  if (name === undefined) throw new Error(`${place}.name is missing, but the object has close-ups`);
+  return {
+    name: readLocalized(name, `${place}.name`),
+    closeUps: readCloseUps(closeUps, `${place}.closeUps`),
+  };
 }
 
 /** One step away, not diagonally, inside the room. */
@@ -104,13 +137,17 @@ function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
 function refuseFlagsNobodySets(objects: readonly RoomObject[]): void {
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
   const set = new Set(effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])));
-  objects.forEach(({ rules }, i) =>
-    rules.forEach(({ conditions }, j) =>
+  const check = (items: readonly { readonly conditions: readonly Condition[] }[], place: string): void =>
+    items.forEach(({ conditions }, j) =>
       conditions.forEach((condition, k) => {
         if (condition.type !== 'flag' || set.has(condition.flag)) return;
-        const place = `objects[${i}].rules[${j}].conditions[${k}]`;
-        throw new Error(`${place}: no effect in the room sets the flag "${condition.flag}"`);
+        throw new Error(
+          `${place}[${j}].conditions[${k}]: no effect in the room sets the flag "${condition.flag}"`,
+        );
       }),
-    ),
-  );
+    );
+  objects.forEach(({ rules, closeUps }, i) => {
+    check(rules, `objects[${i}].rules`);
+    check(closeUps, `objects[${i}].closeUps`);
+  });
 }
