@@ -1,12 +1,14 @@
 import * as Phaser from 'phaser';
-import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvRoom } from '../../shared/game/tvView';
 import { inDrawingOrder, tileCentre } from '../../shared/iso/iso';
+import type { ElfId } from '../../shared/lobby/elves';
 import { elfColors, palette } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { drawElf } from './drawElf';
 import { roomProjection, roomShapes } from './roomShapes';
-import type { RoomView, TvScreen } from './roomView';
+import { sameTexts, type RoomView, type TvScreen } from './roomView';
 import { addBackground, addLanguageLabel, addStatusPill, addText, measureText } from './sceneParts';
+import { positionAt, slidesAfter, type Slides } from './slide';
 import { strings } from './strings';
 import { PILL, PILL_TEXT_X, stripPills } from './stripLayout';
 
@@ -16,11 +18,16 @@ const ELF = { scale: 0.95, feetX: 30, feetY: 73 };
 const NAME_Y = -13;
 const SKILL_Y = 14;
 
-/** The room with the elves. Redraws only when the view changes. */
+/** The room with the elves. The elves are moved in every frame, the rest is drawn again only when it changes. */
 export class RoomScene extends Phaser.Scene {
   /** The floor and the walls; drawn again only for another room. */
   private empty!: Phaser.GameObjects.Container;
-  private changing!: Phaser.GameObjects.Container;
+  private elves!: Phaser.GameObjects.Container;
+  /** The strip, the language label and the status. */
+  private texts!: Phaser.GameObjects.Container;
+  /** One for every elf in the room, made once. */
+  private pictures = new Map<ElfId, Phaser.GameObjects.Graphics>();
+  private slides: Slides = new Map();
   private drawn: RoomView | null = null;
   private drawnRoomId: string | null = null;
 
@@ -35,25 +42,31 @@ export class RoomScene extends Phaser.Scene {
   create(): void {
     addBackground(this, { key: 'room-background', x: 0.5, y: 0.48 });
     this.empty = this.add.container();
-    this.changing = this.add.container();
+    this.elves = this.add.container();
+    this.texts = this.add.container();
+    this.pictures = new Map();
+    this.slides = new Map();
     this.drawn = null;
     this.drawnRoomId = null;
   }
 
-  override update(): void {
+  override update(time: number): void {
     const view = this.currentView();
     if (view.scene !== 'room') {
       this.scene.start(view.scene);
       return;
     }
-    if (view === this.drawn) return;
-    this.drawn = view;
+    if (view !== this.drawn) this.show(view, time);
+    this.placeElves(view.room, time);
+  }
+
+  private show(view: RoomView, time: number): void {
     if (view.room.id !== this.drawnRoomId) this.drawEmptyRoom(view.room);
-    this.changing.removeAll(true);
-    this.drawElves(view.players, view.room);
-    this.drawStrip(view);
-    this.changing.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
-    if (view.status !== '') this.changing.add(addStatusPill(this, view.status));
+    this.slides = slidesAfter(this.slides, view.players, time);
+    this.updatePictures();
+    // Making text textures takes time, which would be seen in the middle of a slide.
+    if (this.drawn === null || !sameTexts(this.drawn, view)) this.drawTexts(view);
+    this.drawn = view;
   }
 
   private drawEmptyRoom(room: TvRoom): void {
@@ -68,21 +81,47 @@ export class RoomScene extends Phaser.Scene {
     this.empty.add(g);
   }
 
-  private drawElves(players: readonly TvPlayer[], room: TvRoom): void {
-    const projection = roomProjection(room);
-    for (const { elf, tile } of inDrawingOrder(players)) {
-      const { x, y } = tileCentre(projection, tile);
-      const picture = this.add.graphics({ x: x - ELF.feetX * ELF.scale, y: y - ELF.feetY * ELF.scale });
-      drawElf(picture.setScale(ELF.scale), 0, 0, elfColors[elf].hex);
-      this.changing.add(picture);
+  /** Makes pictures of new elves and removes those of elves that are gone. */
+  private updatePictures(): void {
+    for (const [elf, picture] of this.pictures) {
+      if (this.slides.has(elf)) continue;
+      picture.destroy();
+      this.pictures.delete(elf);
     }
+    for (const elf of this.slides.keys()) {
+      if (this.pictures.has(elf)) continue;
+      const picture = this.add.graphics().setScale(ELF.scale);
+      drawElf(picture, 0, 0, elfColors[elf].hex);
+      this.elves.add(picture);
+      this.pictures.set(elf, picture);
+    }
+  }
+
+  /** Puts every elf where it is at this moment; those closer to the viewer cover the others. */
+  private placeElves(room: TvRoom, time: number): void {
+    const projection = roomProjection(room);
+    const places = [...this.slides].map(([elf, slide]) => ({ elf, tile: positionAt(slide, time) }));
+    for (const { elf, tile } of inDrawingOrder(places)) {
+      const picture = this.pictures.get(elf);
+      if (!picture) continue;
+      const { x, y } = tileCentre(projection, tile);
+      picture.setPosition(x - ELF.feetX * ELF.scale, y - ELF.feetY * ELF.scale);
+      this.elves.bringToTop(picture);
+    }
+  }
+
+  private drawTexts(view: RoomView): void {
+    this.texts.removeAll(true);
+    this.drawStrip(view);
+    this.texts.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
+    if (view.status !== '') this.texts.add(addStatusPill(this, view.status));
   }
 
   /** Who is who: one dark pill per player under the room. */
   private drawStrip({ players, language }: RoomView): void {
     const centerY = PILL.top + PILL.height / 2;
     const g = this.add.graphics();
-    this.changing.add(g);
+    this.texts.add(g);
     const texts = players.map(({ name, elf }) => ({ name, skill: elfNames[language][elf] }));
     stripPills(texts, measureText).forEach(({ x, width, name, skill }, i) => {
       const player = players[i];
@@ -91,7 +130,7 @@ export class RoomScene extends Phaser.Scene {
       const radius = PILL.circle / 2;
       g.fillStyle(elfColors[player.elf].hex).fillCircle(x + PILL.padding + radius, centerY, radius);
       const textX = x + PILL_TEXT_X;
-      this.changing.add([
+      this.texts.add([
         addText(this, textX, centerY + NAME_Y, name.text, name.size, palette.cream.css, true).setOrigin(
           0,
           0.5,

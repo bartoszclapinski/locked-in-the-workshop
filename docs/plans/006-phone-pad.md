@@ -298,7 +298,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
       `roomView.test.ts`: `sameTexts` is true when only tiles differ, and false for another language, status, list, order, name or elf.
       Code: `slide.ts`, `sameTexts`.
       Commit `feat(006): position of a sliding elf`.
-- [ ] 9. **Elves that slide** — tests in `room.spec.ts`: the scenario "language, leaving, reload" begins with Ola's step to (4, 3); then `L` keeps
+- [x] 9. **Elves that slide** — tests in `room.spec.ts`: the scenario "language, leaving, reload" begins with Ola's step to (4, 3); then `L` keeps
       `data-tile` and the same picture of the room (15), after Kuba leaves Ola is still there (16), and after the reload the red is at the new
       place and there is none at the starting one (15); the lobby and a second game: the red is at the starting place again.
       Code: `RoomScene.ts`: container `elves`, a picture for every slide, `placeElves` in every `update`, texts only when `sameTexts` is false;
