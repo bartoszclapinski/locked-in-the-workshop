@@ -18,14 +18,14 @@ M2 and M3 are for after Christmas or for next Christmas.
 
 ## M1 – Packing Room, prototype (file 01) – goal for Christmas Eve
 
-| No.  | Story                                                                                          | Status | Spec / Plan |
-| ---- | ---------------------------------------------------------------------------------------------- | ------ | ----------- |
-| S-07 | Room engine from JSON: objects, conditions, effects; `content/rooms/packing-room-v1.json`      | Todo   |             |
-| S-08 | Magnifier and private panels: "Next to you", close-up only on the phone, "not for you" message | Todo   |             |
-| S-09 | Skills: Strongman pushes the crate, Tiny enters the shaft, Rune Reader reads runes, UV Torch   | Todo   |             |
-| S-10 | Safe with a keypad on the phone, key, door, "Room complete" screen with the time               | Todo   |             |
-| S-11 | Graphics: tiles, objects and 6 elves according to `docs/design/`, HUD (name, timer, safe)      | Todo   |             |
-| S-12 | "Family" start: one command, prints the IP, instructions for the family, test on the TV        | Todo   |             |
+| No.  | Story                                                                                          | Status | Spec / Plan                                                 |
+| ---- | ---------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------- |
+| S-07 | Room engine from JSON: objects, conditions, effects; `content/rooms/packing-room-v1.json`      | Spec   | [008](../specs/008-room-engine.md) – approved in night mode |
+| S-08 | Magnifier and private panels: "Next to you", close-up only on the phone, "not for you" message | Todo   |                                                             |
+| S-09 | Skills: Strongman pushes the crate, Tiny enters the shaft, Rune Reader reads runes, UV Torch   | Todo   |                                                             |
+| S-10 | Safe with a keypad on the phone, key, door, "Room complete" screen with the time               | Todo   |                                                             |
+| S-11 | Graphics: tiles, objects and 6 elves according to `docs/design/`, HUD (name, timer, safe)      | Todo   |                                                             |
+| S-12 | "Family" start: one command, prints the IP, instructions for the family, test on the TV        | Todo   |                                                             |
 
 ## M2 – Packing Room, final version (file 02)
 
