@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS, type ElfId } from './elves';
-import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from './lobby';
+import { LEVELS, type Level } from './level';
+import { canStart, createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from './lobby';
 import { reduceLobby, type LobbyAction } from './reduceLobby';
 
 const room = 'MRÓZ';
@@ -18,6 +19,7 @@ const choose = (elf: ElfId): LobbyAction => ({ t: 'chooseElf', elf });
 const ready: LobbyAction = { t: 'ready', ready: true };
 const notReady: LobbyAction = { t: 'ready', ready: false };
 const start: LobbyAction = { t: 'start' };
+const level = (chosen: Level): LobbyAction => ({ t: 'chooseLevel', level: chosen });
 
 /** Runs the actions one after another; every one must be accepted. */
 function run(state: LobbyState, ...steps: [string, LobbyAction][]): LobbyState {
@@ -130,6 +132,34 @@ describe('start', () => {
   });
 });
 
+describe('chooseLevel', () => {
+  it.each(LEVELS)('sets %s, and changes nothing else', (chosen) => {
+    const before = { ...bothReady(), level: chosen === 'hard' ? ('easy' as const) : ('hard' as const) };
+    const after = run(before, ['p1', level(chosen)]);
+    expect(after).toEqual({ ...before, level: chosen });
+    expect(canStart(after)).toBe(true);
+  });
+
+  it('is possible while others are still choosing, and before the host is ready', () => {
+    expect(run(lobbyOf('Ola', 'Kuba'), ['p1', level('easy')]).level).toBe('easy');
+  });
+
+  it('stays when the host is lost, and only the next host can change it', () => {
+    const hard = run(bothReady(), ['p1', level('hard')]);
+    const without = markAbsent(hard, 'p1', 0);
+    expect(without.level).toBe('hard');
+    expect(run(without, ['p2', level('easy')]).level).toBe('easy');
+    expect(code(without, 'p1', level('easy'))).toBe('notAllowed');
+  });
+
+  it('stays through Start', () => {
+    expect(run(bothReady(), ['p1', level('hard')], ['p1', start])).toMatchObject({
+      started: true,
+      level: 'hard',
+    });
+  });
+});
+
 describe('the order of checks', () => {
   const alone = run(lobbyOf('Ola'), ['p1', choose('strongman')], ['p1', ready]);
 
@@ -148,6 +178,12 @@ describe('the order of checks', () => {
     ['start: started before not the host', started(), 'p2', start, 'gameStarted'],
     ['start: not the host', bothReady(), 'p2', start, 'notAllowed'],
     ['start: not the host before not ready', lobbyOf('Ola', 'Kuba'), 'p2', start, 'notAllowed'],
+    ['chooseLevel: not joined', bothReady(), undefined, level('hard'), 'notAllowed'],
+    ['chooseLevel: not joined, also after start', started(), undefined, level('hard'), 'notAllowed'],
+    ['chooseLevel: started', started(), 'p1', level('hard'), 'gameStarted'],
+    ['chooseLevel: started before not the host', started(), 'p2', level('hard'), 'gameStarted'],
+    ['chooseLevel: not the host', bothReady(), 'p2', level('hard'), 'notAllowed'],
+    ['chooseLevel: not the host, the same level', bothReady(), 'p2', level('normal'), 'notAllowed'],
     ['start: alone', alone, 'p1', start, 'cannotStart'],
     ['start: nobody ready', lobbyOf('Ola', 'Kuba'), 'p1', start, 'cannotStart'],
   ])('%s', (_case, state, id, action, expected) => {
@@ -160,6 +196,7 @@ describe('the state object', () => {
     ['the own elf', run(lobbyOf('Ola'), ['p1', choose('tiny')]), choose('tiny')],
     ['ready', bothReady(), ready],
     ['not ready', lobbyOf('Ola'), notReady],
+    ['the level', bothReady(), level('normal')],
   ])('is the same after repeating %s', (_case, state, action) => {
     const result = reduceLobby(state, 'p1', action);
     expect(result.ok && result.state).toBe(state);
@@ -172,6 +209,7 @@ describe('the state object', () => {
       players: Object.freeze(before.players.map((p) => Object.freeze({ ...p }))),
     });
     run(frozen, ['p1', notReady], ['p1', choose('keenEar')]);
+    run(frozen, ['p1', level('hard')]);
     run(frozen, ['p1', start]);
     expect(frozen).toEqual(before);
   });

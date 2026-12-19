@@ -17,6 +17,7 @@ const phoneView: ServerMessage = {
   hostName: 'Kuba',
   canStart: false,
   waitingFor: ['Ola', 'Kuba'],
+  level: 'normal',
   toast: null,
   nearby: null,
   closeUp: null,
@@ -100,6 +101,9 @@ describe('parsePhoneMessage', () => {
     { v: 0, t: 'ready', ready: true },
     { v: 0, t: 'ready', ready: false },
     { v: 0, t: 'start' },
+    { v: 0, t: 'chooseLevel', level: 'easy' },
+    { v: 0, t: 'chooseLevel', level: 'normal' },
+    { v: 0, t: 'chooseLevel', level: 'hard' },
     { v: 0, t: 'move', dir: 'ne' },
     { v: 0, t: 'move', dir: 'se' },
     { v: 0, t: 'move', dir: 'sw' },
@@ -125,6 +129,13 @@ describe('parsePhoneMessage', () => {
       });
     },
   );
+
+  it.each([undefined, null, '', 'Hard', 'medium', 3, ['hard']])('rejects the level %j', (level) => {
+    expect(parsePhoneMessage(JSON.stringify({ v: 0, t: 'chooseLevel', level }))).toEqual({
+      ok: false,
+      reason: 'invalid field level in chooseLevel',
+    });
+  });
 
   it.each([
     ['chooseElf without an elf', '{"v":0,"t":"chooseElf"}'],
@@ -193,7 +204,10 @@ describe('parseServerMessage', () => {
     { v: 0, t: 'error', code: 'cannotStart', message: 'x' },
     { v: 0, t: 'error', code: 'gameStarted', message: 'x' },
     { v: 0, t: 'error', code: 'notAllowed', message: 'x' },
-    { v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [], hostId: null, canStart: false },
+    {
+      ...{ v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [] },
+      ...{ hostId: null, canStart: false, level: 'normal' },
+    },
     {
       v: 0,
       t: 'lobbyInfo',
@@ -205,8 +219,10 @@ describe('parseServerMessage', () => {
       ],
       hostId: 'p1',
       canStart: false,
+      level: 'hard',
     },
     phoneView,
+    { ...phoneView, level: 'easy' },
     {
       ...phoneView,
       screen: 'lobby',
@@ -274,6 +290,7 @@ describe('lobbyInfo', () => {
     players: [player],
     hostId: 'p1',
     canStart: false,
+    level: 'normal',
   };
 
   it('loses extra fields', () => {
@@ -291,6 +308,9 @@ describe('lobbyInfo', () => {
     { hostId: 1 },
     { canStart: undefined },
     { canStart: 'yes' },
+    { level: undefined },
+    { level: 'Hard' },
+    { level: null },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(lobbyInfo, changed).ok).toBe(false);
   });
@@ -428,6 +448,9 @@ describe('phoneView', () => {
     { waitingFor: 'Kuba' },
     { waitingFor: ['Kuba', 5] },
     { waitingFor: [''] },
+    { level: undefined },
+    { level: 'medium' },
+    { level: null },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(phoneView, changed).ok).toBe(false);
   });

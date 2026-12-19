@@ -52,6 +52,7 @@ const view: PhoneView = {
   hostName: 'Ola',
   canStart: false,
   waitingFor: ['Ola'],
+  level: 'normal',
   toast: null,
   nearby: null,
   closeUp: null,

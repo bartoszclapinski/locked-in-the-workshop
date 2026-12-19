@@ -51,6 +51,7 @@ describe('lobbyInfo', () => {
       players: [],
       hostId: null,
       canStart: false,
+      level: 'normal',
     });
   });
 

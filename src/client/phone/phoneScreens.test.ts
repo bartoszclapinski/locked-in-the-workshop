@@ -14,6 +14,7 @@ const view: LobbyPhoneView = {
   hostName: 'Ola',
   canStart: false,
   waitingFor: [],
+  level: 'normal',
 };
 
 describe('elfRows', () => {

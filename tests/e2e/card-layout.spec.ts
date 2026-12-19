@@ -52,6 +52,7 @@ const onPad: PhoneView = {
   hostName: 'Ola',
   canStart: false,
   waitingFor: [],
+  level: 'normal',
   toast: null,
   nearby: null,
   closeUp: null,

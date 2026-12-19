@@ -50,6 +50,7 @@ const receiveView = (
     hostName: 'Ola',
     canStart: false,
     waitingFor: [],
+    level: 'normal',
     nearby: null,
     closeUp,
     hasNextRoom: screen === 'done',

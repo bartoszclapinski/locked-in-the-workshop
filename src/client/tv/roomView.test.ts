@@ -39,6 +39,7 @@ const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   players: lobbyPlayers,
   hostId: 'p1',
   canStart: true,
+  level: 'normal',
 });
 const playing = applyMessage(inLobby, { v: 0, t: 'tvView', scene: 'room', room, players, objects });
 

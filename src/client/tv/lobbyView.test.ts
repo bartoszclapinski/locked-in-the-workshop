@@ -14,6 +14,7 @@ function tvWith(players: TvLobbyPlayer[], canStart: boolean, joinUrl: string | n
     players,
     hostId: players[0]?.id ?? null,
     canStart,
+    level: 'normal',
   });
 }
 

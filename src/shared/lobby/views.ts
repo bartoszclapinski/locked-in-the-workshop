@@ -1,4 +1,5 @@
 import type { ElfId } from './elves';
+import type { Level } from './level';
 import { canStart, hostOf, type LobbyState, type PlayerId } from './lobby';
 
 /** What the TV shows of one player. */
@@ -18,6 +19,7 @@ export interface TvLobby {
   /** The first connected player; `null` when nobody is connected. */
   readonly hostId: PlayerId | null;
   readonly canStart: boolean;
+  readonly level: Level;
 }
 
 export interface TakenElf {
@@ -36,6 +38,7 @@ export interface LobbyPhoneView {
   readonly canStart: boolean;
   /** Players who are not ready, in joining order; empty and `!canStart` = fewer than `MIN_PLAYERS`. */
   readonly waitingFor: readonly string[];
+  readonly level: Level;
 }
 
 /** Picks the fields of the players one by one, so that nothing else from the state gets to the TV. */
@@ -51,6 +54,7 @@ export function lobbyForTv(state: LobbyState): TvLobby {
     })),
     hostId: hostOf(state)?.id ?? null,
     canStart: canStart(state),
+    level: state.level,
   };
 }
 
@@ -69,5 +73,6 @@ export function viewForPlayer(state: LobbyState, id: PlayerId): LobbyPhoneView {
     hostName: host.name,
     canStart: canStart(state),
     waitingFor: state.players.filter(({ ready }) => !ready).map(({ name }) => name),
+    level: state.level,
   };
 }

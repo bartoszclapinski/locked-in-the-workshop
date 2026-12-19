@@ -10,6 +10,7 @@ import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { localizedTextProblem, type LocalizedText } from './i18n/localizedText';
 import { isElfId } from './lobby/elves';
+import { isLevel } from './lobby/level';
 import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
 import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
@@ -193,7 +194,7 @@ const PHONE_SCREENS: readonly unknown[] = [
 ] satisfies PhoneView['screen'][];
 
 function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMessage> {
-  const { screen, elf, isHost, hostName, canStart, waitingFor } = m;
+  const { screen, elf, isHost, hostName, canStart, waitingFor, level } = m;
   if (!PHONE_SCREENS.includes(screen)) return invalidField(m.t, 'screen');
   if (elf !== null && !isElfId(elf)) return invalidField(m.t, 'elf');
   const takenElves = readList(m.takenElves, readTakenElf);
@@ -204,6 +205,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   if (!Array.isArray(waitingFor) || !waitingFor.every(isNonEmptyString)) {
     return invalidField(m.t, 'waitingFor');
   }
+  if (!isLevel(level)) return invalidField(m.t, 'level');
   const toast = readToast(m.toast);
   if (toast === undefined) return invalidField(m.t, 'toast');
   const nearby = readOptionalText(m.nearby);
@@ -223,6 +225,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       hostName,
       canStart,
       waitingFor,
+      level,
       toast,
       nearby,
       closeUp,
@@ -328,6 +331,9 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
     case 'ready':
       if (typeof m.ready !== 'boolean') return invalidField(m.t, 'ready');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ready', ready: m.ready } };
+    case 'chooseLevel':
+      if (!isLevel(m.level)) return invalidField(m.t, 'level');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'chooseLevel', level: m.level } };
     case 'start':
     case 'nextRoom':
     case 'playAgain':
@@ -372,8 +378,9 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
       if (players === null) return invalidField(m.t, 'players');
       if (m.hostId !== null && !isNonEmptyString(m.hostId)) return invalidField(m.t, 'hostId');
       if (typeof m.canStart !== 'boolean') return invalidField(m.t, 'canStart');
-      const { room, joinUrl, hostId, canStart } = m;
-      return { ok: true, msg: { v, t: 'lobbyInfo', room, joinUrl, players, hostId, canStart } };
+      if (!isLevel(m.level)) return invalidField(m.t, 'level');
+      const { room, joinUrl, hostId, canStart, level } = m;
+      return { ok: true, msg: { v, t: 'lobbyInfo', room, joinUrl, players, hostId, canStart, level } };
     }
     case 'phoneView':
       return readPhoneView(m);

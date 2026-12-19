@@ -10,6 +10,7 @@ const lobby = (players: TvLobbyPlayer[]): LobbyInfo => ({
   players,
   hostId: players[0]?.id ?? null,
   canStart: false,
+  level: 'normal',
 });
 
 const ola: TvLobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false, connected: true };

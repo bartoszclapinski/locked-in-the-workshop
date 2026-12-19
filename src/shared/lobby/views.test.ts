@@ -30,7 +30,16 @@ describe('viewForPlayer', () => {
       hostName: 'Ola',
       canStart: false,
       waitingFor: ['Kuba', 'Ala'],
+      level: 'normal',
     });
+  });
+
+  it('has the chosen level for the host and for the others, also after Start', () => {
+    for (const state of [pair, { ...pair, started: true }]) {
+      for (const id of ['p1', 'p2']) {
+        expect(viewForPlayer({ ...state, level: 'hard' }, id).level).toBe('hard');
+      }
+    }
   });
 
   it('opens the choice, the waiting screen and the pad', () => {
@@ -93,8 +102,10 @@ describe('lobbyForTv', () => {
       ],
       hostId: 'p1',
       canStart: false,
+      level: 'normal',
     });
     expect(lobbyForTv(pair).canStart).toBe(true);
+    expect(lobbyForTv({ ...pair, level: 'easy' }).level).toBe('easy');
   });
 
   it('keeps an absent player in their place and names a connected host', () => {
@@ -112,6 +123,7 @@ describe('lobbyForTv', () => {
       players: [],
       hostId: null,
       canStart: false,
+      level: 'normal',
     });
   });
 });

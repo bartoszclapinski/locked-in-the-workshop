@@ -1,4 +1,5 @@
 import type { ElfId } from './elves';
+import type { Level } from './level';
 import { normalizePlayerName, uniquePlayerName } from './playerName';
 import { sameRoomCode } from './roomCode';
 
@@ -38,6 +39,8 @@ export interface LobbyState {
   readonly nextPlayerNumber: number;
   /** The game is on: nobody new can join until all seats end. */
   readonly started: boolean;
+  /** Of the whole adventure; nobody can change it after Start. */
+  readonly level: Level;
 }
 
 export type JoinResult =
@@ -45,7 +48,7 @@ export type JoinResult =
   | { ok: false; code: 'wrongRoom' | 'gameStarted' | 'badName' | 'roomFull' };
 
 export function createLobby(room: string): LobbyState {
-  return { room, players: [], nextPlayerNumber: 1, started: false };
+  return { room, players: [], nextPlayerNumber: 1, started: false, level: 'normal' };
 }
 
 /** A known `seat` is given back whatever the name is, also after Start; an unknown one is ignored. */
@@ -106,15 +109,16 @@ export function dropExpiredSeats(state: LobbyState, now: number, limits: SeatLim
   return players.filter(isOver).reduce((left, { id }) => leaveLobby(left, id), state);
 }
 
-/** The seat ends. An unknown id gives back the same state object. After the last seat the lobby opens again. */
+/** The seat ends. An unknown id gives back the same state object. After the last seat the lobby opens again, on Normal. */
 export function leaveLobby(state: LobbyState, id: PlayerId): LobbyState {
   const players = state.players.filter((player) => player.id !== id);
   if (players.length === state.players.length) return state;
-  return { ...state, players, started: state.started && players.length > 0 };
+  if (players.length === 0) return { ...state, players, started: false, level: 'normal' };
+  return { ...state, players };
 }
 
 /**
- * After a game everybody chooses an elf again: the players keep their seats and elves, but nobody is ready. An absent
+ * After a game everybody chooses an elf again: the players keep their seats, elves and level, but nobody is ready. An absent
  * player has the whole time for the return from `now`.
  */
 export function reopenLobby(state: LobbyState, now: number): LobbyState {

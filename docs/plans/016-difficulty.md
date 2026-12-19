@@ -203,7 +203,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - on Hard no `helper` anywhere, and no name or color of an elf in what those without the skill see, also in the message of the crate (17). „Latarka UV” as the title for Green stays, as the spec says;
     - the conveyor with and without the Handyman, for every other elf (18); (5, 0) is the door for `nearby`, Action and the Magnifier, and on Easy and Normal there is nothing at (1, 1) to (4, 1) (19);
     - the numbers in the lines for the others at the present and the conveyor are 8 and 2, they have no `digit`, and they are not in 47196 (21).
-- [ ] 3. **The choice in the lobby** (60 min). Together, because the new field does not compile without the views and the parser. Commit `feat(016): the host chooses the level`.
+- [x] 3. **The choice in the lobby** (60 min). Together, because the new field does not compile without the views and the parser. Commit `feat(016): the host chooses the level`.
   - `lobby.test.ts`: Normal at the beginning; `reopenLobby` keeps Hard (7); `markAbsent` and one ended seat keep it (5); after the last seat it is Normal, before and after Start (8).
   - `reduceLobby.test.ts`: every level; nobody stops being ready, and `canStart` stays (2); the same level gives the same object (3); not joined, also after Start → `notAllowed`; started → `gameStarted`, also for a player who is not the host; not the host → `notAllowed` (4); the new host can change it (5).
   - `views.test.ts`: `level` for the TV, the host and the others. `protocol.test.ts`: `chooseLevel` is accepted with the three levels and refused with anything else (4); `lobbyInfo` and `phoneView` without a valid `level` are refused.

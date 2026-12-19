@@ -1,8 +1,14 @@
 import type { ElfId } from './elves';
+import type { Level } from './level';
 import { canStart, hostOf, type LobbyPlayer, type LobbyState, type PlayerId } from './lobby';
 
 /** What a joined phone may ask for; the same shape as in the protocol. */
-export type LobbyAction = { t: 'chooseElf'; elf: ElfId } | { t: 'ready'; ready: boolean } | { t: 'start' };
+export type LobbyAction =
+  | { t: 'chooseElf'; elf: ElfId }
+  | { t: 'ready'; ready: boolean }
+  /** Only from the host. */
+  | { t: 'chooseLevel'; level: Level }
+  | { t: 'start' };
 
 type RefusalCode = 'elfTaken' | 'cannotStart' | 'gameStarted' | 'notAllowed';
 
@@ -23,6 +29,9 @@ export function reduceLobby(state: LobbyState, id: PlayerId | undefined, action:
     case 'ready':
       if (action.ready && player.elf === null) return refuse('notAllowed');
       return { ok: true, state: withPlayer(state, player, { ready: action.ready }) };
+    case 'chooseLevel':
+      if (hostOf(state) !== player) return refuse('notAllowed');
+      return { ok: true, state: action.level === state.level ? state : { ...state, level: action.level } };
     case 'start':
       if (hostOf(state) !== player) return refuse('notAllowed');
       return canStart(state) ? { ok: true, state: { ...state, started: true } } : refuse('cannotStart');
