@@ -198,7 +198,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - refused, as in `playAgain.test.ts`: another player, unknown, not joined, no game, during a room, after the last room; the next host can when the first one is gone (9, 10); a second request changes nothing (12);
   - 161 999 and 200 999 ms give `earlierSeconds: [161]` and then 200 s, and 5 minutes before `nextRoom` are in neither (16, 17); a first room of 0 s is in the list, too.
   - Code: `gameState.ts`, `nextRoom.ts`, the value in the test fixtures. Commit `feat(014): the next room as a pure function`.
-- [ ] 4. **The views and their check.** Views, parser and hub together, because `phoneView` is refused without the new field.
+- [x] 4. **The views and their check.** Views, parser and hub together, because `phoneView` is refused without the new field.
   - `tvView.test.ts`: `hasNextRoom`; total `null` in the first room, 361 for 161 and 200 (16, 18), 0 after two rooms of 0 s; `room` has neither field. `phoneView.test.ts`: `true` only when completed and the argument says so.
   - `protocol.test.ts`: both fields are required and checked (`totalSeconds`: `null`, 0 or a positive whole number), and `room` drops them.
   - Code: `tvView.ts`, `phoneView.ts`, `protocol.ts`, the hub passes `roomAfter(…) !== null`, fixtures. Commit `feat(014): the screens know whether there is a next room`.

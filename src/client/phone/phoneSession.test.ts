@@ -48,6 +48,7 @@ const receiveView = (toast: Toast | null, closeUp: CloseUpView | null = null): v
     waitingFor: [],
     nearby: null,
     closeUp,
+    hasNextRoom: false,
     toast,
   });
 const welcome = (): void =>

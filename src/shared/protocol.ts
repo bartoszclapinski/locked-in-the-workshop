@@ -206,6 +206,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   if (nearby === undefined) return invalidField(m.t, 'nearby');
   const closeUp = readCloseUp(m.closeUp);
   if (closeUp === undefined) return invalidField(m.t, 'closeUp');
+  if (typeof m.hasNextRoom !== 'boolean') return invalidField(m.t, 'hasNextRoom');
   return {
     ok: true,
     msg: {
@@ -221,12 +222,13 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       toast,
       nearby,
       closeUp,
+      hasNextRoom: m.hasNextRoom,
     },
   };
 }
 
 function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
-  const { scene, title, seconds, hostId } = m;
+  const { scene, title, seconds, hostId, hasNextRoom, totalSeconds } = m;
   if (scene !== 'room' && scene !== 'roomDone') return invalidField(m.t, 'scene');
   const room = readTvRoom(m.room);
   if (room === null) return invalidField(m.t, 'room');
@@ -239,7 +241,12 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   if (localizedTextProblem(title) !== null) return invalidField(m.t, 'title');
   if (seconds !== 0 && !isPositiveInteger(seconds)) return invalidField(m.t, 'seconds');
   if (hostId !== null && !isNonEmptyString(hostId)) return invalidField(m.t, 'hostId');
-  return { ok: true, msg: { ...view, scene, title: title as LocalizedText, seconds, hostId } };
+  if (typeof hasNextRoom !== 'boolean') return invalidField(m.t, 'hasNextRoom');
+  if (totalSeconds !== null && totalSeconds !== 0 && !isPositiveInteger(totalSeconds)) {
+    return invalidField(m.t, 'totalSeconds');
+  }
+  const end = { title: title as LocalizedText, seconds, hostId, hasNextRoom, totalSeconds };
+  return { ok: true, msg: { ...view, scene, ...end } };
 }
 
 function readEnvelope(raw: string): ParseResult<Fields & { t: string }> {

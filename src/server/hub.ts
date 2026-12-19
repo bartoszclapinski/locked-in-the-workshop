@@ -23,7 +23,7 @@ import {
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
-import { roomOf, type Adventure } from '../shared/rooms/adventure';
+import { roomAfter, roomOf, type Adventure } from '../shared/rooms/adventure';
 import type { Room } from '../shared/rooms/room';
 
 export interface Peer<M> {
@@ -63,6 +63,10 @@ export class Hub {
   /** The one that is played now; before Start the first one. */
   private get room(): Room {
     return roomOf(this.adventure, this.game?.roomId ?? null);
+  }
+
+  private get hasNextRoom(): boolean {
+    return roomAfter(this.adventure, this.room.id) !== null;
   }
 
   addTv(tv: TvPeer): void {
@@ -221,7 +225,7 @@ export class Hub {
   }
 
   private phoneView(id: PlayerId): PhoneView {
-    return viewForPhone(this.game, this.lobby, id, this.room);
+    return viewForPhone(this.game, this.lobby, id, this.room, this.hasNextRoom);
   }
 
   private sendToTvs(): void {
@@ -231,7 +235,8 @@ export class Hub {
 
   private tvMessage(): ServerToTvMessage {
     if (this.game !== null) {
-      return { v: PROTOCOL_VERSION, t: 'tvView', ...viewForTv(this.game, this.lobby, this.room) };
+      const view = viewForTv(this.game, this.lobby, this.room, this.hasNextRoom);
+      return { v: PROTOCOL_VERSION, t: 'tvView', ...view };
     }
     return { v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: this.joinUrl, ...lobbyForTv(this.lobby) };
   }

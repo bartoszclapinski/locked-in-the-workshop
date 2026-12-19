@@ -22,6 +22,8 @@ const finished = (count: number, changes: { seconds?: number; hostId?: string | 
   title: { pl: 'Pakowalnia otwarta!', en: 'The Packing Room is open!' },
   seconds: 161,
   hostId: 'p1',
+  hasNextRoom: false,
+  totalSeconds: null,
   ...changes,
 });
 

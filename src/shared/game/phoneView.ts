@@ -34,15 +34,26 @@ export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
   readonly nearby: LocalizedText | null;
   /** The open close-up; its content leaves the server only after `inspect`. */
   readonly closeUp: CloseUpView | null;
+  /** Only on `done`: whether the host can go on; otherwise the host can play again. */
+  readonly hasNextRoom: boolean;
 }
 
-/** Throws for a player who is not in the lobby, and when nobody is connected. */
-export function viewForPhone(game: GameState | null, lobby: LobbyState, id: PlayerId, room: Room): PhoneView {
+/**
+ * Throws for a player who is not in the lobby, and when nobody is connected. Without `hasNextRoom` this room is the last
+ * one.
+ */
+export function viewForPhone(
+  game: GameState | null,
+  lobby: LobbyState,
+  id: PlayerId,
+  room: Room,
+  hasNextRoom = false,
+): PhoneView {
   const view = viewForPlayer(lobby, id);
   const { elf } = view;
-  const nothing = { toast: null, nearby: null, closeUp: null };
+  const nothing = { toast: null, nearby: null, closeUp: null, hasNextRoom: false };
   if (game === null || elf === null) return { ...view, ...nothing };
-  if (game.completed !== null) return { ...view, screen: 'done', ...nothing };
+  if (game.completed !== null) return { ...view, screen: 'done', ...nothing, hasNextRoom };
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);
   const open = openCloseUp(game, { id, elf }, objects);
@@ -51,6 +62,7 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
     toast: game.toasts[id] ?? null,
     nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
     closeUp: open === null ? null : viewOf(open, game.wrongCodes[id] ?? 0),
+    hasNextRoom: false,
   };
 }
 

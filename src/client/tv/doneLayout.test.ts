@@ -33,7 +33,10 @@ function view(count: number, language: 'pl' | 'en', hostId: string | null = 'p1'
   }));
   const room = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
   const parts = { room, players, objects: [], title: title ?? { pl: '', en: '' }, seconds: 5999 };
-  const done = doneView({ scene: 'roomDone', ...parts, hostId }, language);
+  const done = doneView(
+    { scene: 'roomDone', ...parts, hostId, hasNextRoom: false, totalSeconds: null },
+    language,
+  );
   if (!done) throw new Error('no card');
   return done;
 }

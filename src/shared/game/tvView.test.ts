@@ -97,6 +97,8 @@ describe('viewForTv', () => {
       },
     ]);
     expect(Object.keys(view).sort()).toEqual(['objects', 'players', 'room', 'scene']);
+    const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, true);
+    expect(before).toEqual(view);
   });
 
   it('has a moved object on its tile at this moment, and nothing more about it', () => {
@@ -159,7 +161,23 @@ describe('viewForTv', () => {
       expect(viewForTv(overAfter(161_999), lobby, room)).toEqual({
         ...viewForTv(game, lobby, room),
         ...{ scene: 'roomDone', title, seconds: 161, hostId: 'p2' },
+        ...{ hasNextRoom: false, totalSeconds: null },
       });
+    });
+
+    it('says whether there is a next room', () => {
+      expect(viewForTv(overAfter(1000), lobby, room, true)).toMatchObject({ hasNextRoom: true });
+      expect(viewForTv(overAfter(1000), lobby, room, false)).toMatchObject({ hasNextRoom: false });
+    });
+
+    it.each([
+      ['in the first room', [], 200_999, null],
+      ['after a room before it', [161], 200_999, 361],
+      ['after two', [161, 200], 999, 361],
+      ['after a room of 0 seconds', [0], 0, 0],
+    ])('has the sum of the rounded times %s', (_case, earlierSeconds, durationMs, totalSeconds) => {
+      const view = viewForTv({ ...overAfter(durationMs), earlierSeconds }, lobby, room);
+      expect(view).toMatchObject({ totalSeconds });
     });
 
     it.each([

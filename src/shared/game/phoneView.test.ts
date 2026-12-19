@@ -78,9 +78,19 @@ const game: GameState = {
   toasts: { p1: toast },
   inspecting: {},
 };
-const NOTHING = { toast: null, nearby: null, closeUp: null };
+const NOTHING = { toast: null, nearby: null, closeUp: null, hasNextRoom: false };
 
 describe('viewForPhone', () => {
+  it('says only after the end that there is a next room', () => {
+    const over = { ...game, completed: { durationMs: 0, title: tableName } };
+    const hasNextRoom = (state: GameState | null, isThere: boolean) =>
+      viewForPhone(state, lobby, 'p1', room, isThere).hasNextRoom;
+    expect(hasNextRoom(over, true)).toBe(true);
+    expect(hasNextRoom(over, false)).toBe(false);
+    expect(hasNextRoom(game, true)).toBe(false);
+    expect(hasNextRoom(null, true)).toBe(false);
+  });
+
   it('is the view of the lobby with nothing more away from everything', () => {
     const away = { ...game, tiles: { strongman: { x: 4, y: 4 } } };
     expect(viewForPhone(away, lobby, 'p2', room)).toEqual({ ...viewForPlayer(lobby, 'p2'), ...NOTHING });
@@ -93,7 +103,7 @@ describe('viewForPhone', () => {
 
   it('names only the object next to the own elf, without what is on it', () => {
     const view = viewForPhone(game, lobby, 'p1', room);
-    expect(view).toEqual({ ...viewForPlayer(lobby, 'p1'), toast, nearby: tableName, closeUp: null });
+    expect(view).toEqual({ ...viewForPlayer(lobby, 'p1'), ...NOTHING, toast, nearby: tableName });
     const sent = JSON.stringify(view);
     for (const secret of ['Kartka', 'Note', 'Kod zaczyna', 'The code', 'digit', '"value":4']) {
       expect(sent).not.toContain(secret);
@@ -115,6 +125,7 @@ describe('viewForPhone', () => {
   it('has the open close-up of this player, and not its conditions', () => {
     expect(viewForPhone({ ...game, inspecting: { p1: 'desk' } }, lobby, 'p1', room)).toEqual({
       ...viewForPlayer(lobby, 'p1'),
+      ...NOTHING,
       toast,
       nearby: tableName,
       closeUp: { look: 'table', open: false, ...note, helper: null, keypad: null },
@@ -123,7 +134,7 @@ describe('viewForPhone', () => {
 
   it('never has the message or the close-up of another player', () => {
     const view = viewForPhone({ ...game, inspecting: { p1: 'desk' } }, lobby, 'p2', room);
-    expect(view).toEqual({ ...viewForPlayer(lobby, 'p2'), toast: null, nearby: lampName, closeUp: null });
+    expect(view).toEqual({ ...viewForPlayer(lobby, 'p2'), ...NOTHING, nearby: lampName });
   });
 
   it('shows the first close-up that fits the elf and the flags now', () => {

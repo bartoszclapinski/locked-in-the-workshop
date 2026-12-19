@@ -20,6 +20,7 @@ const phoneView: ServerMessage = {
   toast: null,
   nearby: null,
   closeUp: null,
+  hasNextRoom: false,
 };
 
 const tableName = { pl: 'Stół z kartką', en: 'Table with a note' };
@@ -65,6 +66,8 @@ const roomDone = {
   title: { pl: 'Otwarte!', en: 'It is open!' },
   seconds: 161,
   hostId: 'p1',
+  hasNextRoom: false,
+  totalSeconds: null,
 } as const;
 
 describe('parsePhoneMessage', () => {
@@ -203,9 +206,12 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', closeUp: { ...withKeypad, keypad: { length: 6, wrongCodes: 12 } } },
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     { ...phoneView, screen: 'done' },
+    { ...phoneView, screen: 'done', hasNextRoom: true },
     tvView,
     roomDone,
     { ...roomDone, seconds: 0, hostId: null },
+    { ...roomDone, hasNextRoom: true, totalSeconds: 361 },
+    { ...roomDone, totalSeconds: 0 },
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
   });
@@ -391,6 +397,8 @@ describe('phoneView', () => {
     { hostName: '' },
     { canStart: undefined },
     { canStart: null },
+    { hasNextRoom: undefined },
+    { hasNextRoom: null },
     { waitingFor: undefined },
     { waitingFor: 'Kuba' },
     { waitingFor: ['Kuba', 5] },
@@ -536,6 +544,13 @@ describe('tvView of a completed room', () => {
     ['seconds', '161'],
     ['hostId', undefined],
     ['hostId', ''],
+    ['hasNextRoom', undefined],
+    ['hasNextRoom', null],
+    ['hasNextRoom', 'yes'],
+    ['totalSeconds', undefined],
+    ['totalSeconds', -1],
+    ['totalSeconds', 1.5],
+    ['totalSeconds', '361'],
     ['players', undefined],
     ['objects', undefined],
   ])('is rejected with the %s %o', (field, value) => {

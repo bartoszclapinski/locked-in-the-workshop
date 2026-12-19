@@ -55,6 +55,7 @@ const onPad: PhoneView = {
   toast: null,
   nearby: null,
   closeUp: null,
+  hasNextRoom: false,
 };
 
 interface Case {

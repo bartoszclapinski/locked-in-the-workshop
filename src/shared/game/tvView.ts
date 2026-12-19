@@ -5,7 +5,7 @@ import { hostOf, type LobbyState, type PlayerId } from '../lobby/lobby';
 import type { ObjectLook } from '../rooms/objects';
 import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
-import type { GameState } from './gameState';
+import { secondsOf, type GameState } from './gameState';
 
 export interface TvPlayer {
   readonly id: PlayerId;
@@ -46,14 +46,21 @@ export type TvView =
   | ({
       readonly scene: 'roomDone';
       readonly title: LocalizedText;
-      /** From Start to the end, rounded down. */
+      /** From the opening of the room to its end, rounded down. */
       readonly seconds: number;
-      /** Who can play again; `null` when nobody is connected. */
+      /** Who can go on or play again; `null` when nobody is connected. */
       readonly hostId: PlayerId | null;
+      /** `false` = it was the last one. */
+      readonly hasNextRoom: boolean;
+      /** Of this room and all before it; `null` in the first one, where it would be the same number. */
+      readonly totalSeconds: number | null;
     } & TvRoomParts);
 
-/** Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. */
-export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvView {
+/**
+ * Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. Without
+ * `hasNextRoom` this room is the last one.
+ */
+export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvView {
   const { id, cols, rows, tileWidth } = room;
   const parts: TvRoomParts = {
     room: { id, cols, rows, tileWidth },
@@ -66,9 +73,13 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvVie
     objects: roomNow(room, game).objects.map(tvObject),
   };
   if (game.completed === null) return { scene: 'room', ...parts };
-  const { title, durationMs } = game.completed;
-  const seconds = Math.floor(durationMs / 1000);
-  return { scene: 'roomDone', ...parts, title, seconds, hostId: hostOf(lobby)?.id ?? null };
+  const { title } = game.completed;
+  const seconds = secondsOf(game.completed);
+  const { earlierSeconds } = game;
+  const totalSeconds =
+    earlierSeconds.length === 0 ? null : earlierSeconds.reduce((sum, one) => sum + one, seconds);
+  const hostId = hostOf(lobby)?.id ?? null;
+  return { scene: 'roomDone', ...parts, title, seconds, hostId, hasNextRoom, totalSeconds };
 }
 
 function tvObject({ id, look, tiles, isOpen }: PlacedObject): TvObject {
