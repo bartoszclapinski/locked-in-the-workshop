@@ -1,7 +1,7 @@
 # Plan 005. Isometric room on the TV
 
 - Spec: `docs/specs/005-isometric-room.md` (story S-04)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/005-isometric-room`)
 
@@ -331,7 +331,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
       front of the Strongman, nothing overlapping.
       Test: `npm run check` and `npm run test:e2e` after the fixes.
       Commit `fix(005): …` if anything changed, otherwise `docs(005): look checked in both languages`.
-- [ ] 10. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
+- [x] 10. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
       `PROTOCOL.md`: "Implemented today" describes S-04 with `room` and `tile` in `tvView`. `ARCHITECTURE.md`: `rooms` imports `lobby` (elf
       ids), `protocol` also `grid` and `game`, the signature of `viewForTv`, tile sizes (96 px in the prototype room, 72 px in the final small
       rooms, 44 px on the big map; a field of the room file). `content/rooms/README.md`: today's fields and checks, the id is the file
@@ -409,3 +409,5 @@ Small ones, made during the implementation; none changes the scope.
   test, not test-first.
 - Step 9: 12 screenshots (2 and 6 players, no connection; both languages; 1280×720 and 1920×1080) compared with the design. Nothing
   overlaps, no lines show between the polygons, nothing had to be fixed. Of the long names only 12 × "W" is cut.
+- Step 10: `README.md` of the repository also says what works now. The exit of the server with a wrong room file (criterion 13) was tried
+  by hand: it prints the file and the problem and exits with code 1.

@@ -1,7 +1,21 @@
 # content/rooms
 
-Rooms as JSON (ADR 0004). The schema is defined by story S-07. Every room has a playthrough test.
-Planned: `packing-room-v1.json` (prototype), `packing-room.json` (final), `night-before-christmas-eve.json`.
+Rooms as JSON (ADR 0004). The name of the file without `.json` is the id of the room.
+Today: `packing-room-v1.json` (prototype, the room that opens after Start). Planned: `packing-room.json` (final),
+`night-before-christmas-eve.json`. From S-07 every room has a playthrough test.
+
+## Fields
+
+| Field        | Meaning                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `cols`       | number of tiles along `x` (to the right and down on the TV)                                  |
+| `rows`       | number of tiles along `y` (to the left and down on the TV)                                   |
+| `tileWidth`  | width of a tile in pixels of the 1280×720 screen; the height is half of it                   |
+| `startTiles` | the tile `{ "x", "y" }` of every elf at Start; all six elves, inside the room, all different |
+
+`parseRoom` in `src/shared/rooms/room.ts` checks the file. `npm run test` does it for every file in this folder, and the server for
+the room it opens: with a wrong file it does not start and prints the file and the problem. Unknown fields are ignored.
+S-07 adds objects, conditions and effects.
 
 ## Player-facing texts
 

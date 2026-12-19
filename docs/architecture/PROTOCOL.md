@@ -4,7 +4,7 @@ All messages are JSON `{ "t": "<type>", ...fields }`. Types live in `src/shared/
 the server validates every incoming message and rejects unknown ones. A protocol change = an update of this file + an ADR
 if it changes the rules.
 
-## Implemented today (S-03, lobby, elf choice and Start)
+## Implemented today (S-04, lobby, elf choice, Start and the room)
 
 What `src/shared/protocol.ts` implements. The tables further down are the target for later stories.
 
@@ -30,7 +30,10 @@ What `src/shared/protocol.ts` implements. The tables further down are the target
 | server → phone | `phoneView` | see below                                                                                   | after `welcome` and after every change of the lobby |
 | server → any   | `error`     | `code`, `message`                                                                           | refused request or invalid message                  |
 | server → TV    | `lobbyInfo` | `room`, `joinUrl` or `null`, `players[{id,name,elf,ready}]`, `hostId` or `null`, `canStart` | before Start: on connect and after every change     |
-| server → TV    | `tvView`    | `scene: "room"`, `players[{id,name,elf}]`                                                   | after Start: on connect and after every change      |
+| server → TV    | `tvView`    | `scene: "room"`, `room{id,cols,rows,tileWidth}`, `players[{id,name,elf,tile{x,y}}]`         | after Start: on connect and after every change      |
+
+In `tvView` `players` is in joining order, `tile` is the current tile of the elf and is always inside `room`. The TV gets only these
+fields of a room, because the room file will also hold codes and solutions.
 
 Elf ids: `strongman`, `handyman`, `tiny`, `uvTorch`, `runeReader`, `keenEar`; `elf: null` = not chosen yet.
 

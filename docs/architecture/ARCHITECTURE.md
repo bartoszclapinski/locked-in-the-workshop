@@ -20,7 +20,7 @@ Phones scan the QR code on the TV (address `http://<laptop-IP>:3000/phone/?room=
 ```ts
 // src/shared/game.ts (contract sketch, not an implementation)
 reduce(state: GameState, action: PlayerAction, ctx: { now: number; rng: Rng }): GameState
-viewForTv(state: GameState): TvView          // what may be shown to everyone
+viewForTv(game: GameState, lobby: LobbyState, room: Room): TvView  // what may be shown to everyone
 viewForPlayer(state: GameState, id: PlayerId): PhoneView  // private: magnifier, digits, hints
 ```
 
@@ -30,25 +30,25 @@ viewForPlayer(state: GameState, id: PlayerId): PhoneView  // private: magnifier,
 
 ## Modules
 
-| Module                | Responsibility                                                                                     | May import                                  |
-| --------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `src/shared/grid`     | tile coordinates, directions, collisions                                                           | –                                           |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                 | grid                                        |
-| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                                                | grid                                        |
-| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                       | rooms                                       |
-| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                                               | all of shared                               |
-| `src/shared/lobby`    | room code and name rules, joining and leaving, elves, ready, host and Start, views of the lobby    | –                                           |
-| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                    | –                                           |
-| `src/shared/protocol` | message types + validation                                                                         | game, lobby (types, `isElfId`)              |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                 | shared, `ws`                                |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                            | shared (iso, i18n, lobby, protocol), common |
-| `src/client/phone`    | phone DOM screens, sending actions                                                                 | shared (i18n, lobby, protocol), common      |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names | shared (i18n, lobby, protocol)              |
+| Module                | Responsibility                                                                                     | May import                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `src/shared/grid`     | tile coordinates, directions, collisions                                                           | –                                                                |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                 | grid                                                             |
+| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                                                | grid, lobby (elf ids)                                            |
+| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                       | rooms                                                            |
+| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                                               | all of shared                                                    |
+| `src/shared/lobby`    | room code and name rules, joining and leaving, elves, ready, host and Start, views of the lobby    | –                                                                |
+| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                    | –                                                                |
+| `src/shared/protocol` | message types + validation                                                                         | game, grid, lobby (types and the checks `isElfId`, `readTile`…)  |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                 | shared, `ws`                                                     |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                            | shared (game and grid types, iso, i18n, lobby, protocol), common |
+| `src/client/phone`    | phone DOM screens, sending actions                                                                 | shared (i18n, lobby, protocol), common                           |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names | shared (i18n, lobby, protocol)                                   |
 
 ## Rooms as data
 
 `content/rooms/<id>.json` describes: dimensions, tiles (floor/walls), objects (position, sprite, whether it blocks,
-who can interact with it), conditions (`allOf`, `playerOnTile`, `hasItem`, `skill`…) and effects (`showPrivate`,
+who can interact with it), starting tiles of the elves, conditions (`allOf`, `playerOnTile`, `hasItem`, `skill`…) and effects (`showPrivate`,
 `moveObject`, `unlock`, `giveItem`, `setFlag`…). A new room = a new JSON + graphics. The schema is defined by the room engine spec.
 
 ## Languages
@@ -63,8 +63,10 @@ who can interact with it), conditions (`allOf`, `playerOnTile`, `hasItem`, `skil
 
 ## Isometry
 
-- Diamond tile 2:1 (width = 2 × height). 72 px tiles (small rooms) or 44 px (30×20 map).
-- `screenX = (x - y) * tileW/2`, `screenY = (x + y) * tileH/2`; depth = `x + y` (+ layer).
+- Diamond tile 2:1 (width = 2 × height). The width is the field `tileWidth` of the room file: 96 px in the prototype room (8×7),
+  72 px in the final small rooms (16×12), 44 px on the big map (30×20).
+- `screenX = (x - y) * tileW/2`, `screenY = (x + y) * tileH/2`; depth = `x + y` (+ layer). Both are in `src/shared/iso`; where the room
+  is on the screen is decided by the TV (`roomShapes.ts`).
 - The 45°-rotated D-pad maps 1:1 onto the grid axes (↗ = −y, ↘ = +x, ↙ = +y, ↖ = −x – to be confirmed in the movement spec).
 
 ## Network
