@@ -1,13 +1,14 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
-import { expectNoProblems, joinAs, joinPath, openPhone, openTv, takeElf, tapReady } from './pages';
+import { expectNoProblems, joinAs, joinPath, openPhone, openTv, roomCode, takeElf, tapReady } from './pages';
 
 // The server is shared: a phone left open would stay in the lobby of the next test.
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });
 
+const WITHIN_A_SECOND = { timeout: 1000 };
 const SMALL_PHONE = { width: 360, height: 640 };
 const MIN_TAP_HEIGHT = 56;
 
@@ -143,5 +144,53 @@ test('the tv draws the elf in its color and a gold ready mark', async ({ browser
 
   await tapReady(ola);
   await expect.poll(gold).toBeGreaterThan(100);
+  expectNoProblems(tv);
+});
+
+/** Ola (host, Strongman) and Kuba (Tiny), both ready. */
+async function readyPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
+  const path = await joinPath(tv);
+  const ola = await openPhone(browser, path);
+  await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
+  const kuba = await openPhone(browser, path);
+  await joinAs(kuba, 'Kuba');
+  await takeElf(kuba, 'tiny');
+  await tapReady(kuba);
+  return { ola, kuba };
+}
+
+test('start opens the game on the tv, and the lobby comes back when everybody has left', async ({
+  browser,
+}) => {
+  const tv = await openTv(browser);
+  const code = await roomCode(tv);
+  const picture = async (): Promise<string> => (await tv.locator('canvas').screenshot()).toString('base64');
+  const emptyLobby = await picture();
+
+  // Twice, because the scenes of the TV are created again.
+  for (let round = 0; round < 2; round++) {
+    const { ola, kuba } = await readyPair(browser, tv);
+    await expect(tv.getByTestId('tv-hint')).toHaveText('Wszyscy gotowi! Ola naciska Start');
+    const lobby = await picture();
+    await ola.getByTestId('start-button').tap();
+    await expect(tv.getByTestId('tv-started')).toHaveText('Zaczynamy!', WITHIN_A_SECOND);
+    await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
+    await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
+    await expect(tv.getByTestId('tv-room-code')).toHaveCount(0);
+    await expect.poll(picture).not.toBe(lobby);
+    // The elf is twice as big as in the lobby, so this is really the start screen.
+    const middle = { x: 340, y: 130, width: 600, height: 500 };
+    await expect.poll(() => countPixels(tv, middle, elfColors.strongman.css)).toBeGreaterThan(1500);
+
+    for (const phone of [ola, kuba]) {
+      expectNoProblems(phone);
+      await phone.context().close();
+    }
+    await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6');
+    expect(await roomCode(tv)).toBe(code);
+    await expect.poll(picture).toBe(emptyLobby);
+  }
   expectNoProblems(tv);
 });

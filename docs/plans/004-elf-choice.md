@@ -311,7 +311,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       Code: `sceneParts.ts` takes the background, text helper, status pill and measuring out of `LobbyScene`. Tiles of 132 px, the
       colored elf, name above skill (24/22/20 px with `fitName`), a gold check mark of 22 px in the top right corner, the hint pill.
       Commit `feat(004): colored elves, ready marks and hint on the tv`.
-- [ ] 10. **Start screen** — test in `elf-choice.spec.ts`: 1 TV + 2 phones start the game; the TV shows „Zaczynamy!” within 1 s,
+- [x] 10. **Start screen** — test in `elf-choice.spec.ts`: 1 TV + 2 phones start the game; the TV shows „Zaczynamy!” within 1 s,
       both names and elves, and the canvas changes; both phones close → the lobby with the same code and "0 / 6", and again after a
       second Start, without console errors (9, 14).
       Code: `StartScene.ts`, switching in both scenes, `main.ts` registers both. `create()` can run many times (see above).

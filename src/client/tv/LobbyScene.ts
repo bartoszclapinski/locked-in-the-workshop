@@ -65,15 +65,21 @@ export class LobbyScene extends Phaser.Scene {
     super('lobby');
   }
 
+  /** Runs again when a game ends, so nothing may be left from the previous lobby. */
   create(): void {
     this.createEmptyTileTexture();
     addBackground(this);
     this.changing = this.add.container();
+    this.drawn = null;
   }
 
   override update(): void {
     const view = this.currentView();
-    if (view.scene !== 'lobby' || view === this.drawn) return;
+    if (view.scene !== 'lobby') {
+      this.scene.start(view.scene);
+      return;
+    }
+    if (view === this.drawn) return;
     this.drawn = view;
     this.changing.removeAll(true);
     this.drawHeadings(strings[view.language]);
