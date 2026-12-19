@@ -5,7 +5,7 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby with the elf choice and the first room, playable to its end, with the way to a next room (up to S-31), in Polish and English** – phones join with
+> Status: **lobby with the elf choice and the first room, playable to its end, with the way to a next room over the map of the factory (up to S-32), in Polish and English** – phones join with
 > the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The adventure has one room so far.
 
 ## Getting started
@@ -61,7 +61,7 @@ typing anything, also after opening the address again in the same browser. Befor
 closing the page, waiting a minute and joining again. After Start the seat waits as long as anybody is connected; the lobby opens again 10 minutes after the
 last phone is gone, or after a restart of the server. For tests these times can be changed with `LOBBY_SEAT_MS` and `GAME_SEATS_MS` (milliseconds).
 
-**From room to room** – when a room is complete, the host taps **Następny pokój** and the next room of `content/adventure.json` opens with the same elves; after the last one the host can play again. Today the adventure has one room.
+**From room to room** – when a room is complete, the host taps **Następny pokój** the TV shows the map of the factory, the elves walk on it for 6 seconds, and the next room of `content/adventure.json` opens with the same elves; after the last one the host can play again. Today the adventure has one room.
 `ADVENTURE_DIR=tests/adventures/three-rooms npm run start` plays three small test rooms instead (PowerShell: see `src/server/README.md`).
 
 **Language** – every screen starts in Polish and has its own language, remembered in that browser. On a phone tap **English**

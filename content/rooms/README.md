@@ -6,12 +6,28 @@ Today: `packing-room-v1.json` (prototype, the first and only room of the adventu
 
 ## The adventure
 
-`content/adventure.json` is the list of rooms in the order of play: `{ "rooms": ["packing-room-v1"] }`. To add a room, write its file here and put its id on the list; no code changes. `content/adventure.test.ts` says which rooms are on the list, so change it, too.
+`content/adventure.json` is the list of rooms in the order of play, on the floors of the factory from the lowest one:
+
+```json
+{
+  "floors": [
+    {
+      "name": { "pl": "Parter", "en": "Ground floor" },
+      "rooms": [{ "id": "packing-room-v1", "name": { "pl": "Pakowalnia", "en": "Packing Room" } }]
+    }
+  ]
+}
+```
+
+To add a room, write its file here and put its id and name at the end of its floor; for a new floor add another item to `floors`. No code changes. The map on the TV shows the names, also of rooms that have not been played yet, so a name must not give away a solution.
+`content/adventure.test.ts` says which rooms are on the list, so change it, too. A name wider than its room on the map (about 20 letters with 3 rooms on the floor) is cut with „…”.
 A room that does not exist yet is not on the list. A file that is not on it is allowed: the tests check it, but nobody plays it.
 
 The server does not start, and prints the file and the problem, when:
 
-- the list is missing, is not JSON, has an unknown field or is empty,
+- the list is missing, is not JSON, has an unknown field or is empty, or a floor has no rooms,
+- a floor or a room has no name, or the name is not in both languages,
+- there are more than 4 floors, or more than 3 rooms on a floor: the map has no place for them,
 - an entry is not the id of a room (lowercase letters, digits and hyphens), or a room is there twice,
 - a listed room has no file or a wrong one,
 - no rule of a listed room has the effect `completeRoom`, so nobody could leave it. This does not say that the room can be solved; its playthrough test does.

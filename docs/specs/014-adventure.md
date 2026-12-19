@@ -77,6 +77,7 @@ entry and the family sees no difference yet. This story builds the way between r
 
 4. **Given** an adventure of 3 rooms and the first one completed, **When** the host presses „Następny pokój”, **Then** within 1 second the TV shows the second room with all elves on its starting tiles, and every phone
    shows the pad. _(unit test; integration test; E2E with 1 TV and 2 phones)_
+   _Changed by criterion 4 of [spec 015](015-factory-map.md): first the map of the factory for 6 seconds, then the second room._
 5. **Given** flags, pushed objects, messages, open close-ups and wrong codes in the first room, **When** the second one opens, **Then** none of them is left, also when both rooms use the same ids of
    objects and flags. _(unit test; integration test)_
 6. **Given** the second room, **When** it opens on the TV, **Then** nothing of the first room is left in the picture, and elves and objects stand at once on their tiles; they do not slide from the old ones. _(E2E; unit test

@@ -1,7 +1,7 @@
 # Plan 015. Factory map between rooms
 
 - Spec: `docs/specs/015-factory-map.md` (story S-32)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/015-factory-map`)
 
@@ -296,7 +296,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - The second room 5–7.5 s after the map, measured in the test. These limits are wide for a slow test machine; the exact ones are in step 4. Then everything the test checks today.
   - The second test: the attic is on the upper floor and the first two rooms are finished; the elf of the absent host has `data-connected="false"` (14).
   - **Proof, not committed:** `walkAfter` starts again for every view → its test must fail; the hub checks the walk with another room than the one after the finished one → step 4 must fail; `viewForTv` also sends the floors → the search for secrets must fail. Write the results in the night log.
-- [ ] 8. **Documents** (45 min). Test: `npm run check`. Commit `docs(015): …`.
+- [x] 8. **Documents** (45 min). Test: `npm run check`. Commit `docs(015): …`.
   - `PROTOCOL.md`: the scene, the screen, `nextRoom` in the tables and in the order of checks, "The end", who gets what. `ARCHITECTURE.md`: signatures, the list with floors, "The way to the next room" with the tick, `WALK_MS` in "Running".
   - `GDD.md` sections 1, 3 and 8: the map of the factory instead of the route to the sleigh. `content/rooms/README.md`: the new format and how to add a room or a floor. READMEs of `src/server`, `src/client/tv`, `src/client/phone`, `tests/e2e`.
   - The note in spec 014 that spec 015 changes its criterion 4. `BACKLOG.md`: status of S-32 and the link to this plan.

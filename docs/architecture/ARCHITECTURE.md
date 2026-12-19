@@ -20,9 +20,11 @@ Phones scan the QR code on the TV (address `http://<laptop-IP>:3000/phone/?room=
 ```ts
 // src/shared/game (contract sketch; randomness comes with the stories that need it)
 reduceGame(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, action: GameAction, room: Room, now: number): GameResult
-viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvView  // what may be shown to everyone
+viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvRoomView  // what may be shown to everyone
+viewForMap(game: GameState, lobby: LobbyState, adventure: Adventure): TvMapView  // the same during the walk to the next room
 viewForPhone(game: GameState | null, lobby: LobbyState, id: PlayerId, room: Room, hasNextRoom = false): PhoneView  // private: own messages, "Next to you", the open close-up; later hints
-nextRoom(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, adventure: Adventure, now: number)  // the game in the next room, or a refusal
+startWalk(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, adventure: Adventure, now: number)  // everybody on the way to the next room, or a refusal
+openAfterWalk(game: GameState | null, lobby: LobbyState, adventure: Adventure, now: number, walkMs: number)  // the game in the next room once the walk is over
 playAgain(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, adventure: Adventure, now: number)  // the lobby that opens after the last room, or a refusal
 ```
 
@@ -53,8 +55,8 @@ playAgain(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, a
 
 ## Rooms as data
 
-**The adventure** is `content/adventure.json`, a list of room ids in the order of play. The server reads it with all its rooms at the start (`src/server/adventureFile.ts`) and gives the hub an `Adventure`
-(`src/shared/rooms/adventure.ts`). `GameState.roomId` says which room is played; the ids are unique, so there is no number of the room. With a mistake in the list or in a listed room the server does not start.
+**The adventure** is `content/adventure.json`: floors from the lowest one, with a name in both languages, and their rooms in the order of play, each with its id and name. The server reads it with all its rooms at the start (`src/server/adventureFile.ts`) and gives the hub an `Adventure`
+(`src/shared/rooms/adventure.ts`). `GameState.roomId` says which room is played; the ids are unique, so there is no number of the room. Names and floors are only in `Adventure`, and only `viewForMap` reads them, so nothing about later rooms can get into another view. With a mistake in the list or in a listed room the server does not start.
 
 `content/rooms/<id>.json` describes: dimensions, starting tiles of the elves and objects (look, tiles, whether it blocks, from where it can be used, rules, name, close-ups). A rule has
 conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`, `push`, `showCloseUp`, `completeRoom`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,
@@ -70,7 +72,8 @@ A close-up is what the Magnifier shows; it is chosen by the same conditions. `Ga
 
 **Keypads** are a part of a close-up. The code is compared in `reduceGame` and is in no view: `viewForPhone` writes only the length and the number of wrong codes, field by field. `src/server/safe.test.ts` reads every frame of a whole game and looks for the code.
 
-**The way to the next room.** `completeRoom` fills `GameState.completed`; from then on no request of the game changes anything. `nextRoom` makes a new game in the next room with the function that Start uses (`gameAfterLobbyChange` without a game) and adds only the time
+**The way to the next room.** `completeRoom` fills `GameState.completed`; from then on no request of the game changes anything. `startWalk` only writes the time into `Completed.walkingSince`: during the walk the game is still the finished room, so lost and returning players and late requests
+are handled as before. The `tick` of the hub asks `openAfterWalk` whether `WALK_MS` has passed, after it has ended the old seats. There is no timer of its own, so nothing has to be cancelled. `openAfterWalk` makes a new game in the next room with the function that Start uses (`gameAfterLobbyChange` without a game) and adds only the time
 of the finished room. So nothing has to be cleared, and an absent player returns to a tile of the new room. The lobby does not change.
 
 **The way back to the lobby.** After the last room `playAgain` gives the lobby with nobody ready (`reopenLobby`), and the hub handles it like every change of the lobby:
@@ -114,7 +117,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
   the server the tokens are only in the hub, apart from the state that views are made of.
 - The newest connection with a token gets the seat, because the server cannot tell a second tab from a phone whose old connection has silently died.
   The phone page also writes its random id next to the token, so an older page that was offline does not take the seat back without a tap.
-- The hub has a `tick` every 250 ms, which ends the seats that have waited too long.
+- The hub has a `tick` every 250 ms, which ends the seats that have waited too long and then opens the next room after the walk.
 - The phone also listens to the browser (`offline`, `online`, the page visible again) and then replaces its socket at once. The TV does not: it runs on
   the laptop itself.
 - JSON messages, described in `PROTOCOL.md`. Full views (snapshots) instead of diffs – the state is small.
@@ -126,6 +129,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
   and prints the TV and phone addresses. `/` redirects the laptop (loopback) to `/tv/` and other devices to `/phone/`.
   Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
 - `ADVENTURE_DIR` starts another adventure than the one in `content/`: a folder with `adventure.json` and `rooms/`. It is meant for tests; `tests/adventures/three-rooms` has three small rooms. The server then prints `Test adventure: …`.
+- `WALK_MS` changes the 6 seconds of the walk to the next room, like `LOBBY_SEAT_MS` and `GAME_SEATS_MS` the waiting seats. All three are meant for tests; the TV does not know it, so with a shorter walk the room opens while the elves are still on their way.
 - Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering. Their seats wait.
 
 - At every start the server draws a room code from `content/room-codes.json` and chooses the laptop address for the QR

@@ -1,7 +1,7 @@
 # src/client/tv
 
-The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Route to the sleigh, Finale.
-It only renders the messages from the server. Design: `docs/design/`. After S-31: the lobby with elves and the rooms of the adventure,
+The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Map of the factory, Finale.
+It only renders the messages from the server. Design: `docs/design/`. After S-32: the lobby with elves, the map between rooms and the rooms of the adventure,
 in which the elves walk among the furniture and push the crate, with a magnifier above those whose players are looking at a close-up, the safe and the door open, and a card shows the time of the room and the total.
 
 - `lobbyView.ts` and `roomView.ts` decide what is shown, `LobbyScene.ts` and `RoomScene.ts` draw it (common parts in `sceneParts.ts`).
@@ -15,6 +15,8 @@ in which the elves walk among the furniture and push the crate, with a magnifier
   `roomSlides.ts` has the slides of one room: in another room everything stands on its tile at once, although the elves and some ids are the same.
 - "Room complete" is a dark layer with a card over the room, not another scene. `doneView.ts` makes its texts (`RoomView.done`) and `doneLayout.ts` places them; a title that is too long gets smaller. The same card says „Koniec przygody” after the last of many rooms; the line with the total is there from the second room on.
 - `drawElf.ts` draws an elf and the magnifier above it in one picture, so both slide and are sorted together. `RoomScene` draws it again when `looking` changes.
+- The map between rooms: `factoryView.ts` makes its texts, `factoryLayout.ts` places the house, the rooms and the elves, `factoryWalk.ts` says where the elves are at a given moment, and `FactoryScene.ts` draws it. No position depends on the language. The factory is drawn once (`sameFactory`);
+  in every frame only the group of elves with the arrow gets a new position. `walkAfter` keeps the walk going when a new view of the same map comes. The server ends it by sending a room. `testFactory.ts` has maps and measured widths of names for the tests.
 - `secondLine.ts` gives the text under a name: the skill, or „Drzemie…” for an absent player, whose tile or pill is also dimmed (`NAPPING_ALPHA`). An absent
   elf has no tile, so it has no slide and no picture.
 - `mirror.ts` copies every screen into hidden DOM for tests and screen readers. It shows the tile from the server at once, without the slide.

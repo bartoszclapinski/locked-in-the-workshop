@@ -1,7 +1,7 @@
 # src/client/phone
 
 The phone page (TypeScript + DOM/CSS, no framework): joining, elf choice, pad (45° D-pad, Action, Magnifier),
-private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-31: join form, returning to the seat, elf choice, waiting screen with Start, and the pad with the four arrows, Action, the Magnifier, the private message and the card with „Obok ciebie” or the open close-up, the keypad, and the end screen on which the host opens the next room or, after the last one, plays again (two buttons, one visible).
+private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-32: join form, returning to the seat, elf choice, waiting screen with Start, and the pad with the four arrows, Action, the Magnifier, the private message and the card with „Obok ciebie” or the open close-up, the keypad, and the end screen on which the host opens the next room or, after the last one, plays again (two buttons, one visible), and the screen „W drogę!” without a button during the walk to the next room.
 `phoneModel.ts` (pure) and `phoneSession.ts` (connection, automatic rejoin) know nothing about the DOM; `phoneScreens.ts` turns the view into rows and texts; `main.ts`, `elfList.ts`, `dpad.ts` and `card.ts` draw them
 in the language of this phone (`strings.ts`); the button that switches it is in the header. A new screen ignores taps for 400 ms, so a double tap does not press what appears under the finger.
 
