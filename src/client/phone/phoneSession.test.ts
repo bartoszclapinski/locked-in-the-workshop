@@ -35,11 +35,15 @@ const last = (): FakeSocket => sockets[sockets.length - 1] as FakeSocket;
 
 const text = { pl: 'Zamknięte.', en: 'Locked.' };
 /** The view of the pad with the last message as the server has it. */
-const receiveView = (toast: Toast | null, closeUp: CloseUpView | null = null): void =>
+const receiveView = (
+  toast: Toast | null,
+  closeUp: CloseUpView | null = null,
+  screen: 'pad' | 'done' = 'pad',
+): void =>
   last().receive({
     v: 0,
     t: 'phoneView',
-    screen: 'pad',
+    screen,
     elf: 'tiny',
     takenElves: [],
     isHost: true,
@@ -48,7 +52,7 @@ const receiveView = (toast: Toast | null, closeUp: CloseUpView | null = null): v
     waitingFor: [],
     nearby: null,
     closeUp,
-    hasNextRoom: false,
+    hasNextRoom: screen === 'done',
     toast,
   });
 const welcome = (): void =>
@@ -105,6 +109,20 @@ describe('a message on the phone', () => {
     expect(model.toast).toBeNull();
     vi.advanceTimersByTime(1000);
     receiveView({ number: 1, text });
+    expect(model.toast).toBeNull();
+  });
+
+  it('of the next room has its whole 4 seconds, also with the number of the last one before it', () => {
+    receiveView({ number: 1, text });
+    vi.advanceTimersByTime(3000);
+    receiveView(null, null, 'done');
+    session.nextRoom();
+    expect(last().sent.at(-1)).toEqual({ v: 0, t: 'nextRoom' });
+    receiveView(null);
+    receiveView({ number: 1, text });
+    vi.advanceTimersByTime(3999);
+    expect(model.toast).toEqual({ number: 1, text });
+    vi.advanceTimersByTime(1);
     expect(model.toast).toBeNull();
   });
 

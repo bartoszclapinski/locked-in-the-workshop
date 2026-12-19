@@ -219,10 +219,20 @@ export function start(model: PhoneModel): PhoneStep {
   return act(model, { t: 'start' });
 }
 
-/** Only for the host on the end screen; everybody goes back to the choice. */
+/** Only for the host on the end screen of a room that is not the last one. */
+export function nextRoom(model: PhoneModel): PhoneStep {
+  return actAsHostAtEnd(model, true, { t: 'nextRoom' });
+}
+
+/** Only for the host on the end screen of the last room; everybody goes back to the choice. */
 export function playAgain(model: PhoneModel): PhoneStep {
-  if (screenOf(model) !== 'done' || model.view?.isHost !== true) return { model, send: null };
-  return act(model, { t: 'playAgain' });
+  return actAsHostAtEnd(model, false, { t: 'playAgain' });
+}
+
+function actAsHostAtEnd(model: PhoneModel, hasNextRoom: boolean, action: EndAction): PhoneStep {
+  const { view } = model;
+  const isPossible = screenOf(model) === 'done' && view?.isHost === true && view.hasNextRoom === hasNextRoom;
+  return isPossible ? act(model, action) : { model, send: null };
 }
 
 /** Only on the pad. The result is seen on the TV, also when the way is blocked. */
@@ -266,8 +276,11 @@ function actOnPad(model: PhoneModel, action: GameAction): PhoneStep {
   return screenOf(model) === 'pad' ? act(model, action) : { model, send: null };
 }
 
+/** What the host can do after a room. */
+type EndAction = { t: 'nextRoom' } | { t: 'playAgain' };
+
 /** The phone does not guess the result: the next `phoneView` shows it. */
-function act(model: PhoneModel, action: LobbyAction | GameAction | { t: 'playAgain' }): PhoneStep {
+function act(model: PhoneModel, action: LobbyAction | GameAction | EndAction): PhoneStep {
   if (!canAct(model)) return { model, send: null };
   return { model: { ...model, error: null }, send: { v: PROTOCOL_VERSION, ...action } };
 }

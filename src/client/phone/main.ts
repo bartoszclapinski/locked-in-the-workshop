@@ -66,6 +66,8 @@ const keypad = find('[data-testid="keypad"]');
 const done = find('[data-testid="done"]');
 const doneTitle = find('#done-title');
 const doneText = find('#done-text');
+const nextRoomButton = find<HTMLButtonElement>('[data-testid="next-room-button"]');
+const nextRoomHint = find('[data-testid="next-room-hint"]');
 const playAgainButton = find<HTMLButtonElement>('[data-testid="play-again-button"]');
 const playAgainHint = find('[data-testid="play-again-hint"]');
 
@@ -177,11 +179,16 @@ function renderJoined(model: PhoneModel, language: Language): void {
 
   doneTitle.textContent = t.doneTitle;
   doneText.textContent = t.doneText;
+  nextRoomButton.textContent = t.nextRoom;
+  nextRoomButton.hidden = !view.hasNextRoom || !view.isHost;
+  nextRoomButton.disabled = !enabled;
+  nextRoomHint.textContent = t.hostCanOpenNextRoom(view.hostName);
+  nextRoomHint.hidden = !view.hasNextRoom || view.isHost;
   playAgainButton.textContent = t.playAgain;
-  playAgainButton.hidden = !view.isHost;
+  playAgainButton.hidden = view.hasNextRoom || !view.isHost;
   playAgainButton.disabled = !enabled;
   playAgainHint.textContent = t.hostCanPlayAgain(view.hostName);
-  playAgainHint.hidden = view.isHost;
+  playAgainHint.hidden = view.hasNextRoom || view.isHost;
 
   if (elf === null) {
     main.style.removeProperty('--elf');
@@ -233,6 +240,7 @@ playHereButton.addEventListener('click', () => session.playHere());
 readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 startButton.addEventListener('click', () => session.start());
+nextRoomButton.addEventListener('click', () => session.nextRoom());
 playAgainButton.addEventListener('click', () => session.playAgain());
 onPress(actionButton, () => session.pressAction());
 onPress(magnifierButton, () => session.pressMagnifier());

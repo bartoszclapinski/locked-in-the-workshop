@@ -13,6 +13,7 @@ import {
   hideToast,
   initialPhoneModel,
   move,
+  nextRoom,
   playAgain,
   playHere,
   pressAction,
@@ -351,23 +352,32 @@ describe('the keypad', () => {
   });
 });
 
-describe('playing again', () => {
-  const over = (isHost: boolean): PhoneModel =>
-    applyMessage(joined(), phoneView({ screen: 'done', elf: 'tiny', isHost }));
+describe.each([
+  { what: 'playing again', ask: playAgain, t: 'playAgain', hasNextRoom: false },
+  { what: 'going on', ask: nextRoom, t: 'nextRoom', hasNextRoom: true },
+])('$what', ({ ask, t, hasNextRoom }) => {
+  const over = (isHost: boolean, isThere = hasNextRoom): PhoneModel =>
+    applyMessage(joined(), phoneView({ screen: 'done', elf: 'tiny', isHost, hasNextRoom: isThere }));
 
   it('is asked for by the host after the end', () => {
-    expect(playAgain(over(true))).toEqual({ model: over(true), send: { v: 0, t: 'playAgain' } });
+    expect(ask(over(true))).toEqual({ model: over(true), send: { v: 0, t } });
   });
 
   it.each([
     ['by another player', over(false)],
+    ['after a room where the host can only do the other thing', over(true, !hasNextRoom)],
     ['on the pad', applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }))],
     ['on the waiting screen', applyMessage(joined(), phoneView({ screen: 'lobby', elf: 'tiny' }))],
     ['on the form', ready()],
     ['while disconnected', applyStatus(over(true), 'disconnected').model],
     ['while joining again', rejoining(over(true))],
   ])('is not possible %s', (_case, model) => {
-    expect(playAgain(model)).toEqual({ model, send: null });
+    expect(ask(model)).toEqual({ model, send: null });
+  });
+
+  it('is not disturbed by the refusal of a second tap', () => {
+    const model = applyMessage(over(true), phoneView({ screen: 'pad', elf: 'tiny' }));
+    expect(applyMessage(model, error('notAllowed'))).toEqual(model);
   });
 });
 
@@ -375,6 +385,15 @@ describe('a message', () => {
   const first = { number: 1, text: 'nothingHere' } as const;
   const onPad = (toast: Toast | null, model = joined()): PhoneModel =>
     applyMessage(model, phoneView({ screen: 'pad', elf: 'tiny', toast }));
+
+  it('of the next room is shown, also with the number of the last one before it', () => {
+    const over = applyMessage(onPad(first), phoneView({ screen: 'done', elf: 'tiny', hasNextRoom: true }));
+    expect(over.toast).toBeNull();
+    const inNextRoom = onPad(null, over);
+    expect(inNextRoom.toast).toBeNull();
+    expect(onPad(first, inNextRoom).toast).toEqual(first);
+    expect(onPad(first, over).toast).toEqual(first);
+  });
 
   it('is shown when it comes, and replaced by one with another number', () => {
     expect(onPad(first).toast).toEqual(first);

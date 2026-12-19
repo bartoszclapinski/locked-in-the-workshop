@@ -293,32 +293,36 @@ test('on a small phone the keypad fits, and the error does not move the keys', a
   expectNoProblems(phone);
 });
 
-test('on a small phone the end screen fits, and "Zagraj jeszcze raz" is not where Action was', async ({
-  browser,
-}) => {
+test('on a small phone the end screen fits, and its button is not where Action was', async ({ browser }) => {
   const { phone, show } = await openPad(browser);
   const action = await phone.getByTestId('action-button').boundingBox();
   if (!action) throw new Error('Action is not visible');
-  const button = phone.getByTestId('play-again-button');
-  const hint = phone.getByTestId('play-again-hint');
   // The longest name the server gives: a repeated one gets a number.
   const host = `${'W'.repeat(MAX_NAME_LENGTH)} 2`;
+  const parts = ['play-again-button', 'play-again-hint', 'next-room-button', 'next-room-hint'];
   for (const language of ['pl', 'en'] as const) {
     if (language === 'en') await phone.getByTestId('language-button').tap();
-    for (const isHost of [true, false]) {
-      const where = `host: ${isHost}, ${language}`;
-      show({ ...onPad, screen: 'done', isHost, hostName: host });
-      await expect(phone.getByTestId('done')).toContainText(strings[language].doneTitle);
+    const t = strings[language];
+    const ends = [
+      { hasNextRoom: false, isHost: true, seen: 'play-again-button', text: t.playAgain },
+      { hasNextRoom: false, isHost: false, seen: 'play-again-hint', text: t.hostCanPlayAgain(host) },
+      { hasNextRoom: true, isHost: true, seen: 'next-room-button', text: t.nextRoom },
+      { hasNextRoom: true, isHost: false, seen: 'next-room-hint', text: t.hostCanOpenNextRoom(host) },
+    ];
+    for (const { hasNextRoom, isHost, seen: part, text } of ends) {
+      const where = `${part}, ${language}`;
+      show({ ...onPad, screen: 'done', isHost, hostName: host, hasNextRoom });
+      await expect(phone.getByTestId('done')).toContainText(t.doneTitle);
+      await expect(phone.getByTestId(part), where).toHaveText(text);
+      await expect(phone.getByTestId(part), where).toBeVisible();
+      for (const other of parts.filter((one) => one !== part)) {
+        await expect(phone.getByTestId(other), `${other} instead of ${where}`).toBeHidden();
+      }
       if (isHost) {
-        await expect(button, where).toHaveText(strings[language].playAgain);
-        await expect(hint, where).toBeHidden();
-        const box = await button.boundingBox();
+        const box = await phone.getByTestId(part).boundingBox();
         if (!box) throw new Error('no button');
         expect(box.height, where).toBeGreaterThanOrEqual(MIN_KEY);
         expect(box.y >= action.y + action.height || box.y + box.height <= action.y, where).toBe(true);
-      } else {
-        await expect(hint, where).toHaveText(strings[language].hostCanPlayAgain(host));
-        await expect(button, where).toBeHidden();
       }
       const seen = await measure(phone);
       expect(seen.page, where).toEqual(SMALL_PHONE);

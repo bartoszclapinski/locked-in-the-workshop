@@ -210,7 +210,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - with `gameMs` of 200 ms and all phones gone between rooms, and in the second room: the lobby opens, and a new game starts in the first room (22);
   - secrets: every frame of the TV and the phones from joining to the end of the first room, without `welcome`. The test takes all ids, flags, codes, titles and texts of later rooms that the first one does not have, checks that this list is not empty, and finds none of them (23).
   - Code: `protocol.ts`, `playAgain.ts`, `hub.ts` (`nextRoom`, `changeGame`). Commit `feat(014): the host opens the next room`.
-- [ ] 6. **The phone.** `phoneModel.test.ts`: `nextRoom` is sent only by the host on `done` with a next room, `playAgain` only without one, neither while disconnected or joining; a late `notAllowed` changes nothing (12); pad with message 1 → `done` → pad of the next room with message 1 shows it (7).
+- [x] 6. **The phone.** `phoneModel.test.ts`: `nextRoom` is sent only by the host on `done` with a next room, `playAgain` only without one, neither while disconnected or joining; a late `notAllowed` changes nothing (12); pad with message 1 → `done` → pad of the next room with message 1 shows it (7).
       `phoneSession.test.ts`: that message is shown for its whole 4 s. Code: the model, the session, two elements (`next-room-button`, `next-room-hint`), the texts `nextRoom` and `hostCanOpenNextRoom`.
       `card-layout.spec.ts`: the end screen also with `hasNextRoom`: the same limits for both buttons, one of them visible (25); run this file.
       Commit `feat(014): the next room button on the phone`.
