@@ -64,7 +64,11 @@ function roomElements(view: RoomView): HTMLElement[] {
     room,
     ...view.objects.map(objectElement),
     ...view.players.flatMap((player) =>
-      playerElements(player, { tile: player.tile ? tileText(player.tile) : '' }, view),
+      playerElements(
+        player,
+        { tile: player.tile ? tileText(player.tile) : '', looking: String(player.looking) },
+        view,
+      ),
     ),
   ];
 }

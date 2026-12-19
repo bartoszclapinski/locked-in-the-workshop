@@ -1,9 +1,18 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { elfColors } from '../../src/client/common/palette';
+import { elfColors, palette } from '../../src/client/common/palette';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
-import { expectNoProblems, fingersOf, openTv, sentCount, startedPair } from './pages';
+import {
+  countPixels,
+  elfPlace,
+  expectNoProblems,
+  fingersOf,
+  openTv,
+  sentCount,
+  startedPair,
+  type Part,
+} from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
@@ -143,6 +152,42 @@ test('a close-up that is not for this elf shows who can help', async ({ browser 
   await expect(ola.getByTestId('close-up-title')).toHaveText('Ciężka skrzynia', WITHIN_A_SECOND);
   await expect(ola.getByTestId('close-up-helper')).toBeHidden();
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+/** The 34×28 px bubble above an elf whose feet are at this pixel. */
+const bubblePlace = (x: number, y: number): Part => ({ x: x - 17, y: y - 114, width: 34, height: 28 });
+
+test('the tv shows a magnifier above an elf only while its player is looking', async ({ browser }) => {
+  // Many screenshots, and each one is slow without a graphics card.
+  test.setTimeout(90_000);
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const players = tv.getByTestId('tv-player');
+  const creamAt = (part: Part): Promise<number> => countPixels(tv, part, palette.cream.css);
+  // Kuba goes to the other side of the crate, so the two bubbles are apart.
+  for (const dir of ['sw', 'nw']) await kuba.getByTestId(`arrow-${dir}`).tap();
+  await expect(players.nth(1)).toHaveAttribute('data-tile', '4,6');
+  const [aboveOla, aboveKuba] = [bubblePlace(616, 452), bubblePlace(520, 500)];
+  await expect.poll(() => countPixels(tv, elfPlace(520, 500), elfColors.tiny.css)).toBeGreaterThan(600);
+  await expect(players.nth(0)).toHaveAttribute('data-looking', 'false');
+  expect([await creamAt(aboveOla), await creamAt(aboveKuba)]).toEqual([0, 0]);
+
+  await ola.getByTestId('magnifier-button').tap();
+  await expect(players.nth(0)).toHaveAttribute('data-looking', 'true', WITHIN_A_SECOND);
+  await expect(players.nth(1)).toHaveAttribute('data-looking', 'false');
+  await expect.poll(() => creamAt(aboveOla)).toBeGreaterThan(400);
+  expect(await creamAt(aboveKuba)).toBe(0);
+  await ola.getByTestId('close-button').tap();
+  await expect(players.nth(0)).toHaveAttribute('data-looking', 'false', WITHIN_A_SECOND);
+  await expect.poll(() => creamAt(aboveOla)).toBe(0);
+
+  await kuba.getByTestId('magnifier-button').tap();
+  await expect.poll(() => creamAt(aboveKuba)).toBeGreaterThan(400);
+  await kuba.close();
+  await expect(players.nth(1)).toHaveAttribute('data-connected', 'false', WITHIN_A_SECOND);
+  await expect(players.nth(1)).toHaveAttribute('data-looking', 'false');
+  await expect.poll(() => creamAt(aboveKuba)).toBe(0);
+  for (const page of [tv, ola]) expectNoProblems(page);
 });
 
 test('no message and no line of a room file is in the pages that everybody can download', () => {

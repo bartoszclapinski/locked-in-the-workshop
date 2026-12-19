@@ -317,7 +317,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### TV, documents
 
-- [ ] 14. **The magnifier above the elf** — test, `close-up.spec.ts`: Ola opens the close-up at the crate → `data-looking="true"` and more than 400 cream pixels in the part 34×28 above her, 0 before; after
+- [x] 14. **The magnifier above the elf** — test, `close-up.spec.ts`: Ola opens the close-up at the crate → `data-looking="true"` and more than 400 cream pixels in the part 34×28 above her, 0 before; after
       closing, and after Kuba with an open close-up loses the connection, they are gone (26). Then all of `npm run test:e2e` twice in a row, and screenshots (not committed) next to the design.
       Code: `drawElf.ts`, `RoomScene.ts`, `mirror.ts`.
       Commit `feat(009): magnifier above the elf on the tv`.

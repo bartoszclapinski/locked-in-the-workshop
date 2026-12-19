@@ -14,3 +14,16 @@ export function drawElf(g: Phaser.GameObjects.Graphics, x: number, y: number, co
   g.fillStyle(tile.hex).fillCircle(x + 25.5, y + 33, 1.8);
   g.fillStyle(tile.hex).fillCircle(x + 34.5, y + 33, 1.8);
 }
+
+/**
+ * The bubble from the design, 34×28 px, above an elf whose player is looking at a close-up. `x`, `y` is the place of the
+ * feet and `px` the size of one pixel of the screen, both in the units of `g`.
+ */
+export function drawMagnifier(g: Phaser.GameObjects.Graphics, x: number, y: number, px: number): void {
+  const { cream, tile } = palette;
+  const box = [x - 17 * px, y - 114 * px, 34 * px, 28 * px, 14 * px] as const;
+  g.fillStyle(cream.hex).fillRoundedRect(...box);
+  g.lineStyle(px, tile.hex).strokeRoundedRect(...box);
+  g.lineStyle(2.5 * px, tile.hex).strokeCircle(x - 2 * px, y - 102 * px, 6 * px);
+  g.lineStyle(3 * px, tile.hex).lineBetween(x + 2.5 * px, y - 97.5 * px, x + 8 * px, y - 92 * px);
+}
