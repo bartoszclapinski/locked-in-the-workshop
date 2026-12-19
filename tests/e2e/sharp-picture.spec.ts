@@ -1,5 +1,6 @@
 import { expect, test, type Page, type ViewportSize, type WebSocketRoute } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
+import { qrMatrix } from '../../src/client/tv/qrMatrix';
 import { PILL_TEXT_X } from '../../src/client/tv/stripLayout';
 import {
   CANVAS,
@@ -9,16 +10,19 @@ import {
   WITHIN_A_SECOND,
   blurredPixels,
   changedPixels,
+  colorsAt,
   drawingSize,
   drawn,
   edgesOf,
   expectNoProblems,
+  finish,
   openKeypad,
   openTv,
   openTvPage,
   picture,
   socketActivity,
   startedPlayers,
+  tapReady,
   takesTaps,
   tapKeys,
   walk,
@@ -59,7 +63,7 @@ async function nameInStrip(tv: Page): Promise<Part> {
  * The limits of `expectSharper` in Full HD, where the difference is smaller than in 4K. Measured: 0.64 and 0.50 when the
  * texts are drawn again for the new size, 0.82 and 0.67 when the old ones are only stretched.
  */
-const FULL_HD_NAME = 0.73;
+const FULL_HD_TEXT = 0.73;
 const FULL_HD_STATUS = 0.58;
 
 /**
@@ -180,7 +184,7 @@ test('a window that changes in the middle of a game changes only the number of p
     await resize(tv, FULL_HD);
     const enlarged = await openTvPage(browser, { viewport: FULL_HD, query: '?picture=720' });
     await expect(enlarged.getByTestId('tv-room')).toBeAttached();
-    await expectSharper(tv, enlarged, await nameInStrip(tv), FULL_HD_NAME);
+    await expectSharper(tv, enlarged, await nameInStrip(tv), FULL_HD_TEXT);
     const pills = await edgesOf(tv, STRIP, palette.tile.css);
     expect(Math.abs(pills.left - before.pills.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(pills.right - before.pills.right)).toBeLessThanOrEqual(1);
@@ -232,4 +236,99 @@ test('the status without a connection stays in its place and is sharp', async ({
   const inside = { x: before.left + 28, y: 14, width: before.right - before.left - 56, height: 40 };
   await expectSharper(tv, enlarged, inside, FULL_HD_STATUS);
   for (const page of [tv, enlarged]) expectNoProblems(page);
+});
+
+/** Right of everything else at the top of the screen. */
+const LANGUAGE_LABEL: Part = { x: 1000, y: 30, width: 230, height: 40 };
+/** The white square with the QR code, as drawn by `LobbyScene`. */
+const QR: Part = { x: 72, y: 426, width: 222, height: 222 };
+const QUIET_MODULES = 4;
+
+for (const viewport of [FULL_HD, UHD]) {
+  test(`at ${viewport.width}×${viewport.height} a click on the label changes the language, and the QR code is right`, async ({
+    browser,
+  }) => {
+    const tv = await openTv(browser, { viewport });
+    await drawn(tv);
+
+    await test.step('the label', async () => {
+      const scale = viewport.width / CANVAS.width;
+      const { left, top, right, bottom } = await edgesOf(tv, LANGUAGE_LABEL, palette.muted.css);
+      const click = (x: number, y: number): Promise<void> => tv.mouse.click(x * scale, y * scale);
+      const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+      const html = tv.locator('html');
+      await click(x, y);
+      await expect(html).toHaveAttribute('lang', 'en');
+      await click(x, y);
+      await expect(html).toHaveAttribute('lang', 'pl');
+      for (const [nextX, nextY] of [
+        [left - 20, y],
+        [right + 20, y],
+        [x, bottom + 25],
+      ] as const) {
+        await click(nextX, nextY);
+      }
+      await drawn(tv);
+      await expect(html).toHaveAttribute('lang', 'pl');
+    });
+
+    await test.step('every module of the QR code and the quiet zone around it', async () => {
+      const qr = qrMatrix((await tv.getByTestId('tv-join-url').textContent()) ?? '');
+      const side = Math.floor(QR.width / (qr.size + 2 * QUIET_MODULES));
+      const margin = Math.floor((QR.width - qr.size * side) / 2);
+      const places: { x: number; y: number; color: string }[] = [];
+      for (let row = -QUIET_MODULES; row < qr.size + QUIET_MODULES; row++) {
+        for (let col = -QUIET_MODULES; col < qr.size + QUIET_MODULES; col++) {
+          const [rowInside, colInside] = [row, col].map((i) => i >= 0 && i < qr.size);
+          // The round corners of the white square.
+          if (!rowInside && !colInside) continue;
+          const dark = rowInside && colInside && qr.isDark(row, col);
+          const { css } = dark ? palette.night : palette.cream;
+          // The middle and two opposite corners, so a code that is shifted or too small is found.
+          for (const at of [0.2, 0.5, 0.8]) {
+            places.push({
+              x: QR.x + margin + (col + at) * side,
+              y: QR.y + margin + (row + at) * side,
+              color: css,
+            });
+          }
+        }
+      }
+      const colors = await colorsAt(tv, QR, places);
+      const isDark = (color: string): boolean => parseInt(color.slice(1, 3), 16) < 128;
+      const wrong = places.filter(({ color }, i) => isDark(colors[i] ?? '') !== isDark(color));
+      expect(wrong).toEqual([]);
+    });
+    expectNoProblems(tv);
+  });
+}
+
+/** „Elfy w warsztacie”: the same in every game, unlike the room code. */
+const HEADING: Part = { x: 690, y: 70, width: 300, height: 40 };
+
+test('the lobby and the room are sharp again in the second game', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const tv = await openTv(browser, { viewport: FULL_HD });
+  const enlarged = await openTv(browser, { viewport: FULL_HD, query: '?picture=720' });
+  const phones = await startedPlayers(browser, tv, PAIR);
+  const [ola] = phones;
+  if (!ola) throw new Error('a phone is missing');
+  await walkOlaToTheSafe(ola);
+  await finish(ola);
+  await expect(tv.getByTestId('tv-done-title')).toBeAttached();
+  await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
+  await ola.getByTestId('play-again-button').tap();
+
+  for (const page of [tv, enlarged]) await expect(page.getByTestId('tv-counter')).toHaveText('2 / 6');
+  await expectSharper(tv, enlarged, HEADING, FULL_HD_TEXT);
+  for (const phone of phones) {
+    await expect(phone.getByTestId('choose')).not.toHaveAttribute('inert');
+    await tapReady(phone);
+  }
+  await expect(ola.getByTestId('start-button')).toBeEnabled();
+  await expect(ola.getByTestId('waiting')).not.toHaveAttribute('inert');
+  await ola.getByTestId('start-button').tap();
+  for (const page of [tv, enlarged]) await expect(page.getByTestId('tv-room')).toBeAttached();
+  await expectSharper(tv, enlarged, await nameInStrip(tv), FULL_HD_TEXT);
+  for (const page of [tv, enlarged, ...phones]) expectNoProblems(page);
 });
