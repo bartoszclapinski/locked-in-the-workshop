@@ -1,3 +1,4 @@
+import type { Toast } from '../../shared/game/gameState';
 import type { PhoneView } from '../../shared/game/phoneView';
 import type { GameAction } from '../../shared/game/reduceGame';
 import type { Direction } from '../../shared/grid/direction';
@@ -37,6 +38,8 @@ export interface PhoneModel {
   readonly joinedName: string | null;
   /** The last one from the server; stays on screen while disconnected and joining again. */
   readonly view: PhoneView | null;
+  /** The message on the screen now; `view.toast` is the last one the server has, also when it is already hidden. */
+  readonly toast: Toast | null;
   readonly error: ErrorCode | null;
 }
 
@@ -62,6 +65,7 @@ export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel
     cover: fits ? 'returning' : null,
     joinedName: null,
     view: null,
+    toast: null,
     error: null,
   };
 }
@@ -83,7 +87,15 @@ export function applyStatus(model: PhoneModel, status: ConnectionStatus, withAno
 
 /** A newer page has the seat. The token stays for "play here". */
 function stepBack(model: PhoneModel): PhoneModel {
-  return { ...model, joining: false, cover: 'replaced', joinedName: null, view: null, error: null };
+  return {
+    ...model,
+    joining: false,
+    cover: 'replaced',
+    joinedName: null,
+    view: null,
+    toast: null,
+    error: null,
+  };
 }
 
 export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel {
@@ -91,7 +103,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
     case 'welcome':
       return { ...model, token: msg.sessionToken, joinedName: msg.name, error: null };
     case 'phoneView':
-      return { ...model, joining: false, cover: null, view: msg };
+      return { ...model, joining: false, cover: null, view: msg, toast: toastAfter(model, msg.toast) };
     case 'error': {
       if (msg.code === 'replaced') return stepBack(model);
       if (!model.joining) {
@@ -105,6 +117,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
         cover: null,
         joinedName: null,
         view: null,
+        toast: null,
         error: isSilent(model, msg.code) ? null : msg.code,
       };
       return msg.code === 'wrongRoom' ? { ...refused, askCode: true, code: '' } : refused;
@@ -112,6 +125,15 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
     default:
       return model;
   }
+}
+
+/** A message that the phone already knows does not appear again and does not start its time again. */
+function toastAfter({ view, toast }: PhoneModel, next: Toast | null): Toast | null {
+  return next !== null && next.number === view?.toast?.number ? toast : next;
+}
+
+export function hideToast(model: PhoneModel): PhoneModel {
+  return { ...model, toast: null };
 }
 
 /** After a page load the player has typed nothing wrong: the seat is simply gone. */
@@ -180,7 +202,16 @@ export function start(model: PhoneModel): PhoneStep {
 
 /** Only on the pad. The result is seen on the TV, also when the way is blocked. */
 export function move(model: PhoneModel, dir: Direction): PhoneStep {
-  return screenOf(model) === 'pad' ? act(model, { t: 'move', dir }) : { model, send: null };
+  return actOnPad(model, { t: 'move', dir });
+}
+
+/** Only on the pad. The server decides which object it concerns. */
+export function pressAction(model: PhoneModel): PhoneStep {
+  return actOnPad(model, { t: 'action' });
+}
+
+function actOnPad(model: PhoneModel, action: GameAction): PhoneStep {
+  return screenOf(model) === 'pad' ? act(model, action) : { model, send: null };
 }
 
 /** The phone does not guess the result: the next `phoneView` shows it. */

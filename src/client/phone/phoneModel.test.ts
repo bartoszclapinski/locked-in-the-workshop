@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Toast } from '../../shared/game/gameState';
 import type { PhoneView } from '../../shared/game/phoneView';
 import type { ErrorCode, ServerMessage } from '../../shared/protocol';
 import {
@@ -7,9 +8,11 @@ import {
   canAct,
   canSubmit,
   chooseElf,
+  hideToast,
   initialPhoneModel,
   move,
   playHere,
+  pressAction,
   screenOf,
   setReady,
   start,
@@ -70,6 +73,7 @@ describe('the code from the address', () => {
       cover: null,
       joinedName: null,
       view: null,
+      toast: null,
       error: null,
     });
   });
@@ -186,6 +190,61 @@ describe('requests in the lobby', () => {
     expect(later.error).toBe('elfTaken');
     expect(chooseElf(later, 'keenEar').model.error).toBeNull();
     expect(setReady(later, true).model.error).toBeNull();
+  });
+});
+
+describe('Action', () => {
+  const onPad = (): PhoneModel => applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }));
+
+  it('is sent from the pad and changes nothing', () => {
+    const model = onPad();
+    expect(pressAction(model)).toEqual({ model, send: { v: 0, t: 'action' } });
+  });
+
+  it.each([
+    ['on the form', ready()],
+    ['on the choice', joined()],
+    ['on the waiting screen', applyMessage(joined(), phoneView({ screen: 'lobby', elf: 'tiny' }))],
+    ['while disconnected', applyStatus(onPad(), 'disconnected').model],
+    ['while joining again', rejoining(onPad())],
+    ['on a replaced page', applyMessage(onPad(), error('replaced'))],
+  ])('is not sent %s', (_case, model) => {
+    expect(pressAction(model)).toEqual({ model, send: null });
+  });
+});
+
+describe('a message', () => {
+  const first = { number: 1, text: 'nothingHere' } as const;
+  const onPad = (toast: Toast | null, model = joined()): PhoneModel =>
+    applyMessage(model, phoneView({ screen: 'pad', elf: 'tiny', toast }));
+
+  it('is shown when it comes, and replaced by one with another number', () => {
+    expect(onPad(first).toast).toEqual(first);
+    const second = { ...first, number: 2 };
+    expect(onPad(second, onPad(first)).toast).toEqual(second);
+  });
+
+  it('stays the same object when a view brings it again', () => {
+    const shown = onPad(first);
+    expect(onPad({ ...first }, shown).toast).toBe(shown.toast);
+  });
+
+  it('does not come back after it was hidden', () => {
+    const hidden = hideToast(onPad(first));
+    expect(hidden).toEqual({ ...onPad(first), toast: null });
+    expect(onPad({ ...first }, hidden).toast).toBeNull();
+    expect(onPad({ ...first, number: 2 }, hidden).toast).toEqual({ ...first, number: 2 });
+  });
+
+  it('is taken away by a view without one, and the next one may have the same number', () => {
+    const cleared = onPad(null, onPad(first));
+    expect(cleared.toast).toBeNull();
+    expect(onPad(first, cleared).toast).toEqual(first);
+  });
+
+  it('is gone on a replaced page and after a refused return', () => {
+    expect(applyMessage(onPad(first), error('replaced')).toast).toBeNull();
+    expect(applyMessage(rejoining(onPad(first)), error('gameStarted')).toast).toBeNull();
   });
 });
 

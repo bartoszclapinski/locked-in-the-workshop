@@ -1,0 +1,136 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Toast } from '../../shared/game/gameState';
+import type { ServerToPhoneMessage } from '../../shared/protocol';
+import type { SocketLike } from '../common/connection';
+import type { PhoneModel } from './phoneModel';
+import { createPhoneSession, type PhoneSession } from './phoneSession';
+
+class FakeSocket implements SocketLike {
+  readyState = 0;
+  sent: unknown[] = [];
+  onopen: (() => void) | null = null;
+  onclose: (() => void) | null = null;
+  onmessage: ((event: { data: unknown }) => void) | null = null;
+  send(data: string): void {
+    this.sent.push(JSON.parse(data));
+  }
+  close(): void {
+    this.readyState = 3;
+    this.onclose?.();
+  }
+  open(): void {
+    this.readyState = 1;
+    this.onopen?.();
+  }
+  receive(msg: ServerToPhoneMessage): void {
+    this.onmessage?.({ data: JSON.stringify(msg) });
+  }
+}
+
+let sockets: FakeSocket[];
+let model: PhoneModel;
+let session: PhoneSession;
+const last = (): FakeSocket => sockets[sockets.length - 1] as FakeSocket;
+
+const text = { pl: 'Zamknięte.', en: 'Locked.' };
+/** The view of the pad with the last message as the server has it. */
+const receiveView = (toast: Toast | null): void =>
+  last().receive({
+    v: 0,
+    t: 'phoneView',
+    screen: 'pad',
+    elf: 'tiny',
+    takenElves: [],
+    isHost: true,
+    hostName: 'Ola',
+    canStart: false,
+    waitingFor: [],
+    toast,
+  });
+const welcome = (): void =>
+  last().receive({ v: 0, t: 'welcome', playerId: 'p1', name: 'Ola', sessionToken: 'abc' });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  sockets = [];
+  session = createPhoneSession({
+    url: 'ws://host/ws?role=phone',
+    createSocket: () => {
+      sockets.push(new FakeSocket());
+      return last();
+    },
+    search: '?room=MROZ',
+    seats: { read: () => null, save: () => {}, isWithAnotherPage: () => false, forget: () => {} },
+    onChange: (next) => {
+      model = next;
+    },
+  });
+  last().open();
+  session.typeName('Ola');
+  session.submit();
+  welcome();
+  receiveView(null);
+});
+afterEach(() => vi.useRealTimers());
+
+describe('a message on the phone', () => {
+  it('disappears after 4 seconds', () => {
+    receiveView({ number: 1, text });
+    vi.advanceTimersByTime(3999);
+    expect(model.toast).toEqual({ number: 1, text });
+    vi.advanceTimersByTime(1);
+    expect(model.toast).toBeNull();
+  });
+
+  it('that comes again at 3 seconds has its own 4 seconds, also with the same text', () => {
+    receiveView({ number: 1, text });
+    vi.advanceTimersByTime(3000);
+    receiveView({ number: 2, text });
+    vi.advanceTimersByTime(3999);
+    expect(model.toast).toEqual({ number: 2, text });
+    vi.advanceTimersByTime(1);
+    expect(model.toast).toBeNull();
+  });
+
+  it('does not stay longer and does not come back when the lobby changes', () => {
+    receiveView({ number: 1, text });
+    vi.advanceTimersByTime(3000);
+    receiveView({ number: 1, text });
+    expect(model.toast).not.toBeNull();
+    vi.advanceTimersByTime(1000);
+    expect(model.toast).toBeNull();
+    vi.advanceTimersByTime(1000);
+    receiveView({ number: 1, text });
+    expect(model.toast).toBeNull();
+  });
+
+  it('leaves no timer after close', () => {
+    receiveView({ number: 1, text });
+    session.close();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('Action', () => {
+  it('is sent once for every press', () => {
+    const before = last().sent.length;
+    session.pressAction();
+    session.pressAction();
+    expect(last().sent.slice(before)).toEqual([
+      { v: 0, t: 'action' },
+      { v: 0, t: 'action' },
+    ]);
+  });
+
+  it('pressed without a connection is not sent after it returns', () => {
+    last().close();
+    session.pressAction();
+    vi.advanceTimersByTime(10_000);
+    expect(sockets.length).toBeGreaterThan(1);
+    last().open();
+    session.pressAction();
+    welcome();
+    receiveView(null);
+    expect(sockets.flatMap(({ sent }) => sent)).not.toContainEqual({ v: 0, t: 'action' });
+  });
+});

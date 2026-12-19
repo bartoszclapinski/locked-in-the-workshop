@@ -359,7 +359,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Phone
 
-- [ ] 8. **Pressing and showing, without the page** — tests: `phoneModel.test.ts`: `pressAction` sends `action` only on the pad, and nothing when disconnected, joining or replaced (16); the table of `applyMessage` above. New
+- [x] 8. **Pressing and showing, without the page** — tests: `phoneModel.test.ts`: `pressAction` sends `action` only on the pad, and nothing when disconnected, joining or replaced (16); the table of `applyMessage` above. New
       `phoneSession.test.ts` with a fake socket and fake time: gone at 4000 ms, not at 3999; the same text again at 3 s stays until 7 s; a repeated view with the same number at 3 s does not prolong
       it, and at 5 s does not bring it back (10); nothing is sent after the connection returns (16); no timer after `close()`.
       Code: `phoneModel.ts`, `phoneSession.ts`.

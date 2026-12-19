@@ -5,9 +5,11 @@ import {
   applyMessage,
   applyStatus,
   chooseElf,
+  hideToast,
   initialPhoneModel,
   move,
   playHere,
+  pressAction,
   setReady,
   start,
   submit,
@@ -17,6 +19,9 @@ import {
   type PhoneStep,
 } from './phoneModel';
 import type { SeatStorage } from './seatStorage';
+
+/** How long a message stays on the screen: long enough to look down from the TV and read it. */
+const TOAST_MS = 4000;
 
 export interface PhoneSessionOptions {
   url: string;
@@ -38,6 +43,7 @@ export interface PhoneSession {
   setReady(ready: boolean): void;
   start(): void;
   move(dir: Direction): void;
+  pressAction(): void;
   /** The browser says that the network is gone. */
   networkGone(): void;
   /** The network is back, or the page is visible again. */
@@ -50,6 +56,8 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
   const { seats } = options;
   let model = initialPhoneModel(options.search, seats.read());
 
+  let hiding: ReturnType<typeof setTimeout> | undefined;
+
   /** From now on the other pages of this browser do not ask for the seat by themselves. */
   const claimSeat = ({ token, code }: PhoneModel): void => {
     if (token !== null) seats.save({ token, room: code });
@@ -58,6 +66,10 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     if (next.token !== model.token) {
       if (next.token !== null) claimSeat(next);
       else if (model.token !== null) seats.forget(model.token);
+    }
+    if (next.toast !== model.toast) {
+      clearTimeout(hiding);
+      if (next.toast !== null) hiding = setTimeout(() => update(hideToast(model)), TOAST_MS);
     }
     model = next;
     options.onChange(model);
@@ -89,8 +101,12 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     setReady: (ready) => take(setReady(model, ready)),
     start: () => take(start(model)),
     move: (dir) => take(move(model, dir)),
+    pressAction: () => take(pressAction(model)),
     networkGone: () => connection.drop(),
     networkBack: () => connection.renew(),
-    close: () => connection.close(),
+    close: () => {
+      clearTimeout(hiding);
+      connection.close();
+    },
   };
 }
