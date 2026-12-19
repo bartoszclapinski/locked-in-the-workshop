@@ -127,3 +127,64 @@ Only tests changed; the game code is the same. The verdict above is from before 
 Results: `npm run check` green (79 files / 1753 tests), `safe.spec.ts` 3 times in a row 24 of 24, then the full `npm run test:e2e` 62 of 62 (14.5 minutes).
 
 Still open: the remaining limits of 1 s also measure the laptop, so a very slow moment can still fail one of them.
+
+## Review, round 2 (2026-12-19)
+
+- Diff: `5b8cbcf..74fdff1`, without `0f965c6`. The agent `reviewer` judged the whole story again, read-only; the main session ran the checks.
+
+### Verdict: ⚠️ fixes needed
+
+One blocking issue (B2): the full E2E run is not green. The reviewer found no blocking issue in the code or the tests, but did not run the E2E tests
+and made the verdict depend on a green run.
+
+### Results
+
+- `npm run check`: ✅ green – lint and typecheck clean, Vitest 79 files / 1753 tests passed.
+- `npm run test:e2e`: ❌ **1 failed, 61 passed** (Chromium, one full run, 19.7 minutes). Failed: `tests/e2e/return.spec.ts:237`. All 8 tests of `safe.spec.ts` passed.
+  The reviewer ran Vitest, lint and typecheck during the first minutes of this run.
+- The failed test alone, 8 times, with nothing else started by the review: **1 of 8 failed**, with the same error.
+
+### Findings of round 1
+
+| Finding                            | Status                                                                                                                       |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| B1, return after a lost connection | Fixed; criterion 9 sets no time, and the other assertions are all there                                                      |
+| B1, "Room complete" on the TV      | Fixed; criteria 13 and 18 keep the limit of 1 s in "two players find the code…". "Late, not lost" could not be checked again |
+| Start of the second game           | Accepted; criterion 26 sets no time                                                                                          |
+| N1, the longest name               | Fixed                                                                                                                        |
+| N2, time of the second game        | Fixed, not weakened (by calculation, no mutation was run)                                                                    |
+
+### Acceptance criteria
+
+All 35 criteria of the spec have a test, and by reading the code all are met. The table of round 1 still holds, with two changes: the E2E tests of
+criteria 9 and 20 passed in this run, and criterion 34 is now measured with the longest name (Chromium only).
+
+### Blocking issue
+
+#### B2. The test of a napping elf in the room fails some of the time
+
+`tests/e2e/return.spec.ts:253`, "a napping elf leaves the floor and is dimmed in the strip until it returns". After `kuba.close()` the strip on the TV must
+say „Drzemie…” within 1000 ms. In both failures it still said „Mały”.
+
+- **Why it blocks:** the test is from S-07, and this story did not change it, but the story changed code on its path: `updateLobby` in `src/server/hub.ts`,
+  `gameAfterLobbyChange`, `src/client/tv/mirror.ts` and `RoomScene.ts`. So it is an affected scenario, and the Definition of Done asks for it to be green.
+- **Cause: not proven.** In the traces the page closed at once (82 ms in the first one), and the TV still had the old text about 1.1 s and 0.8 s after the
+  close began, at the last look of Playwright. Just before, the test takes three screenshots of the canvas, 1.7–2.6 s each in the first trace, so a TV page
+  that is still busy is a likely cause. The traces do not contain the WebSocket messages, so a late or lost `tvView` is not ruled out.
+  It is also not known whether the test was already unstable before this story.
+- **How to fix:** first record when the server sends the `tvView` with the absent player, when the TV page receives it and when the text changes.
+  Run the same test on `5b8cbcf` to see whether this story made it slower. If the game is late, fix the game.
+  If only the screenshots are in the way, let the test measure the second at a moment when the TV is not busy with them.
+  **Do not simply remove the limit:** criterion 8 of `docs/specs/007-return-after-disconnect.md` asks for 1 second.
+
+Afterwards: this test several times in a row, then one full green run. Do not skip tests and do not turn on retries.
+
+### Suggestions (non-blocking)
+
+- **N3. Preparation steps with a limit of 1 s** – `tests/e2e/safe.spec.ts:51` (`walkOlaToTheSafe`) and `:68` (`openKeypad`). They also prepare tests that are
+  not about speed, so the same kind of failure can come back. Fix: the default limit in these helpers, and `WITHIN_A_SECOND` passed explicitly
+  in "the keypad collects four digits…" (criterion 1) and "two players find the code…" (criteria 13 and 18).
+
+### Checklist
+
+Everything passes except the green E2E run (B2). "Not verified" of round 1 still applies.
