@@ -155,6 +155,10 @@ describe('a player who returns has no old message', () => {
     expect((await receive(back, 'phoneView')).toast).toBeNull();
     ola.socket.close();
     expect((await receive(back, 'phoneView')).toast).toBeNull();
+    // Without the Strongman on the floor everybody has his skill.
+    const olaBack = await returning(server, ola);
+    await receive(olaBack, 'phoneView');
+    expect((await receive(back, 'phoneView')).toast).toBeNull();
     action(back);
     expect((await receive(back, 'phoneView')).toast).toEqual({ number: 1, text: FOR_OTHERS });
   });

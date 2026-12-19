@@ -121,6 +121,20 @@ describe('viewForPhone', () => {
     expect(shown(lit, 'p2')).toEqual({ ...look, ...bright, helper: null });
   });
 
+  it('changes an open "not for you" while the elf with the skill is away', () => {
+    const tiles = { strongman: { x: 6, y: 6 }, tiny: { x: 7, y: 5 } };
+    const looking: GameState = { ...game, tiles, inspecting: { p1: 'lamp' } };
+    const look = { look: 'safe', digit: null };
+    expect(viewForPhone(looking, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
+
+    const without = markAbsent(lobby, 'p2', 0);
+    const left = gameAfterLobbyChange(looking, without, room);
+    expect(viewForPhone(left, without, 'p1', room).closeUp).toEqual({ ...look, ...dark, helper: null });
+
+    const back = gameAfterLobbyChange(left, lobby, room);
+    expect(viewForPhone(back, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
+  });
+
   it('has nothing private for an absent player', () => {
     const changed = markAbsent(lobby, 'p1', 0);
     const after = gameAfterLobbyChange({ ...game, inspecting: { p1: 'desk' } }, changed, room);

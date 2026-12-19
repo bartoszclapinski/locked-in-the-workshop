@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadRoom } from '../../src/server/roomFile';
+import { finderOf } from '../../src/shared/game/finder';
 import { gameAfterLobbyChange, type GameState } from '../../src/shared/game/gameState';
 import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import type { Direction } from '../../src/shared/grid/direction';
@@ -235,7 +236,9 @@ describe('the close-ups of the packing room', () => {
       const expected = entry?.special === elf ? entry.forSpecial : entry?.others;
       if (!expected) throw new Error('nothing expected');
       const object = room.objects.find((other) => other.id === id);
-      expect(firstMet(object?.closeUps ?? [], { elf, flags: [] })).toMatchObject({
+      expect(
+        firstMet(object?.closeUps ?? [], finderOf({ tiles: room.startTiles, flags: [] }, elf)),
+      ).toMatchObject({
         title: localized(expected.title),
         lines: expected.lines.map((text, i) => ({
           text: localized(text),

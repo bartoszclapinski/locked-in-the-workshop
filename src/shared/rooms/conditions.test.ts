@@ -17,19 +17,24 @@ describe('firstMet', () => {
   const forAll: Rule = { conditions: [], effects: [{ type: 'setFlag', flag: 'c' }] };
 
   it('is the first one of several that are met', () => {
-    const by = { elf: 'tiny', flags: ['lampOn'] } as const;
+    const by = { skills: ['tiny'], flags: ['lampOn'] } as const;
     expect(firstMet([forTiny, forTinyInLight, forAll], by)).toBe(forTiny);
     expect(firstMet([forTinyInLight, forTiny, forAll], by)).toBe(forTinyInLight);
   });
 
   it('needs all conditions of the rule', () => {
     const rules = [forTinyInLight, forAll];
-    expect(firstMet(rules, { elf: 'tiny', flags: ['other'] })).toBe(forAll);
-    expect(firstMet(rules, { elf: 'keenEar', flags: ['lampOn'] })).toBe(forAll);
+    expect(firstMet(rules, { skills: ['tiny'], flags: ['other'] })).toBe(forAll);
+    expect(firstMet(rules, { skills: ['keenEar'], flags: ['lampOn'] })).toBe(forAll);
+  });
+
+  it('takes any of several skills', () => {
+    expect(firstMet([forTiny, forAll], { skills: ['keenEar', 'tiny'], flags: [] })).toBe(forTiny);
+    expect(firstMet([forTiny, forAll], { skills: ['keenEar', 'uvTorch'], flags: [] })).toBe(forAll);
   });
 
   it('is null when none is met', () => {
-    expect(firstMet([forTiny], { elf: 'keenEar', flags: [] })).toBeNull();
-    expect(firstMet([], { elf: 'tiny', flags: [] })).toBeNull();
+    expect(firstMet([forTiny], { skills: ['keenEar'], flags: [] })).toBeNull();
+    expect(firstMet([], { skills: ['tiny'], flags: [] })).toBeNull();
   });
 });

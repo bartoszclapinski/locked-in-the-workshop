@@ -1,11 +1,12 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { finderOf } from '../../src/shared/game/finder';
 import { isFree } from '../../src/shared/game/floor';
 import { reduceGame } from '../../src/shared/game/reduceGame';
 import { DIRECTIONS, neighbour } from '../../src/shared/grid/direction';
 import { isInside, type Tile } from '../../src/shared/grid/tile';
-import { ELF_IDS } from '../../src/shared/lobby/elves';
+import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
 import { firstMet } from '../../src/shared/rooms/conditions';
 import { objectToInspect } from '../../src/shared/rooms/objects';
@@ -31,6 +32,14 @@ function subsets<T>(items: readonly T[]): T[][] {
   return items.reduce<T[][]>((all, item) => all.flatMap((some) => [some, [...some, item]]), [[]]);
 }
 
+/** Every choice of elves in a game of 2–6 players. */
+const CHOICES = subsets(ELF_IDS).filter((elves) => elves.length >= 2);
+
+/** The chosen elves on their starting tiles. */
+function tilesOf(room: Room, elves: readonly ElfId[]): Partial<Record<ElfId, Tile>> {
+  return Object.fromEntries(elves.map((elf) => [elf, room.startTiles[elf]]));
+}
+
 /** Names of the tiles an elf can walk to from `start`, when another one stands still on `occupied`. */
 function reachable(room: Room, start: Tile, occupied?: Tile): Set<string> {
   const others = occupied ? { tiny: occupied } : {};
@@ -49,6 +58,10 @@ function reachable(room: Room, start: Tile, occupied?: Tile): Set<string> {
 describe('content/rooms', () => {
   it('has the first room', () => {
     expect(ids).toContain('packing-room-v1');
+  });
+
+  it('is tried with all 57 choices of 2–6 elves', () => {
+    expect(CHOICES).toHaveLength(57);
   });
 });
 
@@ -85,16 +98,20 @@ describe.each(ids)('the room %s', (id) => {
 describe.each(ids)('the texts of the room %s', (id) => {
   const room = loadRoom(id);
 
-  it('never send an elf to itself', () => {
+  it('send an elf only to another one on the floor, whoever plays', () => {
     for (const { id, closeUps } of room.objects) {
       if (closeUps.length === 0) continue;
       const conditions = closeUps.flatMap((closeUp) => closeUp.conditions);
       const named = conditions.flatMap((condition) => (condition.type === 'flag' ? [condition.flag] : []));
       for (const flags of subsets([...new Set(named)])) {
-        for (const elf of ELF_IDS) {
-          const shown = firstMet(closeUps, { elf, flags });
-          expect(shown, `${elf} at ${id} with [${flags.join()}]`).not.toBeNull();
-          expect(shown?.helper, `${elf} at ${id} with [${flags.join()}]`).not.toBe(elf);
+        for (const elves of CHOICES) {
+          for (const elf of elves) {
+            const shown = firstMet(closeUps, finderOf({ tiles: tilesOf(room, elves), flags }, elf));
+            const message = `${elf} of ${elves.join()} at ${id} with [${flags.join()}]`;
+            expect(shown, message).not.toBeNull();
+            const others = elves.filter((other) => other !== elf);
+            expect([null, ...others], message).toContain(shown?.helper);
+          }
         }
       }
     }

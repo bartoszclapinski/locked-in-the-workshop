@@ -8,7 +8,8 @@ export type Condition =
 
 /** Who uses an object, and what has already happened in the room. */
 export interface Finder {
-  readonly elf: ElfId;
+  /** The own one, and those nobody else on the floor has. */
+  readonly skills: readonly ElfId[];
   readonly flags: readonly string[];
 }
 
@@ -24,7 +25,7 @@ export function firstMet<T extends { readonly conditions: readonly Condition[] }
   by: Finder,
 ): T | null {
   const isMet = (condition: Condition): boolean =>
-    condition.type === 'skill' ? condition.elf === by.elf : by.flags.includes(condition.flag);
+    condition.type === 'skill' ? by.skills.includes(condition.elf) : by.flags.includes(condition.flag);
   return items.find(({ conditions }) => conditions.every(isMet)) ?? null;
 }
 

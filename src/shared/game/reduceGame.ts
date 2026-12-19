@@ -6,6 +6,7 @@ import { firstMet } from '../rooms/conditions';
 import { objectInReach, objectToInspect } from '../rooms/objects';
 import type { Room } from '../rooms/room';
 import type { Effect } from '../rooms/rules';
+import { finderOf } from './finder';
 import { isFree } from './floor';
 import { withoutCloseUp, type GameState, type Toast } from './gameState';
 
@@ -75,7 +76,7 @@ function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
 function use(game: GameState, { id, elf, tile }: Actor, room: Room): GameState {
   const rules = objectInReach(room.objects, tile)?.rules ?? [];
-  const rule = firstMet(rules, { elf, flags: game.flags });
+  const rule = firstMet(rules, finderOf(game, elf));
   if (rule === null) {
     return withToast(game, id, objectToInspect(room.objects, tile) === null ? 'nothingHere' : 'tryMagnifier');
   }

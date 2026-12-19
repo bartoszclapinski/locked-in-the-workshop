@@ -289,6 +289,20 @@ describe('Action', () => {
     expect(act(at(tile)).toasts).toEqual({ p1: { number: 1, text: 'nothingHere' } });
   });
 
+  it('with the skill of an absent elf works for everybody until the return', () => {
+    const game = at({ x: 4, y: 1 });
+    const without = markAbsent(pair, 'p2', 0);
+    const left = gameAfterLobbyChange(game, without, workshop);
+    if (left === null) throw new Error('the game has ended');
+    const pressed = reduceGame(left, without, 'p1', { t: 'action' }, workshop);
+    if (!pressed.ok) throw new Error('action refused');
+    expect(pressed.state.toasts.p1?.text).toEqual({ pl: 'Cześć.', en: 'Hello.' });
+
+    const back = gameAfterLobbyChange(pressed.state, pair, workshop);
+    if (back === null) throw new Error('the game has ended');
+    expect(act(back).toasts.p1?.text).toBe('nothingHere');
+  });
+
   it('next to an object that only has a close-up sends to the Magnifier', () => {
     expect(act(at({ x: 2, y: 5 })).toasts).toEqual({ p1: { number: 1, text: 'tryMagnifier' } });
   });

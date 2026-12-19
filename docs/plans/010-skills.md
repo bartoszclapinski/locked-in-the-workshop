@@ -230,7 +230,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Shared
 
-- [ ] 1. **A skill without an elf belongs to everybody** — tests: `finder.test.ts` (new): the own skill always; an elf not chosen; an absent one; only the own skill with all six on the floor. `conditions.test.ts`.
+- [x] 1. **A skill without an elf belongs to everybody** — tests: `finder.test.ts` (new): the own skill always; an elf not chosen; an absent one; only the own skill with all six on the floor. `conditions.test.ts`.
       `reduceGame.test.ts`: in the test room the rule for Tiny works for p1 while Tiny is away and not after the return. `phoneView.test.ts`: an open "not for you" changes to the close-up of the owner
       when that player becomes absent, and back after the return (19). `rooms.test.ts`: for every room file, all 57 choices and every set of flags, the helper is another elf **on the floor** (20).
       Code: `finder.ts`, `conditions.ts`, `reduceGame.ts`, `phoneView.ts`; the first three changed tests.

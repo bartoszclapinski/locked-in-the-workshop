@@ -6,6 +6,7 @@ import type { CloseUpContent } from '../rooms/closeUps';
 import { firstMet } from '../rooms/conditions';
 import { objectToInspect, type ObjectLook } from '../rooms/objects';
 import type { Room } from '../rooms/room';
+import { finderOf } from './finder';
 import type { GameState, Toast } from './gameState';
 
 export interface CloseUpView extends CloseUpContent {
@@ -37,14 +38,14 @@ export function viewForPhone(game: GameState | null, lobby: LobbyState, id: Play
   };
 }
 
-/** Chosen again for every view, so a changed flag changes an open close-up. */
+/** Chosen again for every view, so a changed flag or an elf that leaves the floor changes an open close-up. */
 function openCloseUp(
-  { inspecting, flags }: GameState,
+  game: GameState,
   { id, elf }: { id: PlayerId; elf: ElfId },
   room: Room,
 ): CloseUpView | null {
-  const object = room.objects.find((other) => other.id === inspecting[id]);
-  const closeUp = object ? firstMet(object.closeUps, { elf, flags }) : null;
+  const object = room.objects.find((other) => other.id === game.inspecting[id]);
+  const closeUp = object ? firstMet(object.closeUps, finderOf(game, elf)) : null;
   if (!object || closeUp === null) return null;
   const { title, lines, digit, helper } = closeUp;
   return { look: object.look, title, lines, digit, helper };
