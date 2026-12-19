@@ -190,5 +190,56 @@
         }
       ]
     }
-  ]
+  ],
+  "levels": {
+    "hard": {
+      "safe": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "open"
+              }
+            ],
+            "title": {
+              "pl": "Sejf w korytarzu jest otwarty",
+              "en": "The hall safe is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wyjdź z korytarza przez drzwi.",
+                  "en": "Leave the hall through the door."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Sejf w korytarzu",
+              "en": "Hall safe"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Kod to 846.",
+                  "en": "The code is 846."
+                }
+              }
+            ],
+            "keypad": {
+              "code": "846",
+              "flag": "open",
+              "message": {
+                "pl": "Klik! To był sejf w korytarzu.",
+                "en": "Click! That was the hall safe."
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
 }

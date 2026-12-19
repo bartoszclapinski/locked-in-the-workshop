@@ -69,4 +69,33 @@ describe('loadRoom', () => {
       /bad-keypad\.json: objects\[0\]\.closeUps\[0\]\.keypad\.code must be a text of 1 to 6 digits$/,
     );
   });
+
+  describe('a room with levels', () => {
+    const name = { pl: 'Choinka', en: 'Tree' };
+    const closeUps = [{ conditions: [], title: name, lines: [{ text: name }] }];
+    const tree = { id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], blocks: true, name, closeUps };
+    const write = (id: string, levels: object): void => {
+      const { cols, rows, tileWidth, startTiles } = loadRoom('packing-room-v1');
+      const room = { cols, rows, tileWidth, startTiles, objects: [tree], levels };
+      writeFileSync(join(dir, `${id}.json`), JSON.stringify(room));
+    };
+
+    it('is loaded on the asked level', () => {
+      write('levels', { hard: { tree: { useFrom: [{ x: 1, y: 0 }] } } });
+      expect(loadRoom('levels', dir).objects[0]?.useFrom).toHaveLength(2);
+      expect(loadRoom('levels', dir, 'easy').objects[0]?.useFrom).toHaveLength(2);
+      expect(loadRoom('levels', dir, 'hard').objects[0]?.useFrom).toEqual([{ x: 1, y: 0 }]);
+    });
+
+    it('names the file, the level, the place and the problem in one error', () => {
+      write('bad-place', { hard: { sofa: {} } });
+      expect(() => loadRoom('bad-place', dir)).toThrow(
+        /^Cannot load the room from .*bad-place\.json: levels\.hard\.sofa is not an object of the room$/,
+      );
+      write('bad-level', { hard: { tree: { closeUps: [{ ...closeUps[0], helper: 'santa' }] } } });
+      expect(() => loadRoom('bad-level', dir, 'hard')).toThrow(
+        /^Cannot load the room from .*bad-level\.json: levels\.hard: objects\[0\]\.closeUps\[0\]\.helper is not a known elf: "santa"$/,
+      );
+    });
+  });
 });

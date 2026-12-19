@@ -1,6 +1,8 @@
 import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
+import type { Level } from '../lobby/level';
 import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
+import { readLevels, withChanges } from './levels';
 import { hasTile, readObjects, type RoomObject } from './objects';
 
 /** A checked room file from `content/rooms/`. */
@@ -15,10 +17,28 @@ export interface Room extends GridSize {
   readonly objects: readonly RoomObject[];
 }
 
-/** Throws an `Error` that says where and what is wrong; an unknown field is wrong too. */
-export function parseRoom(id: string, data: unknown): Room {
+/**
+ * The room on the asked level. Throws an `Error` that says where and what is wrong; an unknown field is wrong too. The
+ * room itself, which is Normal, is always checked first, so its mistakes are not blamed on a level.
+ */
+export function parseRoom(id: string, data: unknown, level: Level = 'normal'): Room {
   if (!isFields(data)) throw new Error('a room must be a JSON object');
-  refuseUnknown(data, '', ['cols', 'rows', 'tileWidth', 'startTiles', 'objects']);
+  refuseUnknown(data, '', ['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'levels']);
+  const normal = readRoom(id, data);
+  const changes = readLevels(
+    data.levels,
+    normal.objects.map((object) => object.id),
+  );
+  if (level === 'normal') return normal;
+  try {
+    // `readRoom` has accepted them, so they are a list of objects.
+    return readRoom(id, { ...data, objects: withChanges(data.objects as Fields[], changes[level]) });
+  } catch (err) {
+    throw new Error(`levels.${level}: ${(err as Error).message}`, { cause: err });
+  }
+}
+
+function readRoom(id: string, data: Fields): Room {
   const size = { cols: readSize(data, 'cols'), rows: readSize(data, 'rows') };
   const tileWidth = readSize(data, 'tileWidth');
   const startTiles = readStartTiles(data.startTiles, size);

@@ -186,7 +186,7 @@ _Measured_: all existing E2E files pass with the prototype, with the changes of 
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game is playable on Normal after every step; another level can be chosen from step 5 on. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **Levels in the room file** (60 min). Commit `feat(016): easy and hard in the room file`.
+- [x] 1. **Levels in the room file** (60 min). Commit `feat(016): easy and hard in the room file`.
   - `src/shared/lobby/level.test.ts`: the three levels; everything else is refused, e.g. `Hard`, `''`, `null`.
   - `src/shared/rooms/levels.test.ts`, with a small room with other objects (a gate, a lamp) made in the test: Easy and Hard replace whole fields, other objects and Normal stay, and the changed `useFrom`, rules and close-ups work in `objectToInspect` and `firstMet` (24). Without `levels`, and for a level that is missing, the room is equal to Normal (22).
     Every row of the table of errors with its exact text (23); a mistake of Normal has no level in its error, also when Hard is read.

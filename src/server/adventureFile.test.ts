@@ -1,8 +1,10 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CONTENT_DIR, loadAdventure } from './adventureFile';
+import { LEVELS } from '../shared/lobby/level';
+import { CONTENT_DIR, loadAdventure, loadAdventures } from './adventureFile';
 import { TEST_ADVENTURE_DIR } from './testServer';
 
 let dir: string;
@@ -103,6 +105,40 @@ describe('loadAdventure', () => {
   });
 });
 
+describe('loadAdventures', () => {
+  it('has the same floors and rooms on every level', () => {
+    const adventures = loadAdventures(TEST_ADVENTURE_DIR);
+    expect(Object.keys(adventures).sort()).toEqual([...LEVELS].sort());
+    for (const level of LEVELS) {
+      expect(adventures[level]).toEqual(loadAdventure(TEST_ADVENTURE_DIR, level));
+      expect(adventures[level].floors).toEqual(adventures.normal.floors);
+      expect(adventures[level].rooms.map(({ id }) => id)).toEqual(['test-cellar', 'test-hall', 'test-attic']);
+    }
+  });
+
+  it('refuses a room that has no end only on Hard', () => {
+    const message = { type: 'message', text: name };
+    const door = {
+      ...{ id: 'door', look: 'door', tiles: [{ x: 5, y: 0 }], blocks: false },
+      rules: [{ conditions: [], effects: [{ type: 'completeRoom', title: name }] }],
+    };
+    const { cols, rows, tileWidth, startTiles } = loadAdventure().rooms[0];
+    const levels = { hard: { door: { rules: [{ conditions: [], effects: [message] }] } } };
+    writeRoom('no-way', JSON.stringify({ cols, rows, tileWidth, startTiles, objects: [door], levels }));
+    list(['no-way']);
+    expect(loadAdventure(dir).rooms).toHaveLength(1);
+    expect(() => loadAdventures(dir)).toThrow(
+      /^Cannot play the room from .*no-way\.json: levels\.hard: no rule completes the room$/,
+    );
+  });
+
+  it('does not blame a level for a mistake of the room itself', () => {
+    list(['second-room']);
+    writeRoom('second-room', '{"cols": 8}');
+    expect(() => loadAdventures(dir)).toThrow(/second-room\.json: rows must be a positive whole number$/);
+  });
+});
+
 describe('the test adventure', () => {
   const { rooms, floors } = loadAdventure(TEST_ADVENTURE_DIR);
 
@@ -118,6 +154,16 @@ describe('the test adventure', () => {
     expect(floors.map((floor) => floor.rooms.map(({ id }) => id))).toEqual([
       ['test-cellar', 'test-hall'],
       ['test-attic'],
+    ]);
+  });
+
+  it('is different only on Hard, and only in the second room', () => {
+    const { easy, normal, hard } = loadAdventures(TEST_ADVENTURE_DIR);
+    expect(easy).toEqual(normal);
+    expect(hard.rooms.map((room, i) => isDeepStrictEqual(room, normal.rooms[i]))).toEqual([
+      true,
+      false,
+      true,
     ]);
   });
 

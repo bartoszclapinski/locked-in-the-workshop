@@ -1,4 +1,5 @@
 import type { LocalizedText } from '../i18n/localizedText';
+import type { Level } from '../lobby/level';
 import { isFields, readFields, readItems, readLocalized, refuseUnknown } from './fields';
 import type { Room } from './room';
 
@@ -20,6 +21,9 @@ export interface Adventure {
   /** From the lowest one. Their rooms, one after another, are `rooms`. */
   readonly floors: readonly AdventureFloor[];
 }
+
+/** The same rooms and floors on every level; only what the objects say and do is different. */
+export type Adventures = Readonly<Record<Level, Adventure>>;
 
 /** It becomes the name of a file, so it must not lead out of the folder or differ only by the case of a letter. */
 const ROOM_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
