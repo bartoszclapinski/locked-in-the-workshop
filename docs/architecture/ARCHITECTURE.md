@@ -30,20 +30,20 @@ viewForPlayer(state: GameState, id: PlayerId): PhoneView  // private: magnifier,
 
 ## Modules
 
-| Module                | Responsibility                                                                          | May import                                  |
-| --------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `src/shared/grid`     | tile coordinates, directions, collisions                                                | –                                           |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                      | grid                                        |
-| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                                     | grid                                        |
-| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                            | rooms                                       |
-| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                                    | all of shared                               |
-| `src/shared/lobby`    | room code and name rules, joining and leaving                                           | –                                           |
-| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                         | –                                           |
-| `src/shared/protocol` | message types + validation                                                              | game, lobby (types)                         |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                      | shared, `ws`                                |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                 | shared (iso, i18n, lobby, protocol), common |
-| `src/client/phone`    | phone DOM screens, sending actions                                                      | shared (i18n, lobby, protocol), common      |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette | shared (i18n, protocol)                     |
+| Module                | Responsibility                                                                                     | May import                                  |
+| --------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `src/shared/grid`     | tile coordinates, directions, collisions                                                           | –                                           |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                 | grid                                        |
+| `src/shared/rooms`    | room schema (JSON), loading, conditions and effects                                                | grid                                        |
+| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                       | rooms                                       |
+| `src/shared/game`     | `GameState`, `reduce`, `viewFor*`, difficulty levels                                               | all of shared                               |
+| `src/shared/lobby`    | room code and name rules, joining and leaving, elves, ready, host and Start, views of the lobby    | –                                           |
+| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                    | –                                           |
+| `src/shared/protocol` | message types + validation                                                                         | game, lobby (types, `isElfId`)              |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                 | shared, `ws`                                |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                            | shared (iso, i18n, lobby, protocol), common |
+| `src/client/phone`    | phone DOM screens, sending actions                                                                 | shared (i18n, lobby, protocol), common      |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names | shared (i18n, lobby, protocol)              |
 
 ## Rooms as data
 
@@ -56,7 +56,7 @@ who can interact with it), conditions (`allOf`, `playerOnTile`, `hasItem`, `skil
 - The language (`pl` or `en`) is a setting of one screen: every phone and the TV page has its own. It starts as Polish
   and is remembered in that browser (`src/client/common/languageSetting.ts`). The server, `GameState` and the protocol
   do not know it.
-- Texts of the interface are in `strings.ts` of each client, as `strings.pl` and `strings.en` with the same keys. Texts of rooms
+- Texts of the interface are in `strings.ts` of each client and of `common` (elf names), as `strings.pl` and `strings.en` with the same keys. Texts of rooms
   are `{ "pl": "…", "en": "…" }` objects in `content/`.
 - `tests/tooling/translations.test.ts` finds every `strings.ts` and every JSON file in `content/` and fails when a text is
   missing, empty, identical in both languages or does not show its value.

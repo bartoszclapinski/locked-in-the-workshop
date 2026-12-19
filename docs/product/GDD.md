@@ -26,6 +26,14 @@ a word on the TV; use a symbol, a digit or a color instead.
 | UV Torch                       | Latarka UV                |
 | Rune Reader                    | Tłumacz run               |
 | Keen Ear                       | Słuch                     |
+| Red                            | Czerwony                  |
+| Orange                         | Pomarańczowy              |
+| Yellow                         | Żółty                     |
+| Green                          | Zielony                   |
+| Blue                           | Niebieski                 |
+| Purple                         | Fioletowy                 |
+| Ready (button)                 | Gotowe                    |
+| host                           | gospodarz                 |
 | Packing Room                   | Pakowalnia                |
 | Reindeer Stable                | Stajnia reniferów         |
 | Boiler Room                    | Kotłownia                 |
@@ -59,6 +67,10 @@ next room / wing → finale: everyone holds a lever and the sleigh takes off.
 | Green  | UV Torch    | Sees marks hidden in ultraviolet   | 150           |
 | Blue   | Rune Reader | Reads old elf runes                | 245           |
 | Purple | Keen Ear    | Hears what ticks inside mechanisms | 305           |
+
+Every elf belongs to at most one player, and all six can always be chosen. The **host** is the player who joined first; when they
+leave, the next one takes over. The host starts the game once at least 2 players have joined and everybody is ready.
+After Start nobody can join until all players have left.
 
 With fewer than 6 players, the skills of unchosen elves must be unnecessary or taken over
 (to be decided in the scaling spec).
@@ -124,5 +136,5 @@ timer, safe state/progress), "Room complete" screen, route to the sleigh (room t
 ## 9. Open questions
 
 - What do the skills do when fewer than 6 people play?
-- How is the host chosen (first phone?) and how is the difficulty changed?
+- How is the difficulty changed?
 - Sound: background music only on the TV? Phone vibration for "only you can see this"?

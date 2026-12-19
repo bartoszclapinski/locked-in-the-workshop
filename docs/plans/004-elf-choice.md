@@ -1,7 +1,7 @@
 # Plan 004. Elf choice and Start
 
 - Spec: `docs/specs/004-elf-choice.md` (story S-03)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/004-elf-choice`)
 
@@ -333,7 +333,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       five names; waiting as another player; started; form with `gameStarted`. Compare with the design by eye.
       Test: `npm run check` and `npm run test:e2e` after the fixes.
       Commit `fix(004): …` if anything changed, otherwise `docs(004): look checked in both languages`.
-- [ ] 13. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
+- [x] 13. **Documents** — test: `npm run check`, `npm run test:e2e`, `prettier --check` on the changed files.
       `PROTOCOL.md`: the implemented part describes S-03 (messages, who gets what and when, table of checks), the draft tables match
       (`ready { ready }`, no `isHost` in `welcome`). `ARCHITECTURE.md`: `lobby` has elves and views; `protocol` also uses
       `isElfId`, not only types; `common` has elf names. `GDD.md`: color names in the glossary, how the host is chosen and the
@@ -406,4 +406,15 @@ types.
 
 ## Deviations
 
-None yet.
+Small ones, made during the implementation; none changes the scope.
+
+- Step 5: `PhoneModel.view` keeps the whole `phoneView` message, as `TvModel` does with `lobbyInfo`, instead of a copy without
+  `v` and `t`.
+- Step 7: the rows are in a new file, `src/client/phone/elfList.ts`, so `main.ts` stays readable. The `inert` pause covers all sections
+  with one timer, otherwise two quick changes of screen would shorten it. Playwright waits for the end of the pause by itself,
+  and the double-tap test fails without `inert`.
+- Step 8: the TV's `strings.ts` has one more key, `start`: the word that is bold in the hint.
+- Step 10: the start screen also shows the skill names and the language label. Its E2E test has a limit of 60 s instead of 30 s, because
+  it takes many screenshots of the canvas (about 22 s here).
+- Step 12: three fixes on the phone: more room for the owner's name (12 letters in one line), a smaller elf on the waiting screen (with
+  five long names the page was 7 px too high at 360×640) and the bobble of the hat is no longer cut.

@@ -5,8 +5,8 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby (S-02) in Polish and English (S-29)** – phones join with the QR code on the TV and the TV lists the players.
-> No game yet; next is the elf choice (S-03).
+> Status: **lobby with the elf choice (S-02, S-03) in Polish and English (S-29)** – phones join with the QR code on the TV, every
+> player picks an elf, and the host starts the game. No room yet; it comes with S-04.
 
 ## Getting started
 
@@ -51,10 +51,12 @@ Locked in the Workshop is running.
 
 Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `http://<laptop-IP>:3000/` on a phone
 leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
-name, and after **Dołącz** the name appears on the TV.
+name, and after **Dołącz** the name appears on the TV. Then everybody picks an elf and taps **Gotowe**; the first player who joined
+is the host and gets the **Start** button, which works with at least 2 players, all ready. To start alone at the desk, open a
+second phone page in another tab.
 
 **Language** – every screen starts in Polish and has its own language, remembered in that browser. On a phone tap **English**
-(or **Polski**) at the top; on the TV press `L` on the laptop or click the label in the top right corner of the lobby.
+(or **Polski**) at the top; on the TV press `L` on the laptop or click the label in the top right corner.
 
 **If phones cannot connect:**
 
@@ -104,7 +106,7 @@ Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review
 | `content/rooms/`                                                 | rooms as JSON                                           |
 | `content/room-codes.json`                                        | room codes drawn at every start                         |
 | `assets/`                                                        | graphics and sound                                      |
-| `src/client/common/`                                             | code shared by the TV and the phone (connection)        |
+| `src/client/common/`                                             | code shared by the TV and the phone                     |
 | `tests/e2e/`                                                     | Playwright tests                                        |
 | `tests/integration/`                                             | integration tests with a real server                    |
 
