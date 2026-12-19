@@ -305,7 +305,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       `tv-skill`, `tv-hint`; on the start screen `tv-started`, `tv-player`, `tv-skill`, `tv-status` and no address or code.
       `LobbyScene` changes only as much as it must to compile.
       Commit `feat(004): tv model and texts for elves and start`.
-- [ ] 9. **Lobby drawing** — tests: `hintLines.test.ts` with a fake `measure`: one and two lines, the bold word, x positions, a word
+- [x] 9. **Lobby drawing** — tests: `hintLines.test.ts` with a fake `measure`: one and two lines, the bold word, x positions, a word
       wider than the line. In `elf-choice.spec.ts`: after Ola takes the Strongman the canvas has the Strongman's red inside her
       tile and did not before (screenshot decoded in the page; review 002, N1).
       Code: `sceneParts.ts` takes the background, text helper, status pill and measuring out of `LobbyScene`. Tiles of 132 px, the

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { elfColors, palette } from '../../src/client/common/palette';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
 import { expectNoProblems, joinAs, joinPath, openPhone, openTv, takeElf, tapReady } from './pages';
 
@@ -91,4 +92,56 @@ test('a double tap on "Gotowe" does not start the game', async ({ browser }) => 
   await ola.touchscreen.tap(place.x, place.y);
   await expect(ola.getByTestId('started')).toBeVisible();
   for (const phone of [ola, kuba]) expectNoProblems(phone);
+});
+
+/** How many pixels of the part of the 1280×720 canvas have (almost) this color. */
+async function countPixels(
+  tv: Page,
+  part: { x: number; y: number; width: number; height: number },
+  color: string,
+): Promise<number> {
+  const png = (await tv.locator('canvas').screenshot()).toString('base64');
+  return tv.evaluate(
+    async ({ png, part, color }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('no 2d context');
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(part.x, part.y, part.width, part.height);
+      const wanted = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (wanted.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= 3)) count++;
+      }
+      return count;
+    },
+    { png, part, color },
+  );
+}
+
+/** The first place in the lobby, as drawn by `LobbyScene`. */
+const FIRST_TILE = { x: 696, y: 130, width: 249, height: 132 };
+
+test('the tv draws the elf in its color and a gold ready mark', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const ola = await openPhone(browser, await joinPath(tv));
+  await joinAs(ola, 'Ola');
+  await expect(tv.getByTestId('tv-player')).toHaveText(['Ola']);
+  const red = (): Promise<number> => countPixels(tv, FIRST_TILE, elfColors.strongman.css);
+  const gold = (): Promise<number> => countPixels(tv, FIRST_TILE, palette.gold.css);
+  expect(await red()).toBe(0);
+
+  await takeElf(ola, 'strongman');
+  // The body and the hat of the 60×78 elf.
+  await expect.poll(red).toBeGreaterThan(700);
+  expect(await gold()).toBe(0);
+
+  await tapReady(ola);
+  await expect.poll(gold).toBeGreaterThan(100);
+  expectNoProblems(tv);
 });

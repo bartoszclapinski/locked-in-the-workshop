@@ -10,6 +10,8 @@ const pl = {
   noNetwork: 'Podłącz laptopa do domowego Wi-Fi i uruchom grę jeszcze raz.',
   elves: 'Elfy w warsztacie',
   emptyPlace: 'Czekamy na elfa…',
+  /** The word that is bold in the two hints below, as on the host's button. */
+  start: 'Start',
   startHint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
   everyoneReady: (host: string) => `Wszyscy gotowi! ${host} naciska Start`,
   started: 'Zaczynamy!',
@@ -28,6 +30,7 @@ const en: typeof pl = {
   noNetwork: 'Connect the laptop to the home Wi-Fi and start the game again.',
   elves: 'Elves in the workshop',
   emptyPlace: 'Waiting for an elf…',
+  start: 'Start',
   startHint: 'When everyone is ready, the host presses Start on their phone',
   everyoneReady: (host: string) => `Everyone is ready! ${host} presses Start`,
   started: 'Here we go!',

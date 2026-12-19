@@ -1,0 +1,97 @@
+import type * as Phaser from 'phaser';
+import { palette } from '../common/palette';
+
+// Drawing shared by the scenes of the TV.
+
+const FONT = 'system-ui, sans-serif';
+export const WIDTH = 1280;
+export const HEIGHT = 720;
+/** Distance of the content from the edges of the screen. */
+export const PADDING = 72;
+
+/** Smallest text readable from the sofa. */
+export const SMALL = 24;
+
+const BACKGROUND_KEY = 'background';
+
+export function addText(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  content: string,
+  size: number,
+  color: string,
+  bold = false,
+): Phaser.GameObjects.Text {
+  return scene.add.text(x, y, content, {
+    fontFamily: FONT,
+    fontSize: `${size}px`,
+    fontStyle: bold ? 'bold' : 'normal',
+    color,
+    // Keeps the accents of Ż, Ó and Ś inside the text canvas.
+    padding: { top: 4 },
+  });
+}
+
+const measureContext = document.createElement('canvas').getContext('2d');
+
+export function measureText(text: string, size: number, bold: boolean): number {
+  if (!measureContext) return 0;
+  measureContext.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`;
+  return measureContext.measureText(text).width;
+}
+
+export const measureBold = (text: string, size: number): number => measureText(text, size, true);
+
+/**
+ * A scene may be created many times, but a texture only once: it belongs to the whole game, and creating an existing
+ * one logs an error.
+ */
+export function createTexture(
+  scene: Phaser.Scene,
+  key: string,
+  width: number,
+  height: number,
+  draw: (ctx: CanvasRenderingContext2D) => void,
+): void {
+  if (scene.textures.exists(key)) return;
+  const texture = scene.textures.createCanvas(key, width, height);
+  if (!texture) return;
+  draw(texture.context);
+  texture.refresh();
+}
+
+/** `radial-gradient(ellipse 70% 65% at 30% 40%, glow 0%, edge 70%)` from the design. */
+export function addBackground(scene: Phaser.Scene): void {
+  createTexture(scene, BACKGROUND_KEY, WIDTH, HEIGHT, (ctx) => {
+    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.7);
+    gradient.addColorStop(0, palette.glow.css);
+    gradient.addColorStop(1, palette.edge.css);
+    ctx.fillStyle = palette.edge.css;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.translate(0.3 * WIDTH, 0.4 * HEIGHT);
+    ctx.scale(0.7 * WIDTH, 0.65 * HEIGHT);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(-1, -1, 2, 2);
+  });
+  scene.add.image(0, 0, BACKGROUND_KEY).setOrigin(0);
+}
+
+/** Quiet, in the top right corner; the status pill in the middle does not reach it. */
+export function addLanguageLabel(
+  scene: Phaser.Scene,
+  content: string,
+  onSwitchLanguage: () => void,
+): Phaser.GameObjects.Text {
+  const label = addText(scene, WIDTH - PADDING, 34, content, SMALL, palette.muted.css).setOrigin(1, 0);
+  return label.setInteractive({ useHandCursor: true }).on('pointerdown', onSwitchLanguage);
+}
+
+/** The connection status at the top of the screen. */
+export function addStatusPill(scene: Phaser.Scene, status: string): Phaser.GameObjects.GameObject[] {
+  const label = addText(scene, WIDTH / 2, 34, status, 26, palette.night.css, true).setOrigin(0.5);
+  const width = label.width + 56;
+  const pill = scene.add.graphics().fillStyle(palette.gold.hex);
+  pill.fillRoundedRect((WIDTH - width) / 2, 10, width, 48, 24);
+  return [pill, label];
+}
