@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createLobby, type LobbyState } from '../lobby/lobby';
+import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import type { Room } from '../rooms/room';
-import type { GameState } from './gameState';
+import { gameAfterLobbyChange, type GameState } from './gameState';
 import { viewForTv } from './tvView';
 
 const room: Room = {
@@ -38,9 +38,19 @@ describe('viewForTv', () => {
       scene: 'room',
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
       players: [
-        { id: 'p2', name: 'Kuba', elf: 'keenEar', tile: { x: 6, y: 1 } },
-        { id: 'p3', name: 'Ola', elf: 'strongman', tile: { x: 0, y: 2 } },
+        { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 } },
+        { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 } },
       ],
     });
+  });
+
+  it('keeps an absent player in their place, without a tile and without the time of the loss', () => {
+    const without = markAbsent(lobby, 'p2', 5000);
+    const left = gameAfterLobbyChange(game, without, room);
+    if (left === null) throw new Error('the game has ended');
+    expect(viewForTv(left, without, room).players).toEqual([
+      { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: false, tile: null },
+      { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 } },
+    ]);
   });
 });

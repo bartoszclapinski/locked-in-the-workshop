@@ -7,6 +7,7 @@ export interface TvLobbyPlayer {
   readonly name: string;
   readonly elf: ElfId | null;
   readonly ready: boolean;
+  readonly connected: boolean;
 }
 
 /** The lobby as the TV shows it. */
@@ -14,7 +15,7 @@ export interface TvLobby {
   readonly room: string;
   /** In joining order. */
   readonly players: readonly TvLobbyPlayer[];
-  /** `null` when there is no host. */
+  /** The first connected player; `null` when nobody is connected. */
   readonly hostId: PlayerId | null;
   readonly canStart: boolean;
 }
@@ -41,7 +42,13 @@ export interface PhoneView {
 export function lobbyForTv(state: LobbyState): TvLobby {
   return {
     room: state.room,
-    players: state.players.map(({ id, name, elf, ready }) => ({ id, name, elf, ready })),
+    players: state.players.map(({ id, name, elf, ready, absentSince }) => ({
+      id,
+      name,
+      elf,
+      ready,
+      connected: absentSince === null,
+    })),
     hostId: hostOf(state)?.id ?? null,
     canStart: canStart(state),
   };

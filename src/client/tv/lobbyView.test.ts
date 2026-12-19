@@ -19,11 +19,17 @@ function tvWith(players: TvLobbyPlayer[], canStart: boolean, joinUrl: string | n
 
 /** Players who have only joined. */
 function connectedTv(names: string[], joinUrl?: string | null): TvModel {
-  const players = names.map((name, i) => ({ id: `p${i + 1}`, name, elf: null, ready: false }));
+  const players = names.map((name, i) => ({
+    id: `p${i + 1}`,
+    name,
+    elf: null,
+    ready: false,
+    connected: true,
+  }));
   return tvWith(players, false, joinUrl);
 }
 
-const tile = (name: string) => ({ name, elf: null, ready: false });
+const tile = (name: string) => ({ name, elf: null, ready: false, connected: true });
 
 describe('lobbyView', () => {
   it('shows only that it is connecting before the first lobbyInfo', () => {
@@ -65,22 +71,22 @@ describe('lobbyView', () => {
   it('shows the elf and the ready mark of each player', () => {
     const model = tvWith(
       [
-        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
-        { id: 'p2', name: 'Kuba', elf: 'tiny', ready: false },
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: true },
+        { id: 'p2', name: 'Kuba', elf: 'tiny', ready: false, connected: true },
       ],
       false,
     );
     expect(lobbyView(model, 'pl').tiles.slice(0, 3)).toEqual([
-      { name: 'Ola', elf: 'strongman', ready: true },
-      { name: 'Kuba', elf: 'tiny', ready: false },
+      { name: 'Ola', elf: 'strongman', ready: true, connected: true },
+      { name: 'Kuba', elf: 'tiny', ready: false, connected: true },
       null,
     ]);
   });
 
   it('says what start needs, and who presses it once everybody is ready', () => {
     const players: TvLobbyPlayer[] = [
-      { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
-      { id: 'p2', name: 'Kuba', elf: 'tiny', ready: true },
+      { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: true },
+      { id: 'p2', name: 'Kuba', elf: 'tiny', ready: true, connected: true },
     ];
     expect(lobbyView(tvWith(players, true), 'pl').hint).toBe('Wszyscy gotowi! Ola naciska Start');
     expect(lobbyView(tvWith(players, true), 'en').hint).toBe('Everyone is ready! Ola presses Start');

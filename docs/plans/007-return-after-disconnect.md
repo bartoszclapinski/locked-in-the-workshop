@@ -176,7 +176,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
 
 ### Server, protocol and the token on the phone
 
-- [ ] 4. **`connected` for the TV** — tests: `protocol.test.ts`: `connected` is a boolean in both messages; `tile: null` only with `false`, a tile only
+- [x] 4. **`connected` for the TV** — tests: `protocol.test.ts`: `connected` is a boolean in both messages; `tile: null` only with `false`, a tile only
       with `true`. `tvView.test.ts`, `views.test.ts`: an absent player. `slide.test.ts`: no tile, no slide; after a return on another tile the elf
       stands at once. `roomView.test.ts`: `sameTexts` is false for another `connected`.
       Code: types, parser, `viewForTv`, `lobbyForTv`, `slide.ts`, `sameTexts`, `mirror.ts`; one step, because the type reaches the TV. Nobody is

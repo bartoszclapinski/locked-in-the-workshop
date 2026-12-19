@@ -17,15 +17,17 @@ export type Slides = ReadonlyMap<ElfId, Slide>;
 
 /**
  * The slides after a new view. A new elf stands on its tile at once, and one that has moved goes straight to the newest
- * tile from where it is now. The others keep the same object, so their time does not start again.
+ * tile from where it is now. An elf of an absent player has none. The others keep the same object, so their time does not
+ * start again.
  */
 export function slidesAfter(slides: Slides, players: readonly TvPlayer[], now: number): Slides {
   return new Map(
-    players.map(({ elf, tile }): [ElfId, Slide] => {
+    players.flatMap(({ elf, tile }): [ElfId, Slide][] => {
+      if (tile === null) return [];
       const slide = slides.get(elf);
-      if (!slide) return [elf, { from: tile, to: tile, startedAt: now }];
-      if (slide.to.x === tile.x && slide.to.y === tile.y) return [elf, slide];
-      return [elf, { from: positionAt(slide, now), to: tile, startedAt: now }];
+      if (!slide) return [[elf, { from: tile, to: tile, startedAt: now }]];
+      if (slide.to.x === tile.x && slide.to.y === tile.y) return [[elf, slide]];
+      return [[elf, { from: positionAt(slide, now), to: tile, startedAt: now }]];
     }),
   );
 }

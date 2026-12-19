@@ -9,6 +9,7 @@ export interface LobbyTile {
   /** `null` until the player chooses one. */
   readonly elf: ElfId | null;
   readonly ready: boolean;
+  readonly connected: boolean;
 }
 
 /** Everything in the lobby that changes; drawn by Phaser and mirrored into the DOM. */
@@ -49,7 +50,9 @@ export function lobbyView({ status, lobby }: TvModel, language: Language): Lobby
     counter: lobby === null ? '' : `${players.length} / ${MAX_PLAYERS}`,
     tiles: Array.from({ length: MAX_PLAYERS }, (_, i) => {
       const player = players[i];
-      return player ? { name: player.name, elf: player.elf, ready: player.ready } : null;
+      if (!player) return null;
+      const { name, elf, ready, connected } = player;
+      return { name, elf, ready, connected };
     }),
     hint: lobby === null ? '' : hint,
   };

@@ -7,7 +7,14 @@ import { SLIDE_MS, positionAt, slidesAfter, type Slide, type Slides } from './sl
 
 const FRAME_MS = 1000 / 60;
 
-const at = (elf: ElfId, x: number, y: number): TvPlayer => ({ id: elf, name: elf, elf, tile: { x, y } });
+const at = (elf: ElfId, x: number, y: number): TvPlayer => ({
+  id: elf,
+  name: elf,
+  elf,
+  connected: true,
+  tile: { x, y },
+});
+const absent = (elf: ElfId): TvPlayer => ({ ...at(elf, 0, 0), connected: false, tile: null });
 
 function slideOf(slides: Slides, elf: ElfId): Slide {
   const slide = slides.get(elf);
@@ -60,6 +67,16 @@ describe('a slide', () => {
       }));
       expect(inDrawingOrder(elves).map(({ elf }) => elf)).toEqual(['strongman', 'tiny']);
     }
+  });
+});
+
+describe('an absent elf', () => {
+  it('has no slide, and after the return stands on its tile at once', () => {
+    const gone = slidesAfter(standing, [absent('strongman'), at('tiny', 5, 5)], 2000);
+    expect([...gone.keys()]).toEqual(['tiny']);
+    const back = slidesAfter(gone, [at('strongman', 0, 0), at('tiny', 5, 5)], 3000);
+    expect(place(back, 'strongman', 3000)).toEqual({ x: 0, y: 0 });
+    expect(slideOf(back, 'tiny')).toBe(slideOf(standing, 'tiny'));
   });
 });
 

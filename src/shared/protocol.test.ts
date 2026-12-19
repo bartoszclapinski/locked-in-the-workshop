@@ -24,7 +24,10 @@ const tvView: ServerMessage = {
   t: 'tvView',
   scene: 'room',
   room: { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 },
-  players: [{ id: 'p1', name: 'Ola', elf: 'strongman', tile: { x: 4, y: 0 } }],
+  players: [
+    { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 } },
+    { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null },
+  ],
 };
 
 describe('parsePhoneMessage', () => {
@@ -104,8 +107,8 @@ describe('parseServerMessage', () => {
       room: 'MRÓZ',
       joinUrl: 'http://192.168.1.20:3000/phone/?room=MROZ',
       players: [
-        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
-        { id: 'p2', name: 'Kuba', elf: null, ready: false },
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: true },
+        { id: 'p2', name: 'Kuba', elf: null, ready: false, connected: false },
       ],
       hostId: 'p1',
       canStart: false,
@@ -148,7 +151,7 @@ const parseChanged = (msg: object, changed: object) =>
   parseServerMessage(JSON.stringify({ ...msg, ...changed }));
 
 describe('lobbyInfo', () => {
-  const player = { id: 'p1', name: 'Ola', elf: 'tiny', ready: true };
+  const player = { id: 'p1', name: 'Ola', elf: 'tiny', ready: true, connected: true };
   const lobbyInfo = {
     v: 0,
     t: 'lobbyInfo',
@@ -189,6 +192,9 @@ describe('lobbyInfo', () => {
     { ready: undefined },
     { ready: 'yes' },
     { ready: null },
+    { connected: undefined },
+    { connected: 'yes' },
+    { connected: null },
   ])('is rejected with a player with %o', (changed) => {
     expect(parseChanged(lobbyInfo, { players: [{ ...player, ...changed }] }).ok).toBe(false);
   });
@@ -226,12 +232,16 @@ describe('phoneView', () => {
 
 describe('tvView', () => {
   const room = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
-  const player = { id: 'p1', name: 'Ola', elf: 'strongman', tile: { x: 4, y: 0 } };
+  const player = { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 } };
+  const absent = { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null };
 
   it('loses extra fields, also in the room and the tile', () => {
     const changed = {
       room: { ...room, startTiles: {}, code: '4719' },
-      players: [{ ...player, tile: { x: 4, y: 0, secret: 1 }, ready: true }],
+      players: [
+        { ...player, tile: { x: 4, y: 0, secret: 1 }, ready: true },
+        { ...absent, absentSince: 5 },
+      ],
       secret: 1,
     };
     expect(parseChanged(tvView, changed)).toEqual({ ok: true, msg: tvView });
@@ -281,6 +291,11 @@ describe('tvView', () => {
     { players: [{ ...player, id: '' }] },
     { players: [{ ...player, name: '' }] },
     { players: [{ ...player, elf: null }] },
+    { players: [{ ...player, connected: undefined }] },
+    { players: [{ ...player, connected: 'yes' }] },
+    { players: [{ ...player, connected: false }] },
+    { players: [{ ...absent, tile: undefined }] },
+    { players: [{ ...absent, connected: true }] },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(tvView, changed).ok).toBe(false);
   });

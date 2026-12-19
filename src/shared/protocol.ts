@@ -76,10 +76,10 @@ function readList<T>(value: unknown, readItem: (item: Fields) => T | null): T[] 
   return list;
 }
 
-function readLobbyPlayer({ id, name, elf, ready }: Fields): TvLobbyPlayer | null {
+function readLobbyPlayer({ id, name, elf, ready, connected }: Fields): TvLobbyPlayer | null {
   if (!isNonEmptyString(id) || !isNonEmptyString(name)) return null;
   if ((elf !== null && !isElfId(elf)) || typeof ready !== 'boolean') return null;
-  return { id, name, elf, ready };
+  return typeof connected === 'boolean' ? { id, name, elf, ready, connected } : null;
 }
 
 function readTakenElf({ elf, name }: Fields): TakenElf | null {
@@ -95,10 +95,12 @@ function readTvRoom(value: unknown): TvRoom | null {
 }
 
 function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
-  const { id, name, elf } = fields;
-  const tile = readTile(fields.tile);
+  const { id, name, elf, connected } = fields;
   if (!isNonEmptyString(id) || !isNonEmptyString(name) || !isElfId(elf)) return null;
-  return tile !== null && isInside(tile, room) ? { id, name, elf, tile } : null;
+  if (typeof connected !== 'boolean') return null;
+  if (!connected) return fields.tile === null ? { id, name, elf, connected, tile: null } : null;
+  const tile = readTile(fields.tile);
+  return tile !== null && isInside(tile, room) ? { id, name, elf, connected, tile } : null;
 }
 
 const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];

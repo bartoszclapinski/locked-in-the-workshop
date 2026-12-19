@@ -13,12 +13,12 @@ function textElement(testId: string, text: string): HTMLElement {
 
 /** `data` becomes the `data-*` attributes of the player. */
 function playerElements(
-  { name, elf }: { name: string; elf: ElfId | null },
+  { name, elf, connected }: { name: string; elf: ElfId | null; connected: boolean },
   data: Record<string, string>,
   view: TvScreen,
 ): HTMLElement[] {
   const player = textElement('tv-player', name);
-  Object.assign(player.dataset, { elf: elf ?? '', ...data });
+  Object.assign(player.dataset, { elf: elf ?? '', connected: String(connected), ...data });
   return elf === null ? [player] : [player, textElement('tv-skill', elfNames[view.language][elf])];
 }
 
@@ -52,7 +52,7 @@ function roomElements(view: RoomView): HTMLElement[] {
   return [
     room,
     ...view.players.flatMap((player) =>
-      playerElements(player, { tile: `${player.tile.x},${player.tile.y}` }, view),
+      playerElements(player, { tile: player.tile ? `${player.tile.x},${player.tile.y}` : '' }, view),
     ),
   ];
 }

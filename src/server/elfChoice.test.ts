@@ -38,8 +38,8 @@ describe('choosing an elf', () => {
     expect(other).toMatchObject({ elf: null, takenElves: [{ elf: 'strongman', name: 'Ola' }] });
     const lobby = await receive(tv, 'lobbyInfo', (info) => info.players[0]?.elf === 'strongman');
     expect(lobby.players).toEqual([
-      { id: 'p1', name: 'Ola', elf: 'strongman', ready: false },
-      { id: 'p2', name: 'Kuba', elf: null, ready: false },
+      { id: 'p1', name: 'Ola', elf: 'strongman', ready: false, connected: true },
+      { id: 'p2', name: 'Kuba', elf: null, ready: false, connected: true },
     ]);
   });
 
@@ -105,7 +105,9 @@ describe('ready', () => {
     const view = await receive(ola, 'phoneView', ({ screen }) => screen === 'chooseElf');
     expect(view.elf).toBe('strongman');
     const lobby = await receive(tv, 'lobbyInfo');
-    expect(lobby.players).toEqual([{ id: 'p1', name: 'Ola', elf: 'strongman', ready: false }]);
+    expect(lobby.players).toEqual([
+      { id: 'p1', name: 'Ola', elf: 'strongman', ready: false, connected: true },
+    ]);
   });
 });
 
@@ -135,6 +137,7 @@ describe('start', () => {
       id: `p${i + 1}`,
       name: `Elf ${i + 1}`,
       elf,
+      connected: true,
       tile: START_TILES[elf],
     }));
     for (const { name, elf } of players) phones.push(await readyPlayer(server, name, elf));
@@ -214,8 +217,8 @@ describe('a started game', () => {
 
     kuba.socket.close();
     expect((await receive(tv, 'tvView')).players).toEqual([
-      { id: 'p1', name: 'Ola', elf: 'strongman', tile: START_TILES.strongman },
-      { id: 'p3', name: 'Ala', elf: 'keenEar', tile: START_TILES.keenEar },
+      { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: START_TILES.strongman },
+      { id: 'p3', name: 'Ala', elf: 'keenEar', connected: true, tile: START_TILES.keenEar },
     ]);
   });
 

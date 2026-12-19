@@ -87,14 +87,23 @@ describe('lobbyForTv', () => {
     expect(lobbyForTv({ ...three, players })).toEqual({
       room: 'MRÓZ',
       players: [
-        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
-        { id: 'p2', name: 'Kuba', elf: null, ready: false },
-        { id: 'p3', name: 'Ala', elf: 'tiny', ready: false },
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: true },
+        { id: 'p2', name: 'Kuba', elf: null, ready: false, connected: true },
+        { id: 'p3', name: 'Ala', elf: 'tiny', ready: false, connected: true },
       ],
       hostId: 'p1',
       canStart: false,
     });
     expect(lobbyForTv(pair).canStart).toBe(true);
+  });
+
+  it('keeps an absent player in their place and names a connected host', () => {
+    const { players, hostId } = lobbyForTv(markAbsent(pair, 'p1', 5000));
+    expect(players).toEqual([
+      { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: false },
+      { id: 'p2', name: 'Kuba', elf: 'keenEar', ready: true, connected: true },
+    ]);
+    expect(hostId).toBe('p2');
   });
 
   it('has no host in an empty lobby', () => {

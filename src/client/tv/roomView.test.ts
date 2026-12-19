@@ -7,10 +7,16 @@ import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
 const players: TvPlayer[] = [
-  { id: 'p1', name: 'Ola', elf: 'strongman', tile: { x: 4, y: 4 } },
-  { id: 'p2', name: 'Kuba', elf: 'tiny', tile: { x: 5, y: 5 } },
+  { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 } },
+  { id: 'p2', name: 'Kuba', elf: 'tiny', connected: true, tile: { x: 5, y: 5 } },
 ];
-const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({ id, name, elf, ready: true }));
+const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({
+  id,
+  name,
+  elf,
+  ready: true,
+  connected: true,
+}));
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   v: 0,
@@ -61,6 +67,7 @@ describe('sameTexts', () => {
     ['another order', { players: [kuba, ola] }],
     ['another name', { players: [{ ...ola, name: 'Ala' }, kuba] }],
     ['another elf', { players: [{ ...ola, elf: 'keenEar' }, kuba] }],
+    ['a player who became absent', { players: [{ ...ola, connected: false, tile: null }, kuba] }],
   ])('is false for %s', (_case, change) => {
     expect(sameTexts(view, { ...view, ...change })).toBe(false);
   });

@@ -12,7 +12,7 @@ const lobby = (players: TvLobbyPlayer[]): LobbyInfo => ({
   canStart: false,
 });
 
-const ola: TvLobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false };
+const ola: TvLobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false, connected: true };
 
 describe('tv model', () => {
   it('starts connecting without a lobby', () => {
@@ -36,7 +36,7 @@ describe('tv model', () => {
       t: 'tvView',
       scene: 'room',
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
-      players: [{ id: 'p1', name: 'Ola', elf: 'tiny', tile: { x: 5, y: 5 } }],
+      players: [{ id: 'p1', name: 'Ola', elf: 'tiny', connected: true, tile: { x: 5, y: 5 } }],
     } as const;
     const playing = applyMessage(applyMessage(initialTvModel, lobby([ola])), tvView);
     expect(playing.game?.players).toEqual(tvView.players);

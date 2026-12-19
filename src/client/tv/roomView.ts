@@ -36,6 +36,9 @@ export function sameTexts(a: RoomView, b: RoomView): boolean {
     a.language === b.language &&
     a.status === b.status &&
     a.players.length === b.players.length &&
-    a.players.every(({ name, elf }, i) => name === b.players[i]?.name && elf === b.players[i]?.elf)
+    a.players.every(({ name, elf, connected }, i) => {
+      const other = b.players[i];
+      return name === other?.name && elf === other.elf && connected === other.connected;
+    })
   );
 }
