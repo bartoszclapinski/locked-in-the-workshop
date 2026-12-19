@@ -1,7 +1,7 @@
 # Plan 008. Room engine: objects, conditions, effects
 
 - Spec: `docs/specs/008-room-engine.md` (story S-07)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/008-room-engine`)
 
