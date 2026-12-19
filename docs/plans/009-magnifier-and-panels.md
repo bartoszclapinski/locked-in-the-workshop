@@ -264,7 +264,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       ended player has nothing open, the others keep theirs; `withoutPrivate`. `packing-room-v1.test.ts`: the playthrough walks to the table and opens the note.
       Code: `gameState.ts`, `reduceGame.ts`; in the hub the new name `withoutPrivate` and both cases next to `action` in `onPhoneMessage`, or it does not compile. No phone can send them yet.
       Commit `feat(009): inspect and close in the game`.
-- [ ] 5. **The private view** — tests: `phoneView.test.ts`: exact view with nothing near, with a name and with a close-up; the view before `inspect` does not contain the texts or the digit (6); another player's
+- [x] 5. **The private view** — tests: `phoneView.test.ts`: exact view with nothing near, with a name and with a close-up; the view before `inspect` does not contain the texts or the digit (6); another player's
       close-up is never there; in a test room a flag changes the open close-up (21); `null` before Start. `protocol.test.ts`: accepts every form, drops extra fields, refuses each field when it is missing
       or wrong (look, no lines, `crossedOut`, digit 10, place 5 of 4, helper).
       Code: `phoneView.ts`, `protocol.ts`, the new argument in the hub.

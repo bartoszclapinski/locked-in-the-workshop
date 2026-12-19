@@ -47,6 +47,8 @@ const view: PhoneView = {
   canStart: false,
   waitingFor: ['Ola'],
   toast: null,
+  nearby: null,
+  closeUp: null,
 };
 /** The automatic `join` of a phone that had joined. */
 const joinAgain = { v: 0, t: 'join', room: 'MROZ', name: 'Ola', sessionToken: TOKEN };

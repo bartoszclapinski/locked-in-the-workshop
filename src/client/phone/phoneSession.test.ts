@@ -45,6 +45,8 @@ const receiveView = (toast: Toast | null): void =>
     hostName: 'Ola',
     canStart: false,
     waitingFor: [],
+    nearby: null,
+    closeUp: null,
     toast,
   });
 const welcome = (): void =>

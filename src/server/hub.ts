@@ -189,7 +189,8 @@ export class Hub {
   }
 
   private sendPhoneView(phone: PhonePeer, id: PlayerId): void {
-    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPhone(this.game, this.lobby, id) });
+    const view = viewForPhone(this.game, this.lobby, id, this.gameRoom);
+    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...view });
   }
 
   private sendToTvs(): void {

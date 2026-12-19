@@ -18,7 +18,21 @@ const phoneView: ServerMessage = {
   canStart: false,
   waitingFor: ['Ola', 'Kuba'],
   toast: null,
+  nearby: null,
+  closeUp: null,
 };
+
+const tableName = { pl: 'Stół z kartką', en: 'Table with a note' };
+const closeUp = {
+  look: 'table',
+  title: { pl: 'Lista na dziś', en: 'To do today' },
+  lines: [
+    { text: { pl: '1. Zapakować', en: '1. Wrap' }, crossedOut: true },
+    { text: { pl: '2. Schować', en: '2. Hide' }, crossedOut: false },
+  ],
+  digit: { value: 4, place: 1, of: 4 },
+  helper: null,
+} as const;
 
 const tvView: ServerMessage = {
   v: 0,
@@ -153,6 +167,9 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', toast: { number: 1, text: 'nothingHere' } },
     { ...phoneView, screen: 'pad', toast: { number: 2, text: 'tryMagnifier' } },
     { ...phoneView, screen: 'pad', toast: { number: 3, text: 'moveCloser' } },
+    { ...phoneView, screen: 'pad', nearby: tableName },
+    { ...phoneView, screen: 'pad', nearby: tableName, closeUp },
+    { ...phoneView, screen: 'pad', closeUp: { ...closeUp, digit: null, helper: 'tiny' } },
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     tvView,
   ])('accepts %o', (msg) => {
@@ -240,6 +257,54 @@ describe('phoneView', () => {
     expect(parseChanged(phoneView, { toast: { ...toast, object: 'crate' } })).toEqual({
       ok: true,
       msg: { ...phoneView, toast },
+    });
+    const { digit, lines } = closeUp;
+    const talkative = {
+      ...closeUp,
+      conditions: [],
+      digit: { ...digit, code: 4719 },
+      lines: lines.map((line) => ({ ...line, secret: 1 })),
+    };
+    expect(parseChanged(phoneView, { closeUp: talkative })).toEqual({
+      ok: true,
+      msg: { ...phoneView, closeUp },
+    });
+  });
+
+  it.each([undefined, 'Stół', {}, { pl: 'Stół' }, { pl: 'Stół', en: '' }])(
+    'is rejected with the object next to the elf %o',
+    (nearby) => {
+      expect(parseChanged(phoneView, { nearby })).toEqual({
+        ok: false,
+        reason: 'invalid field nearby in phoneView',
+      });
+    },
+  );
+
+  it.each([
+    undefined,
+    'table',
+    {},
+    { ...closeUp, look: undefined },
+    { ...closeUp, look: 'oak' },
+    { ...closeUp, title: undefined },
+    { ...closeUp, title: { pl: 'Lista' } },
+    { ...closeUp, lines: undefined },
+    { ...closeUp, lines: [] },
+    { ...closeUp, lines: ['Lista'] },
+    { ...closeUp, lines: [{ text: { pl: 'Lista' }, crossedOut: false }] },
+    { ...closeUp, lines: [{ text: tableName }] },
+    { ...closeUp, lines: [{ text: tableName, crossedOut: 'yes' }] },
+    { ...closeUp, digit: undefined },
+    { ...closeUp, digit: 4 },
+    { ...closeUp, digit: { value: 10, place: 1, of: 4 } },
+    { ...closeUp, digit: { value: 4, place: 5, of: 4 } },
+    { ...closeUp, helper: undefined },
+    { ...closeUp, helper: 'santa' },
+  ])('is rejected with the close-up %o', (value) => {
+    expect(parseChanged(phoneView, { closeUp: value })).toEqual({
+      ok: false,
+      reason: 'invalid field closeUp in phoneView',
     });
   });
 

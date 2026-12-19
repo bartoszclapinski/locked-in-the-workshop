@@ -2,7 +2,7 @@
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
 import { TOAST_CODES, type Toast, type ToastCode } from './game/gameState';
-import type { PhoneView } from './game/phoneView';
+import type { CloseUpView, PhoneView } from './game/phoneView';
 import type { GameAction } from './game/reduceGame';
 import type { TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
@@ -12,6 +12,7 @@ import { isElfId } from './lobby/elves';
 import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
 import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
+import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { isObjectLook } from './rooms/objects';
 
 export const PROTOCOL_VERSION = 0;
@@ -131,6 +132,38 @@ function readToast(value: unknown): Toast | null | undefined {
   return localizedTextProblem(text) === null ? { number, text: text as LocalizedText } : undefined;
 }
 
+/** `undefined` = not a localized text; `null` is a valid value: nothing. */
+function readOptionalText(value: unknown): LocalizedText | null | undefined {
+  if (value === null) return null;
+  return localizedTextProblem(value) === null ? (value as LocalizedText) : undefined;
+}
+
+function readCloseUpLine({ text, crossedOut }: Fields): CloseUpLine | null {
+  if (localizedTextProblem(text) !== null || typeof crossedOut !== 'boolean') return null;
+  return { text: text as LocalizedText, crossedOut };
+}
+
+/** `undefined` = not a digit; `null` is a valid value: no digit. */
+function readDigit(value: unknown): CodeDigit | null | undefined {
+  if (value === null) return null;
+  if (digitProblem(value) !== null) return undefined;
+  const { value: digit, place, of } = value as CodeDigit;
+  return { value: digit, place, of };
+}
+
+/** `undefined` = not a close-up; `null` is a valid value: none is open. */
+function readCloseUp(value: unknown): CloseUpView | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'object') return undefined;
+  const { look, title, helper, ...rest } = value as Fields;
+  if (!isObjectLook(look) || localizedTextProblem(title) !== null) return undefined;
+  const lines = readList(rest.lines, readCloseUpLine);
+  if (lines === null || lines.length === 0) return undefined;
+  const digit = readDigit(rest.digit);
+  if (digit === undefined || (helper !== null && !isElfId(helper))) return undefined;
+  return { look, title: title as LocalizedText, lines, digit, helper };
+}
+
 const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];
 
 function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMessage> {
@@ -147,6 +180,10 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   }
   const toast = readToast(m.toast);
   if (toast === undefined) return invalidField(m.t, 'toast');
+  const nearby = readOptionalText(m.nearby);
+  if (nearby === undefined) return invalidField(m.t, 'nearby');
+  const closeUp = readCloseUp(m.closeUp);
+  if (closeUp === undefined) return invalidField(m.t, 'closeUp');
   return {
     ok: true,
     msg: {
@@ -160,6 +197,8 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       canStart,
       waitingFor,
       toast,
+      nearby,
+      closeUp,
     },
   };
 }
