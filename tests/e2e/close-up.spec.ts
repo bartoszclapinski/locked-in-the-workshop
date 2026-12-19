@@ -204,6 +204,7 @@ test('no message and no line of a room file is in the pages that everybody can d
   const objects = rooms.flatMap((file) =>
     LEVELS.flatMap((level) => loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level).objects),
   );
+  // Only fixed codes; today no room of the game has one, because drawn codes are in no file.
   const codes = objects.flatMap(({ closeUps }) =>
     closeUps.flatMap(({ keypad }) => (keypad !== null && 'code' in keypad ? keypad.code : [])),
   );

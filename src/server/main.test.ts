@@ -114,8 +114,8 @@ describe('main', () => {
       choose(phone, elf);
       phones.push(phone);
     }
-    const [ola] = phones;
-    if (!ola) throw new Error('no players');
+    const [ola, kuba] = phones;
+    if (!ola || !kuba) throw new Error('no players');
     for (let game = 0; game < 2; game++) {
       for (const phone of phones) ready(phone);
       await receive(ola, 'phoneView', ({ canStart }) => canStart);
@@ -126,9 +126,10 @@ describe('main', () => {
       send(ola, { t: 'keypad', digits: code });
       await receive(ola, 'phoneView', ({ closeUp }) => closeUp?.open === true);
       send(ola, { t: 'action' });
-      await receive(ola, 'phoneView', ({ screen }) => screen === 'done');
+      for (const phone of phones) await receive(phone, 'phoneView', ({ screen }) => screen === 'done');
       send(ola, { t: 'playAgain' });
-      await receive(tv, 'lobbyInfo');
+      // Before that the server would refuse that Kuba is ready.
+      await receive(kuba, 'phoneView', ({ screen }) => screen === 'chooseElf');
     }
     for (const { socket } of [tv, ...phones]) socket.close();
     // The port is random, so it could have the digits of the code.

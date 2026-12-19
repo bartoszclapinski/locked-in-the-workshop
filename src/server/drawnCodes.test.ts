@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseRoom, type Room } from '../shared/rooms/room';
 import { onEveryLevel, onOneFloor } from '../shared/rooms/testAdventure';
 import { codeIn } from '../shared/rooms/testCodes';
-import { loadAdventure } from './adventureFile';
-import type { GameServer, GameServerOptions } from './gameServer';
+import { loadAdventure, loadAdventures } from './adventureFile';
+import { createGameServer, type GameServer, type GameServerOptions } from './gameServer';
 import { ROOMS_DIR, loadRoom } from './roomFile';
 import { openTv, ready, receive, returning, send, start, startedPair, startedPlayers } from './testPlayers';
-import { TEST_ADVENTURE_DIR, closeAll, startTestServer } from './testServer';
+import { TEST_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM, closeAll, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
 
 // Codes that are different in every game, over real connections.
@@ -61,10 +61,18 @@ async function startedEvening(options: Partial<GameServerOptions>) {
 
 const toTheSafe = (ola: TestClient): void => send(ola, { t: 'move', dir: 'ne' });
 
-async function playAgain(ola: TestClient, kuba: TestClient): Promise<void> {
+/** Both are in the lobby before they are ready: messages of two phones can come to the server in any order. */
+async function readyAgain(ola: TestClient, kuba: TestClient): Promise<void> {
   send(ola, { t: 'playAgain' });
-  for (const phone of [ola, kuba]) ready(phone);
+  for (const phone of [ola, kuba]) {
+    await receive(phone, 'phoneView', ({ screen }) => screen === 'chooseElf');
+    ready(phone);
+  }
   await receive(ola, 'phoneView', ({ canStart }) => canStart);
+}
+
+async function playAgain(ola: TestClient, kuba: TestClient): Promise<void> {
+  await readyAgain(ola, kuba);
   start(ola);
   await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
 }
@@ -99,14 +107,29 @@ describe('the seed of a game', () => {
       await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
     }
     await finish(ola, '92');
-    send(ola, { t: 'playAgain' });
-    for (const phone of [ola, back]) ready(phone);
-    await receive(ola, 'phoneView', ({ canStart }) => canStart);
+    await readyAgain(ola, back);
     expect(newSeed).toHaveBeenCalledTimes(1);
 
     start(ola);
     await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
     expect(newSeed).toHaveBeenCalledTimes(2);
+  });
+
+  it('is random when nobody gives one', async () => {
+    const digits = new Set<number | undefined>();
+    // Twelve random first digits are all the same once in 100 billion runs.
+    for (let i = 0; i < 12; i++) {
+      const server = await createGameServer({
+        ...{ port: 0, host: '127.0.0.1', room: TEST_ROOM },
+        ...{ adventures: loadAdventures(), lanAddress: TEST_LAN_ADDRESS },
+      });
+      running.push(server);
+      const [ola] = await startedPlayers(server, 'keenEar', 'handyman');
+      if (!ola) throw new Error('a player is missing');
+      digits.add((await digitOf(ola))?.value);
+    }
+    expect(digits).not.toContain(undefined);
+    expect(digits.size).toBeGreaterThan(1);
   });
 });
 
