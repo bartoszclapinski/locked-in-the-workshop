@@ -104,7 +104,7 @@ test('a double tap on "Gotowe" does not start the game', async ({ browser }) => 
   await expect(ola.getByTestId('waiting')).toBeVisible();
   await expect(kuba.getByTestId('waiting')).toBeVisible();
   await ola.touchscreen.tap(place.x, place.y);
-  await expect(ola.getByTestId('started')).toBeVisible();
+  await expect(ola.getByTestId('pad')).toBeVisible();
   for (const phone of [ola, kuba]) expectNoProblems(phone);
 });
 
@@ -267,12 +267,12 @@ test('only the host starts, and only when everybody is ready', async ({ browser 
   await startButton.tap();
   await Promise.all([
     expect(tv.getByTestId('tv-room')).toBeAttached(WITHIN_A_SECOND),
-    expect(ola.getByTestId('started-elf')).toHaveText('Czerwony · Siłacz', WITHIN_A_SECOND),
-    expect(kuba.getByTestId('started-elf')).toHaveText('Żółty · Mały', WITHIN_A_SECOND),
+    expect(ola.getByTestId('pad-elf')).toHaveText('Czerwony · Siłacz', WITHIN_A_SECOND),
+    expect(kuba.getByTestId('pad-elf')).toHaveText('Żółty · Mały', WITHIN_A_SECOND),
   ]);
   await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
   await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
-  await expect(ola.getByTestId('started')).toContainText('Zaczynamy! Patrz na telewizor.');
+  await expect(ola.getByTestId('pad')).toContainText('Chodź strzałkami i patrz na telewizor.');
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
@@ -309,11 +309,11 @@ test('every new screen switches its language and nothing else', async ({ browser
   await tapReady(ola);
 
   await ola.getByTestId('start-button').tap();
-  const started = ola.getByTestId('started');
-  await expect(started).toContainText('Zaczynamy! Patrz na telewizor.');
+  const pad = ola.getByTestId('pad');
+  await expect(pad).toContainText('Chodź strzałkami i patrz na telewizor.');
   await language.tap();
-  await expect(started).toContainText('Here we go! Look at the TV.');
-  await expect(started).toContainText('Red · Strongman');
+  await expect(pad).toContainText('Walk with the arrows and look at the TV.');
+  await expect(pad).toContainText('Red · Strongman');
   await expect(tv.getByTestId('tv-room')).toBeAttached();
   await expect(tv.getByTestId('tv-skill')).toHaveText(['Strongman', 'Tiny']);
   await tv.keyboard.press('l');

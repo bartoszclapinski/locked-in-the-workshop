@@ -3,6 +3,7 @@ import { createLanguageSetting } from '../common/languageSetting';
 import { elfColors } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
+import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { canAct, canSubmit, screenOf, type PhoneModel } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
@@ -42,12 +43,13 @@ const changeButton = find<HTMLButtonElement>('[data-testid="change-button"]');
 const startBlockerText = find('[data-testid="start-blocker"]');
 const startButton = find<HTMLButtonElement>('[data-testid="start-button"]');
 const hostHint = find('[data-testid="host-hint"]');
-const started = find('[data-testid="started"]');
-const startedElf = find('[data-testid="started-elf"]');
-const startedText = find('#started-text');
+const pad = find('[data-testid="pad"]');
+const padElf = find('[data-testid="pad-elf"]');
+const padSkill = find('#pad-skill');
+const padText = find('#pad-text');
 
 type Screen = ReturnType<typeof screenOf>;
-const sections: Record<Screen, HTMLElement> = { form, chooseElf: choose, lobby: waiting, pad: started };
+const sections: Record<Screen, HTMLElement> = { form, chooseElf: choose, lobby: waiting, pad };
 
 /** A new screen ignores taps for this long, so a double tap does not press what appears under the finger. */
 const NEW_SCREEN_PAUSE_MS = 400;
@@ -102,7 +104,7 @@ function renderForm(model: PhoneModel, t: (typeof strings)[Language]): void {
   }
 }
 
-/** The choice, the waiting screen and the screen after Start. */
+/** The choice, the waiting screen and the pad. */
 function renderJoined(model: PhoneModel, language: Language): void {
   const { view, joinedName } = model;
   if (view === null || joinedName === null) return;
@@ -129,7 +131,8 @@ function renderJoined(model: PhoneModel, language: Language): void {
   hostHint.textContent = t.hostWillStart(view.hostName);
   hostHint.hidden = view.isHost;
 
-  startedText.textContent = t.started;
+  padText.textContent = t.walk;
+  updateDpad(language, enabled);
 
   if (elf === null) {
     main.style.removeProperty('--elf');
@@ -138,11 +141,14 @@ function renderJoined(model: PhoneModel, language: Language): void {
   main.style.setProperty('--elf', elfColors[elf].css);
   const elfLabel = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
   waitingElf.textContent = elfLabel;
-  waitingSkill.textContent = t[`${elf}Skill`];
-  startedElf.textContent = elfLabel;
+  padElf.textContent = elfLabel;
+  const skill = t[`${elf}Skill`];
+  waitingSkill.textContent = skill;
+  padSkill.textContent = skill;
 }
 
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
+const updateDpad = createDpad(find('#dpad'), (dir) => session.move(dir));
 const language = createLanguageSetting('phone', () => localStorage);
 let shown: PhoneModel;
 

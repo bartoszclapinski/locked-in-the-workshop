@@ -266,7 +266,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
       give `null`.
       Code: `move` in the model (`act` also takes a `GameAction`), `move` in the session, `arrowKeys.ts`.
       Commit `feat(006): phone can ask for a move`.
-- [ ] 6. **Pad screen** — tests: `pad.spec.ts`, 1 TV + 2 phones: (a) after Start the pad shows the color, the name and the skill of the elf, the
+- [x] 6. **Pad screen** — tests: `pad.spec.ts`, 1 TV + 2 phones: (a) after Start the pad shows the color, the name and the skill of the elf, the
       instruction and exactly four buttons with their names for screen readers, in both languages (1); (b) one tap on ↗: within 1 s `data-tile` of
       Ola is `4,3` and of Kuba still `5,5`, and the red is around the pixel (664, 428) (4); (c) at 360×640, with the Handyman (the longest
       label), in both languages: the page is not higher or wider than the screen, every arrow has `offsetWidth` and `offsetHeight` of at least 56

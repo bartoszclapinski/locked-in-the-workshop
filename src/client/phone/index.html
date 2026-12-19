@@ -84,12 +84,16 @@
           <p class="text" data-testid="host-hint"></p>
         </div>
       </section>
-      <section class="screen waiting" data-testid="started" hidden>
-        <svg class="elf-picture elf-picture-big" viewBox="0 0 60 78" aria-hidden="true">
-          <use href="#elf" />
-        </svg>
-        <p class="elf-label" data-testid="started-elf"></p>
-        <h1 class="title" id="started-text"></h1>
+      <section class="screen pad" data-testid="pad" hidden>
+        <div class="pad-info">
+          <svg class="elf-picture elf-picture-pad" viewBox="0 0 60 78" aria-hidden="true">
+            <use href="#elf" />
+          </svg>
+          <h1 class="elf-label" data-testid="pad-elf"></h1>
+          <p class="text" id="pad-skill"></p>
+          <p class="pad-text" id="pad-text"></p>
+        </div>
+        <div class="dpad" id="dpad" data-testid="dpad"></div>
       </section>
     </main>
   </body>

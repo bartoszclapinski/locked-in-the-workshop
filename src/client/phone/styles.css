@@ -9,6 +9,9 @@
   --error: #ffb4a2;
   --row: #1a2130;
   --row-mine: #2a3142;
+  --arrow: #2e3545;
+  --arrow-icon: #d4cdbf;
+  --dpad-middle: #222938;
   color-scheme: dark;
 }
 
@@ -344,4 +347,115 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Quick taps must not zoom, select or open a menu; landscape can still scroll outside the D-pad. */
+.phone[data-screen='pad'] {
+  min-height: 100vh;
+  min-height: 100dvh;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pad {
+  gap: 10px;
+}
+
+.pad-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.elf-picture-pad {
+  width: 72px;
+  height: 94px;
+}
+
+.pad-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+/* On the left, because the right side is for Action and the Magnifier. */
+.dpad {
+  flex: none;
+  position: relative;
+  width: 180px;
+  height: 180px;
+  touch-action: none;
+}
+
+/* The middle of the cross. */
+.dpad::before {
+  content: '';
+  position: absolute;
+  left: 60px;
+  top: 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  background: var(--dpad-middle);
+  transform: rotate(45deg);
+}
+
+/* Cells of a cross rotated by 45°, so they never overlap. */
+.arrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: none;
+  border-radius: 14px 14px 6px 6px;
+  background: var(--arrow);
+  color: var(--arrow-icon);
+  touch-action: none;
+}
+
+.arrow[data-dir='ne'] {
+  left: 107px;
+  top: 13px;
+  transform: rotate(45deg);
+}
+
+.arrow[data-dir='se'] {
+  left: 107px;
+  top: 107px;
+  transform: rotate(135deg);
+}
+
+.arrow[data-dir='sw'] {
+  left: 13px;
+  top: 107px;
+  transform: rotate(225deg);
+}
+
+.arrow[data-dir='nw'] {
+  left: 13px;
+  top: 13px;
+  transform: rotate(315deg);
+}
+
+.arrow[data-pressed] {
+  background: var(--elf);
+  color: var(--night);
+}
+
+.arrow:disabled {
+  opacity: 0.4;
+}
+
+.arrow-icon {
+  width: 24px;
+  height: 24px;
+  fill: currentcolor;
 }

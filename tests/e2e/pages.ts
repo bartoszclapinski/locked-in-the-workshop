@@ -100,6 +100,17 @@ export async function readyPair(browser: Browser, tv: Page): Promise<{ ola: Page
   return { ola, kuba };
 }
 
+/** The same two after Start, with pads that already take taps. */
+export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
+  const { ola, kuba } = await readyPair(browser, tv);
+  await ola.getByTestId('start-button').tap();
+  for (const phone of [ola, kuba]) {
+    await expect(phone.getByTestId('pad')).toBeVisible();
+    await expect(phone.getByTestId('pad')).not.toHaveAttribute('inert');
+  }
+  return { ola, kuba };
+}
+
 /** A part of the 1280×720 canvas. */
 export interface Part {
   x: number;
@@ -109,7 +120,7 @@ export interface Part {
 }
 
 /** The 40×70 px an elf takes when its feet are at this pixel. */
-const elfPlace = (x: number, y: number): Part => ({ x: x - 20, y: y - 70, width: 40, height: 70 });
+export const elfPlace = (x: number, y: number): Part => ({ x: x - 20, y: y - 70, width: 40, height: 70 });
 
 // Starting tiles in the packing room; the pixels are in the spec 005.
 export const STRONGMAN_PLACE = elfPlace(616, 452);
