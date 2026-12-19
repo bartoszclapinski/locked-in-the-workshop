@@ -1,4 +1,8 @@
+import type { ElfId } from '../../shared/lobby/elves';
 import type { ErrorCode } from '../../shared/protocol';
+
+/** The elf names are in `common/strings.ts`, because the TV shows them too. */
+type ElfTexts = Record<`${ElfId}${'Color' | 'Skill'}`, string>;
 
 // Player-facing phone texts; `strings[language]` is the table of one language.
 const plErrors: Record<ErrorCode, string> = {
@@ -25,6 +29,36 @@ const enErrors: Record<ErrorCode, string> = {
   notAllowed: 'You cannot do that right now.',
 };
 
+const plElves = {
+  strongmanColor: 'Czerwony',
+  handymanColor: 'Pomarańczowy',
+  tinyColor: 'Żółty',
+  uvTorchColor: 'Zielony',
+  runeReaderColor: 'Niebieski',
+  keenEarColor: 'Fioletowy',
+  strongmanSkill: 'Przesuwa ciężkie skrzynie',
+  handymanSkill: 'Naprawia zepsute mechanizmy',
+  tinySkill: 'Wchodzi do szybów',
+  uvTorchSkill: 'Widzi ukryte znaki',
+  runeReaderSkill: 'Czyta stare runy elfów',
+  keenEarSkill: 'Słyszy, co tyka w środku',
+} satisfies ElfTexts;
+
+const enElves: typeof plElves = {
+  strongmanColor: 'Red',
+  handymanColor: 'Orange',
+  tinyColor: 'Yellow',
+  uvTorchColor: 'Green',
+  runeReaderColor: 'Blue',
+  keenEarColor: 'Purple',
+  strongmanSkill: 'Moves heavy crates',
+  handymanSkill: 'Repairs broken mechanisms',
+  tinySkill: 'Crawls into ventilation shafts',
+  uvTorchSkill: 'Sees hidden marks',
+  runeReaderSkill: 'Reads old elf runes',
+  keenEarSkill: 'Hears what ticks inside',
+};
+
 const pl = {
   title: 'Zamknięci w Warsztacie',
   connecting: 'Łączenie…',
@@ -37,6 +71,18 @@ const pl = {
   waiting: 'Jesteś w warsztacie. Patrz na telewizor.',
   /** The language to switch to, in that language. */
   switchLanguage: 'English',
+  chooseTitle: 'Wybierz elfa',
+  chooseText: 'Każdy elf umie coś, czego nie umieją inni.',
+  free: 'wolny',
+  you: 'ty',
+  ready: 'Gotowe',
+  changeElf: 'Zmień elfa',
+  start: 'Start',
+  waitingFor: (names: string) => `Czekamy na: ${names}`,
+  tooFewElves: 'Potrzebne są co najmniej 2 elfy',
+  hostWillStart: (host: string) => `Gdy wszyscy będą gotowi, ${host} naciśnie Start.`,
+  started: 'Zaczynamy! Patrz na telewizor.',
+  ...plElves,
   ...plErrors,
 };
 
@@ -51,6 +97,18 @@ const en: typeof pl = {
   greeting: (name: string) => `Hi, ${name}!`,
   waiting: 'You are in the workshop. Look at the TV.',
   switchLanguage: 'Polski',
+  chooseTitle: 'Choose your elf',
+  chooseText: 'Every elf can do something the others cannot.',
+  free: 'free',
+  you: 'you',
+  ready: 'Ready',
+  changeElf: 'Change elf',
+  start: 'Start',
+  waitingFor: (names: string) => `Waiting for: ${names}`,
+  tooFewElves: 'At least 2 elves are needed',
+  hostWillStart: (host: string) => `When everyone is ready, ${host} will press Start.`,
+  started: 'Here we go! Look at the TV.',
+  ...enElves,
   ...enErrors,
 };
 

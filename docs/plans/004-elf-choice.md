@@ -274,7 +274,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       `submit()` gets her in.
       Code: both files. The page still shows the old waiting screen until step 7.
       Commit `feat(004): phone model knows elves, ready and start`.
-- [ ] 6. **Texts, colors, rows** — tests: `phoneScreens.test.ts`: six rows in order, free / name / "ty" in both languages;
+- [x] 6. **Texts, colors, rows** — tests: `phoneScreens.test.ts`: six rows in order, free / name / "ty" in both languages;
       `startBlocker` lists names, says 2 elves are needed, or is empty (8). `strings.test.ts`: the text of `elfTaken` (4) and
       `gameStarted` (13) in both languages. `translations.test.ts` also finds `common/strings.ts`.
       Code: `common/strings.ts`, phone texts, "Start" in `SAME_IN_BOTH`, `elfColors` converted from `oklch(0.72 0.16 h)`:

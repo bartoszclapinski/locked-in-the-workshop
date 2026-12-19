@@ -1,3 +1,5 @@
+import type { ElfId } from '../../shared/lobby/elves';
+
 // Design colors from docs/design/README.md, converted once from oklch (Phaser and older iOS Safari lack oklch).
 export const palette = {
   /** oklch(0.2 0.03 265) */
@@ -23,3 +25,13 @@ export const palette = {
   /** Elf that has not been chosen yet; not from the design, which shows only colored elves. */
   elfGray: { css: '#8b909b', hex: 0x8b909b },
 } as const;
+
+/** `oklch(0.72 0.16 h)` with the hue from the GDD table. */
+export const elfColors: Record<ElfId, { css: string; hex: number }> = {
+  strongman: { css: '#f97770', hex: 0xf97770 },
+  handyman: { css: '#eb881f', hex: 0xeb881f },
+  tiny: { css: '#c4a200', hex: 0xc4a200 },
+  uvTorch: { css: '#4ac06c', hex: 0x4ac06c },
+  runeReader: { css: '#36acff', hex: 0x36acff },
+  keenEar: { css: '#bc88f4', hex: 0xbc88f4 },
+};

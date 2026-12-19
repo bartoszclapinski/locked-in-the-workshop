@@ -1,0 +1,28 @@
+import type { Language } from '../../shared/i18n/language';
+import { ELF_IDS, type ElfId } from '../../shared/lobby/elves';
+import type { PhoneView } from '../../shared/lobby/views';
+import { strings } from './strings';
+
+export interface ElfRow {
+  readonly elf: ElfId;
+  readonly state: 'free' | 'taken' | 'mine';
+  /** Shown on the right of the row: "free", the player's name, or "you". */
+  readonly owner: string;
+}
+
+/** Always all six, in the order of the GDD. */
+export function elfRows(view: PhoneView, language: Language): ElfRow[] {
+  const t = strings[language];
+  return ELF_IDS.map((elf) => {
+    if (elf === view.elf) return { elf, state: 'mine', owner: t.you };
+    const taken = view.takenElves.find((other) => other.elf === elf);
+    return taken ? { elf, state: 'taken', owner: taken.name } : { elf, state: 'free', owner: t.free };
+  });
+}
+
+/** Why the host cannot press Start; empty when they can. */
+export function startBlocker(view: PhoneView, language: Language): string {
+  if (view.canStart) return '';
+  const t = strings[language];
+  return view.waitingFor.length > 0 ? t.waitingFor(view.waitingFor.join(', ')) : t.tooFewElves;
+}

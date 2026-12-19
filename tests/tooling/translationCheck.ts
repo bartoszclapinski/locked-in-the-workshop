@@ -8,7 +8,7 @@ import { localizedTextProblem, type LocalizedText } from '../../src/shared/i18n/
  * Texts that are meant to be identical in Polish and English, e.g. "Start".
  * For a text with values, write it with the samples: `7001` for the first value, `7002` for the second.
  */
-export const SAME_IN_BOTH: readonly string[] = [];
+export const SAME_IN_BOTH: readonly string[] = ['Start'];
 
 const LANGUAGES = ['pl', 'en'] as const satisfies readonly Language[];
 

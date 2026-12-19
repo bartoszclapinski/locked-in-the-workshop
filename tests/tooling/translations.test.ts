@@ -7,7 +7,7 @@ const fromRepo = (folder: string): string => fileURLToPath(new URL(`../../${fold
 describe('every player-facing text exists in Polish and English', () => {
   it('in every strings.ts of the clients', async () => {
     const { files, problems } = await checkStringsFiles(fromRepo('src/client'));
-    expect(files).toEqual(expect.arrayContaining(['phone/strings.ts', 'tv/strings.ts']));
+    expect(files).toEqual(expect.arrayContaining(['common/strings.ts', 'phone/strings.ts', 'tv/strings.ts']));
     expect(problems).toEqual([]);
   });
 
