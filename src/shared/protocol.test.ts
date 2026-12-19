@@ -40,8 +40,8 @@ const tvView: ServerMessage = {
   scene: 'room',
   room: { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 },
   players: [
-    { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 } },
-    { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null },
+    { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 }, looking: false },
+    { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null, looking: false },
   ],
   objects: [
     {
@@ -353,8 +353,15 @@ describe('phoneView', () => {
 
 describe('tvView', () => {
   const room = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
-  const player = { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 } };
-  const absent = { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null };
+  const player = {
+    id: 'p1',
+    name: 'Ola',
+    elf: 'strongman',
+    connected: true,
+    tile: { x: 4, y: 0 },
+    looking: false,
+  };
+  const absent = { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null, looking: false };
 
   const table = {
     id: 'table',
@@ -364,6 +371,11 @@ describe('tvView', () => {
       { x: 6, y: 2 },
     ],
   };
+
+  it('can have a player who is looking at a close-up', () => {
+    const looking = { players: [{ ...player, looking: true }] };
+    expect(parseChanged(tvView, looking)).toEqual({ ok: true, msg: { ...tvView, ...looking } });
+  });
 
   it('loses extra fields, also in the room, the tile and the object', () => {
     const changed = {
@@ -444,6 +456,9 @@ describe('tvView', () => {
     { players: [{ ...player, connected: undefined }] },
     { players: [{ ...player, connected: 'yes' }] },
     { players: [{ ...player, connected: false }] },
+    { players: [{ ...player, looking: undefined }] },
+    { players: [{ ...player, looking: 'table' }] },
+    { players: [{ ...absent, looking: true }] },
     { players: [{ ...absent, tile: undefined }] },
     { players: [{ ...absent, connected: true }] },
   ])('is rejected with %o', (changed) => {

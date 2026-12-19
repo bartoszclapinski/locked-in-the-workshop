@@ -7,8 +7,8 @@ import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
 const players: TvPlayer[] = [
-  { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 } },
-  { id: 'p2', name: 'Kuba', elf: 'tiny', connected: true, tile: { x: 5, y: 5 } },
+  { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 }, looking: false },
+  { id: 'p2', name: 'Kuba', elf: 'tiny', connected: true, tile: { x: 5, y: 5 }, looking: false },
 ];
 const objects: TvObject[] = [{ id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }] }];
 const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({
@@ -66,6 +66,10 @@ describe('sameTexts', () => {
   it('is true when the elves only stand somewhere else', () => {
     const walked = [{ ...ola, tile: { x: 0, y: 0 } }, kuba];
     expect(sameTexts(view, { ...view, room: { ...room }, players: walked })).toBe(true);
+  });
+
+  it('does not depend on who is looking at a close-up', () => {
+    expect(sameTexts(view, { ...view, players: [{ ...ola, looking: true }, kuba] })).toBe(true);
   });
 
   it('does not depend on the objects', () => {

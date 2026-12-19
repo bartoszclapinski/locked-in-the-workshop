@@ -12,6 +12,8 @@ export interface TvPlayer {
   readonly connected: boolean;
   /** `null` exactly when the player is absent: the elf is not on the floor. */
   readonly tile: Tile | null;
+  /** Whether a close-up is open on the phone; what it shows is private. Never for an absent player. */
+  readonly looking: boolean;
 }
 
 /** The public part of a room. */
@@ -42,9 +44,12 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvVie
   return {
     scene: 'room',
     room: { id, cols, rows, tileWidth },
-    players: lobby.players.flatMap(({ id, name, elf, absentSince }) =>
-      elf === null ? [] : [{ id, name, elf, connected: absentSince === null, tile: game.tiles[elf] ?? null }],
-    ),
+    players: lobby.players.flatMap(({ id, name, elf, absentSince }): TvPlayer[] => {
+      if (elf === null) return [];
+      const tile = game.tiles[elf] ?? null;
+      const looking = game.inspecting[id] !== undefined;
+      return [{ id, name, elf, connected: absentSince === null, tile, looking }];
+    }),
     objects: room.objects.map(({ id, look, tiles }) => ({ id, look, tiles })),
   };
 }

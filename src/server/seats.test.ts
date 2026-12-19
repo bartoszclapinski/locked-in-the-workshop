@@ -268,8 +268,15 @@ describe('a lost phone in the game', () => {
     const tv = await watchingTv(server);
     kuba.socket.close();
     expect((await receive(tv, 'tvView')).players).toEqual([
-      { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: START_TILES.strongman },
-      { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null },
+      {
+        id: 'p1',
+        name: 'Ola',
+        elf: 'strongman',
+        connected: true,
+        tile: START_TILES.strongman,
+        looking: false,
+      },
+      { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null, looking: false },
     ]);
     move(ola, 'se');
     move(ola, 'sw');

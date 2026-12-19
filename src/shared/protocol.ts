@@ -105,12 +105,14 @@ function readTvRoom(value: unknown): TvRoom | null {
 }
 
 function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
-  const { id, name, elf, connected } = fields;
+  const { id, name, elf, connected, looking } = fields;
   if (!isNonEmptyString(id) || !isNonEmptyString(name) || !isElfId(elf)) return null;
-  if (typeof connected !== 'boolean') return null;
-  if (!connected) return fields.tile === null ? { id, name, elf, connected, tile: null } : null;
+  if (typeof connected !== 'boolean' || typeof looking !== 'boolean') return null;
+  if (!connected) {
+    return fields.tile === null && !looking ? { id, name, elf, connected, tile: null, looking } : null;
+  }
   const tile = readTile(fields.tile);
-  return tile !== null && isInside(tile, room) ? { id, name, elf, connected, tile } : null;
+  return tile !== null && isInside(tile, room) ? { id, name, elf, connected, tile, looking } : null;
 }
 
 function readTvObject({ id, look, tiles }: Fields, room: TvRoom): TvObject | null {

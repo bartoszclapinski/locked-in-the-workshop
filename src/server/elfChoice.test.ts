@@ -144,6 +144,7 @@ describe('start', () => {
       elf,
       connected: true,
       tile: START_TILES[elf],
+      looking: false,
     }));
     for (const { name, elf } of players) phones.push(await readyPlayer(server, name, elf));
 
@@ -232,9 +233,16 @@ describe('a started game', () => {
 
     kuba.socket.close();
     expect((await receive(tv, 'tvView')).players).toEqual([
-      { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: START_TILES.strongman },
-      { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null },
-      { id: 'p3', name: 'Ala', elf: 'keenEar', connected: true, tile: START_TILES.keenEar },
+      {
+        id: 'p1',
+        name: 'Ola',
+        elf: 'strongman',
+        connected: true,
+        tile: START_TILES.strongman,
+        looking: false,
+      },
+      { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null, looking: false },
+      { id: 'p3', name: 'Ala', elf: 'keenEar', connected: true, tile: START_TILES.keenEar, looking: false },
     ]);
   });
 

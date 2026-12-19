@@ -13,6 +13,7 @@ const at = (elf: ElfId, x: number, y: number): TvPlayer => ({
   elf,
   connected: true,
   tile: { x, y },
+  looking: false,
 });
 const absent = (elf: ElfId): TvPlayer => ({ ...at(elf, 0, 0), connected: false, tile: null });
 

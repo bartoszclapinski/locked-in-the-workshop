@@ -269,7 +269,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       or wrong (look, no lines, `crossedOut`, digit 10, place 5 of 4, helper).
       Code: `phoneView.ts`, `protocol.ts`, the new argument in the hub.
       Commit `feat(009): phone view carries the close-up`.
-- [ ] 6. **The public view** — tests: `tvView.test.ts`: `looking` for one of two players, exact players; `false` for an absent one; the whole view equals the one before apart from `looking` (26).
+- [x] 6. **The public view** — tests: `tvView.test.ts`: `looking` for one of two players, exact players; `false` for an absent one; the whole view equals the one before apart from `looking` (26).
       `protocol.test.ts`: a missing field and an absent player who is looking are refused. `roomView.test.ts`: `sameTexts` does not depend on it.
       Code: `tvView.ts`, `protocol.ts`, literals in tests.
       Commit `feat(009): tv view says who is looking`.

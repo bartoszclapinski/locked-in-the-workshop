@@ -42,8 +42,8 @@ describe('viewForTv', () => {
       scene: 'room',
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
       players: [
-        { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 } },
-        { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 } },
+        { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 }, looking: false },
+        { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
       ],
       objects: [],
     });
@@ -93,13 +93,20 @@ describe('viewForTv', () => {
     expect(Object.keys(view).sort()).toEqual(['objects', 'players', 'room', 'scene']);
   });
 
+  it('says only that a player is looking at something', () => {
+    const before = viewForTv(game, lobby, room);
+    const view = viewForTv({ ...game, inspecting: { p3: 'table' } }, lobby, room);
+    const [kuba, ola] = before.players;
+    expect(view).toEqual({ ...before, players: [kuba, { ...ola, looking: true }] });
+  });
+
   it('keeps an absent player in their place, without a tile and without the time of the loss', () => {
     const without = markAbsent(lobby, 'p2', 5000);
-    const left = gameAfterLobbyChange(game, without, room);
+    const left = gameAfterLobbyChange({ ...game, inspecting: { p2: 'table' } }, without, room);
     if (left === null) throw new Error('the game has ended');
     expect(viewForTv(left, without, room).players).toEqual([
-      { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: false, tile: null },
-      { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 } },
+      { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: false, tile: null, looking: false },
+      { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
     ]);
   });
 });
