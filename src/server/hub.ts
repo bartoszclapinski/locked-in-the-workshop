@@ -95,6 +95,7 @@ export class Hub {
         this.join(phone, msg);
         break;
       case 'move':
+      case 'action':
         this.play(phone, msg);
         break;
       default:

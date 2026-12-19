@@ -4,8 +4,8 @@ import { isInside, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import { isBlocked } from '../rooms/objects';
-import type { Room } from '../rooms/room';
-import { gameAfterLobbyChange, type GameState } from './gameState';
+import { parseRoom, type Room } from '../rooms/room';
+import { gameAfterLobbyChange, type GameState, type Toast } from './gameState';
 import { reduceGame } from './reduceGame';
 
 const room: Room = {
@@ -37,7 +37,13 @@ function playing(...elves: ElfId[]): LobbyState {
 }
 
 function withTiles(tiles: GameState['tiles']): GameState {
-  return Object.freeze({ roomId: room.id, tiles: Object.freeze(tiles), absentTiles: {} });
+  return Object.freeze({
+    roomId: room.id,
+    tiles: Object.freeze(tiles),
+    absentTiles: {},
+    flags: Object.freeze([]),
+    toasts: Object.freeze({}),
+  });
 }
 
 function move(game: GameState, lobby: LobbyState, id: string, dir: Direction, inRoom = room): GameState {
@@ -61,6 +67,8 @@ describe('a move', () => {
       roomId: 'test-room',
       tiles: { strongman: expected, tiny: { x: 5, y: 5 } },
       absentTiles: {},
+      flags: [],
+      toasts: {},
     });
     expect(game.tiles.strongman).toEqual({ x: 4, y: 4 });
   });
@@ -199,10 +207,102 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
   );
 });
 
-describe('notAllowed', () => {
+describe('Action', () => {
+  const says = (pl: string, en: string): object => ({ type: 'message', text: { pl, en } });
+  const sets = (flag: string): object => ({ type: 'setFlag', flag });
+  const when = (conditions: object[], ...effects: object[]): object => ({ conditions, effects });
+  const thing = (id: string, x: number, y: number, rules?: object[]): object => ({
+    id,
+    look: 'crate',
+    tiles: [{ x, y }],
+    blocks: true,
+    ...(rules ? { rules } : {}),
+  });
+  /** Nothing here is known to the engine: it only reads the rules. */
+  const workshop = parseRoom('workshop', {
+    cols: room.cols,
+    rows: room.rows,
+    tileWidth: room.tileWidth,
+    startTiles: room.startTiles,
+    objects: [
+      thing('lever', 2, 2, [when([], sets('gateOpen'), says('Klik!', 'Click!'))]),
+      thing('gate', 0, 6, [
+        when([{ type: 'flag', flag: 'gateOpen' }], says('Otwarte.', 'Open.')),
+        when([], says('Zamknięte.', 'Locked.')),
+      ]),
+      thing('vase', 7, 6),
+      thing('bell', 0, 0, [when([], says('Raz.', 'One.'), sets('rung'), says('Dwa.', 'Two.'))]),
+      thing('silent', 7, 0, [when([], sets('touched'))]),
+      thing('forTiny', 4, 0, [when([{ type: 'skill', elf: 'tiny' }], says('Cześć.', 'Hello.'))]),
+    ],
+  });
+
+  function act(game: GameState, id = 'p1'): GameState {
+    const result = reduceGame(game, pair, id, { t: 'action' }, workshop);
+    if (!result.ok) throw new Error(`action of ${id} refused`);
+    return result.state;
+  }
+  const far = { x: 4, y: 4 };
+  /** p1 stands on the tile, p2 far from everything. */
+  const at = (tile: Tile, more: Partial<GameState> = {}): GameState =>
+    Object.freeze({ ...withTiles({ strongman: tile, tiny: far }), ...more });
+
+  it('shows the message of the object next to the elf, only to this player', () => {
+    const game = at({ x: 0, y: 5 });
+    expect(act(game)).toEqual({
+      ...game,
+      toasts: { p1: { number: 1, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
+    });
+    expect(game.toasts).toEqual({});
+  });
+
+  it.each([
+    ['away from everything', { x: 4, y: 3 }],
+    ['next to an object without rules', { x: 7, y: 5 }],
+    ['next to an object with no rule for this elf', { x: 4, y: 1 }],
+  ])('%s says that there is nothing to do', (_case, tile) => {
+    expect(act(at(tile)).toasts).toEqual({ p1: { number: 1, text: 'nothingHere' } });
+  });
+
+  it('applies all effects in order, so the last message stays', () => {
+    const after = act(at({ x: 0, y: 1 }));
+    expect(after.flags).toEqual(['rung']);
+    expect(after.toasts.p1).toEqual({ number: 2, text: { pl: 'Dwa.', en: 'Two.' } });
+  });
+
+  it('without a message leaves the last one, and a flag is set only once', () => {
+    const toast: Toast = { number: 4, text: 'nothingHere' };
+    const once = act(at({ x: 7, y: 1 }, { toasts: { p1: toast } }));
+    expect(once.flags).toEqual(['touched']);
+    expect(once.toasts.p1).toBe(toast);
+    expect(act(once)).toBe(once);
+  });
+
+  it('gives the same message another number every time', () => {
+    const once = act(at({ x: 0, y: 5 }));
+    const twice = act(once);
+    expect(twice.toasts.p1).toEqual({ ...once.toasts.p1, number: 2 });
+  });
+
+  it('leaves the message of another player and all tiles as they are', () => {
+    const toasts = Object.freeze({ p2: { number: 7, text: 'nothingHere' } as const });
+    const game = at({ x: 0, y: 5 }, { toasts });
+    const after = act(game);
+    expect(after.toasts.p2).toBe(toasts.p2);
+    expect(after.tiles).toBe(game.tiles);
+    expect(after.absentTiles).toBe(game.absentTiles);
+  });
+
+  it('of one player can change what another one finds', () => {
+    const game = withTiles({ strongman: { x: 2, y: 1 }, tiny: { x: 1, y: 6 } });
+    expect(act(game, 'p2').toasts.p2?.text).toEqual({ pl: 'Zamknięte.', en: 'Locked.' });
+    expect(act(act(game, 'p1'), 'p2').toasts.p2?.text).toEqual({ pl: 'Otwarte.', en: 'Open.' });
+  });
+});
+
+describe.each([{ t: 'move', dir: 'ne' }, { t: 'action' }] as const)('notAllowed for $t', (action) => {
   const game = withTiles({ strongman: { x: 4, y: 4 } });
   const refused = { ok: false, code: 'notAllowed' };
-  const action = { t: 'move', dir: 'ne' } as const;
 
   it('is the answer before Start', () => {
     expect(reduceGame(null, { ...pair, started: false }, 'p1', action, room)).toEqual(refused);

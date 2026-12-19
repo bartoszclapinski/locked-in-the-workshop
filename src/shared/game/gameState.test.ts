@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import type { Room } from '../rooms/room';
-import { gameAfterLobbyChange, type GameState } from './gameState';
+import { gameAfterLobbyChange, withoutToast, type GameState } from './gameState';
 
 const room: Room = {
   id: 'test-room',
@@ -49,6 +49,8 @@ describe('gameAfterLobbyChange', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 5, y: 5 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      flags: [],
+      toasts: {},
     });
   });
 
@@ -65,17 +67,27 @@ describe('gameAfterLobbyChange', () => {
       roomId: 'test-room',
       tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      flags: [],
+      toasts: {},
     };
     expect(gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room)).toEqual({
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      flags: [],
+      toasts: {},
     });
   });
 
   it('ends with the last player, and the next game begins on the starting tiles', () => {
     const lobby = playing('tiny');
-    const moved: GameState = { roomId: 'test-room', tiles: { tiny: { x: 0, y: 0 } }, absentTiles: {} };
+    const moved: GameState = {
+      roomId: 'test-room',
+      tiles: { tiny: { x: 0, y: 0 } },
+      absentTiles: {},
+      flags: [],
+      toasts: {},
+    };
     const ended = gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room);
     expect(ended).toBeNull();
     expect(gameAfterLobbyChange(ended, playing('keenEar', 'tiny'), room)?.tiles).toEqual({
@@ -106,6 +118,8 @@ describe('an absent player', () => {
     roomId: 'test-room',
     tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
     absentTiles: {},
+    flags: [],
+    toasts: {},
   };
   const absent = (state: LobbyState, ...ids: string[]): LobbyState =>
     ids.reduce((current, id) => markAbsent(current, id, 0), state);
@@ -127,6 +141,8 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: { strongman: { x: 2, y: 2 } },
+      flags: [],
+      toasts: {},
     });
   });
 
@@ -141,6 +157,8 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
+      flags: [],
+      toasts: {},
     });
   });
 
@@ -164,6 +182,8 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       absentTiles: { tiny: { x: 0, y: 6 } },
+      flags: [],
+      toasts: {},
     });
     const ended = after(after(walked, first), back(leaveLobby(first, 'p2'), 'p1'));
     expect(ended.tiles).toEqual({ strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } });
@@ -175,6 +195,8 @@ describe('an absent player', () => {
       roomId: 'test-room',
       tiles: { keenEar: { x: 2, y: 2 } },
       absentTiles: { strongman: { x: 2, y: 2 }, tiny: { x: 2, y: 2 } },
+      flags: [],
+      toasts: {},
     };
     expect(after(game, lobby).tiles).toEqual({
       keenEar: { x: 2, y: 2 },
@@ -193,11 +215,19 @@ describe('an absent player', () => {
   it('can be the only one to return after everybody was gone', () => {
     const nobody = absent(lobby, 'p1', 'p2', 'p3');
     const empty = after(walked, nobody);
-    expect(empty).toEqual({ roomId: 'test-room', tiles: {}, absentTiles: walked.tiles });
+    expect(empty).toEqual({
+      roomId: 'test-room',
+      tiles: {},
+      absentTiles: walked.tiles,
+      flags: [],
+      toasts: {},
+    });
     expect(after(empty, back(nobody, 'p2'))).toEqual({
       roomId: 'test-room',
       tiles: { tiny: { x: 0, y: 6 } },
       absentTiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
+      flags: [],
+      toasts: {},
     });
   });
 
@@ -210,5 +240,43 @@ describe('an absent player', () => {
     expect(after(game, without)).toBe(game);
     after(game, lobby);
     expect(game.absentTiles).toEqual({ strongman: { x: 2, y: 2 } });
+  });
+});
+
+describe('messages and flags after a change of the lobby', () => {
+  const lobby = playing('strongman', 'tiny');
+  const ola = { number: 3, text: 'nothingHere' } as const;
+  const kuba = { number: 1, text: { pl: 'Zamknięte.', en: 'Locked.' } };
+  const game: GameState = { ...started(lobby), flags: ['lampOn'], toasts: { p1: ola, p2: kuba } };
+
+  it.each([
+    ['becomes absent', markAbsent(lobby, 'p1', 0)],
+    ['leaves', leaveLobby(lobby, 'p1')],
+  ])('lose only the message of the player who %s', (_case, changed) => {
+    const after = gameAfterLobbyChange(game, changed, room);
+    expect(after?.toasts).toEqual({ p2: kuba });
+    expect(after?.toasts.p2).toBe(kuba);
+    expect(after?.flags).toEqual(['lampOn']);
+  });
+
+  it('lose a message also when no tile changes', () => {
+    const withoutTile = { ...game, tiles: {}, absentTiles: game.tiles };
+    const nobody = markAbsent(markAbsent(lobby, 'p1', 0), 'p2', 0);
+    expect(gameAfterLobbyChange(withoutTile, nobody, room)?.toasts).toEqual({});
+  });
+
+  it('start empty in a new game', () => {
+    const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room);
+    expect(gameAfterLobbyChange(ended, lobby, room)).toMatchObject({ flags: [], toasts: {} });
+  });
+
+  it('withoutToast takes away one message and nothing else', () => {
+    expect(withoutToast(game, 'p1')).toEqual({ ...game, toasts: { p2: kuba } });
+    expect(game.toasts.p1).toBe(ola);
+  });
+
+  it('withoutToast gives back the same object when there is none', () => {
+    expect(withoutToast(game, 'p9')).toBe(game);
+    expect(withoutToast(null, 'p1')).toBeNull();
   });
 });

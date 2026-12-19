@@ -115,7 +115,13 @@ describe('packing-room-v1', () => {
     players: [{ id: 'p1', name: 'Ola', elf: 'strongman', ready: true, absentSince: null }],
     started: true,
   };
-  const gameAt = (tile: Tile) => ({ roomId: room.id, tiles: { strongman: tile }, absentTiles: {} });
+  const gameAt = (tile: Tile) => ({
+    roomId: room.id,
+    tiles: { strongman: tile },
+    absentTiles: {},
+    flags: [],
+    toasts: {},
+  });
 
   const walls = room.objects
     .filter(({ blocks }) => blocks)

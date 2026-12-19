@@ -330,7 +330,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       the crate → silence everywhere (2). `translations.test.ts` expects the room file in its list. `pad.spec.ts`: the new walk.
       Code: the furniture with all texts in the JSON; `isFree`.
       Commit `feat(008): furniture of the packing room blocks the way`.
-- [ ] 4. **Action in the game** — tests: `reduceGame.test.ts`: `notAllowed` without a game, a player or a tile; message, `nothingHere` away from everything and next to an object without rules (8); all effects in
+- [x] 4. **Action in the game** — tests: `reduceGame.test.ts`: `notAllowed` without a game, a player or a tile; message, `nothingHere` away from everything and next to an object without rules (8); all effects in
       order, the last of two messages stays; no rule met; a rule without a message; the same message twice has another `number` (10); another player's toast and all tiles stay the same objects; frozen input. The
       **test room with a lever and a gate** defined in the test: one player sets the flag, the other gets another answer (18). `gameState.test.ts`: a toast goes when its player becomes absent or leaves and
       the others keep theirs, flags stay (edge case); a new game has no flags (19); `withoutToast` returns the same object when there is none. `content/rooms/packing-room-v1.test.ts`, the **playthrough**: the Strongman
