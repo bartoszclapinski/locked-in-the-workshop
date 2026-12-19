@@ -230,7 +230,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
       (−48, 24), (−48, −24) for `ne`, `se`, `sw`, `nw` (3).
       Code: `direction.ts`, export in `index.ts`.
       Commit `feat(006): directions on the grid`.
-- [ ] 2. **Rules of movement** — test: `game/reduceGame.test.ts` with an 8×7 room: each direction moves the elf of the player by one tile and the
+- [x] 2. **Rules of movement** — test: `game/reduceGame.test.ts` with an 8×7 room: each direction moves the elf of the player by one tile and the
       others keep their tiles (2); at each of the four edges the elf stays and the result is the same object (5); an elf next to another one
       stays, for both of them, also the same object (6); two elves with one free tile between them: the first action wins (7); the tile that an elf left,
       or that belonged to a player who left (`gameAfterLobbyChange`), is free (16); 2000 random moves of 6 players: after every move all elves are
