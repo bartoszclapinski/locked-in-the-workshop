@@ -5,8 +5,8 @@ import { palette } from '../common/palette';
 import { wsUrl } from '../common/wsUrl';
 import { LobbyScene } from './LobbyScene';
 import { isLanguageKey } from './languageKey';
-import { lobbyView } from './lobbyView';
 import { renderMirror } from './mirror';
+import { tvScreen } from './startView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
@@ -17,10 +17,10 @@ document.body.append(mirror);
 
 let model = initialTvModel;
 const language = createLanguageSetting('tv', () => localStorage);
-let view = lobbyView(model, language.current);
+let view = tvScreen(model, language.current);
 
 function refresh(): void {
-  view = lobbyView(model, language.current);
+  view = tvScreen(model, language.current);
   renderMirror(mirror, view);
   document.documentElement.lang = view.language;
   document.title = strings[view.language].title;

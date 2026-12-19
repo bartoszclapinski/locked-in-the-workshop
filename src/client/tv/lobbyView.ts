@@ -1,10 +1,19 @@
 import type { Language } from '../../shared/i18n/language';
+import type { ElfId } from '../../shared/lobby/elves';
 import { MAX_PLAYERS } from '../../shared/lobby/lobby';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
+export interface LobbyTile {
+  readonly name: string;
+  /** `null` until the player chooses one. */
+  readonly elf: ElfId | null;
+  readonly ready: boolean;
+}
+
 /** Everything in the lobby that changes; drawn by Phaser and mirrored into the DOM. */
 export interface LobbyView {
+  readonly scene: 'lobby';
   readonly language: Language;
   /** Empty when connected. */
   readonly status: string;
@@ -18,14 +27,19 @@ export interface LobbyView {
   /** `2 / 6`; empty before the first `lobbyInfo`. */
   readonly counter: string;
   /** One entry per place; `null` = empty. */
-  readonly tiles: readonly (string | null)[];
+  readonly tiles: readonly (LobbyTile | null)[];
+  /** How the game starts; empty before the first `lobbyInfo`. */
+  readonly hint: string;
 }
 
 export function lobbyView({ status, lobby }: TvModel, language: Language): LobbyView {
   const t = strings[language];
   const players = lobby?.players ?? [];
   const joinUrl = lobby?.joinUrl ?? null;
+  const host = players.find(({ id }) => id === lobby?.hostId);
+  const hint = lobby?.canStart && host ? t.everyoneReady(host.name) : t.startHint;
   return {
+    scene: 'lobby',
     language,
     status: status === 'connected' ? '' : t[status],
     joinUrl,
@@ -33,6 +47,10 @@ export function lobbyView({ status, lobby }: TvModel, language: Language): Lobby
     notice: lobby !== null && joinUrl === null ? t.noNetwork : '',
     codeLetters: lobby === null ? [] : [...lobby.room],
     counter: lobby === null ? '' : `${players.length} / ${MAX_PLAYERS}`,
-    tiles: Array.from({ length: MAX_PLAYERS }, (_, i) => players[i]?.name ?? null),
+    tiles: Array.from({ length: MAX_PLAYERS }, (_, i) => {
+      const player = players[i];
+      return player ? { name: player.name, elf: player.elf, ready: player.ready } : null;
+    }),
+    hint: lobby === null ? '' : hint,
   };
 }

@@ -4,6 +4,7 @@ import { drawElf } from './drawElf';
 import { fitName } from './fitName';
 import type { LobbyView } from './lobbyView';
 import { qrMatrix } from './qrMatrix';
+import type { TvScreen } from './startView';
 import { strings } from './strings';
 
 const FONT = 'system-ui, sans-serif';
@@ -47,7 +48,7 @@ export class LobbyScene extends Phaser.Scene {
   private readonly measureContext = document.createElement('canvas').getContext('2d');
 
   constructor(
-    private readonly currentView: () => LobbyView,
+    private readonly currentView: () => TvScreen,
     private readonly onSwitchLanguage: () => void,
   ) {
     super('lobby');
@@ -62,7 +63,7 @@ export class LobbyScene extends Phaser.Scene {
 
   override update(): void {
     const view = this.currentView();
-    if (view === this.drawn) return;
+    if (view.scene !== 'lobby' || view === this.drawn) return;
     this.drawn = view;
     this.changing.removeAll(true);
     this.drawHeadings(strings[view.language]);
@@ -73,7 +74,7 @@ export class LobbyScene extends Phaser.Scene {
     }
     if (view.notice !== '') this.drawNotice(view.notice);
     this.changing.add(this.text(RIGHT_EDGE, 78, view.counter, SMALL, palette.gold.css, true).setOrigin(1, 0));
-    view.tiles.forEach((name, index) => this.drawTile(name, index, view));
+    view.tiles.forEach((tile, index) => this.drawTile(tile?.name ?? null, index, view));
     if (view.status !== '') this.drawStatus(view.status);
   }
 

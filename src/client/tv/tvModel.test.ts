@@ -16,7 +16,7 @@ const ola: LobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false };
 
 describe('tv model', () => {
   it('starts connecting without a lobby', () => {
-    expect(initialTvModel).toEqual({ status: 'connecting', lobby: null });
+    expect(initialTvModel).toEqual({ status: 'connecting', lobby: null, game: null });
   });
 
   it('replaces the lobby with the latest one', () => {
@@ -27,7 +27,20 @@ describe('tv model', () => {
 
   it('keeps the last lobby while disconnected', () => {
     const model = applyMessage(applyStatus(initialTvModel, 'connected'), lobby([ola]));
-    expect(applyStatus(model, 'disconnected')).toEqual({ status: 'disconnected', lobby: model.lobby });
+    expect(applyStatus(model, 'disconnected')).toEqual({ ...model, status: 'disconnected' });
+  });
+
+  it('shows the game after start until the next lobby', () => {
+    const tvView = {
+      v: 0,
+      t: 'tvView',
+      scene: 'room',
+      players: [{ id: 'p1', name: 'Ola', elf: 'tiny' }],
+    } as const;
+    const playing = applyMessage(applyMessage(initialTvModel, lobby([ola])), tvView);
+    expect(playing.game?.players).toEqual(tvView.players);
+    expect(applyStatus(playing, 'disconnected').game).toBe(playing.game);
+    expect(applyMessage(playing, lobby([]))).toMatchObject({ game: null, lobby: { players: [] } });
   });
 
   it('ignores other messages', () => {

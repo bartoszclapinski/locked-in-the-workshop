@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { LobbyPlayer } from '../../shared/lobby/lobby';
 import { lobbyView } from './lobbyView';
 import { applyMessage, applyStatus, initialTvModel, type TvModel } from './tvModel';
 
 const JOIN_URL = 'http://192.168.1.20:3000/phone/?room=MROZ';
 
-function connectedTv(names: string[], joinUrl: string | null = JOIN_URL): TvModel {
-  const players = names.map((name, i) => ({ id: `p${i + 1}`, name, elf: null, ready: false }));
+function tvWith(players: LobbyPlayer[], canStart: boolean, joinUrl: string | null = JOIN_URL): TvModel {
   return applyMessage(applyStatus(initialTvModel, 'connected'), {
     v: 0,
     t: 'lobbyInfo',
@@ -13,13 +13,22 @@ function connectedTv(names: string[], joinUrl: string | null = JOIN_URL): TvMode
     joinUrl,
     players,
     hostId: players[0]?.id ?? null,
-    canStart: false,
+    canStart,
   });
 }
+
+/** Players who have only joined. */
+function connectedTv(names: string[], joinUrl?: string | null): TvModel {
+  const players = names.map((name, i) => ({ id: `p${i + 1}`, name, elf: null, ready: false }));
+  return tvWith(players, false, joinUrl);
+}
+
+const tile = (name: string) => ({ name, elf: null, ready: false });
 
 describe('lobbyView', () => {
   it('shows only that it is connecting before the first lobbyInfo', () => {
     expect(lobbyView(initialTvModel, 'pl')).toEqual({
+      scene: 'lobby',
       language: 'pl',
       status: 'Łączenie z serwerem…',
       joinUrl: null,
@@ -27,12 +36,14 @@ describe('lobbyView', () => {
       notice: '',
       codeLetters: [],
       counter: '',
+      hint: '',
       tiles: [null, null, null, null, null, null],
     });
   });
 
   it('shows how to join an empty lobby', () => {
     expect(lobbyView(connectedTv([]), 'pl')).toEqual({
+      scene: 'lobby',
       language: 'pl',
       status: '',
       joinUrl: JOIN_URL,
@@ -40,6 +51,7 @@ describe('lobbyView', () => {
       notice: '',
       codeLetters: ['M', 'R', 'Ó', 'Z'],
       counter: '0 / 6',
+      hint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
       tiles: [null, null, null, null, null, null],
     });
   });
@@ -47,7 +59,34 @@ describe('lobbyView', () => {
   it('puts the players first and fills up with empty places', () => {
     const view = lobbyView(connectedTv(['Ola', 'Kuba']), 'pl');
     expect(view.counter).toBe('2 / 6');
-    expect(view.tiles).toEqual(['Ola', 'Kuba', null, null, null, null]);
+    expect(view.tiles).toEqual([tile('Ola'), tile('Kuba'), null, null, null, null]);
+  });
+
+  it('shows the elf and the ready mark of each player', () => {
+    const model = tvWith(
+      [
+        { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
+        { id: 'p2', name: 'Kuba', elf: 'tiny', ready: false },
+      ],
+      false,
+    );
+    expect(lobbyView(model, 'pl').tiles.slice(0, 3)).toEqual([
+      { name: 'Ola', elf: 'strongman', ready: true },
+      { name: 'Kuba', elf: 'tiny', ready: false },
+      null,
+    ]);
+  });
+
+  it('says what start needs, and who presses it once everybody is ready', () => {
+    const players: LobbyPlayer[] = [
+      { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
+      { id: 'p2', name: 'Kuba', elf: 'tiny', ready: true },
+    ];
+    expect(lobbyView(tvWith(players, true), 'pl').hint).toBe('Wszyscy gotowi! Ola naciska Start');
+    expect(lobbyView(tvWith(players, true), 'en').hint).toBe('Everyone is ready! Ola presses Start');
+    expect(lobbyView(tvWith(players, false), 'en').hint).toBe(
+      'When everyone is ready, the host presses Start on their phone',
+    );
   });
 
   it('asks for the Wi-Fi instead of showing an address without a network', () => {
@@ -59,7 +98,7 @@ describe('lobbyView', () => {
   it('keeps the list under the status message while disconnected', () => {
     const view = lobbyView(applyStatus(connectedTv(['Ola']), 'disconnected'), 'pl');
     expect(view.status).toBe('Brak połączenia z serwerem – ponowne łączenie…');
-    expect(view.tiles[0]).toBe('Ola');
+    expect(view.tiles[0]).toEqual(tile('Ola'));
     expect(view.codeLetters).toHaveLength(4);
   });
 
@@ -75,6 +114,7 @@ describe('lobbyView', () => {
 
   it('changes only the language of a connected lobby', () => {
     const model = connectedTv(['Ola', 'Kuba']);
-    expect(lobbyView(model, 'en')).toEqual({ ...lobbyView(model, 'pl'), language: 'en' });
+    const { hint } = lobbyView(model, 'en');
+    expect(lobbyView(model, 'en')).toEqual({ ...lobbyView(model, 'pl'), language: 'en', hint });
   });
 });

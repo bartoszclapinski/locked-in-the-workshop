@@ -298,7 +298,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
 
 ### TV
 
-- [ ] 8. **Model, views and mirror** — tests: `tvModel.test.ts`: `tvView` sets the game, the next `lobbyInfo` clears it, a disconnect
+- [x] 8. **Model, views and mirror** — tests: `tvModel.test.ts`: `tvView` sets the game, the next `lobbyInfo` clears it, a disconnect
       keeps it. `lobbyView.test.ts`: tiles with elf and ready; `hint` before and after `canStart`, with the host's name, in both
       languages. `startView.test.ts`: the start screen with players; the status while disconnected.
       Code: the files above, `mirror.ts` per `scene`: `tv-player` keeps only the name as text and gets `data-elf` and `data-ready`;
