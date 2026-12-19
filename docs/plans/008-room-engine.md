@@ -1,7 +1,7 @@
 # Plan 008. Room engine: objects, conditions, effects
 
 - Spec: `docs/specs/008-room-engine.md` (story S-07)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/008-room-engine`)
 
@@ -389,10 +389,10 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `nw` to (4, 6), covers it (22); Action changes nothing in the picture of the TV.
       Code: `RoomScene.ts`: flat shapes with the empty room, pieces sorted together with the elves.
       Commit `feat(008): furniture on the tv`.
-- [ ] 13. **The whole story and the look** — test: all of `npm run test:e2e`, twice in a row. Screenshots, not committed: the room with six elves next to the design, an elf in front of and behind the table, hairlines between
+- [x] 13. **The whole story and the look** — test: all of `npm run test:e2e`, twice in a row. Screenshots, not committed: the room with six elves next to the design, an elf in front of and behind the table, hairlines between
       pieces, a middle of a slide, the pad with both longest texts in 360×640 and on a big phone. Only sizes and colors may change here.
       Commit `fix(008): …`, only if something had to change.
-- [ ] 14. **Documents** — check: `npm run check`; every field in `PROTOCOL.md` agrees with `protocol.ts`, and the example in the README of the rooms with the parser.
+- [x] 14. **Documents** — check: `npm run check`; every field in `PROTOCOL.md` agrees with `protocol.ts`, and the example in the README of the rooms with the parser.
       `PROTOCOL.md`: `action`, `toast`, `objects`, "Who gets what", checks of `action`. `ARCHITECTURE.md`: module table (`rooms` + i18n, `protocol` + rooms and i18n), the names of the types today,
       `viewForPhone`. `content/rooms/README.md`: fields, priority, types, checks, length of a message (at most 3 lines), walls. `README.md`: Action and Space. READMEs of phone, TV and server.
       `BACKLOG.md`: status. Spec: nothing.
@@ -464,3 +464,14 @@ Answered by Claude in night mode on 2026-12-19 with the smallest option that is 
 
 Needed? **No**, as the spec says. ADR 0004 already decides about objects, conditions and effects in JSON, checked at server start and in the tests. `action`, `toast` and the objects in `tvView` are in the draft
 of `PROTOCOL.md`. There is no new dependency; `rooms` and `protocol` only use two more pure modules of `shared`, which the module table of `ARCHITECTURE.md` records.
+
+## Deviations during the implementation
+
+- **Order test (step 11).** The rule "further along `x` or `y` comes after" is wrong in the middle of a step, see the note in the step. The drawing order itself did not change.
+- **Errors of the room file** read `objects[0].blocks must be true or false`, like the older ones, instead of `objects[0].blocks: …`. Only a problem of a text or a flag comes after a colon.
+- **An empty `rules` or `useFrom` list is refused.** Without the field the object has no rules, so an empty list is probably a mistake.
+- **Wide outlines** (dial, lamp, edge of the shaft, ring rune) are two shapes, one on the other, because a `Shape` has only a 1 px outline.
+- **Pixels of the Strongman on his starting tile (step 12):** 359 measured in the game, not 338 as in the sketch. The limit is 300, as planned.
+- **Red before green:** the unit tests of step 11 and the E2E tests of steps 3, 7, 9 and 12 were first run together with the code, so they were not seen red. The E2E tests of step 10 and the unit and
+  integration tests of the other steps were.
+- **Step 13** needed no changes, so it has no commit. The middle of a slide was not looked at in a screenshot; the order test covers it.

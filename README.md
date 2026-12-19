@@ -5,8 +5,8 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby with the elf choice and the first, still empty room in which the elves walk (S-02 to S-06), in Polish and English (S-29)** – phones join with
-> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV; there is nothing to do in the room yet.
+> Status: **lobby with the elf choice and the first room with its furniture (S-02 to S-07), in Polish and English (S-29)** – phones join with
+> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The room cannot be finished yet.
 
 ## Getting started
 
@@ -53,7 +53,8 @@ Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `ht
 leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
 name, and after **Dołącz** the name appears on the TV. Then everybody picks an elf and taps **Gotowe**; the first player who joined
 is the host and gets the **Start** button, which works with at least 2 players, all ready. To start alone at the desk, open the
-second phone page in a private window or another browser: **two tabs of one browser share one seat**, and the newer one takes it over. After Start every press of an arrow is one step; on a computer the arrow keys work too.
+second phone page in a private window or another browser: **two tabs of one browser share one seat**, and the newer one takes it over. After Start every press of an arrow is one step; on a computer the arrow keys work too. **Akcja** (Space on a computer) uses what stands next to the elf; the answer
+appears only on this phone, for 4 seconds.
 
 **When a phone loses the connection** (locked, no Wi‑Fi, page closed) its player is dimmed on the TV with „Drzemie…” and gets the same elf back without
 typing anything, also after opening the address again in the same browser. Before Start the seat waits 60 seconds, so a typo in the name is corrected by
