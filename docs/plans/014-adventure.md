@@ -192,7 +192,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `main.test.ts`: with the test adventure it starts and prints the line; with a folder without a list it exits with 1 and names `adventure.json`.
   - Code: the JSON files, `adventureFile.ts`, `config.ts`, `main.ts`, `gameServer.ts`, the hub with the getter `room`, `testServer.ts`.
   - Commit `feat(014): the server loads the adventure from a list`.
-- [ ] 3. **The rule of the next room.** `src/shared/game/nextRoom.test.ts` with three small rooms and `reduceGame`:
+- [x] 3. **The rule of the next room.** `src/shared/game/nextRoom.test.ts` with three small rooms and `reduceGame`:
   - the second room is exactly what `gameAfterLobbyChange(null, …)` makes, plus the times; nothing of flags, moved objects, messages, close-ups and wrong codes is left, with the same ids in both rooms (5);
   - 2 and 6 players on their starting tiles, the lobby is the same object (8); an absent player returns to the starting tile of the second room, or next to it when somebody stands there (13);
   - refused, as in `playAgain.test.ts`: another player, unknown, not joined, no game, during a room, after the last room; the next host can when the first one is gone (9, 10); a second request changes nothing (12);

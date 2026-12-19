@@ -26,18 +26,25 @@ export interface Toast {
   readonly text: LocalizedText | ToastCode;
 }
 
-/** How the game ended. */
+/** How the room ended. */
 export interface Completed {
   readonly durationMs: number;
   /** For the end screen. */
   readonly title: LocalizedText;
 }
 
+/** The time of a finished room, rounded down. */
+export function secondsOf({ durationMs }: Completed): number {
+  return Math.floor(durationMs / 1000);
+}
+
 /** What happens in the room. Names are in the lobby, the size of the room in its file. */
 export interface GameState {
   readonly roomId: string;
-  /** The time of Start, in milliseconds of the clock of the server. */
+  /** When the room opened, in milliseconds of the clock of the server. */
   readonly startedAt: number;
+  /** Whole seconds of every room finished before this one, in the order of play; empty in the first one. */
+  readonly earlierSeconds: readonly number[];
   /** `null` until the room is completed; after that no player can change anything. */
   readonly completed: Completed | null;
   /** Only elves on the floor. */
@@ -46,7 +53,7 @@ export interface GameState {
   readonly absentTiles: Readonly<ElfTiles>;
   /** Current tiles of the objects that were moved; the others are where the room file puts them. */
   readonly movedTiles: MovedTiles;
-  /** Set by the rules of the objects; they stay until the game ends. */
+  /** Set by the rules of the objects; they stay until the next room opens. */
   readonly flags: readonly string[];
   /** The last message of every connected player who has got one. */
   readonly toasts: Readonly<Record<PlayerId, Toast>>;
@@ -57,10 +64,10 @@ export interface GameState {
 }
 
 /**
- * The game that belongs to the lobby after its change: none before Start, and the starting tiles at Start. The elf of
- * an absent player leaves the floor and returns to its tile or the nearest free one, the elf of an ended seat is gone,
- * and the others stay where they are. A player who is away loses the last message and the
- * open close-up. `now` is only needed at Start. The same object when nothing changed.
+ * The game that belongs to the lobby after its change: none before Start, and the starting tiles when a room opens
+ * (`game` is `null`). The elf of an absent player leaves the floor and returns to its tile or the nearest free one, the
+ * elf of an ended seat is gone, and the others stay where they are. A player who is away loses the last message and the
+ * open close-up. `now` is only needed when a room opens. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
   game: GameState | null,
@@ -89,7 +96,7 @@ export function gameAfterLobbyChange(
 
   if (game === null)
     return {
-      ...{ roomId: room.id, startedAt: now, completed: null },
+      ...{ roomId: room.id, startedAt: now, earlierSeconds: [], completed: null },
       ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {}, wrongCodes: {} },
     };
   const toasts = ofConnected(game.toasts, lobby);

@@ -2,6 +2,7 @@
 export * from './game/finder';
 export * from './game/floor';
 export * from './game/gameState';
+export * from './game/nextRoom';
 export * from './game/openCloseUp';
 export * from './game/phoneView';
 export * from './game/playAgain';
