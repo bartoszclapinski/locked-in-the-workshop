@@ -1,78 +1,28 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Tile } from '../shared/grid/tile';
-import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
-import type { ServerMessage } from '../shared/protocol';
+import { ELF_IDS } from '../shared/lobby/elves';
 import type { GameServer } from './gameServer';
+import {
+  ROOM,
+  SILENCE_MS,
+  START_TILES,
+  choose,
+  joinRoom,
+  joined,
+  openPhone,
+  openTv,
+  ready,
+  readyPlayer,
+  receive,
+  send,
+  start,
+  startedPair,
+  watchingTv,
+} from './testPlayers';
 import { closeAll, startTestServer } from './testServer';
-import { connect, type TestClient } from './wsTestClient';
+import type { TestClient } from './wsTestClient';
 
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
-
-/** Long enough for a loopback message that should not come. */
-const SILENCE_MS = 150;
-
-type Message<T extends ServerMessage['t']> = Extract<ServerMessage, { t: T }>;
-
-const ROOM = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
-const START_TILES: Record<ElfId, Tile> = {
-  strongman: { x: 4, y: 4 },
-  handyman: { x: 6, y: 4 },
-  tiny: { x: 5, y: 5 },
-  uvTorch: { x: 1, y: 3 },
-  runeReader: { x: 1, y: 1 },
-  keenEar: { x: 6, y: 1 },
-};
-
-/** Skips messages until one of type `t` fits; fails after 1 second. */
-async function receive<T extends ServerMessage['t']>(
-  client: TestClient,
-  t: T,
-  fits: (msg: Message<T>) => boolean = () => true,
-): Promise<Message<T>> {
-  return (await client.until((msg) => msg.t === t && fits(msg as Message<T>))) as Message<T>;
-}
-
-const send = (phone: TestClient, fields: object): void =>
-  phone.socket.send(JSON.stringify({ v: 0, ...fields }));
-const choose = (phone: TestClient, elf: string): void => send(phone, { t: 'chooseElf', elf });
-const ready = (phone: TestClient, value = true): void => send(phone, { t: 'ready', ready: value });
-const start = (phone: TestClient): void => send(phone, { t: 'start' });
-const joinRoom = (phone: TestClient, name: string): void => send(phone, { t: 'join', room: 'MROZ', name });
-
-const openPhone = (server: GameServer): Promise<TestClient> => connect(server.port, '/ws?role=phone');
-const openTv = (server: GameServer): Promise<TestClient> => connect(server.port, '/ws?role=tv');
-
-async function joined(server: GameServer, name: string): Promise<TestClient> {
-  const phone = await openPhone(server);
-  joinRoom(phone, name);
-  expect(await phone.next()).toMatchObject({ t: 'welcome', name });
-  return phone;
-}
-
-/** Joined, with the elf, and ready. */
-async function readyPlayer(server: GameServer, name: string, elf: string): Promise<TestClient> {
-  const phone = await joined(server, name);
-  choose(phone, elf);
-  ready(phone);
-  await receive(phone, 'phoneView', (view) => view.screen === 'lobby');
-  return phone;
-}
-
-async function startedPair(server: GameServer): Promise<{ ola: TestClient; kuba: TestClient }> {
-  const ola = await readyPlayer(server, 'Ola', 'strongman');
-  const kuba = await readyPlayer(server, 'Kuba', 'tiny');
-  start(ola);
-  for (const phone of [ola, kuba]) await receive(phone, 'phoneView', (view) => view.screen === 'pad');
-  return { ola, kuba };
-}
-
-/** A TV that has already read what it gets on connect. */
-async function watchingTv(server: GameServer): Promise<TestClient> {
-  const tv = await openTv(server);
-  await tv.next();
-  return tv;
-}
 
 describe('choosing an elf', () => {
   it('shows the choice on the own phone, the other phone and the tv', async () => {

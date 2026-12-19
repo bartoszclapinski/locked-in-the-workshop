@@ -241,7 +241,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
 
 ### Server and protocol
 
-- [ ] 3. **Shared helpers for tests with players** — test: `elfChoice.test.ts` stays green with the same number of tests.
+- [x] 3. **Shared helpers for tests with players** — test: `elfChoice.test.ts` stays green with the same number of tests.
       Code: `receive`, `send`, `choose`, `ready`, `start`, `joinRoom`, `openPhone`, `openTv`, `joined`, `readyPlayer`, `startedPair`, `watchingTv`,
       `SILENCE_MS`, `ROOM` and `START_TILES` move to `testPlayers.ts`. No behavior changes.
       Commit `test(006): helpers for tests with several players`.

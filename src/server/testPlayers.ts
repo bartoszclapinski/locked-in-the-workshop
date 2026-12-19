@@ -1,0 +1,74 @@
+import { expect } from 'vitest';
+import type { Tile } from '../shared/grid/tile';
+import type { ElfId } from '../shared/lobby/elves';
+import type { ServerMessage } from '../shared/protocol';
+import type { GameServer } from './gameServer';
+import { connect, type TestClient } from './wsTestClient';
+
+// Players for tests over a real WebSocket: from a connected phone to a started game.
+
+/** Long enough for a loopback message that should not come. */
+export const SILENCE_MS = 150;
+
+type Message<T extends ServerMessage['t']> = Extract<ServerMessage, { t: T }>;
+
+export const ROOM = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
+export const START_TILES: Record<ElfId, Tile> = {
+  strongman: { x: 4, y: 4 },
+  handyman: { x: 6, y: 4 },
+  tiny: { x: 5, y: 5 },
+  uvTorch: { x: 1, y: 3 },
+  runeReader: { x: 1, y: 1 },
+  keenEar: { x: 6, y: 1 },
+};
+
+/** Skips messages until one of type `t` fits; fails after 1 second. */
+export async function receive<T extends ServerMessage['t']>(
+  client: TestClient,
+  t: T,
+  fits: (msg: Message<T>) => boolean = () => true,
+): Promise<Message<T>> {
+  return (await client.until((msg) => msg.t === t && fits(msg as Message<T>))) as Message<T>;
+}
+
+export const send = (phone: TestClient, fields: object): void =>
+  phone.socket.send(JSON.stringify({ v: 0, ...fields }));
+export const choose = (phone: TestClient, elf: string): void => send(phone, { t: 'chooseElf', elf });
+export const ready = (phone: TestClient, value = true): void => send(phone, { t: 'ready', ready: value });
+export const start = (phone: TestClient): void => send(phone, { t: 'start' });
+export const joinRoom = (phone: TestClient, name: string): void =>
+  send(phone, { t: 'join', room: 'MROZ', name });
+
+export const openPhone = (server: GameServer): Promise<TestClient> => connect(server.port, '/ws?role=phone');
+export const openTv = (server: GameServer): Promise<TestClient> => connect(server.port, '/ws?role=tv');
+
+export async function joined(server: GameServer, name: string): Promise<TestClient> {
+  const phone = await openPhone(server);
+  joinRoom(phone, name);
+  expect(await phone.next()).toMatchObject({ t: 'welcome', name });
+  return phone;
+}
+
+/** Joined, with the elf, and ready. */
+export async function readyPlayer(server: GameServer, name: string, elf: string): Promise<TestClient> {
+  const phone = await joined(server, name);
+  choose(phone, elf);
+  ready(phone);
+  await receive(phone, 'phoneView', (view) => view.screen === 'lobby');
+  return phone;
+}
+
+export async function startedPair(server: GameServer): Promise<{ ola: TestClient; kuba: TestClient }> {
+  const ola = await readyPlayer(server, 'Ola', 'strongman');
+  const kuba = await readyPlayer(server, 'Kuba', 'tiny');
+  start(ola);
+  for (const phone of [ola, kuba]) await receive(phone, 'phoneView', (view) => view.screen === 'pad');
+  return { ola, kuba };
+}
+
+/** A TV that has already read what it gets on connect. */
+export async function watchingTv(server: GameServer): Promise<TestClient> {
+  const tv = await openTv(server);
+  await tv.next();
+  return tv;
+}
