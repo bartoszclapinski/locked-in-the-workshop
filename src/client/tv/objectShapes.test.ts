@@ -122,10 +122,12 @@ describe('an elf among the furniture', () => {
 
   /** All free tiles and ten places on the way between every two neighbours. */
   function places(): Tile[] {
-    const free = roomTiles.filter((tile) => isFree({}, roomNow(room, { movedTiles: {}, flags: [] }), tile));
+    const free = roomTiles.filter((tile) =>
+      isFree({}, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), tile),
+    );
     const ways = free.flatMap((from) =>
       DIRECTIONS.map((dir) => neighbour(from, dir))
-        .filter((to) => isFree({}, roomNow(room, { movedTiles: {}, flags: [] }), to))
+        .filter((to) => isFree({}, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), to))
         .flatMap((to) =>
           Array.from({ length: 10 }, (_, i) => ({
             x: from.x + ((to.x - from.x) * i) / 10,
@@ -187,7 +189,7 @@ describe('a crate on its way', () => {
     projection,
   );
   const free = roomTiles.filter((tile) =>
-    isFree({}, roomNow({ ...room, objects }, { movedTiles: {}, flags: [] }), tile),
+    isFree({}, roomNow({ ...room, objects }, { movedTiles: {}, flags: [], seed: 0 }), tile),
   );
   const same = (a: Tile, b: Tile): boolean => a.x === b.x && a.y === b.y;
 

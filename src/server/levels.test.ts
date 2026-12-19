@@ -229,7 +229,7 @@ describe('what is sent', () => {
 
   /** The shortest way to one of the tiles, around everybody else. */
   function wayTo(goals: readonly Tile[], elf: ElfId, tiles: Record<ElfId, Tile>, room: Room): Direction[] {
-    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [] });
+    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: 0 });
     const others = Object.fromEntries(Object.entries(tiles).filter(([other]) => other !== elf));
     const isGoal = ({ x, y }: Tile): boolean => goals.some((goal) => goal.x === x && goal.y === y);
     const seen = new Set([JSON.stringify(tiles[elf])]);
@@ -273,7 +273,7 @@ describe('what is sent', () => {
     action(host);
     await receive(host, 'phoneView', ({ toast }) => toast !== null);
     const room = rooms[level];
-    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [] });
+    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: 0 });
     const tiles = { ...START_TILES };
     for (const [elf, phone] of phones) {
       for (const { id, look, useFrom, closeUps } of now.objects) {

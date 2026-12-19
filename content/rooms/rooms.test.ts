@@ -78,7 +78,7 @@ describe.each(ROOMS)('the room %s on %s', (id, level) => {
 
   it('lets every elf walk from its starting tile to every object', () => {
     for (const elf of ELF_IDS) {
-      const places = reachable(roomNow(room, { movedTiles: {}, flags: [] }), room.startTiles[elf]);
+      const places = reachable(roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), room.startTiles[elf]);
       for (const object of room.objects) {
         expect(
           object.useFrom.some((tile) => places.has(nameOf(tile))),
@@ -89,7 +89,7 @@ describe.each(ROOMS)('the room %s on %s', (id, level) => {
   });
 
   it('is not cut in two by one elf standing still', () => {
-    const now = roomNow(room, { movedTiles: {}, flags: [] });
+    const now = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
     const free = freeTiles(now);
     for (const occupied of free) {
       const others = free.filter((tile) => tile !== occupied);
@@ -123,11 +123,12 @@ describe.each(ROOMS)('the texts of the room %s on %s', (id, level) => {
   });
 
   it('have digits that make the code of every keypad', () => {
-    const digits = room.objects
+    const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+    const digits = objects
       .flatMap(({ closeUps }) => closeUps.flatMap(({ digit }) => digit ?? []))
       .sort((a, b) => a.place - b.place);
     const code = digits.map(({ value }) => value).join('');
-    const keypads = room.objects.map(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
+    const keypads = objects.map(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
     expect(keypads.flat().length).toBeGreaterThan(0);
     for (const ofObject of keypads) {
       for (const keypad of ofObject) {
@@ -195,7 +196,7 @@ describe('packing-room-v1', () => {
       ...{ '6,0': 'safe', '7,1': 'safe', '5,0': 'door' },
       ...{ '3,5': 'crate', '4,4': 'crate', '4,6': 'crate', '5,5': 'crate' },
     };
-    const now = roomNow(room, { movedTiles: {}, flags: [] });
+    const now = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
     const tiles = allTiles(now);
     expect(tiles).toHaveLength(56);
     const found = tiles.flatMap((tile) => {
@@ -232,7 +233,7 @@ describe('packing-room-v1', () => {
   it.each(walls)('no elf can enter %s from any side', (_name, tile) => {
     let tried = 0;
     for (const dir of DIRECTIONS) {
-      const from = freeTiles(roomNow(room, { movedTiles: {}, flags: [] })).find(
+      const from = freeTiles(roomNow(room, { movedTiles: {}, flags: [], seed: 0 })).find(
         (free) => nameOf(neighbour(free, dir)) === nameOf(tile),
       );
       if (from === undefined) continue;
@@ -304,7 +305,9 @@ describe.each<[Level, string]>([
   function allPushes(): Map<string, { tile: Tile; pushes: number }> {
     const found = new Map([[nameOf(CRATE_AT_START), { tile: CRATE_AT_START, pushes: 0 }]]);
     for (const entry of found.values()) {
-      for (const from of freeTiles(roomNow(room, { movedTiles: { crate: entry.tile }, flags: [] }))) {
+      for (const from of freeTiles(
+        roomNow(room, { movedTiles: { crate: entry.tile }, flags: [], seed: 0 }),
+      )) {
         const { state } = takeAt(from, 'strongman', ['strongman'], entry.tile, { t: 'action' });
         const to = state.movedTiles.crate;
         if (to === undefined || nameOf(to) === nameOf(entry.tile)) continue;
@@ -324,7 +327,7 @@ describe.each<[Level, string]>([
     expect(stuck.sort()).toEqual(['0,1', '0,6', '7,1', '7,6']);
 
     for (const { tile } of places) {
-      const now = roomNow(room, { movedTiles: { crate: tile }, flags: [] });
+      const now = roomNow(room, { movedTiles: { crate: tile }, flags: [], seed: 0 });
       const free = freeTiles(now);
       const [start] = free;
       if (start === undefined) throw new Error('no free tile');
@@ -348,7 +351,7 @@ describe.each<[Level, string]>([
     };
     let tried = 0;
     for (const { tile: crate } of allPushes().values()) {
-      const now = roomNow(room, { movedTiles: { crate }, flags: [] });
+      const now = roomNow(room, { movedTiles: { crate }, flags: [], seed: 0 });
       const [atTheSafe] = useFromOf(now, 'safe');
       if (atTheSafe === undefined) throw new Error(`no way to the safe, the crate on ${nameOf(crate)}`);
       const places = reachable(now, atTheSafe);
@@ -382,7 +385,7 @@ describe.each<[Level, string]>([
     expect(movers).not.toEqual([]);
 
     const crate = { x: 4, y: 6 };
-    const now = roomNow(room, { movedTiles: { crate }, flags: [] });
+    const now = roomNow(room, { movedTiles: { crate }, flags: [], seed: 0 });
     const digits = now.objects.flatMap(({ useFrom }) => {
       const tile = useFrom.find((from) => isFree({}, now, from));
       if (tile === undefined) return [];

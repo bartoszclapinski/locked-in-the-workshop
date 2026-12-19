@@ -1,18 +1,24 @@
 import type { Tile } from '../grid/tile';
+import { withDigits, type CloseUp } from './closeUps';
+import { drawCodes } from './drawnCodes';
 import { hasTile, tilesNextTo, type RoomObject } from './objects';
 import type { Room } from './room';
 
 /** Current tiles of the objects that were moved, by the id of the object. */
 export type MovedTiles = Readonly<Record<string, Tile>>;
 
-/** What has changed since Start; a `GameState` has it all. */
+/** What is different from the room file; a `GameState` has it all. */
 export interface RoomChanges {
   readonly movedTiles: MovedTiles;
   readonly flags: readonly string[];
+  /** The drawn codes come from it. */
+  readonly seed: number;
 }
 
 /** An object where it stands now. */
-export interface PlacedObject extends RoomObject {
+export interface PlacedObject extends Omit<RoomObject, 'closeUps'> {
+  /** With the drawn digits. */
+  readonly closeUps: readonly CloseUp[];
   /** Other blocking objects stand on all its tiles: it can be neither used nor looked at. */
   readonly isCovered: boolean;
   readonly isOpen: boolean;
@@ -21,12 +27,13 @@ export interface PlacedObject extends RoomObject {
 }
 
 /** A room with its objects where they stand now, in the order of the file; `Room` has their starting tiles. */
-export interface PlacedRoom extends Omit<Room, 'objects'> {
+export interface PlacedRoom extends Omit<Room, 'objects' | 'drawnCodes'> {
   readonly objects: readonly PlacedObject[];
 }
 
 /** The room at this moment. The only place that reads the starting tiles of objects during a game. */
-export function roomNow(room: Room, { movedTiles, flags }: RoomChanges): PlacedRoom {
+export function roomNow({ drawnCodes, ...room }: Room, { movedTiles, flags, seed }: RoomChanges): PlacedRoom {
+  const codes = drawCodes(room.id, drawnCodes, seed);
   const objects = room.objects.map((object): RoomObject => {
     const tile = movedTiles[object.id];
     // Only an object on one tile and without its own `useFrom` can be moved.
@@ -41,6 +48,7 @@ export function roomNow(room: Room, { movedTiles, flags }: RoomChanges): PlacedR
     ...room,
     objects: objects.map((object) => ({
       ...object,
+      closeUps: object.closeUps.map((closeUp) => withDigits(closeUp, codes)),
       isCovered: isCovered(object),
       isOpen: isSet(object.openWhen),
       isLast: isSet(object.lastWhen),

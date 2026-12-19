@@ -70,6 +70,17 @@ describe('loadRoom', () => {
     );
   });
 
+  it('names the file, the place and the problem of a drawn code in one error', () => {
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, 'packing-room-v1.json'), 'utf8')) as object;
+    writeFileSync(
+      join(dir, 'bad-code.json'),
+      JSON.stringify({ ...room, drawnCodes: { safe: { length: 7 } } }),
+    );
+    expect(() => loadRoom('bad-code', dir)).toThrow(
+      /^Cannot load the room from .*bad-code\.json: drawnCodes\.safe\.length must be a whole number from 1 to 6$/,
+    );
+  });
+
   describe('a room with levels', () => {
     const name = { pl: 'Choinka', en: 'Tree' };
     const closeUps = [{ conditions: [], title: name, lines: [{ text: name }] }];

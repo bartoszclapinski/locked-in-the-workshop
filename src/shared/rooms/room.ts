@@ -1,6 +1,7 @@
 import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import type { Level } from '../lobby/level';
+import { readDrawnCodes, refuseWrongUses, type DrawnCode } from './drawnCodes';
 import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
 import { readLevels, withChanges } from './levels';
 import { hasTile, readObjects, type RoomObject } from './objects';
@@ -15,6 +16,8 @@ export interface Room extends GridSize {
   readonly startTiles: Readonly<Record<ElfId, Tile>>;
   /** On their starting tiles (see `roomNow`), in the order in which Action looks for one to use. */
   readonly objects: readonly RoomObject[];
+  /** The codes that are different in every game; `roomNow` draws them. */
+  readonly drawnCodes: readonly DrawnCode[];
 }
 
 /**
@@ -23,7 +26,7 @@ export interface Room extends GridSize {
  */
 export function parseRoom(id: string, data: unknown, level: Level = 'normal'): Room {
   if (!isFields(data)) throw new Error('a room must be a JSON object');
-  refuseUnknown(data, '', ['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'levels']);
+  refuseUnknown(data, '', ['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'drawnCodes', 'levels']);
   const normal = readRoom(id, data);
   const changes = readLevels(
     data.levels,
@@ -31,8 +34,7 @@ export function parseRoom(id: string, data: unknown, level: Level = 'normal'): R
   );
   if (level === 'normal') return normal;
   try {
-    // `readRoom` has accepted them, so they are a list of objects.
-    return readRoom(id, { ...data, objects: withChanges(data.objects as Fields[], changes[level]) });
+    return readRoom(id, withChanges(data, changes[level]));
   } catch (err) {
     throw new Error(`levels.${level}: ${(err as Error).message}`, { cause: err });
   }
@@ -42,9 +44,11 @@ function readRoom(id: string, data: Fields): Room {
   const size = { cols: readSize(data, 'cols'), rows: readSize(data, 'rows') };
   const tileWidth = readSize(data, 'tileWidth');
   const startTiles = readStartTiles(data.startTiles, size);
+  const drawnCodes = readDrawnCodes(data.drawnCodes);
   const objects = readObjects(data.objects, size);
   refuseBlockedStart(startTiles, objects);
-  return { id, ...size, tileWidth, startTiles, objects };
+  refuseWrongUses(drawnCodes, objects);
+  return { id, ...size, tileWidth, startTiles, objects, drawnCodes };
 }
 
 function readSize(data: Fields, field: string): number {

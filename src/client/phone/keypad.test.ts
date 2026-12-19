@@ -34,6 +34,12 @@ describe('a key of the keypad', () => {
     }
   });
 
+  it('OK without the 0 at the start of the code sends nothing', () => {
+    const typedWithout = press(EMPTY_ENTRY, '4', '7', '1', 'ok');
+    expect(typedWithout).toEqual({ entry: typed('471'), code: null });
+    expect(press(EMPTY_ENTRY, '0', '4', '7', '1', 'ok').code).toBe('0471');
+  });
+
   it('OK with all digits gives the code once and empties the slots', () => {
     expect(isFilled(typed('4719'), 4)).toBe(true);
     const sent = press(typed('4719'), 'ok');

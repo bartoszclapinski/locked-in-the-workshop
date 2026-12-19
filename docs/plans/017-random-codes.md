@@ -214,7 +214,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `src/server/drawnCodes.test.ts`: `newSeed` is asked once at Start, not for a join, a return, a TV or the next room, and again at the next Start (4, the part that can be seen without drawn codes).
   - `config.test.ts`: `GAME_SEED` 0 and 4294967295; every wrong value from above gives an error with the name and without the value (24). `main.test.ts`: the exit with a wrong value; the start message without the value, and no message without the variable (23).
   - Code: `gameState.ts`, `nextRoom.ts`, `seed.ts`, `hub.ts`, `gameServer.ts`, `config.ts`, `main.ts`.
-- [ ] 3. **Drawn codes in the room file** (60 min). Commit `feat(017): drawn codes in the room file`.
+- [x] 3. **Drawn codes in the room file** (60 min). Commit `feat(017): drawn codes in the room file`.
   - `drawnCodes.test.ts`, with a room made in the test (a gate, a lamp and a crate; two drawn codes and a fixed one): `roomNow` gives digits and keypads that agree; played with `reduceGame`, each keypad refuses the other two codes and opens with its own (14). A code that starts with 0 (the first such seed, found by a loop) opens; without the 0 it is a wrong code (8). Every row of the table of errors with its exact text, also on a level (16).
   - `src/client/phone/keypad.test.ts`: three digits in four slots, OK sends nothing (8). The case for this already exists; add the one with the missing 0.
   - `levels.test.ts` (shared): a level replaces the whole `drawnCodes`; without it Normal counts. `roomFile.test.ts`: the name of the file in front of one of the new errors.

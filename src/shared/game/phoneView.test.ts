@@ -219,6 +219,7 @@ describe('a close-up with a keypad', () => {
   const { id, ...file } = room;
   const vault = parseRoom(id, {
     ...file,
+    drawnCodes: {},
     objects: [
       {
         ...{ id: 'box', look: 'safe', tiles: [{ x: 2, y: 2 }], blocks: true, name },

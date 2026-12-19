@@ -18,6 +18,7 @@ const room: Room = {
     keenEar: { x: 6, y: 1 },
   },
   objects: [],
+  drawnCodes: [],
 };
 
 /** A crate on (3, 3) and a rug, which does not block, on (3, 4). */
@@ -59,17 +60,21 @@ describe('isFree', () => {
     ['the tile of an elf', { x: 5, y: 5 }, false],
     ['a tile outside the room', { x: 8, y: 5 }, false],
   ])('for %s', (_case, tile, expected) => {
-    expect(isFree(tiles, roomNow(room, { movedTiles: {}, flags: [] }), tile)).toBe(expected);
+    expect(isFree(tiles, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), tile)).toBe(expected);
   });
 
   it('is false under a blocking object only', () => {
-    expect(isFree(tiles, roomNow(furnished, { movedTiles: {}, flags: [] }), { x: 3, y: 3 })).toBe(false);
-    expect(isFree(tiles, roomNow(furnished, { movedTiles: {}, flags: [] }), { x: 3, y: 4 })).toBe(true);
+    expect(isFree(tiles, roomNow(furnished, { movedTiles: {}, flags: [], seed: 0 }), { x: 3, y: 3 })).toBe(
+      false,
+    );
+    expect(isFree(tiles, roomNow(furnished, { movedTiles: {}, flags: [], seed: 0 }), { x: 3, y: 4 })).toBe(
+      true,
+    );
   });
 });
 
 describe('a moved object', () => {
-  const moved = roomNow(furnished, { movedTiles: { crate: { x: 3, y: 2 } }, flags: [] });
+  const moved = roomNow(furnished, { movedTiles: { crate: { x: 3, y: 2 } }, flags: [], seed: 0 });
 
   it('blocks its new tile, and the old one is free', () => {
     expect(isFree({}, moved, { x: 3, y: 2 })).toBe(false);
@@ -106,18 +111,24 @@ describe('nearestFreeTile', () => {
       { x: 0, y: 2 },
     ],
   ])('is %s', (_case, tiles, wanted, expected) => {
-    expect(nearestFreeTile(tiles, roomNow(room, { movedTiles: {}, flags: [] }), wanted)).toEqual(expected);
+    expect(nearestFreeTile(tiles, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), wanted)).toEqual(
+      expected,
+    );
     const reversed = Object.fromEntries(Object.entries(tiles).reverse());
-    expect(nearestFreeTile(reversed, roomNow(room, { movedTiles: {}, flags: [] }), wanted)).toEqual(expected);
+    expect(nearestFreeTile(reversed, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), wanted)).toEqual(
+      expected,
+    );
   });
 
   it('is never under a blocking object', () => {
-    expect(nearestFreeTile({}, roomNow(furnished, { movedTiles: {}, flags: [] }), { x: 3, y: 3 })).toEqual({
+    expect(
+      nearestFreeTile({}, roomNow(furnished, { movedTiles: {}, flags: [], seed: 0 }), { x: 3, y: 3 }),
+    ).toEqual({
       x: 3,
       y: 2,
     });
     expect(
-      nearestFreeTile({ tiny: { x: 3, y: 4 } }, roomNow(furnished, { movedTiles: {}, flags: [] }), {
+      nearestFreeTile({ tiny: { x: 3, y: 4 } }, roomNow(furnished, { movedTiles: {}, flags: [], seed: 0 }), {
         x: 3,
         y: 4,
       }),

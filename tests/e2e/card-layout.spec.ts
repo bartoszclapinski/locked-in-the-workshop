@@ -10,6 +10,7 @@ import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
 import { LEVELS } from '../../src/shared/lobby/level';
 import { MAX_CODE_LENGTH } from '../../src/shared/rooms/keypad';
+import { roomNow } from '../../src/shared/rooms/placedRoom';
 import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
 import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
 import { expectNoProblems, openPhone } from './pages';
@@ -31,12 +32,13 @@ const MIN_KEY = 56;
 const objects = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
   .flatMap((file) =>
-    LEVELS.flatMap((level) =>
-      loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level).objects.map((object) => ({
+    LEVELS.flatMap((level) => {
+      const room = loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level);
+      return roomNow(room, { movedTiles: {}, flags: [], seed: 0 }).objects.map((object) => ({
         ...object,
         id: `${object.id} on ${level}`,
-      })),
-    ),
+      }));
+    }),
   );
 
 /** Most texts are the same on every level, and one measurement of them is enough. */

@@ -2,8 +2,8 @@ import { isPositiveInteger } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import { isElfId, type ElfId } from '../lobby/elves';
 import { readConditions, type Condition } from './conditions';
-import { isFields, readFields, readItems, readLocalized, type Fields } from './fields';
-import { readKeypad, type Keypad } from './keypad';
+import { isFields, readFields, readItems, readLocalized, readText, type Fields } from './fields';
+import { readKeypad, type DrawnKeypad, type Keypad } from './keypad';
 
 export interface CloseUpLine {
   readonly text: LocalizedText;
@@ -33,8 +33,47 @@ export interface CloseUp extends CloseUpContent {
   readonly keypad: Keypad | null;
 }
 
+/** In the room file: one digit of a drawn code of the room, see `drawnCodes.ts`. */
+export interface DrawnDigit {
+  /** The name of the code. */
+  readonly drawnCode: string;
+  readonly place: number;
+}
+
+/** A close-up as the room file has it; `withDigits` makes the finished one. */
+export interface CloseUpInFile extends Omit<CloseUp, 'digit' | 'keypad'> {
+  readonly digit: CodeDigit | DrawnDigit | null;
+  readonly keypad: Keypad | DrawnKeypad | null;
+}
+
+/** Puts the drawn codes, by their names, where the room file only names them. */
+export function withDigits(closeUp: CloseUpInFile, codes: ReadonlyMap<string, string>): CloseUp {
+  const codeOf = (name: string): string => {
+    const code = codes.get(name);
+    if (code === undefined) throw new Error(`no drawn code "${name}"`);
+    return code;
+  };
+  return {
+    ...closeUp,
+    digit: digitWith(closeUp.digit, codeOf),
+    keypad: keypadWith(closeUp.keypad, codeOf),
+  };
+}
+
+function digitWith(digit: CloseUpInFile['digit'], codeOf: (name: string) => string): CodeDigit | null {
+  if (digit === null || !('drawnCode' in digit)) return digit;
+  const code = codeOf(digit.drawnCode);
+  return { value: Number(code[digit.place - 1]), place: digit.place, of: code.length };
+}
+
+function keypadWith(keypad: CloseUpInFile['keypad'], codeOf: (name: string) => string): Keypad | null {
+  if (keypad === null || !('drawnCode' in keypad)) return keypad;
+  const { drawnCode, flag, message } = keypad;
+  return { code: codeOf(drawnCode), flag, message };
+}
+
 /** The last one is for everybody. Throws an `Error` that names the place and the problem. */
-export function readCloseUps(value: unknown, place: string): CloseUp[] {
+export function readCloseUps(value: unknown, place: string): CloseUpInFile[] {
   const closeUps = readItems(value, place, readCloseUp);
   const last = closeUps.length - 1;
   if (closeUps[last]?.conditions.length !== 0) {
@@ -55,7 +94,7 @@ export function digitProblem(value: unknown): string | null {
   return null;
 }
 
-function readCloseUp(value: unknown, place: string): CloseUp {
+function readCloseUp(value: unknown, place: string): CloseUpInFile {
   const fields = readFields(value, place, ['conditions', 'title', 'lines', 'digit', 'helper', 'keypad']);
   refuseMixedKeypad(fields, place);
   return {
@@ -80,11 +119,20 @@ function readLine(value: unknown, place: string): CloseUpLine {
   return { text: readLocalized(text, `${place}.text`), crossedOut };
 }
 
-function readDigit(value: unknown, place: string): CodeDigit {
+function readDigit(value: unknown, place: string): CodeDigit | DrawnDigit {
+  if (isFields(value) && value.drawnCode !== undefined) return readDrawnDigit(value, place);
   const problem = digitProblem(value);
   if (problem !== null) throw new Error(`${place}: ${problem}`);
   const { value: digit, place: position, of } = readFields(value, place, ['value', 'place', 'of']);
   return { value: digit as number, place: position as number, of: of as number };
+}
+
+function readDrawnDigit(value: Fields, place: string): DrawnDigit {
+  const fixed = ['value', 'of'].find((field) => value[field] !== undefined);
+  if (fixed !== undefined) throw new Error(`${place} cannot have both drawnCode and ${fixed}`);
+  const { drawnCode, place: position } = readFields(value, place, ['drawnCode', 'place']);
+  if (!isPositiveInteger(position)) throw new Error(`${place}.place must be a positive whole number`);
+  return { drawnCode: readText(drawnCode, `${place}.drawnCode`), place: position };
 }
 
 function readHelper(value: unknown, place: string): ElfId {

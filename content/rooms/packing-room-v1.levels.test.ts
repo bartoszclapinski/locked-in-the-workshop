@@ -277,7 +277,7 @@ function elvesIn(texts: readonly LocalizedText[]): string[] {
 
 describe('on Hard', () => {
   const room = onLevel('hard');
-  const { objects } = roomNow(room, { movedTiles: {}, flags: [] });
+  const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
 
   it('no text tells those without the skill which elf can help, and there is no picture of one', () => {
     // The same search finds them on Normal.
@@ -339,7 +339,7 @@ describe('on Hard', () => {
 
 describe('the conveyor and the door next to it', () => {
   const IN_FRONT = [1, 2, 3, 4].map((x) => ({ x, y: 1 }));
-  const objectsOn = (level: Level) => roomNow(onLevel(level), { movedTiles: {}, flags: [] }).objects;
+  const objectsOn = (level: Level) => roomNow(onLevel(level), { movedTiles: {}, flags: [], seed: 0 }).objects;
 
   it('on Hard the conveyor is looked at from the four tiles in front of it', () => {
     for (const tile of IN_FRONT) expect(objectToInspect(objectsOn('hard'), tile)?.id).toBe('conveyor');

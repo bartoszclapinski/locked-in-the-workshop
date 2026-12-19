@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, hostOf, joinLobby, markAbsent, type LobbyState } from '../lobby/lobby';
+import { drawCodes } from '../rooms/drawnCodes';
 import { parseRoom, type Room } from '../rooms/room';
 import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, isWalking, type GameState } from './gameState';
@@ -160,6 +161,39 @@ describe('going on to the next room', () => {
     expect(startWalk(over, without, 'p1', adventure, 9000)).toEqual(refused);
     expect(startWalk(over, without, 'p2', adventure, 9000).ok).toBe(true);
     expect(startWalk(over, markAbsent(without, 'p2', 0), undefined, adventure, 9000)).toEqual(refused);
+  });
+});
+
+describe('two rooms that draw their codes in the same way', () => {
+  const drawing = (id: string): Room => {
+    const inFile = room(id, 8, 1);
+    const [safe, crate] = inFile.objects;
+    if (!safe || !crate) throw new Error('no safe or crate');
+    const closeUps = safe.closeUps.map((closeUp) => ({
+      ...closeUp,
+      keypad: { drawnCode: 'safe', flag: 'open', message: text },
+    }));
+    // Only the length matters here, so no close-up shows the digits.
+    const drawnCodes = [{ name: 'safe', length: 4, without: [] }];
+    return { ...inFile, objects: [{ ...safe, closeUps }, crate], drawnCodes };
+  };
+  const [cellar, attic] = [drawing('cellar'), drawing('attic')];
+  const seed = 2026;
+  const codeOf = ({ id, drawnCodes }: Room): string => drawCodes(id, drawnCodes, seed).get('safe') ?? '';
+
+  it('have their own codes: after the walk only the one of the second room opens', () => {
+    expect(codeOf(attic)).not.toBe(codeOf(cellar));
+    const open = (game: GameState, inRoom: Room, digits: string): GameState =>
+      act(act(game, pair, 'p1', { t: 'action' }, inRoom), pair, 'p1', { t: 'keypad', digits }, inRoom);
+    const game = gameAfterLobbyChange(null, pair, cellar, 0, seed);
+    if (game === null) throw new Error('the game has not started');
+    const atTheEnd = act(open(game, cellar, codeOf(cellar)), pair, 'p1', { t: 'action' }, cellar);
+    const walk = startWalk(atTheEnd, pair, 'p1', onOneFloor(cellar, attic), 0);
+    if (!walk.ok) throw new Error('refused');
+    const inAttic = openAfterWalk(walk.state, pair, onOneFloor(cellar, attic), 0, 0);
+    if (inAttic === null) throw new Error('the game has ended');
+    expect(open(inAttic, attic, codeOf(cellar))).toMatchObject({ flags: [], wrongCodes: { p1: 1 } });
+    expect(open(inAttic, attic, codeOf(attic)).flags).toEqual(['open']);
   });
 });
 

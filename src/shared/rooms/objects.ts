@@ -1,7 +1,7 @@
 import { DIRECTIONS, neighbour } from '../grid/direction';
 import { isInside, type GridSize, type Tile } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
-import { readCloseUps, type CloseUp } from './closeUps';
+import { readCloseUps, type CloseUpInFile } from './closeUps';
 import type { Condition } from './conditions';
 import {
   readFields,
@@ -46,7 +46,7 @@ export interface RoomObject {
   /** For "Next to you" on the phone; `null` exactly when there are no close-ups. */
   readonly name: LocalizedText | null;
   /** What the Magnifier shows; empty = nothing to look at. */
-  readonly closeUps: readonly CloseUp[];
+  readonly closeUps: readonly CloseUpInFile[];
   /** The flag with which it is open; `null` = it never is. */
   readonly openWhen: string | null;
   /** The flag after which it comes after the other objects in reach; `null` = it never does. */
@@ -84,6 +84,8 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   const fields = readFields(value, place, FIELDS);
   const { look, blocks } = fields;
   const id = readText(fields.id, `${place}.id`);
+  // In the changes of a level it stands next to the ids.
+  if (id === 'drawnCodes') throw new Error(`${place}.id must not be "drawnCodes"`);
   if (!isObjectLook(look)) throw new Error(`${place}.look is not a known look: ${JSON.stringify(look)}`);
   if (typeof blocks !== 'boolean') throw new Error(`${place}.blocks must be true or false`);
   const readTiles = (list: unknown, name: string): Tile[] =>

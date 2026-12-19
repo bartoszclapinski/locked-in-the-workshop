@@ -28,7 +28,7 @@ const levels = {
 };
 
 const objectOf = (data: object, level: Level, id: string): PlacedObject => {
-  const { objects } = roomNow(parseRoom('yard', data, level), { movedTiles: {}, flags: [] });
+  const { objects } = roomNow(parseRoom('yard', data, level), { movedTiles: {}, flags: [], seed: 0 });
   const object = objects.find((one) => one.id === id);
   if (!object) throw new Error(`no object ${id}`);
   return object;
@@ -88,6 +88,37 @@ describe('a room with data for the levels', () => {
     const before = JSON.stringify(data);
     for (const level of LEVELS) parseRoom('yard', data, level);
     expect(JSON.stringify(data)).toBe(before);
+  });
+});
+
+describe('the drawn codes on a level', () => {
+  const digit = (place: number) => ({ ...everybody, digit: { drawnCode: 'gate', place } });
+  const keypad = { ...everybody, keypad: { drawnCode: 'gate', flag: 'up', message: both('Click') } };
+  const showing = (place: number) => ({ ...lamp, id: `lamp${place}`, closeUps: [digit(place)] });
+  const data = {
+    ...{ ...room, startTiles },
+    drawnCodes: { gate: { length: 1 } },
+    objects: [{ ...gate, name: both('Gate'), closeUps: [keypad] }, showing(1)],
+  };
+  const codes = (level: Level, changes?: object) =>
+    parseRoom('yard', { ...data, levels: { hard: changes } }, level).drawnCodes;
+
+  it('replace all those of Normal', () => {
+    const harder = { drawnCodes: { gate: { length: 1, without: [3, 5] } } };
+    expect(codes('normal', harder)).toEqual([{ name: 'gate', length: 1, without: [] }]);
+    expect(codes('hard', harder)).toEqual([{ name: 'gate', length: 1, without: [3, 5] }]);
+    const fixed = {
+      drawnCodes: {},
+      gate: { closeUps: [{ ...keypad, keypad: { code: '7', flag: 'up', message: both('Click') } }] },
+      lamp1: { closeUps: [everybody] },
+    };
+    expect(codes('hard', fixed)).toEqual([]);
+  });
+
+  it('are those of Normal when the level does not say anything about them', () => {
+    const changes = { lamp1: { name: both('Bright lamp') } };
+    expect(codes('hard', changes)).toEqual(codes('normal', changes));
+    expect(codes('easy', changes)).toEqual(codes('normal', changes));
   });
 });
 

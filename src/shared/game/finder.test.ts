@@ -34,7 +34,15 @@ describe('finderOf', () => {
   });
 
   it('adds the skill of an absent player until the return', () => {
-    const room: Room = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, startTiles, objects: [] };
+    const room: Room = {
+      id: 'test-room',
+      cols: 8,
+      rows: 7,
+      tileWidth: 96,
+      startTiles,
+      objects: [],
+      drawnCodes: [],
+    };
     const lobby: LobbyState = {
       ...createLobby('MRÓZ'),
       players: ELF_IDS.map((elf) => ({ id: elf, name: elf, elf, ready: true, absentSince: null })),

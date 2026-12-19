@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import attic from '../../../tests/adventures/three-rooms/rooms/test-attic.json';
+import cellar from '../../../tests/adventures/three-rooms/rooms/test-cellar.json';
+import hall from '../../../tests/adventures/three-rooms/rooms/test-hall.json';
 import type { Tile } from '../grid/tile';
 import { readObjects } from './objects';
 import {
@@ -10,7 +13,7 @@ import {
   type MovedTiles,
   type PlacedObject,
 } from './placedRoom';
-import type { Room } from './room';
+import { parseRoom, type Room } from './room';
 
 const size = { cols: 8, rows: 7 };
 
@@ -24,14 +27,21 @@ function roomWith(objects: object[]): Room {
     runeReader: corner,
     keenEar: corner,
   };
-  return { id: 'test-room', ...size, tileWidth: 96, startTiles, objects: readObjects(objects, size) };
+  return {
+    id: 'test-room',
+    ...size,
+    tileWidth: 96,
+    startTiles,
+    objects: readObjects(objects, size),
+    drawnCodes: [],
+  };
 }
 
 const placed = (
   objects: object[],
   movedTiles: MovedTiles = {},
   flags: readonly string[] = [],
-): readonly PlacedObject[] => roomNow(roomWith(objects), { movedTiles, flags }).objects;
+): readonly PlacedObject[] => roomNow(roomWith(objects), { movedTiles, flags, seed: 0 }).objects;
 
 const names = (tiles: readonly Tile[] = []): string[] => tiles.map(({ x, y }) => `${x},${y}`).sort();
 
@@ -51,14 +61,14 @@ describe('roomNow', () => {
   const crate = { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], blocks: true };
   const room = roomWith([shaft, board, crate]);
   const find = (id: string, movedTiles: MovedTiles): PlacedObject => {
-    const object = roomNow(room, { movedTiles, flags: [] }).objects.find((other) => other.id === id);
+    const object = roomNow(room, { movedTiles, flags: [], seed: 0 }).objects.find((other) => other.id === id);
     if (!object) throw new Error(`no object ${id}`);
     return object;
   };
 
   it('is the room of the file before anything moves', () => {
-    const { objects, ...rest } = roomNow(room, { movedTiles: {}, flags: [] });
-    expect({ ...rest, objects: room.objects }).toEqual(room);
+    const { objects, ...rest } = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+    expect({ ...rest, objects: room.objects, drawnCodes: [] }).toEqual(room);
     expect(objects).toEqual(
       room.objects.map((object) => ({
         ...object,
@@ -113,12 +123,12 @@ describe('roomNow', () => {
 
   it('a covered object is passed over, and can be used when it is free', () => {
     const next = { x: 3, y: 5 };
-    const under = roomNow(room, { movedTiles: {}, flags: [] }).objects;
+    const under = roomNow(room, { movedTiles: {}, flags: [], seed: 0 }).objects;
     expect(objectInReach(under, next)).toBeNull();
     expect(objectToInspect(under, next)).toBeNull();
     expect(canUse(find('shaft', {}), next)).toBe(false);
 
-    const free = roomNow(room, { movedTiles: { crate: { x: 4, y: 3 } }, flags: [] }).objects;
+    const free = roomNow(room, { movedTiles: { crate: { x: 4, y: 3 } }, flags: [], seed: 0 }).objects;
     expect(objectInReach(free, next)?.id).toBe('shaft');
     expect(objectToInspect(free, next)?.id).toBe('shaft');
     expect(canUse(find('shaft', { crate: { x: 4, y: 3 } }), next)).toBe(true);
@@ -204,6 +214,22 @@ describe('isBlocked', () => {
     ['the tile of an object that does not block', { x: 1, y: 1 }, false],
   ])('for %s', (_case, tile, expected) => {
     expect(isBlocked(objects, tile)).toBe(expected);
+  });
+});
+
+describe('a room without drawn codes', () => {
+  it.each([
+    ['cellar', cellar],
+    ['hall', hall],
+    ['attic', attic],
+  ])('is the same with every seed: %s', (id, data) => {
+    const room = parseRoom(id, data);
+    const withSeed = (seed: number) => roomNow(room, { movedTiles: {}, flags: [], seed });
+    expect(withSeed(2026)).toEqual(withSeed(1));
+    expect(withSeed(1).objects.map(({ closeUps }) => closeUps)).toEqual(
+      room.objects.map(({ closeUps }) => closeUps),
+    );
+    expect(room.drawnCodes).toEqual([]);
   });
 });
 

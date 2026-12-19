@@ -203,7 +203,9 @@ test('no message and no line of a room file is in the pages that everybody can d
   const objects = rooms.flatMap((file) =>
     LEVELS.flatMap((level) => loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level).objects),
   );
-  const codes = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad?.code ?? []));
+  const codes = objects.flatMap(({ closeUps }) =>
+    closeUps.flatMap(({ keypad }) => (keypad !== null && 'code' in keypad ? keypad.code : [])),
+  );
   const texts = objects.flatMap(({ rules, closeUps }) => [
     ...rules.flatMap(({ effects }) =>
       effects.flatMap((effect) => {

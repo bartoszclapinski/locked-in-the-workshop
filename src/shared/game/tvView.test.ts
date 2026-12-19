@@ -18,6 +18,7 @@ const room: Room = {
     keenEar: { x: 6, y: 1 },
   },
   objects: [],
+  drawnCodes: [],
 };
 const lobby: LobbyState = {
   ...createLobby('MRÓZ'),
@@ -60,6 +61,7 @@ describe('viewForTv', () => {
     const { id, ...file } = room;
     const furnished = parseRoom(id, {
       ...file,
+      drawnCodes: {},
       objects: [
         { id: 'shaft', look: 'shaft', tiles: [{ x: 2, y: 2 }], blocks: false, useFrom: [{ x: 2, y: 2 }] },
         {
@@ -105,7 +107,7 @@ describe('viewForTv', () => {
   it('has a moved object on its tile at this moment, and nothing more about it', () => {
     const { id, ...file } = room;
     const at = (id: string, x: number): object => ({ id, look: 'crate', tiles: [{ x, y: 3 }], blocks: true });
-    const furnished = parseRoom(id, { ...file, objects: [at('crate', 2), at('other', 5)] });
+    const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects: [at('crate', 2), at('other', 5)] });
     const moved = { ...game, movedTiles: { crate: { x: 2, y: 4 } } };
     expect(viewForTv(moved, lobby, furnished).objects).toEqual([
       { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 4 }], open: false },
@@ -124,6 +126,7 @@ describe('viewForTv', () => {
     const closeUps = [{ conditions: [], title: name, lines: [{ text: name }], keypad }];
     const furnished = parseRoom(id, {
       ...file,
+      drawnCodes: {},
       objects: [
         at('safe', 'safe', 2, { name, closeUps, openWhen: 'safeOpen', lastWhen: 'safeOpen' }),
         at('other', 'safe', 5),

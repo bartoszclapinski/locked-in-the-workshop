@@ -18,6 +18,7 @@ const room: Room = {
     keenEar: { x: 6, y: 1 },
   },
   objects: [],
+  drawnCodes: [],
 };
 
 /** Ready players p1, p2, … after Start. */

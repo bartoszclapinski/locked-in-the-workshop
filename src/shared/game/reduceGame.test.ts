@@ -22,6 +22,7 @@ const room: Room = {
     keenEar: { x: 6, y: 1 },
   },
   objects: [],
+  drawnCodes: [],
 };
 
 /** Players p1, p2, … after Start. */
@@ -205,7 +206,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
   it.each(places.flatMap(([name, moved]) => [1, 24, 2026].map((seed) => [seed, name, moved] as const)))(
     'keep all elves in the room, on different tiles and off the objects (seed %i, the crate is %s)',
     (seed, _name, movedTiles) => {
-      const { objects } = roomNow(furnished, { movedTiles, flags: [] });
+      const { objects } = roomNow(furnished, { movedTiles, flags: [], seed: 0 });
       const random = randomFrom(seed);
       const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
       let lobby = playing(...ELF_IDS);
@@ -561,7 +562,8 @@ describe('a push', () => {
     const back = push(away);
     expect(back.movedTiles).toEqual({ gift: start });
     const isHoleCovered = ({ movedTiles }: GameState) =>
-      roomNow(playground, { movedTiles, flags: [] }).objects.find(({ id }) => id === 'hole')?.isCovered;
+      roomNow(playground, { movedTiles, flags: [], seed: 0 }).objects.find(({ id }) => id === 'hole')
+        ?.isCovered;
     expect([isHoleCovered(away), isHoleCovered(back)]).toEqual([false, true]);
   });
 });
@@ -648,6 +650,7 @@ describe('a keypad', () => {
   /** A code of three digits on a present: the engine names neither the safe nor the door. */
   const party = parseRoom(id, {
     ...file,
+    drawnCodes: {},
     objects: [
       {
         ...{ id: 'gift', look: 'present', tiles: [{ x: 2, y: 2 }], blocks: true, name },
@@ -741,7 +744,7 @@ describe('completing the room', () => {
     closeUps: [{ conditions: [], title: name, lines: [{ text: name }] }],
   };
   const { id, ...file } = room;
-  const belfry = parseRoom(id, { ...file, objects: [bell] });
+  const belfry = parseRoom(id, { ...file, drawnCodes: {}, objects: [bell] });
   const take = (game: GameState, id: string, action: GameAction, now: number) =>
     reduceGame(game, pair, id, action, belfry, now);
   const playingNow: GameState = {
