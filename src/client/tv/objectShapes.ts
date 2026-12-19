@@ -33,25 +33,28 @@ const TABLE_TOP = { left: 0x9a633b, right: 0x814c24, top: 0xb77d56 };
 const PRESENT = { left: 0xc74b47, right: 0xac3031, top: 0xe76761, edge: 0x83000d };
 const RIBBON = { left: 0xe4b750, right: 0xca9d33, top: 0xffd46f, edge: 0xa37800 };
 const SAFE = { left: 0x414853, right: 0x2c333d, top: 0x59616c, edge: 0x10171f };
-const SAFE_DOOR = { outline: 0x222933, dialInside: 0x372c15 };
+const SAFE_DOOR = { outline: 0x222933, dialInside: 0x372c15, inside: 0x0c121a };
 const CRATE = { left: 0xa47641, right: 0x8b5e29, top: 0xc0915c, edge: 0x673d00 };
 const CRATE_PLANK = 0x6c411a;
 const SHAFT = { hole: 0x1d252d, edge: 0x5b646f, slat: 0x4d5660 };
 const RUNE_BOARD = { frame: 0x3c2111, board: 0x53311b };
 const DOOR = { frame: 0x422518, door: 0x905a33, panel: 0x814c24, lamp: 0xe64343, lampEdge: 0x2f1c19 };
+const OPEN_DOOR = { light: 0xf5cb70, lightOnFloor: 0.3, lamp: 0x56d57b };
 
 /** The things on the floor and on the walls: an elf never stands behind them, so they belong to the empty room. */
 export function flatShapes(objects: readonly TvObject[], projection: Projection): Shape[] {
-  return objects.flatMap(({ look, tiles }) => (isFlat(look) ? FLAT[look](atFirst(tiles, projection)) : []));
+  return objects.flatMap(({ look, tiles, open }) =>
+    isFlat(look) ? FLAT[look](atFirst(tiles, projection), open) : [],
+  );
 }
 
 /** Everything that can cover an elf, one piece for every tile. */
 export function standingPieces(objects: readonly TvObject[], projection: Projection): ObjectPiece[] {
-  return objects.flatMap(({ id, look, tiles }) => {
+  return objects.flatMap(({ id, look, tiles, open }) => {
     const [origin] = tiles;
     if (isFlat(look) || origin === undefined) return [];
     const at = atFirst(tiles, projection);
-    return tiles.map((tile, i) => ({ id, origin, tile, shapes: STANDING[look](at, i, tiles.length) }));
+    return tiles.map((tile, i) => ({ id, origin, tile, shapes: STANDING[look](at, i, tiles.length, open) }));
   });
 }
 
@@ -69,10 +72,10 @@ function atFirst(tiles: readonly Tile[], projection: Projection): At {
   return (x, y, z) => project(projection, left + x, back + y, z);
 }
 
-const FLAT: Record<FlatLook, (at: At) => Shape[]> = { runeBoard, shaft, door };
+const FLAT: Record<FlatLook, (at: At, open: boolean) => Shape[]> = { runeBoard, shaft, door };
 
 /** The piece number `i` of `count`; the tiles go along `x`. */
-const STANDING: Record<StandingLook, (at: At, i: number, count: number) => Shape[]> = {
+const STANDING: Record<StandingLook, (at: At, i: number, count: number, open: boolean) => Shape[]> = {
   tree,
   conveyor,
   table,
@@ -125,13 +128,22 @@ function present(at: At): Shape[] {
   ];
 }
 
-function safe(at: At): Shape[] {
+function safe(at: At, _i: number, _count: number, open: boolean): Shape[] {
   const front = (x: number, z: number) => at(x, 0.92, z);
   const doorEdges = [front(0.18, 72), front(0.82, 72), front(0.82, 12), front(0.18, 12)] as const;
   const [a, b, c, d] = doorEdges;
   const dial = front(0.5, 46);
+  const inside: Shape[] = open ? [{ points: doorEdges, fill: SAFE_DOOR.inside }] : [];
+  const onTheDoor = open
+    ? [circle(front(0.5, 40), 5, GOLD)]
+    : [
+        circle(dial, 10.75, SAFE_DOOR.dialInside),
+        circle(dial, 9.25, GOLD),
+        circle(dial, 3.5, SAFE_DOOR.dialInside),
+      ];
   return [
     ...box(at, sized(0.08, 0.08, 0.84, 0.84, 82, 0), SAFE),
+    ...inside,
     ...(
       [
         [a, b],
@@ -140,9 +152,7 @@ function safe(at: At): Shape[] {
         [d, a],
       ] as const
     ).map(([from, to]) => line(from, to, 2, SAFE_DOOR.outline)),
-    circle(dial, 10.75, SAFE_DOOR.dialInside),
-    circle(dial, 9.25, GOLD),
-    circle(dial, 3.5, SAFE_DOOR.dialInside),
+    ...onTheDoor,
   ];
 }
 
@@ -193,22 +203,35 @@ function runeBoard(at: At): Shape[] {
   ];
 }
 
-/** On the right wall. */
-function door(at: At): Shape[] {
+/** On the right wall; its light falls on the floor when it is open. */
+function door(at: At, open: boolean): Shape[] {
   const on = (x: number, z: number) => at(x, 0, z);
   const part = (from: number, to: number, bottom: number, top: number, fill: number): Shape => ({
     points: [on(from, bottom), on(to, bottom), on(to, top), on(from, top)],
     fill,
   });
+  const lamp = (fill: number): Shape[] => [
+    circle(on(1, 130), 6.75, DOOR.lampEdge),
+    circle(on(1, 130), 5.25, fill),
+  ];
+  const frame = part(0.05, 1.95, 0, 120, DOOR.frame);
+  if (open) {
+    const floor = [at(0.1, 0), at(1.9, 0), at(1.9, 1.3), at(0.1, 1.3)];
+    return [
+      frame,
+      part(0.18, 1.82, 0, 110, OPEN_DOOR.light),
+      { points: floor, fill: OPEN_DOOR.light, alpha: OPEN_DOOR.lightOnFloor },
+      ...lamp(OPEN_DOOR.lamp),
+    ];
+  }
   return [
-    part(0.05, 1.95, 0, 120, DOOR.frame),
+    frame,
     part(0.18, 1.82, 0, 110, DOOR.door),
     part(0.3, 0.92, 62, 100, DOOR.panel),
     part(1.08, 1.7, 62, 100, DOOR.panel),
     part(0.3, 0.92, 12, 52, DOOR.panel),
     part(1.08, 1.7, 12, 52, DOOR.panel),
     circle(on(1.62, 56), 4.5, GOLD),
-    circle(on(1, 130), 6.75, DOOR.lampEdge),
-    circle(on(1, 130), 5.25, DOOR.lamp),
+    ...lamp(DOOR.lamp),
   ];
 }

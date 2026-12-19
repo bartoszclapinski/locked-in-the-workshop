@@ -51,9 +51,9 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
 
 const tileText = ({ x, y }: Tile): string => `${x},${y}`;
 
-function objectElement({ id, look, tiles }: TvObject): HTMLElement {
+function objectElement({ id, look, tiles, open }: TvObject): HTMLElement {
   const object = textElement('tv-object', '');
-  Object.assign(object.dataset, { id, look, tiles: tiles.map(tileText).join(' ') });
+  Object.assign(object.dataset, { id, look, tiles: tiles.map(tileText).join(' '), open: String(open) });
   return object;
 }
 

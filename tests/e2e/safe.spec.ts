@@ -1,6 +1,14 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { palette } from '../../src/client/common/palette';
-import { expectNoProblems, openTv, sentCount, sentMessages, startedPlayers } from './pages';
+import {
+  countAllPixels,
+  expectNoProblems,
+  openTv,
+  sentCount,
+  sentMessages,
+  startedPlayers,
+  type Part,
+} from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
@@ -304,4 +312,53 @@ test('the open door and the end are golden, and only the host can play again', a
   await expect(kuba.getByTestId('choose')).toBeVisible(WITHIN_A_SECOND);
   await expect(kuba.getByTestId('elf-handyman')).toHaveAttribute('aria-pressed', 'true');
   for (const page of [tv, kuba]) expectNoProblems(page);
+});
+
+const SAFE: Part = { x: 900, y: 320, width: 64, height: 110 };
+const DOORWAY: Part = { x: 862, y: 250, width: 40, height: 70 };
+const LAMP: Part = { x: 892, y: 238, width: 24, height: 24 };
+
+/** A part of the picture with more than `atLeast` pixels of this color, or without any. */
+interface Mark {
+  readonly part: Part;
+  readonly color: string;
+  readonly atLeast: number;
+  readonly whenOpen: boolean;
+}
+const MARKS: Mark[] = [
+  { part: SAFE, color: '#0c121a', atLeast: 1000, whenOpen: true },
+  { part: DOORWAY, color: '#905a33', atLeast: 600, whenOpen: false },
+  { part: DOORWAY, color: '#f5cb70', atLeast: 1000, whenOpen: true },
+  { part: LAMP, color: '#e64343', atLeast: 40, whenOpen: false },
+  { part: LAMP, color: '#56d57b', atLeast: 40, whenOpen: true },
+];
+
+async function expectOnTv(tv: Page, open: boolean): Promise<void> {
+  const seen = async (): Promise<string[]> => {
+    const counts = await countAllPixels(tv, MARKS);
+    return MARKS.map(({ color, atLeast }, i) => {
+      const count = counts[i] ?? 0;
+      return `${color}: ${count > atLeast ? 'yes' : count === 0 ? 'no' : count}`;
+    });
+  };
+  const expected = MARKS.map(({ color, whenOpen }) => `${color}: ${whenOpen === open ? 'yes' : 'no'}`);
+  await expect.poll(seen).toEqual(expected);
+  for (const id of ['safe', 'door']) {
+    await expect(tv.locator(`[data-id="${id}"]`)).toHaveAttribute('data-open', String(open));
+  }
+}
+
+test('the tv shows the open safe and the open door, also after a reload', async ({ browser }) => {
+  // Many screenshots, and each one is slow without a graphics card.
+  test.setTimeout(90_000);
+  const { tv, ola, kuba } = await startedEvening(browser);
+  await walkOlaToTheSafe(ola);
+  await openKeypad(ola);
+  await expectOnTv(tv, false);
+  await tapKeys(ola, ...CODE, 'ok');
+  await expectOnTv(tv, true);
+  await tv.reload();
+  await expect(tv.locator('canvas')).toBeVisible();
+  await expectOnTv(tv, true);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });

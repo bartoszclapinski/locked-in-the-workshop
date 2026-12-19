@@ -276,7 +276,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       cards „Sejf otwarty” and „Drzwi otwarte”; the button only for the host, and for the next one when the host's page closes (24).
       Code: `main.ts`, `index.html`, `styles.css`, `card.ts`, `phoneModel.ts`, `phoneSession.ts`, `strings.ts`.
       Commit `feat(011): end screen on the phone`.
-- [ ] 13. **Open safe and door on the TV** — tests: `objectShapes.test.ts`: exactly `OPENING_LOOKS` have other shapes when open; an open object stays in its columns and on the screen. `roomView.test.ts`: `sameFurniture`. `safe.spec.ts`: the pixels of the table, with limits well below the measured
+- [x] 13. **Open safe and door on the TV** — tests: `objectShapes.test.ts`: exactly `OPENING_LOOKS` have other shapes when open; an open object stays in its columns and on the screen. `roomView.test.ts`: `sameFurniture`. `safe.spec.ts`: the pixels of the table, with limits well below the measured
       numbers, again after a reload of the TV (13, 17).
       Code: `roomShapes.ts`, `objectShapes.ts`, `roomView.ts`, `RoomScene.ts`, `mirror.ts` (`data-open`).
       Commit `feat(011): open safe and door on the tv`.

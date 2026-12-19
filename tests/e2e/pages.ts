@@ -215,9 +215,15 @@ export const STRIP: Part = { x: 0, y: 632, width: 1280, height: 64 };
 
 /** How many pixels of the part of the canvas have (almost) this color. */
 export async function countPixels(tv: Page, part: Part, color: string): Promise<number> {
+  const [count] = await countAllPixels(tv, [{ part, color }]);
+  return count ?? 0;
+}
+
+/** The same for many parts of one picture, because making the picture takes most of the time. */
+export async function countAllPixels(tv: Page, wanted: { part: Part; color: string }[]): Promise<number[]> {
   const png = (await tv.locator('canvas').screenshot()).toString('base64');
   return tv.evaluate(
-    async ({ png, part, color }) => {
+    async ({ png, wanted }) => {
       const image = new Image();
       image.src = `data:image/png;base64,${png}`;
       await image.decode();
@@ -227,15 +233,17 @@ export async function countPixels(tv: Page, part: Part, color: string): Promise<
       const context = canvas.getContext('2d');
       if (!context) throw new Error('no 2d context');
       context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(part.x, part.y, part.width, part.height);
-      const wanted = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-      let count = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (wanted.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= 3)) count++;
-      }
-      return count;
+      return wanted.map(({ part, color }) => {
+        const { data } = context.getImageData(part.x, part.y, part.width, part.height);
+        const channels = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (channels.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= 3)) count++;
+        }
+        return count;
+      });
     },
-    { png, part, color },
+    { png, wanted },
   );
 }
 

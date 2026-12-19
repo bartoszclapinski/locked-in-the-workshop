@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import { lobbyView } from './lobbyView';
-import { sameTexts, tvScreen, type RoomView } from './roomView';
+import { sameFurniture, sameTexts, tvScreen, type RoomView } from './roomView';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
@@ -87,5 +87,26 @@ describe('sameTexts', () => {
     ['a player who became absent', { players: [{ ...ola, connected: false, tile: null }, kuba] }],
   ])('is false for %s', (_case, change) => {
     expect(sameTexts(view, { ...view, ...change })).toBe(false);
+  });
+});
+
+describe('sameFurniture', () => {
+  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects };
+  const [crate] = objects as [TvObject];
+
+  it('is true when the crate, the elves and the texts change', () => {
+    const pushed = [{ ...crate, tiles: [{ x: 4, y: 6 }] }];
+    const other: RoomView = { ...view, language: 'en', players: [], objects: pushed };
+    expect(sameFurniture(view, other)).toBe(true);
+  });
+
+  it.each<[string, Partial<RoomView>]>([
+    ['another room', { room: { ...room, id: 'other' } }],
+    ['an object that opened', { objects: [{ ...crate, open: true }] }],
+    ['another object', { objects: [{ ...crate, id: 'box' }] }],
+    ['a missing object', { objects: [] }],
+    ['a new object', { objects: [crate, { ...crate, id: 'box' }] }],
+  ])('is false for %s', (_case, change) => {
+    expect(sameFurniture(view, { ...view, ...change })).toBe(false);
   });
 });

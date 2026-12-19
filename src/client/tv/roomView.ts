@@ -32,6 +32,18 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
   };
 }
 
+/** Whether the empty room and the shapes of its objects are the same; only where they stand may differ. */
+export function sameFurniture(a: RoomView, b: RoomView): boolean {
+  return (
+    a.room.id === b.room.id &&
+    a.objects.length === b.objects.length &&
+    a.objects.every(({ id, open }, i) => {
+      const other = b.objects[i];
+      return id === other?.id && open === other.open;
+    })
+  );
+}
+
 /** Whether the strip, the language label and the status look the same; the tiles and the objects do not matter. */
 export function sameTexts(a: RoomView, b: RoomView): boolean {
   return (

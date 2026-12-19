@@ -5,7 +5,7 @@ import type { TvObject } from '../../shared/game/tvView';
 import { DIRECTIONS, neighbour } from '../../shared/grid/direction';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
-import { OBJECT_LOOKS } from '../../shared/rooms/objects';
+import { OBJECT_LOOKS, OPENING_LOOKS } from '../../shared/rooms/objects';
 import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom } from '../../shared/rooms/room';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
@@ -15,6 +15,7 @@ const room = parseRoom('packing-room-v1', data);
 const projection = roomProjection(room);
 /** As the TV gets it at Start. */
 const furniture = room.objects.map((object) => ({ ...object, open: false }));
+const opened = furniture.map((object) => ({ ...object, open: object.openWhen !== null }));
 
 interface Box {
   left: number;
@@ -52,7 +53,7 @@ describe('the shapes of the furniture', () => {
   });
 
   it('stay in the columns of their tile', () => {
-    for (const { tile, shapes } of standingPieces(furniture, projection)) {
+    for (const { tile, shapes } of [furniture, opened].flatMap((all) => standingPieces(all, projection))) {
       const { left, right } = bounds(shapes);
       const name = JSON.stringify(tile);
       expect(left, name).toBeGreaterThanOrEqual(project(projection, tile.x, tile.y + 1).x);
@@ -61,12 +62,23 @@ describe('the shapes of the furniture', () => {
   });
 
   it('stay on the screen', () => {
-    const all = standingPieces(furniture, projection).flatMap(({ shapes }) => shapes);
-    const { left, right, top, bottom } = bounds([...all, ...flatShapes(furniture, projection)]);
-    expect(left).toBeGreaterThan(0);
-    expect(right).toBeLessThan(1280);
-    expect(top).toBeGreaterThan(0);
-    expect(bottom).toBeLessThan(720);
+    for (const objects of [furniture, opened]) {
+      const all = standingPieces(objects, projection).flatMap(({ shapes }) => shapes);
+      const { left, right, top, bottom } = bounds([...all, ...flatShapes(objects, projection)]);
+      expect(left).toBeGreaterThan(0);
+      expect(right).toBeLessThan(1280);
+      expect(top).toBeGreaterThan(0);
+      expect(bottom).toBeLessThan(720);
+    }
+  });
+
+  it.each(OBJECT_LOOKS)('%s looks different when it is open only if it can be opened', (look) => {
+    const shapes = (open: boolean) => {
+      const object: TvObject = { id: 'thing', look, tiles: [{ x: 2, y: 3 }], open };
+      return [flatShapes([object], projection), standingPieces([object], projection)];
+    };
+    const isSame = JSON.stringify(shapes(true)) === JSON.stringify(shapes(false));
+    expect(isSame).toBe(!(OPENING_LOOKS as readonly string[]).includes(look));
   });
 
   it.each(['conveyor', 'table'])('of the %s have the same corners on both sides of a cut', (look) => {

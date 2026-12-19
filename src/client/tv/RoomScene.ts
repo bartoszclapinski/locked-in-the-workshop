@@ -6,7 +6,7 @@ import { elfColors, palette } from '../common/palette';
 import { drawElf, drawMagnifier } from './drawElf';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
-import { sameTexts, type RoomView, type TvScreen } from './roomView';
+import { sameFurniture, sameTexts, type RoomView, type TvScreen } from './roomView';
 import {
   NAPPING_ALPHA,
   addBackground,
@@ -45,7 +45,7 @@ interface ElfPicture {
 
 /** The room with the elves. Elves and furniture are moved in every frame, the rest is drawn again only when it changes. */
 export class RoomScene extends Phaser.Scene {
-  /** The floor, the walls and what is flat on them; drawn again only for another room. */
+  /** The floor, the walls and what is flat on them; drawn again only for another room or when something opens. */
   private empty!: Phaser.GameObjects.Container;
   /** The elves and the furniture among them. */
   private standing!: Phaser.GameObjects.Container;
@@ -53,12 +53,11 @@ export class RoomScene extends Phaser.Scene {
   private texts!: Phaser.GameObjects.Container;
   /** One for every elf in the room, drawn again only when its player opens or closes a close-up. */
   private pictures = new Map<ElfId, ElfPicture>();
-  /** Drawn once for a room; a pushed object only changes the position of its pictures. */
+  /** Drawn together with the empty room; a pushed object only changes the position of its pictures. */
   private furniture: FurniturePicture[] = [];
   private elfSlides: Slides<ElfId> = new Map();
   private objectSlides: Slides<string> = new Map();
   private drawn: RoomView | null = null;
-  private drawnRoomId: string | null = null;
 
   constructor(
     private readonly currentView: () => TvScreen,
@@ -78,7 +77,6 @@ export class RoomScene extends Phaser.Scene {
     this.elfSlides = new Map();
     this.objectSlides = new Map();
     this.drawn = null;
-    this.drawnRoomId = null;
   }
 
   override update(time: number): void {
@@ -92,7 +90,9 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private show(view: RoomView, time: number): void {
-    if (view.room.id !== this.drawnRoomId) this.drawRoom(view);
+    if (this.drawn === null || !sameFurniture(this.drawn, view)) this.drawRoom(view);
+    // The same id in another room is another object.
+    if (this.drawn?.room.id !== view.room.id) this.objectSlides = new Map();
     const elves = view.players.map(({ elf, tile }) => [elf, tile] as const);
     this.elfSlides = slidesAfter(this.elfSlides, elves, time);
     const objects = view.objects.map(({ id, tiles }) => [id, tiles[0] ?? null] as const);
@@ -104,7 +104,6 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private drawRoom({ room, objects }: RoomView): void {
-    this.drawnRoomId = room.id;
     const projection = roomProjection(room);
     this.empty.removeAll(true);
     this.empty.add(this.drawShapes([...roomShapes(room), ...flatShapes(objects, projection)]));
@@ -114,15 +113,13 @@ export class RoomScene extends Phaser.Scene {
       graphics: this.drawShapes(piece.shapes),
     }));
     this.standing.add(this.furniture.map(({ graphics }) => graphics));
-    // The same id in another room is another object.
-    this.objectSlides = new Map();
   }
 
   private drawShapes(shapes: readonly Shape[]): Phaser.GameObjects.Graphics {
     const g = this.add.graphics();
-    for (const { points, fill, stroke } of shapes) {
+    for (const { points, fill, stroke, alpha } of shapes) {
       const corners = points.map(({ x, y }) => new Phaser.Math.Vector2(x, y));
-      g.fillStyle(fill).fillPoints(corners, true);
+      g.fillStyle(fill, alpha).fillPoints(corners, true);
       if (stroke !== undefined) g.lineStyle(1, stroke).strokePoints(corners, true);
     }
     return g;

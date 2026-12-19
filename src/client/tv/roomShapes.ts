@@ -8,6 +8,8 @@ export interface Shape {
   readonly fill: number;
   /** Color of a 1 px outline: the joints of the floor. */
   readonly stroke?: number;
+  /** From 0 to 1; without it nothing is seen through. */
+  readonly alpha?: number;
 }
 
 /** The lowest point of the floor edge; the player strip is under it. */
