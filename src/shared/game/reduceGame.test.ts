@@ -20,6 +20,7 @@ const room: Room = {
     runeReader: { x: 1, y: 1 },
     keenEar: { x: 6, y: 1 },
   },
+  objects: [],
 };
 
 /** Players p1, p2, … after Start. */

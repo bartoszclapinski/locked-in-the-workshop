@@ -1,0 +1,92 @@
+import { DIRECTIONS, neighbour } from '../grid/direction';
+import { isInside, type GridSize, type Tile } from '../grid/tile';
+import { readFields, readItems, readRoomTile, readText, tileName } from './fields';
+
+/** What the TV can draw. */
+export const OBJECT_LOOKS = [
+  'tree',
+  'conveyor',
+  'table',
+  'runeBoard',
+  'present',
+  'shaft',
+  'safe',
+  'door',
+  'crate',
+] as const;
+export type ObjectLook = (typeof OBJECT_LOOKS)[number];
+
+export interface RoomObject {
+  /** Unique in the room. */
+  readonly id: string;
+  readonly look: ObjectLook;
+  /** At least one; for something on a wall the floor in front of it. The shape is drawn from the first one. */
+  readonly tiles: readonly Tile[];
+  /** Whether it keeps the elves away from its `tiles`. */
+  readonly blocks: boolean;
+  /** The tiles from which an elf can use it. */
+  readonly useFrom: readonly Tile[];
+}
+
+export function isObjectLook(value: unknown): value is ObjectLook {
+  return (OBJECT_LOOKS as readonly unknown[]).includes(value);
+}
+
+/** Throws an `Error` that names the place and the problem. */
+export function readObjects(value: unknown, size: GridSize): RoomObject[] {
+  if (!Array.isArray(value)) throw new Error('objects must be a list');
+  const objects = value.map((item: unknown, i) => readObject(item, `objects[${i}]`, size));
+  refuseSameIds(objects);
+  refuseSharedBlockedTiles(objects);
+  return objects;
+}
+
+export function isBlocked(objects: readonly RoomObject[], tile: Tile): boolean {
+  return objects.some(({ blocks, tiles }) => blocks && hasTile(tiles, tile));
+}
+
+function readObject(value: unknown, place: string, size: GridSize): RoomObject {
+  const fields = readFields(value, place, ['id', 'look', 'tiles', 'blocks', 'useFrom']);
+  const { look, blocks } = fields;
+  const id = readText(fields.id, `${place}.id`);
+  if (!isObjectLook(look)) throw new Error(`${place}.look is not a known look: ${JSON.stringify(look)}`);
+  if (typeof blocks !== 'boolean') throw new Error(`${place}.blocks must be true or false`);
+  const readTiles = (list: unknown, name: string): Tile[] =>
+    readItems(list, `${place}.${name}`, (item, itemPlace) => readRoomTile(item, itemPlace, size));
+  const tiles = readTiles(fields.tiles, 'tiles');
+  const useFrom =
+    fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
+  return { id, look, tiles, blocks, useFrom };
+}
+
+/** One step away, not diagonally, inside the room. */
+function tilesNextTo(tiles: readonly Tile[], size: GridSize): Tile[] {
+  const around = tiles.flatMap((tile) => DIRECTIONS.map((dir) => neighbour(tile, dir)));
+  return around.filter(
+    (tile, i) => isInside(tile, size) && !hasTile(tiles, tile) && !hasTile(around.slice(0, i), tile),
+  );
+}
+
+function hasTile(tiles: readonly Tile[], { x, y }: Tile): boolean {
+  return tiles.some((tile) => tile.x === x && tile.y === y);
+}
+
+function refuseSameIds(objects: readonly RoomObject[]): void {
+  objects.forEach(({ id }, i) => {
+    const first = objects.findIndex((other) => other.id === id);
+    if (first !== i) throw new Error(`objects[${first}] and objects[${i}] have the same id "${id}"`);
+  });
+}
+
+function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
+  const owners = new Map<string, number>();
+  objects.forEach(({ blocks, tiles }, i) => {
+    if (!blocks) return;
+    for (const tile of tiles) {
+      const name = tileName(tile);
+      const owner = owners.get(name) ?? i;
+      if (owner !== i) throw new Error(`objects[${owner}] and objects[${i}] both block ${name}`);
+      owners.set(name, i);
+    }
+  });
+}

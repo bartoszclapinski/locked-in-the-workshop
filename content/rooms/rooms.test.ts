@@ -31,6 +31,7 @@ describe('packing-room-v1', () => {
         runeReader: { x: 1, y: 1 },
         keenEar: { x: 6, y: 1 },
       },
+      objects: [],
     });
   });
 });

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import type { Tile } from '../grid/tile';
+import { isBlocked, readObjects } from './objects';
+
+const size = { cols: 8, rows: 7 };
+
+function useFromOf(tiles: Tile[]): string[] {
+  const [object] = readObjects([{ id: 'thing', look: 'table', tiles, blocks: true }], size);
+  return (object?.useFrom ?? []).map(({ x, y }) => `${x},${y}`).sort();
+}
+
+describe('an object without useFrom', () => {
+  it.each([
+    ['in the middle', [{ x: 2, y: 4 }], ['1,4', '2,3', '2,5', '3,4']],
+    ['in a corner', [{ x: 7, y: 0 }], ['6,0', '7,1']],
+    ['at an edge', [{ x: 0, y: 3 }], ['0,2', '0,4', '1,3']],
+    [
+      'on two tiles',
+      [
+        { x: 5, y: 2 },
+        { x: 6, y: 2 },
+      ],
+      ['4,2', '5,1', '5,3', '6,1', '6,3', '7,2'],
+    ],
+    [
+      'around a tile that is next to it twice',
+      [
+        { x: 0, y: 0 },
+        { x: 1, y: 1 },
+      ],
+      ['0,1', '1,0', '1,2', '2,1'],
+    ],
+  ])('%s is used from the tiles next to it', (_case, tiles, expected) => {
+    expect(useFromOf(tiles)).toEqual(expected);
+  });
+});
+
+describe('isBlocked', () => {
+  const objects = readObjects(
+    [
+      { id: 'shaft', look: 'shaft', tiles: [{ x: 1, y: 1 }], blocks: false },
+      {
+        id: 'table',
+        look: 'table',
+        tiles: [
+          { x: 5, y: 2 },
+          { x: 6, y: 2 },
+        ],
+        blocks: true,
+      },
+    ],
+    size,
+  );
+
+  it.each([
+    ['every tile of a blocking object', { x: 6, y: 2 }, true],
+    ['a tile next to it', { x: 7, y: 2 }, false],
+    ['the tile of an object that does not block', { x: 1, y: 1 }, false],
+  ])('for %s', (_case, tile, expected) => {
+    expect(isBlocked(objects, tile)).toBe(expected);
+  });
+});

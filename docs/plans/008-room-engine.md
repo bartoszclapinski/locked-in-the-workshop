@@ -312,7 +312,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Shared
 
-- [ ] 1. **Objects in the room file, read strictly** — tests: `room.test.ts`, one case per mistake, each with its place: a missing field, a wrong type and an unknown field at every level (room,
+- [x] 1. **Objects in the room file, read strictly** — tests: `room.test.ts`, one case per mistake, each with its place: a missing field, a wrong type and an unknown field at every level (room,
       `startTiles`, tile, object); an unknown look, also `toString`; the same id twice; a tile and a `useFrom` tile outside; two blocking objects on one tile; a blocking object on a starting tile. Two
       objects that share a tile are fine when one does not block (shaft and crate). `objects.test.ts`: default `useFrom` in a corner, at an edge and for two tiles; `isBlocked`.
       `roomFile.test.ts`: a mistake in an object gives the file, the place and the problem in one error.

@@ -1,5 +1,7 @@
-import { isInside, isPositiveInteger, readTile, type GridSize, type Tile } from '../grid/tile';
+import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
+import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
+import { isBlocked, readObjects, type RoomObject } from './objects';
 
 /** A checked room file from `content/rooms/`. */
 export interface Room extends GridSize {
@@ -7,22 +9,22 @@ export interface Room extends GridSize {
   readonly id: string;
   /** In pixels of the 1280×720 TV screen. */
   readonly tileWidth: number;
-  /** Where every elf stands at Start; all different. */
+  /** Where every elf stands at Start; all different and none under a blocking object. */
   readonly startTiles: Readonly<Record<ElfId, Tile>>;
+  /** In the order in which Action looks for one to use. */
+  readonly objects: readonly RoomObject[];
 }
 
-type Fields = Record<string, unknown>;
-
-/** Throws an `Error` that says what is wrong; unknown fields are ignored. */
+/** Throws an `Error` that says where and what is wrong; an unknown field is wrong too. */
 export function parseRoom(id: string, data: unknown): Room {
-  if (!isObject(data)) throw new Error('a room must be a JSON object');
+  if (!isFields(data)) throw new Error('a room must be a JSON object');
+  refuseUnknown(data, '', ['cols', 'rows', 'tileWidth', 'startTiles', 'objects']);
   const size = { cols: readSize(data, 'cols'), rows: readSize(data, 'rows') };
   const tileWidth = readSize(data, 'tileWidth');
-  return { id, ...size, tileWidth, startTiles: readStartTiles(data.startTiles, size) };
-}
-
-function isObject(value: unknown): value is Fields {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  const startTiles = readStartTiles(data.startTiles, size);
+  const objects = readObjects(data.objects, size);
+  refuseBlockedStart(startTiles, objects);
+  return { id, ...size, tileWidth, startTiles, objects };
 }
 
 function readSize(data: Fields, field: string): number {
@@ -32,19 +34,25 @@ function readSize(data: Fields, field: string): number {
 }
 
 function readStartTiles(value: unknown, size: GridSize): Record<ElfId, Tile> {
-  if (!isObject(value)) throw new Error('startTiles must be an object');
+  const fields = readFields(value, 'startTiles', ELF_IDS);
   const elfOnTile = new Map<string, ElfId>();
   const entries = ELF_IDS.map((elf): [ElfId, Tile] => {
     const name = `startTiles.${elf}`;
-    if (value[elf] === undefined) throw new Error(`${name} is missing`);
-    const tile = readTile(value[elf]);
-    if (tile === null) throw new Error(`${name} must have whole numbers x and y`);
-    const place = `(${tile.x}, ${tile.y})`;
-    if (!isInside(tile, size)) throw new Error(`${name} ${place} is outside the room`);
+    if (fields[elf] === undefined) throw new Error(`${name} is missing`);
+    const tile = readRoomTile(fields[elf], name, size);
+    const place = tileName(tile);
     const other = elfOnTile.get(place);
     if (other !== undefined) throw new Error(`startTiles.${other} and ${name} are both ${place}`);
     elfOnTile.set(place, elf);
     return [elf, tile];
   });
   return Object.fromEntries(entries) as Record<ElfId, Tile>;
+}
+
+function refuseBlockedStart(startTiles: Room['startTiles'], objects: readonly RoomObject[]): void {
+  for (const elf of ELF_IDS) {
+    const tile = startTiles[elf];
+    const i = objects.findIndex((object) => isBlocked([object], tile));
+    if (i !== -1) throw new Error(`objects[${i}] blocks startTiles.${elf} ${tileName(tile)}`);
+  }
 }

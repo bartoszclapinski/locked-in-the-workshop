@@ -9,12 +9,46 @@ const startTiles = {
   runeReader: { x: 1, y: 1 },
   keenEar: { x: 6, y: 1 },
 };
-const valid = { cols: 8, rows: 7, tileWidth: 96, startTiles };
+const valid = { cols: 8, rows: 7, tileWidth: 96, startTiles, objects: [] };
+const tree = { id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], blocks: true };
+const shaft = {
+  id: 'shaft',
+  look: 'shaft',
+  tiles: [{ x: 4, y: 5 }],
+  blocks: false,
+  useFrom: [{ x: 4, y: 5 }],
+};
+const crate = { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], blocks: true };
 
 describe('parseRoom', () => {
-  it('reads a valid room, takes the id from outside and drops unknown fields', () => {
-    const data = { ...valid, id: 'other', secret: 1, startTiles: { ...startTiles, santa: { x: 0, y: 0 } } };
-    expect(parseRoom('test-room', data)).toEqual({ id: 'test-room', ...valid });
+  it('reads a valid room and takes the id from outside', () => {
+    expect(parseRoom('test-room', valid)).toEqual({ id: 'test-room', ...valid });
+  });
+
+  it.each([
+    ['the room', { ...valid, id: 'other' }, 'id is not a known field'],
+    [
+      'startTiles',
+      { ...valid, startTiles: { ...startTiles, santa: { x: 0, y: 0 } } },
+      'startTiles.santa is not a known field',
+    ],
+    [
+      'a starting tile',
+      { ...valid, startTiles: { ...startTiles, tiny: { x: 5, y: 5, z: 1 } } },
+      'startTiles.tiny.z is not a known field',
+    ],
+    [
+      'an object',
+      { ...valid, objects: [tree, { ...crate, block: true }] },
+      'objects[1].block is not a known field',
+    ],
+    [
+      'a tile of an object',
+      { ...valid, objects: [{ ...tree, tiles: [{ x: 0, y: 0, z: 1 }] }] },
+      'objects[0].tiles[0].z is not a known field',
+    ],
+  ])('refuses an unknown field in %s', (_case, data, problem) => {
+    expect(() => parseRoom('test-room', data)).toThrow(problem);
   });
 
   it.each([null, undefined, 5, 'room', [valid]])('refuses %o', (data) => {
@@ -46,5 +80,86 @@ describe('parseRoom', () => {
     ['a taken tile', { x: 4, y: 4 }, 'startTiles.strongman and startTiles.tiny are both (4, 4)'],
   ])('refuses %s as a starting tile', (_case, tiny, problem) => {
     expect(() => parseRoom('test-room', { ...valid, startTiles: { ...startTiles, tiny } })).toThrow(problem);
+  });
+
+  it('reads the objects in the order of the file', () => {
+    const { objects } = parseRoom('test-room', { ...valid, objects: [shaft, crate, tree] });
+    expect(objects.map(({ id }) => id)).toEqual(['shaft', 'crate', 'tree']);
+    expect(objects[0]).toEqual(shaft);
+  });
+
+  it.each([
+    ['no list of objects', undefined, 'objects must be a list'],
+    ['an object instead of the list', { tree }, 'objects must be a list'],
+    ['a text instead of an object', ['tree'], 'objects[0] must be an object'],
+    ['no id', [{ ...tree, id: undefined }], 'objects[0].id must be a text that is not empty'],
+    ['an empty id', [{ ...tree, id: ' ' }], 'objects[0].id must be a text that is not empty'],
+    ['a number as the id', [{ ...tree, id: 5 }], 'objects[0].id must be a text that is not empty'],
+    [
+      'the same id twice',
+      [tree, { ...crate, id: 'tree' }],
+      'objects[0] and objects[1] have the same id "tree"',
+    ],
+    ['no look', [{ ...tree, look: undefined }], 'objects[0].look is not a known look: undefined'],
+    ['an unknown look', [tree, { ...crate, look: 'box' }], 'objects[1].look is not a known look: "box"'],
+    [
+      'a look from the prototype',
+      [{ ...tree, look: 'toString' }],
+      'objects[0].look is not a known look: "toString"',
+    ],
+    ['no blocks', [{ ...tree, blocks: undefined }], 'objects[0].blocks must be true or false'],
+    ['a text in blocks', [{ ...tree, blocks: 'yes' }], 'objects[0].blocks must be true or false'],
+    ['no tiles', [{ ...tree, tiles: undefined }], 'objects[0].tiles must be a list that is not empty'],
+    ['an empty list of tiles', [{ ...tree, tiles: [] }], 'objects[0].tiles must be a list that is not empty'],
+    [
+      'a fraction',
+      [{ ...tree, tiles: [{ x: 0.5, y: 0 }] }],
+      'objects[0].tiles[0] must have whole numbers x and y',
+    ],
+    [
+      'a tile outside',
+      [
+        {
+          ...tree,
+          tiles: [
+            { x: 0, y: 0 },
+            { x: 8, y: 0 },
+          ],
+        },
+      ],
+      'objects[0].tiles[1] (8, 0) is outside the room',
+    ],
+    ['an empty useFrom', [{ ...tree, useFrom: [] }], 'objects[0].useFrom must be a list that is not empty'],
+    [
+      'a tile to use it from outside',
+      [{ ...tree, useFrom: [{ x: 0, y: -1 }] }],
+      'objects[0].useFrom[0] (0, -1) is outside the room',
+    ],
+    [
+      'two blocking objects on one tile',
+      [
+        tree,
+        {
+          ...crate,
+          tiles: [
+            { x: 4, y: 5 },
+            { x: 0, y: 0 },
+          ],
+        },
+      ],
+      'objects[0] and objects[1] both block (0, 0)',
+    ],
+    [
+      'a blocking object on a starting tile',
+      [tree, { ...crate, tiles: [{ x: 5, y: 5 }] }],
+      'objects[1] blocks startTiles.tiny (5, 5)',
+    ],
+  ])('refuses %s', (_case, objects, problem) => {
+    expect(() => parseRoom('test-room', { ...valid, objects })).toThrow(problem);
+  });
+
+  it('lets an object that does not block share a tile with another one and with an elf', () => {
+    const rug = { ...shaft, id: 'rug', tiles: [startTiles.tiny] };
+    expect(parseRoom('test-room', { ...valid, objects: [shaft, crate, rug] }).objects).toHaveLength(3);
   });
 });
