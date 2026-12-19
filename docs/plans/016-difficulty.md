@@ -193,7 +193,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `src/server/roomFile.test.ts`, `adventureFile.test.ts`: the name of the file in front of one mistake in a place and one of a merged room; a room that has no end only on Hard; `loadAdventures` gives three adventures with the same floors and ids.
     Of the three test rooms only the second one is different on Hard (11). `main.test.ts` already checks that the server stops with the error of the loader.
   - Code: `level.ts`, `levels.ts`, `room.ts`, `adventure.ts`, `testAdventure.ts`, `index.ts`, `roomFile.ts`, `adventureFile.ts`, `test-hall.json`.
-- [ ] 2. **The Packing Room on Easy and Hard** (60 min). Commit `feat(016): the packing room on easy and hard`.
+- [x] 2. **The Packing Room on Easy and Hard** (60 min). Commit `feat(016): the packing room on easy and hard`.
   - Before the helpers move: the old `packing-room-v1.test.ts` passes unedited with the new file (14).
   - `rooms.test.ts`: the two `describe.each(ids)` run for every room × level, "no dead end" for every level of the Packing Room (20). _Measured_ for this folder: 182 → 312 tests, 0.8 → 1.4 s.
   - `packing-room-v1.levels.test.ts`:

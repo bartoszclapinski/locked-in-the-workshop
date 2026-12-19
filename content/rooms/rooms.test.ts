@@ -9,6 +9,7 @@ import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import { DIRECTIONS, neighbour } from '../../src/shared/grid/direction';
 import { isInside, type Tile } from '../../src/shared/grid/tile';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
+import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
 import { firstMet } from '../../src/shared/rooms/conditions';
 import { objectToInspect, roomNow, type PlacedRoom } from '../../src/shared/rooms/placedRoom';
@@ -17,6 +18,7 @@ import type { Room } from '../../src/shared/rooms/room';
 const ids = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
   .map((file) => file.slice(0, -'.json'.length));
+const ROOMS = ids.flatMap((id) => LEVELS.map((level) => [id, level] as const));
 
 const nameOf = ({ x, y }: Tile): string => `${x},${y}`;
 
@@ -67,8 +69,8 @@ describe('content/rooms', () => {
   });
 });
 
-describe.each(ids)('the room %s', (id) => {
-  const room = loadRoom(id);
+describe.each(ROOMS)('the room %s on %s', (id, level) => {
+  const room = loadRoom(id, ROOMS_DIR, level);
 
   it('is valid and has the id from the name of the file', () => {
     expect(room.id).toBe(id);
@@ -98,8 +100,8 @@ describe.each(ids)('the room %s', (id) => {
   });
 });
 
-describe.each(ids)('the texts of the room %s', (id) => {
-  const room = loadRoom(id);
+describe.each(ROOMS)('the texts of the room %s on %s', (id, level) => {
+  const room = loadRoom(id, ROOMS_DIR, level);
 
   it('send an elf only to another one on the floor, whoever plays', () => {
     for (const { id, closeUps } of room.objects) {
@@ -254,8 +256,12 @@ describe('packing-room-v1', () => {
   });
 });
 
-describe('in packing-room-v1 there is no dead end', () => {
-  const room = loadRoom('packing-room-v1');
+describe.each<[Level, string]>([
+  ['easy', '719'],
+  ['normal', '4719'],
+  ['hard', '47196'],
+])('in packing-room-v1 on %s there is no dead end', (level, code) => {
+  const room = loadRoom('packing-room-v1', ROOMS_DIR, level);
   const CRATE_AT_START = { x: 4, y: 5 };
   const ABOVE_THE_CRATE = { x: 4, y: 4 };
   /** Far from everything the test uses. */
@@ -354,7 +360,7 @@ describe('in packing-room-v1 there is no dead end', () => {
           const aside = Object.fromEntries(others.map((other, i) => [other, ASIDE[i]])) as GameState['tiles'];
           const { lobby, game } = playing({ ...aside, [elf]: atTheSafe }, { crate });
           const typing = take(game, lobby, elf, { t: 'action' });
-          const opened = take(typing, lobby, elf, { t: 'keypad', digits: '4719' });
+          const opened = take(typing, lobby, elf, { t: 'keypad', digits: code });
           const walked = { ...opened, tiles: { ...opened.tiles, [elf]: atTheDoor } };
           if (take(walked, lobby, elf, { t: 'action' }).completed === null) {
             throw new Error(`${elf} of ${elves.join()} cannot leave, the crate on ${nameOf(crate)}`);
@@ -384,6 +390,6 @@ describe('in packing-room-v1 there is no dead end', () => {
       });
       return [...new Set(seen)];
     });
-    expect([...new Set(digits)].sort()).toEqual(['1: 4', '2: 7', '3: 1', '4: 9']);
+    expect([...new Set(digits)].sort()).toEqual([...code].map((digit, i) => `${i + 1}: ${digit}`));
   });
 });

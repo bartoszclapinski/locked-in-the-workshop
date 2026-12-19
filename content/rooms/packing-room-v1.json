@@ -628,5 +628,664 @@
         }
       ]
     }
-  ]
+  ],
+  "levels": {
+    "easy": {
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Lista na dziś",
+              "en": "To do today"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "1. Zapakować 300 kolejek",
+                  "en": "1. Wrap 300 toy trains"
+                },
+                "crossedOut": true
+              },
+              {
+                "text": {
+                  "pl": "2. Klucz od drzwi schować do sejfu",
+                  "en": "2. Hide the door key in the safe"
+                }
+              },
+              {
+                "text": {
+                  "pl": "3. Cyfry kodu ukryć: na ścianie z runami, na dużym prezencie i w szybie pod skrzynią",
+                  "en": "3. Hide the code digits: on the wall with runes, on the large present and in the shaft under the crate"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "runeBoard": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Runy elfów",
+              "en": "Elf runes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Pierwsza cyfra to tyle, ile dni ma tydzień”",
+                  "en": "“The first digit is the number of days in a week”"
+                }
+              }
+            ],
+            "digit": {
+              "value": 7,
+              "place": 1,
+              "of": 3
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Dziwne znaki. Nic z tego nie rozumiesz.",
+              "en": "Strange signs. They make no sense to you."
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "present": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "uvTorch"
+              }
+            ],
+            "title": {
+              "pl": "Latarka UV",
+              "en": "UV Torch"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na kokardzie coś świeci pod lampą",
+                  "en": "Something on the bow glows under the lamp"
+                }
+              }
+            ],
+            "digit": {
+              "value": 1,
+              "place": 2,
+              "of": 3
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Duży prezent",
+              "en": "Large present"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Nie otwierać przed Wigilią”",
+                  "en": "“Do not open before Christmas Eve”"
+                }
+              },
+              {
+                "text": {
+                  "pl": "Na kokardzie coś jest, ale gołym okiem tego nie widać. Pomoże tylko Zielony, czyli Latarka UV.",
+                  "en": "There is something on the bow, but you cannot see it. Only Green, the UV Torch, can help."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "tiny"
+              }
+            ],
+            "title": {
+              "pl": "W szybie",
+              "en": "In the shaft"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Między kurzem leży zwinięta karteczka",
+                  "en": "A rolled-up note lies in the dust"
+                }
+              }
+            ],
+            "digit": {
+              "value": 9,
+              "place": 3,
+              "of": 3
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Za wąsko",
+              "en": "Too narrow"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Głowa się mieści, reszta już nie. Do szybu wejdzie tylko Żółty, czyli Mały.",
+                  "en": "Your head fits, the rest does not. Only Yellow, Tiny, can get into the shaft."
+                }
+              }
+            ],
+            "helper": "tiny"
+          }
+        ]
+      },
+      "safe": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "safeOpen"
+              }
+            ],
+            "title": {
+              "pl": "Sejf otwarty",
+              "en": "The safe is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Klucz już tkwi w drzwiach. Podejdź do nich i naciśnij Akcję.",
+                  "en": "The key is already in the door. Walk up to it and press Action."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "keenEar"
+              }
+            ],
+            "title": {
+              "pl": "Sejf",
+              "en": "Safe"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 3 cyfry i naciśnij OK.",
+                  "en": "Type 3 digits and press OK."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Słyszysz cichy trzask zapadek. Ten sejf ma 3 cyfry.",
+                  "en": "You hear a quiet click inside. This safe has 3 digits."
+                }
+              }
+            ],
+            "keypad": {
+              "code": "719",
+              "flag": "safeOpen",
+              "message": {
+                "pl": "Klik! Sejf otwarty.",
+                "en": "Click! The safe is open."
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Sejf",
+              "en": "Safe"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 3 cyfry i naciśnij OK.",
+                  "en": "Type 3 digits and press OK."
+                }
+              }
+            ],
+            "keypad": {
+              "code": "719",
+              "flag": "safeOpen",
+              "message": {
+                "pl": "Klik! Sejf otwarty.",
+                "en": "Click! The safe is open."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "hard": {
+      "conveyor": {
+        "useFrom": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "name": {
+          "pl": "Taśma",
+          "en": "Conveyor"
+        },
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "handyman"
+              }
+            ],
+            "title": {
+              "pl": "Pod klapką",
+              "en": "Under the cover"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Odkręcasz klapkę. Między kółkami utknęła karteczka.",
+                  "en": "You unscrew the cover. A note is stuck between the wheels."
+                }
+              }
+            ],
+            "digit": {
+              "value": 6,
+              "place": 5,
+              "of": 5
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Taśma numer 2",
+              "en": "Conveyor number 2"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Stoi w miejscu, a pod klapką coś szeleści. Trzeba kogoś, kto zna się na mechanizmach.",
+                  "en": "It has stopped, and something rustles under the cover. It takes somebody who knows mechanisms."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Lista na dziś",
+              "en": "To do today"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "1. Zapakować 300 kolejek",
+                  "en": "1. Wrap 300 toy trains"
+                },
+                "crossedOut": true
+              },
+              {
+                "text": {
+                  "pl": "2. Klucz od drzwi schować do sejfu",
+                  "en": "2. Hide the door key in the safe"
+                }
+              },
+              {
+                "text": {
+                  "pl": "3. Kod sejfu zaczyna się od:",
+                  "en": "3. The safe code starts with:"
+                }
+              }
+            ],
+            "digit": {
+              "value": 4,
+              "place": 1,
+              "of": 5
+            }
+          }
+        ]
+      },
+      "runeBoard": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Runy elfów",
+              "en": "Elf runes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Druga cyfra to tyle, ile dni ma tydzień”",
+                  "en": "“The second digit is the number of days in a week”"
+                }
+              }
+            ],
+            "digit": {
+              "value": 7,
+              "place": 2,
+              "of": 5
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Dziwne znaki. Nic z tego nie rozumiesz.",
+              "en": "Strange signs. They make no sense to you."
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś z was na pewno umie to przeczytać.",
+                  "en": "One of you can surely read this."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "present": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "uvTorch"
+              }
+            ],
+            "title": {
+              "pl": "Latarka UV",
+              "en": "UV Torch"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na kokardzie coś świeci pod lampą",
+                  "en": "Something on the bow glows under the lamp"
+                }
+              }
+            ],
+            "digit": {
+              "value": 1,
+              "place": 3,
+              "of": 5
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Duży prezent",
+              "en": "Large present"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Paczka numer 8. Nie otwierać przed Wigilią”",
+                  "en": "“Parcel number 8. Do not open before Christmas Eve”"
+                }
+              },
+              {
+                "text": {
+                  "pl": "Na kokardzie coś jest, ale gołym okiem tego nie widać.",
+                  "en": "There is something on the bow, but you cannot see it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "tiny"
+              }
+            ],
+            "title": {
+              "pl": "W szybie",
+              "en": "In the shaft"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Między kurzem leży zwinięta karteczka",
+                  "en": "A rolled-up note lies in the dust"
+                }
+              }
+            ],
+            "digit": {
+              "value": 9,
+              "place": 4,
+              "of": 5
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Za wąsko",
+              "en": "Too narrow"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Głowa się mieści, reszta już nie. Trzeba kogoś mniejszego.",
+                  "en": "Your head fits, the rest does not. It takes somebody smaller."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "safe": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "safeOpen"
+              }
+            ],
+            "title": {
+              "pl": "Sejf otwarty",
+              "en": "The safe is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Klucz już tkwi w drzwiach. Podejdź do nich i naciśnij Akcję.",
+                  "en": "The key is already in the door. Walk up to it and press Action."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "keenEar"
+              }
+            ],
+            "title": {
+              "pl": "Sejf",
+              "en": "Safe"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 5 cyfr i naciśnij OK.",
+                  "en": "Type 5 digits and press OK."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Słyszysz cichy trzask zapadek. Ten sejf ma 5 cyfr.",
+                  "en": "You hear a quiet click inside. This safe has 5 digits."
+                }
+              }
+            ],
+            "keypad": {
+              "code": "47196",
+              "flag": "safeOpen",
+              "message": {
+                "pl": "Klik! Sejf otwarty.",
+                "en": "Click! The safe is open."
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Sejf",
+              "en": "Safe"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 5 cyfr i naciśnij OK.",
+                  "en": "Type 5 digits and press OK."
+                }
+              }
+            ],
+            "keypad": {
+              "code": "47196",
+              "flag": "safeOpen",
+              "message": {
+                "pl": "Klik! Sejf otwarty.",
+                "en": "Click! The safe is open."
+              }
+            }
+          }
+        ]
+      },
+      "crate": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "strongman"
+              }
+            ],
+            "effects": [
+              {
+                "type": "push",
+                "blockedText": {
+                  "pl": "Nie ma miejsca, żeby ją pchnąć.",
+                  "en": "There is no room to push it."
+                }
+              },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Skrzynia przesunięta!",
+                  "en": "The crate has moved!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ani drgnie.",
+                  "en": "It won't budge."
+                }
+              }
+            ]
+          }
+        ],
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "strongman"
+              }
+            ],
+            "title": {
+              "pl": "Ciężka skrzynia",
+              "en": "Heavy crate"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Dla ciebie to nie problem. Stań z boku i naciśnij Akcję, a pchniesz ją w przeciwną stronę.",
+                  "en": "No problem for you. Stand beside it and press Action to push it the other way."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Ani drgnie",
+              "en": "It won't budge"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Spod skrzyni czuć przeciąg. Trzeba kogoś silniejszego.",
+                  "en": "You feel a draught from under the crate. It takes somebody stronger."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
 }
