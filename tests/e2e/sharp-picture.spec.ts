@@ -259,6 +259,8 @@ for (const viewport of [FULL_HD, UHD]) {
       const html = tv.locator('html');
       await click(x, y);
       await expect(html).toHaveAttribute('lang', 'en');
+      // The new label takes clicks from the next frame on, which is sooner than anybody can click twice.
+      await drawn(tv);
       await click(x, y);
       await expect(html).toHaveAttribute('lang', 'pl');
       for (const [nextX, nextY] of [
