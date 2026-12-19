@@ -5,6 +5,11 @@
 A cooperative escape room in Santa's workshop: the TV shows an isometric room, every player controls
 an elf from their phone and sees something on it that the others do not.
 
+## The story (decided by Bartosz on 2026-12-19)
+
+It is the night before Christmas Eve and Santa has overslept at the very top of his factory. The elves go through the
+factory room by room, floor by floor, up to his bedroom, to wake him in time to deliver the presents.
+
 ## Who it is for
 
 A family with children around one TV at Christmas. 2–6 players, from about 6 years old (children play
@@ -29,6 +34,10 @@ The game is available in Polish (title: „Zamknięci w Warsztacie”) and Engli
 
 ## Scope
 
+- **The adventure "Santa's Factory"** – the goal for Christmas Eve 2026: at least 10 rooms from the ground floor to Santa's
+  bedroom, a map of the factory between the rooms, three difficulty levels. See GDD section 10. About 60–90 min in total.
+- Later, after this Christmas:
+
 - **Room 1 "Packing Room"** (prototype and final version, 15–25 min, Easy/Normal/Hard difficulty).
 - **Large level "The Night Before Christmas Eve"** (30×20 map, four wings + the hall with the sleigh, 30–40 min).
 - Screens: lobby with QR and code, elf choice, route to the sleigh between rooms, finale with levers.
@@ -39,4 +48,4 @@ Online play, player accounts, a shop, competitive mode, skeletal animation, lang
 
 ## Measure of success
 
-The family finishes the Packing Room on Christmas Eve without help from an adult "technician" and wants to play again.
+The family wakes Santa on Christmas Eve without help from an adult "technician" and wants to play again.

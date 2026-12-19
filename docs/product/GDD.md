@@ -43,6 +43,13 @@ a word on the TV; use a symbol, a digit or a color instead.
 | Elf Helper                     | Elf Pomocnik              |
 | Room complete (screen)         | Pokój ukończony           |
 | Easy / Normal / Hard           | Łatwy / Normalny / Trudny |
+| Santa's Factory                | Fabryka Mikołaja          |
+| Parcel Warehouse               | Magazyn paczek            |
+| Toy Workshop                   | Warsztat zabawek          |
+| Gingerbread Kitchen            | Piernikowa kuchnia        |
+| Rune Library                   | Biblioteka run            |
+| Clock Tower                    | Wieża zegarowa            |
+| Santa's Bedroom                | Sypialnia Mikołaja        |
 
 ## 1. Game loop
 
@@ -142,5 +149,42 @@ timer, safe state/progress), "Room complete" screen, route to the sleigh (room t
 
 ## 9. Open questions
 
-- How is the difficulty changed?
 - Sound: background music only on the TV? Phone vibration for "only you can see this"?
+
+## 10. The adventure "Santa's Factory" (goal for Christmas Eve 2026)
+
+Decided by Bartosz on 2026-12-19, after the first playtest: one room took 3 players about 3 minutes, and they wanted more
+rooms, bigger rooms, a map between them and a choice of difficulty. The design in `docs/design/` still decides about the look.
+**For the story, the order of rooms and their content, this section wins** over the design files 02 and 03, which stay for later.
+
+Story: Santa has overslept at the top of his factory. The elves climb from the ground floor to his bedroom and wake him.
+
+| No. | Floor        | Room                |
+| --- | ------------ | ------------------- |
+| 1   | Ground floor | Packing Room        |
+| 2   | Ground floor | Parcel Warehouse    |
+| 3   | Ground floor | Reindeer Stable     |
+| 4   | First floor  | Boiler Room         |
+| 5   | First floor  | Letter Sorting Room |
+| 6   | First floor  | Toy Workshop        |
+| 7   | Second floor | Gingerbread Kitchen |
+| 8   | Second floor | Rune Library        |
+| 9   | Second floor | Clock Tower         |
+| 10  | Attic        | Santa's Bedroom     |
+
+Rules:
+
+- **Always playable.** The adventure is an ordered list of the rooms that exist. A missing room is left out of the list and of
+  the map, so after every story the game can be played from the first room to the last one.
+- **Size.** The Packing Room stays small, as a warm-up. Later rooms grow to about 16×12 tiles, and stay readable from the sofa.
+- **Length.** 5–10 minutes per room on Normal after the warm-up, for 3–4 players. Wider, not longer: every player has something to do.
+- **Factory map** on the TV between rooms: a cross-section of the factory, finished rooms lit, the elves walk to the next one.
+- **Difficulty.** The host chooses Easy, Normal or Hard before Start, for the whole adventure. It is one room with one map and
+  one idea; only data in the room file changes. Normal is designed first. Easy: more hints, shorter codes, fewer steps. Hard: decoys,
+  longer codes, fewer hints, more at the same time. A room without Hard data plays as Normal.
+- **Random codes.** The codes are drawn at every start of a game, so that a second game is not only a race.
+- **Finale.** In Santa's Bedroom everybody wakes him together. All players, 2 to 6, must be needed at the same time.
+- Every room has its own main idea and is not a copy of another one. It uses the blocks of section 4.
+- Every room has a playthrough test on every difficulty, with 2 and with 6 players.
+- **No spoilers.** Bartosz plays too. Solutions of rooms from room 2 on stay in the spec, the plan, the room file and the tests. The night
+  log, the backlog and final replies do not give them away.
