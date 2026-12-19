@@ -1,11 +1,13 @@
 import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
+import type { Level } from '../../shared/lobby/level';
 import { createConnection, type SocketLike } from '../common/connection';
 import type { KeypadKey } from './keypad';
 import {
   applyMessage,
   applyStatus,
   chooseElf,
+  chooseLevel,
   closeCloseUp,
   hideToast,
   initialPhoneModel,
@@ -47,6 +49,8 @@ export interface PhoneSession {
   playHere(): void;
   chooseElf(elf: ElfId): void;
   setReady(ready: boolean): void;
+  /** The host, before Start. */
+  chooseLevel(level: Level): void;
   start(): void;
   /** The host, after a room that is not the last one. */
   nextRoom(): void;
@@ -112,6 +116,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     },
     chooseElf: (elf) => take(chooseElf(model, elf)),
     setReady: (ready) => take(setReady(model, ready)),
+    chooseLevel: (level) => take(chooseLevel(model, level)),
     start: () => take(start(model)),
     nextRoom: () => take(nextRoom(model)),
     playAgain: () => take(playAgain(model)),

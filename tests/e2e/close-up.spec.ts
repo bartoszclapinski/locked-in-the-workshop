@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { LEVELS } from '../../src/shared/lobby/level';
 import {
   countPixels,
   elfPlace,
@@ -199,7 +200,9 @@ test('no message and no line of a room file is in the pages that everybody can d
   for (const known of ['Podejdź bliżej czegoś.', 'Move closer to something.']) expect(pages).toContain(known);
 
   const rooms = readdirSync(ROOMS_DIR).filter((file) => file.endsWith('.json'));
-  const objects = rooms.flatMap((file) => loadRoom(file.slice(0, -'.json'.length)).objects);
+  const objects = rooms.flatMap((file) =>
+    LEVELS.flatMap((level) => loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level).objects),
+  );
   const codes = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad?.code ?? []));
   const texts = objects.flatMap(({ rules, closeUps }) => [
     ...rules.flatMap(({ effects }) =>

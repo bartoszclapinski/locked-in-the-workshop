@@ -1,9 +1,10 @@
 import type { Toast } from '../../shared/game/gameState';
 import type { Language } from '../../shared/i18n/language';
 import { localize } from '../../shared/i18n/localizedText';
+import { LEVELS } from '../../shared/lobby/level';
 import { createLanguageSetting } from '../common/languageSetting';
 import { elfColors } from '../common/palette';
-import { strings as elfNames } from '../common/strings';
+import { strings as commonStrings } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
 import { createCard } from './card';
 import { createDpad } from './dpad';
@@ -53,6 +54,12 @@ const waitingName = find('[data-testid="waiting-name"]');
 const waitingElf = find('[data-testid="waiting-elf"]');
 const waitingSkill = find('#waiting-skill');
 const changeButton = find<HTMLButtonElement>('[data-testid="change-button"]');
+const levels = find('[data-testid="levels"]');
+const levelsTitle = find('#levels-title');
+const levelButtons = LEVELS.map(
+  (level) => [level, find<HTMLButtonElement>(`[data-testid="level-${level}"]`)] as const,
+);
+const levelText = find('[data-testid="level"]');
 const startBlockerText = find('[data-testid="start-blocker"]');
 const startButton = find<HTMLButtonElement>('[data-testid="start-button"]');
 const hostHint = find('[data-testid="host-hint"]');
@@ -163,6 +170,15 @@ function renderJoined(model: PhoneModel, language: Language): void {
   waitingName.textContent = t.greeting(joinedName);
   changeButton.textContent = t.changeElf;
   changeButton.disabled = !enabled;
+  levels.hidden = !view.isHost;
+  levelsTitle.textContent = t.levelHeading;
+  for (const [level, button] of levelButtons) {
+    button.textContent = commonStrings[language][level];
+    button.ariaPressed = String(level === view.level);
+    button.disabled = !enabled;
+  }
+  levelText.textContent = commonStrings[language].levelIs(commonStrings[language][view.level]);
+  levelText.hidden = view.isHost;
   const blocker = view.isHost ? startBlocker(view, language) : '';
   startBlockerText.textContent = blocker;
   startBlockerText.hidden = blocker === '';
@@ -202,7 +218,7 @@ function renderJoined(model: PhoneModel, language: Language): void {
     return;
   }
   main.style.setProperty('--elf', elfColors[elf].css);
-  waitingElf.textContent = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
+  waitingElf.textContent = `${t[`${elf}Color`]} · ${commonStrings[language][elf]}`;
   waitingSkill.textContent = t[`${elf}Skill`];
 }
 
@@ -246,6 +262,9 @@ form.addEventListener('submit', (event) => {
 playHereButton.addEventListener('click', () => session.playHere());
 readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
+for (const [level, button] of levelButtons) {
+  button.addEventListener('click', () => session.chooseLevel(level));
+}
 startButton.addEventListener('click', () => session.start());
 nextRoomButton.addEventListener('click', () => session.nextRoom());
 playAgainButton.addEventListener('click', () => session.playAgain());

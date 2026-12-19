@@ -3,6 +3,7 @@ import type { KeypadView, PhoneView } from '../../shared/game/phoneView';
 import type { GameAction } from '../../shared/game/reduceGame';
 import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
+import type { Level } from '../../shared/lobby/level';
 import { normalizePlayerName } from '../../shared/lobby/playerName';
 import type { LobbyAction } from '../../shared/lobby/reduceLobby';
 import { normalizeRoomCode } from '../../shared/lobby/roomCode';
@@ -213,6 +214,11 @@ export function chooseElf(model: PhoneModel, elf: ElfId): PhoneStep {
 
 export function setReady(model: PhoneModel, ready: boolean): PhoneStep {
   return act(model, { t: 'ready', ready });
+}
+
+/** Sent also for the level on the screen: a first tap may still be on its way, and the last one must win. */
+export function chooseLevel(model: PhoneModel, level: Level): PhoneStep {
+  return act(model, { t: 'chooseLevel', level });
 }
 
 export function start(model: PhoneModel): PhoneStep {

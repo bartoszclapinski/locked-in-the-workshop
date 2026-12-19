@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ErrorCode } from '../../shared/protocol';
+import { strings as common } from '../common/strings';
 import { strings } from './strings';
 
 const errorCodes: Record<ErrorCode, true> = {
@@ -40,6 +41,15 @@ describe('phone strings', () => {
   ] as const)('have the message %s', (code, pl, en) => {
     expect(strings.pl[code]).toBe(pl);
     expect(strings.en[code]).toBe(en);
+  });
+
+  it('name the levels', () => {
+    const namesIn = ({ easy, normal, hard }: (typeof common)['pl']): string[] => [easy, normal, hard];
+    expect(namesIn(common.pl)).toEqual(['Łatwy', 'Normalny', 'Trudny']);
+    expect(namesIn(common.en)).toEqual(['Easy', 'Normal', 'Hard']);
+    expect(common.pl.levelIs(common.pl.hard)).toBe('Poziom: Trudny');
+    expect(common.en.levelIs(common.en.hard)).toBe('Difficulty: Hard');
+    expect([strings.pl.levelHeading, strings.en.levelHeading]).toEqual(['Poziom trudności', 'Difficulty']);
   });
 
   it('greet the player by name', () => {

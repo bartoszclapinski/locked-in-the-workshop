@@ -341,9 +341,67 @@ body {
 }
 
 .waiting {
+  min-height: 0;
   align-items: center;
   gap: 10px;
   text-align: center;
+}
+
+/* Exactly as high as the phone, so that the picture of the elf gives its place to the rest. */
+.phone[data-screen='lobby'] {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.waiting .elf-picture-big {
+  flex: 0 1 125px;
+  min-height: 0;
+}
+
+.levels-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.level-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.level-button {
+  height: 56px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--tile-border);
+  border-radius: 16px;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+
+/* The sign and the weight say it, too, not only the color. */
+.level-button[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: var(--row-mine);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.level-button[aria-pressed='true']::before {
+  content: '✓';
+}
+
+.level-button:disabled {
+  opacity: 0.4;
 }
 
 .elf-label {
@@ -359,6 +417,24 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+@media (max-height: 700px) {
+  .phone[data-screen='lobby'] {
+    gap: 8px;
+  }
+
+  .waiting .title {
+    font-size: 26px;
+  }
+
+  .waiting .bottom {
+    gap: 8px;
+  }
+
+  .waiting .bottom .text {
+    font-size: 16px;
+  }
 }
 
 /* Quick taps must not zoom, select or open a menu; landscape can still scroll outside the D-pad. */
@@ -459,6 +535,12 @@ body {
   background: #a83634;
 }
 
+/* The side of the conveyor on the TV. The usual red digit could not be read on it. */
+.card[data-look='conveyor'] {
+  --digit: var(--gold);
+  background: #2c3947;
+}
+
 /* Only the one with the torch sees a digit on the present. */
 .card[data-look='present'][data-digit] {
   --digit: #81fda0;
@@ -487,6 +569,11 @@ body {
   background: #f5eedc;
   color: #1b2130;
   transform: rotate(3deg);
+}
+
+/* Turned, a long row of dots would touch the text below it. */
+.card[data-look='shaft'] .digit-dots {
+  margin-bottom: 8px;
 }
 
 .card[data-look='safe'] {

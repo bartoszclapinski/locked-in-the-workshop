@@ -9,6 +9,7 @@ import {
   canAct,
   canSubmit,
   chooseElf,
+  chooseLevel,
   closeCloseUp,
   hideToast,
   initialPhoneModel,
@@ -201,6 +202,28 @@ describe('requests in the lobby', () => {
     expect(later.error).toBe('elfTaken');
     expect(chooseElf(later, 'keenEar').model.error).toBeNull();
     expect(setReady(later, true).model.error).toBeNull();
+  });
+});
+
+describe('the level', () => {
+  const host = (changes: Partial<PhoneView> = {}): PhoneModel =>
+    applyMessage(joined(), phoneView({ screen: 'lobby', elf: 'tiny', ...changes }));
+
+  it.each(['easy', 'normal', 'hard'] as const)('%s is sent, and the server decides', (level) => {
+    expect(chooseLevel(host(), level)).toEqual({ model: host(), send: { v: 0, t: 'chooseLevel', level } });
+  });
+
+  it('is sent also when it is already marked, because the last of quick taps must win', () => {
+    expect(chooseLevel(host({ level: 'hard' }), 'hard').send).toEqual({
+      ...{ v: 0, t: 'chooseLevel', level: 'hard' },
+    });
+  });
+
+  it('tapped without a connection is not sent, also not later', () => {
+    const { model, send } = chooseLevel(applyStatus(host(), 'disconnected').model, 'hard');
+    expect(send).toBeNull();
+    expect(applyStatus(model, 'connected').send).toEqual(joinAgain);
+    expect(chooseLevel(rejoining(host()), 'hard').send).toBeNull();
   });
 });
 

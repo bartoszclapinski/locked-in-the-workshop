@@ -1,7 +1,7 @@
 import type { ElfId } from '../../shared/lobby/elves';
 import type { ErrorCode } from '../../shared/protocol';
 
-/** The elf names are in `common/strings.ts`, because the TV shows them too. */
+/** The names of elves and levels are in `common/strings.ts`, because the TV shows them too. */
 type ElfTexts = Record<`${ElfId}${'Color' | 'Skill'}`, string>;
 
 // Player-facing phone texts; `strings[language]` is the table of one language.
@@ -78,6 +78,7 @@ const pl = {
   you: 'ty',
   ready: 'Gotowe',
   changeElf: 'Zmień elfa',
+  levelHeading: 'Poziom trudności',
   start: 'Start',
   waitingFor: (names: string) => `Czekamy na: ${names}`,
   tooFewElves: 'Potrzebne są co najmniej 2 elfy',
@@ -130,6 +131,7 @@ const en: typeof pl = {
   you: 'you',
   ready: 'Ready',
   changeElf: 'Change elf',
+  levelHeading: 'Difficulty',
   start: 'Start',
   waitingFor: (names: string) => `Waiting for: ${names}`,
   tooFewElves: 'At least 2 elves are needed',

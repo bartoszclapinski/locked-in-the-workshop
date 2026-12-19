@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
+import { strings as commonStrings } from '../../src/client/common/strings';
 import { strings } from '../../src/client/phone/strings';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { TOAST_CODES } from '../../src/shared/game/gameState';
@@ -7,6 +8,7 @@ import type { CloseUpView, PhoneView } from '../../src/shared/game/phoneView';
 import type { Language } from '../../src/shared/i18n/language';
 import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
+import { LEVELS } from '../../src/shared/lobby/level';
 import { MAX_CODE_LENGTH } from '../../src/shared/rooms/keypad';
 import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
 import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
@@ -25,10 +27,23 @@ const MIN_CLOSE = 44;
 const MIN_MAGNIFIER = 56;
 const MIN_KEY = 56;
 
-const rooms = readdirSync(ROOMS_DIR)
+/** Of every room on every level. */
+const objects = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
-  .map((file) => loadRoom(file.slice(0, -'.json'.length)));
-const objects = rooms.flatMap((room) => room.objects);
+  .flatMap((file) =>
+    LEVELS.flatMap((level) =>
+      loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level).objects.map((object) => ({
+        ...object,
+        id: `${object.id} on ${level}`,
+      })),
+    ),
+  );
+
+/** Most texts are the same on every level, and one measurement of them is enough. */
+function withoutRepeated<T>(items: readonly T[], whatIsShown: (item: T) => unknown): T[] {
+  const shown = items.map((item) => JSON.stringify(whatIsShown(item)));
+  return items.filter((_, i) => shown.indexOf(shown[i] ?? '') === i);
+}
 
 /** The longest message a phone can get, from the room files or from its own texts. */
 function longestMessage(language: Language): NonNullable<PhoneView['toast']>['text'] {
@@ -67,7 +82,7 @@ interface Case {
 }
 
 /** Everything the card can show. A close-up with a keypad has its own screen and its own test. */
-const cases: Case[] = [
+const allCases: Case[] = [
   ...ELF_IDS.flatMap((elf): Case[] => [
     { name: `${elf} away from everything`, view: { ...onPad, elf }, shows: ['nearby', null] },
     ...objects.flatMap(({ id, name }): Case[] =>
@@ -92,9 +107,13 @@ const cases: Case[] = [
     }),
   ),
 ];
+const cases = withoutRepeated(allCases, ({ view }) => view);
 
 /** Opens the pad and returns a function that sends views to it. */
-async function openPad(browser: Browser): Promise<{ phone: Page; show: (view: PhoneView) => void }> {
+async function openPad(
+  browser: Browser,
+  name = 'Ola',
+): Promise<{ phone: Page; show: (view: PhoneView) => void }> {
   let socket: WebSocketRoute | undefined;
   const send = (msg: ServerToPhoneMessage): void => {
     if (!socket) throw new Error('the page has not connected');
@@ -106,7 +125,7 @@ async function openPad(browser: Browser): Promise<{ phone: Page; show: (view: Ph
       socket = route;
       route.onMessage((raw) => {
         if (!String(raw).includes('"join"')) return;
-        send({ v: PROTOCOL_VERSION, t: 'welcome', playerId: 'p1', name: 'Ola', sessionToken: 'abc' });
+        send({ v: PROTOCOL_VERSION, t: 'welcome', playerId: 'p1', name, sessionToken: 'abc' });
         show(onPad);
       });
     });
@@ -194,7 +213,7 @@ test('on a small phone every close-up and every name fits, and the buttons never
 }) => {
   test.setTimeout(120_000);
   const { phone, show } = await openPad(browser);
-  expect(cases.length).toBeGreaterThan(40);
+  expect(cases.length).toBeGreaterThan(60);
   let places: unknown = null;
   let number = 0;
   for (const language of ['pl', 'en'] as const) {
@@ -250,10 +269,11 @@ function keypadCloseUps(): [name: string, closeUp: CloseUpView & { keypad: objec
       return [[`close-up ${i} of ${id}`, closeUp] as [string, typeof closeUp]];
     }),
   );
-  const [first] = all;
+  const different = withoutRepeated(all, ([, closeUp]) => closeUp);
+  const [first] = different;
   if (!first) throw new Error('no keypad in the room files');
   const longest = { ...first[1], keypad: { length: MAX_CODE_LENGTH, wrongCodes: 0 } };
-  return [...all, [`${MAX_CODE_LENGTH} digits`, longest]];
+  return [...different, [`${MAX_CODE_LENGTH} digits`, longest]];
 }
 
 test('on a small phone the keypad fits, and the error does not move the keys', async ({ browser }) => {
@@ -354,6 +374,72 @@ test('on a small phone the screen of the walk fits, and has no button', async ({
     expect(seen.outside, language).toEqual([]);
     for (const { name, font } of seen.fonts) {
       expect(font, `${name}, ${language}`).toBeGreaterThanOrEqual(MIN_TEXT);
+    }
+  }
+  expectNoProblems(phone);
+});
+
+test('on a small phone the lobby fits, and only the host has the buttons of the levels', async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  // The longest name the server gives: a repeated one gets a number.
+  const longName = (number: number): string => `${'W'.repeat(MAX_NAME_LENGTH)} ${number}`;
+  const { phone, show } = await openPad(browser, longName(6));
+  const inLobby: PhoneView = { ...onPad, screen: 'lobby', hostName: longName(6) };
+  const [longest, family] = [
+    [1, 2, 3, 4, 5].map(longName),
+    ['Maksymiliana', 'Władysława', 'Bartłomiej', 'Babcia Hania', 'Aleksandra'],
+  ];
+  const views: PhoneView[] = [
+    ...ELF_IDS.map((elf): PhoneView => ({ ...inLobby, elf, waitingFor: longest })),
+    ...LEVELS.flatMap((level) => [
+      ...[longest, family, ['Ola']].map((waitingFor): PhoneView => ({ ...inLobby, level, waitingFor })),
+      { ...inLobby, level, canStart: true },
+      { ...inLobby, level },
+      { ...inLobby, level, isHost: false },
+    ]),
+  ];
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await phone.getByTestId('language-button').tap();
+    const [t, names] = [strings[language], commonStrings[language]];
+    for (const view of views) {
+      const { elf, level, isHost, waitingFor } = view;
+      const where = `${elf}, ${level}, ${isHost ? `waiting for ${waitingFor.join()}` : 'not the host'}, ${language}`;
+      show(view);
+      await expect(phone.getByTestId('waiting-elf'), where).toContainText(names[elf ?? 'tiny']);
+      const blocker = phone.getByTestId('start-blocker');
+      if (isHost && waitingFor.length > 0)
+        await expect(blocker, where).toHaveText(t.waitingFor(waitingFor.join(', ')));
+      else if (isHost && !view.canStart) await expect(blocker, where).toHaveText(t.tooFewElves);
+      else await expect(blocker, where).toBeHidden();
+
+      if (isHost) {
+        await expect(phone.getByTestId('levels'), where).toContainText(t.levelHeading);
+        await expect(phone.getByTestId('level'), where).toBeHidden();
+        for (const other of LEVELS) {
+          const button = phone.getByTestId(`level-${other}`);
+          await expect(button, where).toHaveText(names[other]);
+          await expect(button, where).toHaveAttribute('aria-pressed', String(other === level));
+          const sign = await button.evaluate((el) => getComputedStyle(el, '::before').content);
+          expect(sign.includes('✓'), `${other}, ${where}`).toBe(other === level);
+          const box = await button.boundingBox();
+          expect(Math.min(box?.height ?? 0, box?.width ?? 0), where).toBeGreaterThanOrEqual(MIN_KEY);
+        }
+        const start = await phone.getByTestId('start-button').boundingBox();
+        expect(start?.height, where).toBeGreaterThanOrEqual(MIN_KEY);
+      } else {
+        await expect(phone.getByTestId('levels'), where).toBeHidden();
+        await expect(phone.getByTestId('level'), where).toHaveText(names.levelIs(names[level]));
+      }
+
+      const seen = await measure(phone);
+      expect(seen.page, where).toEqual(SMALL_PHONE);
+      expect(seen.overlaps, where).toEqual([]);
+      expect(seen.outside, where).toEqual([]);
+      for (const { name, font } of seen.fonts) {
+        expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
+      }
     }
   }
   expectNoProblems(phone);
