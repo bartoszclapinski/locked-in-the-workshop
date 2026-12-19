@@ -56,10 +56,17 @@ async function nameInStrip(tv: Page): Promise<Part> {
 }
 
 /**
+ * The limits of `expectSharper` in Full HD, where the difference is smaller than in 4K. Measured: 0.64 and 0.50 when the
+ * texts are drawn again for the new size, 0.82 and 0.67 when the old ones are only stretched.
+ */
+const FULL_HD_NAME = 0.73;
+const FULL_HD_STATUS = 0.58;
+
+/**
  * The part is drawn with more pixels than the layout has, so less than `most` of the blurred pixels are left.
  * `enlarged` is the same screen with `?picture=720`.
  */
-async function expectSharper(tv: Page, enlarged: Page, part: Part, most = 1): Promise<void> {
+async function expectSharper(tv: Page, enlarged: Page, part: Part, most: number): Promise<void> {
   for (const page of [tv, enlarged]) await drawn(page);
   expect(await blurredPixels(tv, part)).toBeLessThan(most * (await blurredPixels(enlarged, part)));
 }
@@ -173,7 +180,7 @@ test('a window that changes in the middle of a game changes only the number of p
     await resize(tv, FULL_HD);
     const enlarged = await openTvPage(browser, { viewport: FULL_HD, query: '?picture=720' });
     await expect(enlarged.getByTestId('tv-room')).toBeAttached();
-    await expectSharper(tv, enlarged, await nameInStrip(tv));
+    await expectSharper(tv, enlarged, await nameInStrip(tv), FULL_HD_NAME);
     const pills = await edgesOf(tv, STRIP, palette.tile.css);
     expect(Math.abs(pills.left - before.pills.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(pills.right - before.pills.right)).toBeLessThanOrEqual(1);
@@ -223,6 +230,6 @@ test('the status without a connection stays in its place and is sharp', async ({
     expect(Math.abs(after[side] - before[side]), side).toBeLessThanOrEqual(1);
   }
   const inside = { x: before.left + 28, y: 14, width: before.right - before.left - 56, height: 40 };
-  await expectSharper(tv, enlarged, inside);
+  await expectSharper(tv, enlarged, inside, FULL_HD_STATUS);
   for (const page of [tv, enlarged]) expectNoProblems(page);
 });
