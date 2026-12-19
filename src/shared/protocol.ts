@@ -210,6 +210,8 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
     case 'move':
       if (!isDirection(m.dir)) return invalidField(m.t, 'dir');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'move', dir: m.dir } };
+    case 'action':
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'action' } };
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }

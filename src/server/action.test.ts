@@ -1,0 +1,164 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import type { GameServer } from './gameServer';
+import {
+  SILENCE_MS,
+  START_TILES,
+  openPhone,
+  readyPlayer,
+  receive,
+  returning,
+  send,
+  start,
+  startedPair,
+  watchingTv,
+} from './testPlayers';
+import { closeAll, startTestServer } from './testServer';
+import type { TestClient } from './wsTestClient';
+
+const running: GameServer[] = [];
+afterEach(() => closeAll(running));
+
+const action = (phone: TestClient): void => send(phone, { t: 'action' });
+const move = (phone: TestClient, dir: string): void => send(phone, { t: 'move', dir });
+
+// Ola and Kuba start next to the crate.
+const FOR_OTHERS = { pl: 'Ani drgnie. Potrzebny Siłacz.', en: "It won't budge. You need the Strongman." };
+const FOR_THE_STRONGMAN = {
+  pl: 'Dasz radę ją przesunąć, ale jeszcze nie teraz.',
+  en: 'You can move it, but not just yet.',
+};
+
+/** Everything this client gets from now on, as it came. */
+function rawFrames(client: TestClient): string[] {
+  const frames: string[] = [];
+  client.socket.on('message', (data) => frames.push(String(data)));
+  return frames;
+}
+
+describe('an action', () => {
+  it('at the crate answers only the phone that pressed, by its elf, and the crate stays', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    action(kuba);
+    expect(await kuba.next()).toMatchObject({
+      t: 'phoneView',
+      screen: 'pad',
+      toast: { number: 1, text: FOR_OTHERS },
+    });
+    await ola.silence(SILENCE_MS);
+    await tv.silence(0);
+
+    action(ola);
+    expect(await ola.next()).toMatchObject({ t: 'phoneView', toast: { number: 1, text: FOR_THE_STRONGMAN } });
+    await kuba.silence(SILENCE_MS);
+
+    move(ola, 'sw');
+    await tv.silence(SILENCE_MS);
+  });
+
+  it('never shows its text to the tv or to another phone, also when the lobby changes later', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    const others = [rawFrames(tv), rawFrames(ola)];
+    action(kuba);
+    const { toast } = await receive(kuba, 'phoneView');
+
+    // Ola goes away and comes back, so everybody gets new views.
+    ola.socket.close();
+    expect((await receive(kuba, 'phoneView')).toast).toEqual(toast);
+    const back = await returning(server, ola);
+    others.push(rawFrames(back));
+    await receive(back, 'phoneView');
+    expect((await receive(kuba, 'phoneView')).toast).toEqual(toast);
+    await receive(tv, 'tvView', ({ players }) => players.every(({ connected }) => connected));
+
+    expect(others[0]?.length).toBeGreaterThan(0);
+    expect(others[2]?.length).toBeGreaterThan(0);
+    for (const text of Object.values(FOR_OTHERS)) expect(others.flat().join('\n')).not.toContain(text);
+  });
+
+  it('pressed twice gives two messages that differ', async () => {
+    const server = await startTestServer(running);
+    const { kuba } = await startedPair(server);
+    action(kuba);
+    action(kuba);
+    expect((await receive(kuba, 'phoneView')).toast).toEqual({ number: 1, text: FOR_OTHERS });
+    expect((await receive(kuba, 'phoneView')).toast).toEqual({ number: 2, text: FOR_OTHERS });
+  });
+});
+
+describe('a refused action', () => {
+  it('from a phone that has not joined', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    const stranger = await openPhone(server);
+    action(stranger);
+    expect(await stranger.next()).toMatchObject({ t: 'error', code: 'notAllowed' });
+    await tv.silence(SILENCE_MS);
+    await ola.silence(0);
+    await kuba.silence(0);
+  });
+
+  it('before Start changes nothing: the first message later has the number 1', async () => {
+    const server = await startTestServer(running);
+    const ola = await readyPlayer(server, 'Ola', 'strongman');
+    const kuba = await readyPlayer(server, 'Kuba', 'tiny');
+    await receive(ola, 'phoneView', ({ canStart }) => canStart);
+    const tv = await watchingTv(server);
+    action(ola);
+    expect(await ola.next()).toMatchObject({ t: 'error', code: 'notAllowed' });
+    await tv.silence(SILENCE_MS);
+    await kuba.silence(0);
+
+    start(ola);
+    expect(await receive(ola, 'phoneView')).toMatchObject({ screen: 'pad', toast: null });
+    action(ola);
+    expect((await receive(ola, 'phoneView')).toast?.number).toBe(1);
+  });
+});
+
+describe('a player who returns has no old message', () => {
+  it('after the connection was closed', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    action(kuba);
+    await receive(kuba, 'phoneView');
+    kuba.socket.close();
+    await receive(ola, 'phoneView');
+    const back = await returning(server, kuba);
+    expect((await receive(back, 'phoneView')).toast).toBeNull();
+    ola.socket.close();
+    expect((await receive(back, 'phoneView')).toast).toBeNull();
+  });
+
+  it('through a newer connection, when the loss of the old one was not noticed', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    action(kuba);
+    await receive(kuba, 'phoneView');
+    const back = await returning(server, kuba);
+    expect((await receive(back, 'phoneView')).toast).toBeNull();
+    ola.socket.close();
+    expect((await receive(back, 'phoneView')).toast).toBeNull();
+    action(back);
+    expect((await receive(back, 'phoneView')).toast).toEqual({ number: 1, text: FOR_OTHERS });
+  });
+});
+
+describe('a move after a message', () => {
+  it('sends nothing to the phones', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    action(ola);
+    await receive(ola, 'phoneView');
+    move(ola, 'ne');
+    const { players } = await receive(tv, 'tvView');
+    expect(players.map(({ tile }) => tile)).toEqual([{ x: 4, y: 3 }, START_TILES.tiny]);
+    await ola.silence(SILENCE_MS);
+    await kuba.silence(0);
+  });
+});

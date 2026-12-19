@@ -65,6 +65,7 @@ describe('parsePhoneMessage', () => {
     { v: 0, t: 'move', dir: 'se' },
     { v: 0, t: 'move', dir: 'sw' },
     { v: 0, t: 'move', dir: 'nw' },
+    { v: 0, t: 'action' },
   ])('accepts %o and drops extra fields', (msg) => {
     expect(parsePhoneMessage(JSON.stringify({ ...msg, playerId: 'p1' }))).toEqual({ ok: true, msg });
   });

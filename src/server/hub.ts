@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
+import { gameAfterLobbyChange, withoutToast, type GameState } from '../shared/game/gameState';
 import { viewForPhone } from '../shared/game/phoneView';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
@@ -133,6 +133,8 @@ export class Hub {
       name: player.name,
       sessionToken: token,
     });
+    // An old message would appear again, because the page does not know that it has already shown it.
+    this.game = withoutToast(this.game, player.id);
     // Nothing has changed for the others when the loss of the older connection was not noticed.
     if (state === this.lobby) this.sendPhoneView(phone, player.id);
     else this.updateLobby(state);
@@ -153,16 +155,19 @@ export class Hub {
     else phone.send(error(result.code, `${action.t} refused: ${result.code}`));
   }
 
-  /** Only the TVs get a message, because the phones do not show where the elves are. */
+  /** The TVs get a message only after a step, and a phone only when its own message has changed. */
   private play(phone: PhonePeer, action: GameAction): void {
     const result = reduceGame(this.game, this.lobby, this.players.get(phone), action, this.gameRoom);
     if (!result.ok) {
       phone.send(error(result.code, `${action.t} refused: ${result.code}`));
       return;
     }
-    if (result.state === this.game) return;
+    const before = this.game;
     this.game = result.state;
-    this.sendToTvs();
+    if (result.state.tiles !== before?.tiles) this.sendToTvs();
+    for (const [other, id] of this.players) {
+      if (result.state.toasts[id] !== before?.toasts[id]) this.sendPhoneView(other, id);
+    }
   }
 
   /** Sends full snapshots to everybody, unless nothing has changed. */

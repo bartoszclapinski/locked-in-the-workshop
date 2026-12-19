@@ -345,7 +345,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       languages and the code; refuses a missing field, a text with one language, another code, `number` 0 or missing; drops extra fields.
       Code: `phoneView.ts`, the new name in `views.ts`, parser, `sendPhoneView`, types in the phone.
       Commit `feat(008): phone view carries a private message`.
-- [ ] 6. **`action` on the server** — tests: `protocol.test.ts`: `action`, extra fields dropped. `action.test.ts` (real WebSocket): Kuba (Tiny) at the crate gets „Ani drgnie…” within 1 s, Ola (Strongman)
+- [x] 6. **`action` on the server** — tests: `protocol.test.ts`: `action`, extra fields dropped. `action.test.ts` (real WebSocket): Kuba (Tiny) at the crate gets „Ani drgnie…” within 1 s, Ola (Strongman)
       the other text, and the next move still meets the crate (6); the TV and the other phone are silent; **all raw frames** to the TV and to the other phone, also after a later change of the
       lobby, have neither language of the text (9); that later `phoneView` brings the same `number`; pressed twice → two numbers (10); not joined, before Start → `notAllowed`, silence, and a
       later Action has number 1 (15). Return (12): after a closed connection, and through a newer connection **while the old one is still open**, the first `phoneView` has `toast: null`, and so has the next one.
