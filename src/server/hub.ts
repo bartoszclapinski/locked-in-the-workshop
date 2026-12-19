@@ -59,6 +59,8 @@ export class Hub {
     private readonly adventures: Adventures,
     private readonly seatLimits: SeatLimits,
     private readonly walkMs: number,
+    /** Asked once at every Start. */
+    private readonly newSeed: () => number,
   ) {
     this.lobby = createLobby(room);
   }
@@ -239,7 +241,8 @@ export class Hub {
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
     this.lobby = next;
-    this.game = gameAfterLobbyChange(this.game, next, this.room, performance.now());
+    const seed = this.game === null && next.started ? this.newSeed() : undefined;
+    this.game = gameAfterLobbyChange(this.game, next, this.room, performance.now(), seed);
     this.forgetEndedSeats();
     for (const [phone, id] of this.players) this.sendPhoneView(phone, id);
     this.sendToTvs();

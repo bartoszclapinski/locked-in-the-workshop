@@ -9,6 +9,7 @@ import { startHeartbeat } from './heartbeat';
 import { Hub } from './hub';
 import { buildJoinUrl } from './joinUrl';
 import { rootRedirectTarget } from './loopback';
+import { randomSeed } from './seed';
 import { notFound, serveStatic } from './staticFiles';
 
 export interface GameServerOptions {
@@ -32,6 +33,8 @@ export interface GameServerOptions {
   seatLimits?: SeatLimits;
   /** How long the walk to the next room takes; shorter in tests. */
   walkMs?: number;
+  /** Gives the seed of every game, from which its codes are drawn; default: a random one. Known in tests. */
+  newSeed?: () => number;
 }
 
 const MAX_PAYLOAD_BYTES = 4 * 1024;
@@ -83,6 +86,7 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     options.adventures,
     options.seatLimits ?? SEAT_LIMITS,
     options.walkMs ?? WALK_MS,
+    options.newSeed ?? randomSeed,
   );
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 

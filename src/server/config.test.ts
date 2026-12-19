@@ -11,6 +11,7 @@ describe('parseConfig', () => {
       adventureDir: null,
       seatLimits: { lobbyMs: 60_000, gameMs: 600_000 },
       walkMs: 6000,
+      seed: null,
     });
   });
 
@@ -46,6 +47,19 @@ describe('parseConfig', () => {
       expect(() => parseConfig([], { [name]: value })).toThrow(new RegExp(`${name}.*"${value}"`));
     });
   });
+
+  it.each([0, 2026, 4_294_967_295])('reads GAME_SEED=%i', (seed) => {
+    expect(parseConfig([], { GAME_SEED: String(seed) }).seed).toBe(seed);
+  });
+
+  it.each(['', ' 5', 'abc', '-1', '1.5', '1e3', '4294967296'])(
+    'rejects GAME_SEED="%s" without repeating it',
+    (seed) => {
+      expect(() => parseConfig([], { GAME_SEED: seed })).toThrow(
+        /^GAME_SEED must be a whole number from 0 to 4294967295\.$/,
+      );
+    },
+  );
 
   it('reads ADVENTURE_DIR', () => {
     expect(parseConfig([], { ADVENTURE_DIR: 'tests/adventures/x' }).adventureDir).toBe('tests/adventures/x');

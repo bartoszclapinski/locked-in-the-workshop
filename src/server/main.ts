@@ -33,6 +33,7 @@ async function main(): Promise<void> {
   const addresses = rankLanAddresses(interfaces);
   const qrAddress = config.lanIp ?? addresses[0] ?? null;
 
+  const { seed } = config;
   let server: GameServer;
   try {
     server = await createGameServer({
@@ -43,6 +44,7 @@ async function main(): Promise<void> {
       lanAddress: qrAddress,
       seatLimits: config.seatLimits,
       walkMs: config.walkMs,
+      ...(seed === null ? {} : { newSeed: () => seed }),
       ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
     });
   } catch (err) {
@@ -52,6 +54,8 @@ async function main(): Promise<void> {
   console.log(`Server listening on port ${server.port}.`);
   // A variable forgotten in the terminal would give the family the wrong rooms.
   if (config.adventureDir !== null) console.log(`Test adventure: ${config.adventureDir}`);
+  // The same for the codes. The seed itself would give them away.
+  if (seed !== null) console.log('Test codes: GAME_SEED is set, so every game has the same codes.');
   const warning = foreignLanIpWarning(config.lanIp, interfaces);
   if (warning !== null) console.error(warning);
   // In dev the pages come from Vite, so its port goes into the addresses.

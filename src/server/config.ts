@@ -1,6 +1,7 @@
 import { isIPv4 } from 'node:net';
 import { WALK_MS } from '../shared/game/nextRoom';
 import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
+import { MAX_SEED } from '../shared/rooms/drawnCodes';
 
 export interface ServerConfig {
   /** Serve the built clients from `dist/` (family night). Without it only `/ws` is served (dev). */
@@ -18,6 +19,8 @@ export interface ServerConfig {
   seatLimits: SeatLimits;
   /** How long the walk to the next room takes; `WALK_MS` in the environment is meant for tests. */
   walkMs: number;
+  /** The seed of every game, set in `GAME_SEED` for tests and never printed; `null` = a new one at every Start. */
+  seed: number | null;
 }
 
 const DEFAULT_PORT = 3000;
@@ -37,6 +40,7 @@ export function parseConfig(
       gameMs: parseMs('GAME_SEATS_MS', env.GAME_SEATS_MS, SEAT_LIMITS.gameMs),
     },
     walkMs: parseMs('WALK_MS', env.WALK_MS, WALK_MS),
+    seed: parseSeed(env.GAME_SEED),
   };
 }
 
@@ -56,6 +60,15 @@ function parseMs(name: string, raw: string | undefined, defaultMs: number): numb
     throw new Error(`${name} must be a whole number of milliseconds above 0, got "${raw}".`);
   }
   return ms;
+}
+
+/** The error does not repeat the value, because the seed gives away the codes. */
+function parseSeed(raw: string | undefined): number | null {
+  if (raw === undefined) return null;
+  if (!/^[0-9]+$/.test(raw) || Number(raw) > MAX_SEED) {
+    throw new Error(`GAME_SEED must be a whole number from 0 to ${MAX_SEED}.`);
+  }
+  return Number(raw);
 }
 
 function parseAdventureDir(raw: string | undefined): string | null {

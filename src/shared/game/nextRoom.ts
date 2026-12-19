@@ -26,7 +26,7 @@ export function startWalk(
 }
 
 /**
- * Once the walk is over, a new game in the next room for the same players, which keeps only the times; until then, and
+ * Once the walk is over, a new game in the next room for the same players, which keeps only the times and the seed; until then, and
  * when nobody is walking, the same object.
  */
 export function openAfterWalk(
@@ -40,6 +40,6 @@ export function openAfterWalk(
   if (game === null || completed === null || completed.walkingSince === null) return game;
   if (now - completed.walkingSince < walkMs) return game;
   const room = roomAfter(adventure, game.roomId);
-  const next = room && gameAfterLobbyChange(null, lobby, room, now);
+  const next = room && gameAfterLobbyChange(null, lobby, room, now, game.seed);
   return next && { ...next, earlierSeconds: [...game.earlierSeconds, secondsOf(completed)] };
 }

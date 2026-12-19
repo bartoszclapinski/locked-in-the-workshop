@@ -209,7 +209,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 1. **Drawing** (30 min). Commit `feat(017): draw codes from a seed`.
   - `src/shared/rooms/drawnCodes.test.ts`: the same seed, room and name → the same code; known results; the seeds 0–9999 as above for 3 of 10, 4 of 10 and 5 of 8 digits; two rooms that draw in the same way, and two codes in one room, are different in at least 99% of the seeds (3); the seeds 0 and `MAX_SEED` work.
   - Code: `DrawnCode`, `MAX_SEED`, `drawCodes`.
-- [ ] 2. **The seed of a game** (60 min). Commit `feat(017): every game has a seed`.
+- [x] 2. **The seed of a game** (60 min). Commit `feat(017): every game has a seed`.
   - `gameState.test.ts`: the seed of a new game; it stays when players leave and return. `nextRoom.test.ts`: the next room has it, too.
   - `src/server/drawnCodes.test.ts`: `newSeed` is asked once at Start, not for a join, a return, a TV or the next room, and again at the next Start (4, the part that can be seen without drawn codes).
   - `config.test.ts`: `GAME_SEED` 0 and 4294967295; every wrong value from above gives an error with the name and without the value (24). `main.test.ts`: the exit with a wrong value; the start message without the value, and no message without the variable (23).

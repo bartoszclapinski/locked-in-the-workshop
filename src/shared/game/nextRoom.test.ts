@@ -120,8 +120,12 @@ describe('going on to the next room', () => {
     expect(opened(end, pair, 9000)).toEqual({
       ...{ roomId: 'second', startedAt: 9000, completed: null, earlierSeconds: [5] },
       tiles: { strongman: { x: 1, y: 3 }, tiny: { x: 6, y: 3 } },
-      ...{ absentTiles: {}, movedTiles: {}, flags: [], toasts: {}, inspecting: {}, wrongCodes: {} },
+      ...{ absentTiles: {}, movedTiles: {}, flags: [], toasts: {}, inspecting: {}, wrongCodes: {}, seed: 0 },
     });
+  });
+
+  it('keeps the seed of the game', () => {
+    expect(opened({ ...over, seed: 2026 }, pair, 9000).seed).toBe(2026);
   });
 
   it('puts all six elves on their starting tiles', () => {

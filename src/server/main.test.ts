@@ -71,16 +71,31 @@ describe('main', () => {
   }, 15_000);
 
   it('starts in dev mode and says where it listens', async () => {
-    const run = await runMain({ PORT: '0' }, /listening/);
+    const run = await runMain({ PORT: '0' }, /Room code/);
     expect(run.code).toBeNull();
     expect(run.stdout).toMatch(/listening on port \d+/);
     expect(run.stdout).not.toContain('Test adventure');
+    expect(run.stdout).not.toContain('GAME_SEED');
   }, 15_000);
 
   it('rejects an invalid PORT', async () => {
     const run = await runMain({ PORT: 'abc' });
     expect(run.code).toBe(1);
     expect(run.stderr).toContain('PORT must be');
+  }, 15_000);
+
+  it('says that the seed is fixed, but not what it is', async () => {
+    const run = await runMain({ PORT: '0', GAME_SEED: '4294967295' }, /Room code/);
+    expect(run.code).toBeNull();
+    expect(run.stdout).toContain('Test codes: GAME_SEED is set, so every game has the same codes.');
+    expect(run.stdout + run.stderr).not.toContain('4294967295');
+  }, 15_000);
+
+  it('rejects an invalid GAME_SEED', async () => {
+    const run = await runMain({ PORT: '0', GAME_SEED: '4294967296' });
+    expect(run.code).toBe(1);
+    expect(run.stderr).toContain('GAME_SEED must be a whole number from 0 to 4294967295.');
+    expect(run.stderr).not.toContain('4294967296');
   }, 15_000);
 
   it('rejects an invalid LAN_IP', async () => {

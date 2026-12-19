@@ -68,19 +68,22 @@ export interface GameState {
   readonly inspecting: Readonly<Record<PlayerId, string>>;
   /** How many wrong codes the player has typed since the close-up was opened; left out = none. */
   readonly wrongCodes: Readonly<Record<PlayerId, number>>;
+  /** The codes of all rooms come from it. The same until the end of the adventure; never sent and never printed. */
+  readonly seed: number;
 }
 
 /**
  * The game that belongs to the lobby after its change: none before Start, and the starting tiles when a room opens
  * (`game` is `null`). The elf of an absent player leaves the floor and returns to its tile or the nearest free one, the
  * elf of an ended seat is gone, and the others stay where they are. A player who is away loses the last message and the
- * open close-up. `now` is only needed when a room opens. The same object when nothing changed.
+ * open close-up. `now` and `seed` are only needed when a room opens. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
   game: GameState | null,
   lobby: LobbyState,
   room: Room,
   now: number,
+  seed = 0,
 ): GameState | null {
   if (!lobby.started) return null;
   const onFloor: GameState['tiles'] = game?.tiles ?? room.startTiles;
@@ -104,7 +107,7 @@ export function gameAfterLobbyChange(
   if (game === null)
     return {
       ...{ roomId: room.id, startedAt: now, earlierSeconds: [], completed: null },
-      ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {}, wrongCodes: {} },
+      ...{ tiles, absentTiles, movedTiles, flags, toasts: {}, inspecting: {}, wrongCodes: {}, seed },
     };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);

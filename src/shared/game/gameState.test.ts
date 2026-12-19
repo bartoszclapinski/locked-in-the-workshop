@@ -50,6 +50,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 5, y: 5 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
@@ -69,6 +70,17 @@ describe('gameAfterLobbyChange', () => {
     expect(without).not.toBe(game);
     expect(without?.startedAt).toBe(5000);
     expect(gameAfterLobbyChange(without, lobby, room, 9000)?.startedAt).toBe(5000);
+  });
+
+  it('gets its seed when the room opens, and keeps it whoever leaves and returns', () => {
+    const lobby = playing('strongman', 'tiny');
+    const game = gameAfterLobbyChange(null, lobby, room, 0, 2026);
+    expect(game?.seed).toBe(2026);
+    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p1', 0), room, 0);
+    expect(without).not.toBe(game);
+    expect(without?.seed).toBe(2026);
+    expect(gameAfterLobbyChange(without, lobby, room, 0)?.seed).toBe(2026);
+    expect(gameAfterLobbyChange(game, lobby, room, 0, 7)).toBe(game);
   });
 
   it('keeps the end of the game', () => {
@@ -106,6 +118,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
@@ -119,6 +132,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
@@ -136,6 +150,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 0 } },
       absentTiles: {},
@@ -175,6 +190,7 @@ describe('an absent player', () => {
     startedAt: 0,
     completed: null,
     wrongCodes: {},
+    seed: 0,
     earlierSeconds: [],
     tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
     absentTiles: {},
@@ -204,6 +220,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
       absentTiles: { strongman: { x: 2, y: 2 } },
@@ -226,6 +243,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       absentTiles: {},
@@ -290,6 +308,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
       absentTiles: { tiny: { x: 0, y: 6 } },
@@ -309,6 +328,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { keenEar: { x: 2, y: 2 } },
       absentTiles: { strongman: { x: 2, y: 2 }, tiny: { x: 2, y: 2 } },
@@ -339,6 +359,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: {},
       absentTiles: walked.tiles,
@@ -352,6 +373,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 } },
       absentTiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
