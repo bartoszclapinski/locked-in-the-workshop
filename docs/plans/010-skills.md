@@ -258,7 +258,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       Code: the JSON, formatted as today; the changed tests of step 5. The parser from step 3 knows everything in it. Until step 8 the canvas shows the crate in its old place, and until step 9 the
       digits have plain colors; no test sees either.
       Commit `feat(010): the crate, the shaft, the runes and the torch`.
-- [ ] 6. **No dead ends** — tests, `rooms.test.ts`, with the real `reduceGame`: from the starting tile, Action from every free tile from which it reaches the crate, until there is no new tile. For each tile of the
+- [x] 6. **No dead ends** — tests, `rooms.test.ts`, with the real `reduceGame`: from the starting tile, Action from every free tile from which it reaches the crate, until there is no new tile. For each tile of the
       crate the floor is in one piece, and every object **with rules or close-ups** that is not covered can be used from a tile that can be reached (23). _Measured_: 45 tiles, 108 pushes, stuck in
       (0, 1), (0, 6), (7, 1), (7, 6); the test expects the 45, so that it cannot pass by trying nothing. For all 57 choices somebody can push the crate from (4, 4), and somebody opens each of the four
       digits; the other elves stand in the corner (6–7, 4–6), out of the way (18, _measured_).
