@@ -1,4 +1,4 @@
-import type { TvRoomView } from '../../shared/game/tvView';
+import type { TvView } from '../../shared/game/tvView';
 import type { ServerMessage } from '../../shared/protocol';
 import type { ConnectionStatus } from '../common/connection';
 
@@ -9,7 +9,7 @@ export interface TvModel {
   /** The last one received; stays on screen while disconnected. `null` before the first. */
   readonly lobby: LobbyInfo | null;
   /** The started game; `null` in the lobby. Also stays on screen while disconnected. */
-  readonly game: TvRoomView | null;
+  readonly game: TvView | null;
 }
 
 export const initialTvModel: TvModel = { status: 'connecting', lobby: null, game: null };
@@ -23,7 +23,7 @@ export function applyMessage(model: TvModel, msg: ServerMessage): TvModel {
     case 'lobbyInfo':
       return { ...model, lobby: msg, game: null };
     case 'tvView':
-      return msg.scene === 'map' ? model : { ...model, game: msg };
+      return { ...model, game: msg };
     default:
       return model;
   }

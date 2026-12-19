@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { DoneView } from './doneView';
+import { factoryView } from './factoryView';
 import { lobbyView } from './lobbyView';
 import { sameFurniture, sameTexts, tvScreen, type RoomView } from './roomView';
+import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
@@ -44,6 +46,27 @@ describe('tvScreen', () => {
   it('is the lobby before start and before the first message', () => {
     expect(tvScreen(inLobby, 'pl')).toEqual(lobbyView(inLobby, 'pl'));
     expect(tvScreen(initialTvModel, 'en')).toEqual(lobbyView(initialTvModel, 'en'));
+  });
+
+  it('is the map between two rooms, with the status', () => {
+    const map = {
+      scene: 'map',
+      next: 1,
+      players: [{ elf: 'tiny', connected: true }],
+      floors: [
+        {
+          name: { pl: 'Parter', en: 'Ground floor' },
+          rooms: [
+            { pl: 'Piwnica', en: 'Cellar' },
+            { pl: 'Korytarz', en: 'Hall' },
+          ],
+        },
+      ],
+    } as const;
+    const walking = applyMessage(playing, { v: 0, t: 'tvView', ...map });
+    expect(tvScreen(walking, 'en')).toEqual(factoryView(map, 'en', ''));
+    const lost = applyStatus(walking, 'disconnected');
+    expect(tvScreen(lost, 'pl')).toEqual(factoryView(map, 'pl', strings.pl.disconnected));
   });
 
   it('is the room with the players after start', () => {

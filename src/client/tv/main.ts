@@ -3,6 +3,7 @@ import { createConnection } from '../common/connection';
 import { createLanguageSetting } from '../common/languageSetting';
 import { palette } from '../common/palette';
 import { wsUrl } from '../common/wsUrl';
+import { FactoryScene } from './FactoryScene';
 import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
 import { isLanguageKey } from './languageKey';
@@ -63,8 +64,12 @@ const game = new Phaser.Game({
   ...wantedSize(),
   backgroundColor: palette.night.css,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  // The first one starts by itself; each scene switches to the other when the view says so.
-  scene: [new LobbyScene(() => view, switchLanguage), new RoomScene(() => view, switchLanguage)],
+  // The first one starts by itself; each scene switches to another when the view says so.
+  scene: [
+    new LobbyScene(() => view, switchLanguage),
+    new RoomScene(() => view, switchLanguage),
+    new FactoryScene(() => view, switchLanguage),
+  ],
 });
 
 /** How often the window is compared with the drawing. */

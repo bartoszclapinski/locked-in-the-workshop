@@ -47,6 +47,30 @@ describe('tv model', () => {
     expect(applyMessage(playing, lobby([]))).toMatchObject({ game: null, lobby: { players: [] } });
   });
 
+  it('shows the map instead of the room, also while disconnected, until the next room', () => {
+    const name = { pl: 'Nazwa', en: 'Name' };
+    const map = {
+      v: 0,
+      t: 'tvView',
+      scene: 'map',
+      next: 1,
+      floors: [{ name, rooms: [name, name] }],
+      players: [{ elf: 'tiny', connected: true }],
+    } as const;
+    const room = {
+      v: 0,
+      t: 'tvView',
+      scene: 'room',
+      players: [],
+      objects: [],
+      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
+    } as const;
+    const walking = applyMessage(applyMessage(initialTvModel, room), map);
+    expect(walking.game).toEqual(map);
+    expect(applyStatus(walking, 'disconnected').game).toBe(walking.game);
+    expect(applyMessage(walking, room).game).toEqual(room);
+  });
+
   it('ignores other messages', () => {
     const error = { v: 0, t: 'error', code: 'badMessage', message: 'x' } as const;
     expect(applyMessage(initialTvModel, error)).toBe(initialTvModel);

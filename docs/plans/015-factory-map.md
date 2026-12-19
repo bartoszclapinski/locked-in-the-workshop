@@ -285,7 +285,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `factoryWalk.test.ts`: all 120 maps and all their walks, every 16 ms: the group stands in the finished room for the first 1000 ms and is in the next one at 5000 at the latest; the whole block with the arrow is in the free strip of a floor or in the stairs, so it is never in a ceiling or on a name (11, 12);
     there are no jumps; `WALK_MS` is longer than the longest walk. `walkAfter` keeps the same object for the same room and starts again for another one (14, 15).
   - Code: the three files, and the texts `factory` and `nextRoomIs` in `strings.ts`.
-- [ ] 6. **The scene** (60 min). Commit `feat(015): the map of the factory on the tv`.
+- [x] 6. **The scene** (60 min). Commit `feat(015): the map of the factory on the tv`.
   - `tvModel.test.ts`: the map replaces the room and stays while the connection is lost. `roomView.test.ts`: `tvScreen` gives the map with the status.
   - Code: `FactoryScene.ts`, `main.ts`, `roomView.ts`, `tvModel.ts`, `mirror.ts` (`tv-map-title`, `tv-map-floor`, `tv-map-room` with `data-state`, `tv-map-elf` with `data-elf` and `data-connected`, `tv-map-next`).
   - Colors from the design, converted once: finished `oklch(0.5 0.08 60)`, next `oklch(0.3 0.03 265)` with a golden frame, later `oklch(0.24 0.03 265)`. The name of a later room is in `palette.soft` and not at half opacity as in the design, because it must be readable. A napping elf has `NAPPING_ALPHA`.

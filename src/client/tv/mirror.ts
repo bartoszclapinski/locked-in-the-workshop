@@ -2,6 +2,7 @@ import type { TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import type { ElfId } from '../../shared/lobby/elves';
 import type { DoneView } from './doneView';
+import type { FactoryView } from './factoryView';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
 import { secondLine } from './secondLine';
@@ -91,11 +92,42 @@ function roomElements(view: RoomView): HTMLElement[] {
   ];
 }
 
+function factoryElements({ title, floors, elves, sentence }: FactoryView): HTMLElement[] {
+  return [
+    textElement('tv-map-title', title),
+    ...floors.flatMap(({ name, rooms }) => [
+      textElement('tv-map-floor', name),
+      ...rooms.map((room) => {
+        const el = textElement('tv-map-room', room.name);
+        el.dataset.state = room.state;
+        return el;
+      }),
+    ]),
+    ...elves.map(({ elf, connected }) => {
+      const el = textElement('tv-map-elf', '');
+      Object.assign(el.dataset, { elf, connected: String(connected) });
+      return el;
+    }),
+    textElement('tv-map-next', sentence),
+  ];
+}
+
+function sceneElements(view: TvScreen): HTMLElement[] {
+  switch (view.scene) {
+    case 'lobby':
+      return lobbyElements(view);
+    case 'room':
+      return roomElements(view);
+    case 'map':
+      return factoryElements(view);
+  }
+}
+
 /** Writes every text of the screen into the hidden DOM mirror of the canvas, for screen readers and E2E tests. */
 export function renderMirror(container: Element, view: TvScreen): void {
   container.replaceChildren(
     textElement('tv-language', strings[view.language].switchLanguage),
     textElement('tv-status', view.status),
-    ...(view.scene === 'lobby' ? lobbyElements(view) : roomElements(view)),
+    ...sceneElements(view),
   );
 }

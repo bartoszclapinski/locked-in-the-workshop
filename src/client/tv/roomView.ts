@@ -1,6 +1,7 @@
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
+import { factoryView, type FactoryView } from './factoryView';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
@@ -20,15 +21,17 @@ export interface RoomView {
 }
 
 /** What the TV shows now; `scene` is the key of the Phaser scene that draws it. */
-export type TvScreen = LobbyView | RoomView;
+export type TvScreen = LobbyView | RoomView | FactoryView;
 
 export function tvScreen(model: TvModel, language: Language): TvScreen {
-  const { status, game } = model;
+  const { game } = model;
   if (game === null) return lobbyView(model, language);
+  const status = model.status === 'connected' ? '' : strings[language][model.status];
+  if (game.scene === 'map') return factoryView(game, language, status);
   return {
     scene: 'room',
     language,
-    status: status === 'connected' ? '' : strings[language][status],
+    status,
     room: game.room,
     players: game.players,
     objects: game.objects,
