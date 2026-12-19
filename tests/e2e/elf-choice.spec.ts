@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import {
+  FIRST_TILE,
   SEAT_ENDS,
   STRONGMAN_PLACE,
   countPixels,
@@ -108,9 +109,6 @@ test('a double tap on "Gotowe" does not start the game', async ({ browser }) => 
   await expect(ola.getByTestId('pad')).toBeVisible();
   for (const phone of [ola, kuba]) expectNoProblems(phone);
 });
-
-/** The first place in the lobby, as drawn by `LobbyScene`. */
-const FIRST_TILE = { x: 696, y: 130, width: 249, height: 132 };
 
 test('the tv draws the elf in its color and a gold ready mark', async ({ browser }) => {
   const tv = await openTv(browser);

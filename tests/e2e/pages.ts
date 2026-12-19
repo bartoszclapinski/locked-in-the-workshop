@@ -147,6 +147,8 @@ export const STRONGMAN_PLACE = elfPlace(616, 452);
 export const TINY_PLACE = elfPlace(616, 500);
 export const KEEN_EAR_PLACE = elfPlace(856, 428);
 
+/** The first place in the lobby, as drawn by `LobbyScene`. */
+export const FIRST_TILE: Part = { x: 696, y: 130, width: 249, height: 132 };
 /** The floor, the walls and the elves, without the strip, the language label and the status. */
 export const ROOM: Part = { x: 272, y: 78, width: 736, height: 536 };
 /** Who is who, under the room. */

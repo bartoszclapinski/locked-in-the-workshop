@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
+  FIRST_TILE,
   ROOM,
   SEAT_ENDS,
   STRIP,
@@ -171,6 +172,13 @@ test('a phone told that the network is gone stops at once and returns without a 
   await ola.getByTestId('arrow-ne').tap();
   await expect(players.nth(0)).toHaveAttribute('data-tile', '4,2', WITHIN_A_SECOND);
   await expect(players).toHaveText(['Ola', 'Kuba']);
+
+  // The page is visible again: a new connection at once, although the old one still looks open.
+  await ola.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(() => socketActivity(ola).opened).toBe(3);
+  await expect(ola.getByTestId('arrow-ne')).toBeEnabled();
+  await expect(players.nth(0)).toHaveAttribute('data-connected', 'true');
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,2');
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
@@ -187,9 +195,14 @@ test('the tv shows who is napping in the lobby until the seat ends', async ({ br
   const players = tv.getByTestId('tv-player');
   const secondLines = tv.getByTestId('tv-skill');
   await expect(secondLines).toHaveText(['Siłacz', 'Mały']);
+  const red = (): Promise<number> => countPixels(tv, FIRST_TILE, elfColors.strongman.css);
+  await expect.poll(red).toBeGreaterThan(700);
 
   await ola.close();
   await expect(secondLines).toHaveText(['Drzemie…', 'Mały'], WITHIN_A_SECOND);
+  await expect.poll(red).toBe(0);
+  // Still the dimmed tile, not the empty one after the seat has ended.
+  expect(await secondLines.allTextContents()).toEqual(['Drzemie…', 'Mały']);
   await expect(players).toHaveText(['Ola', 'Kuba']);
   await expect(players.first()).toHaveAttribute('data-ready', 'false');
   await expect(kuba.getByTestId('elf-strongman')).toBeDisabled();
