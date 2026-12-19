@@ -70,6 +70,9 @@ const nextRoomButton = find<HTMLButtonElement>('[data-testid="next-room-button"]
 const nextRoomHint = find('[data-testid="next-room-hint"]');
 const playAgainButton = find<HTMLButtonElement>('[data-testid="play-again-button"]');
 const playAgainHint = find('[data-testid="play-again-hint"]');
+const onTheWay = find('[data-testid="on-the-way"]');
+const onTheWayTitle = find('#on-the-way-title');
+const onTheWayText = find('#on-the-way-text');
 
 const sections: Record<PhoneScreen, HTMLElement> = {
   form,
@@ -80,6 +83,7 @@ const sections: Record<PhoneScreen, HTMLElement> = {
   pad,
   keypad,
   done,
+  onTheWay,
 };
 
 /** A new screen, except the first, ignores taps for this long, so a double tap does not press what appears there. */
@@ -141,7 +145,7 @@ function renderForm(model: PhoneModel, t: (typeof strings)[Language]): void {
   }
 }
 
-/** The choice, the waiting screen, the pad, the keypad and the end. */
+/** The choice, the waiting screen, the pad, the keypad, the end and the way to the next room. */
 function renderJoined(model: PhoneModel, language: Language): void {
   const { view, joinedName } = model;
   if (view === null || joinedName === null) return;
@@ -189,6 +193,9 @@ function renderJoined(model: PhoneModel, language: Language): void {
   playAgainButton.disabled = !enabled;
   playAgainHint.textContent = t.hostCanPlayAgain(view.hostName);
   playAgainHint.hidden = view.hasNextRoom || view.isHost;
+
+  onTheWayTitle.textContent = t.onTheWayTitle;
+  onTheWayText.textContent = t.onTheWayText;
 
   if (elf === null) {
     main.style.removeProperty('--elf');

@@ -108,6 +108,8 @@ const pl = {
   hostCanOpenNextRoom: (host: string) => `Następny pokój otworzy ${host}.`,
   playAgain: 'Zagraj jeszcze raz',
   hostCanPlayAgain: (host: string) => `Jeszcze raz? Grę zacznie ${host}.`,
+  onTheWayTitle: 'W drogę!',
+  onTheWayText: 'Elfy idą do następnego pokoju. Spójrz na telewizor.',
   ...plElves,
   ...plErrors,
 };
@@ -158,6 +160,8 @@ const en: typeof pl = {
   hostCanOpenNextRoom: (host: string) => `${host} can open the next room.`,
   playAgain: 'Play again',
   hostCanPlayAgain: (host: string) => `Once more? ${host} can start the game.`,
+  onTheWayTitle: 'Off we go!',
+  onTheWayText: 'The elves are walking to the next room. Look at the TV.',
   ...enElves,
   ...enErrors,
 };

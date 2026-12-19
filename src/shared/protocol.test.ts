@@ -159,6 +159,27 @@ describe('parsePhoneMessage', () => {
   });
 });
 
+const tvMap = {
+  v: 0,
+  t: 'tvView',
+  scene: 'map',
+  floors: [
+    {
+      name: { pl: 'Na dole', en: 'Downstairs' },
+      rooms: [
+        { pl: 'Piwnica', en: 'Cellar' },
+        { pl: 'Korytarz', en: 'Hall' },
+      ],
+    },
+    { name: { pl: 'Na górze', en: 'Upstairs' }, rooms: [{ pl: 'Strych', en: 'Attic' }] },
+  ],
+  next: 1,
+  players: [
+    { elf: 'strongman', connected: true },
+    { elf: 'tiny', connected: false },
+  ],
+} as const satisfies ServerMessage;
+
 describe('parseServerMessage', () => {
   it.each<ServerMessage>([
     { v: 0, t: 'welcome', playerId: 'p1', name: 'Ola 2', sessionToken: 'abc' },
@@ -208,11 +229,14 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     { ...phoneView, screen: 'done' },
     { ...phoneView, screen: 'done', hasNextRoom: true },
+    { ...phoneView, screen: 'onTheWay' },
     tvView,
     roomDone,
     { ...roomDone, seconds: 0, hostId: null },
     { ...roomDone, hasNextRoom: true, totalSeconds: 361 },
     { ...roomDone, totalSeconds: 0 },
+    tvMap,
+    { ...tvMap, next: 2 },
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
   });
@@ -556,6 +580,48 @@ describe('tvView of a completed room', () => {
     ['objects', undefined],
   ])('is rejected with the %s %o', (field, value) => {
     expect(parseChanged(roomDone, { [field]: value })).toEqual({
+      ok: false,
+      reason: `invalid field ${field} in tvView`,
+    });
+  });
+});
+
+describe('tvView of the map', () => {
+  const [downstairs, upstairs] = tvMap.floors;
+  const [strongman] = tvMap.players;
+
+  it('loses extra fields, also of a floor and a player', () => {
+    const changed = {
+      floors: [{ ...downstairs, level: 0 }, upstairs],
+      players: [{ ...strongman, name: 'Ola' }, tvMap.players[1]],
+      title: { pl: 'Otwarte!', en: 'It is open!' },
+    };
+    expect(parseChanged(tvMap, changed)).toEqual({ ok: true, msg: tvMap });
+  });
+
+  it.each([
+    ['floors', undefined],
+    ['floors', []],
+    ['floors', ['Na dole']],
+    ['floors', [{ rooms: downstairs.rooms }]],
+    ['floors', [{ ...downstairs, name: { pl: 'Na dole' } }]],
+    ['floors', [{ name: downstairs.name }]],
+    ['floors', [downstairs, { ...upstairs, rooms: [] }]],
+    ['floors', [{ ...downstairs, rooms: [...downstairs.rooms, { en: 'Attic' }] }]],
+    ['floors', [{ ...downstairs, rooms: [...downstairs.rooms, 'Strych'] }]],
+    ['next', undefined],
+    ['next', 0],
+    ['next', -1],
+    ['next', 1.5],
+    ['next', '1'],
+    ['next', 3],
+    ['players', undefined],
+    ['players', [null]],
+    ['players', [{ ...strongman, elf: 'santa' }]],
+    ['players', [{ ...strongman, connected: undefined }]],
+    ['players', [{ ...strongman, connected: 'yes' }]],
+  ])('is rejected with the %s %o', (field, value) => {
+    expect(parseChanged(tvMap, { [field]: value })).toEqual({
       ok: false,
       reason: `invalid field ${field} in tvView`,
     });

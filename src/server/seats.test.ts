@@ -155,7 +155,7 @@ async function lose(phone: TestClient, name: string, tv: TestClient): Promise<vo
   await tv.until(
     (msg) =>
       (msg.t === 'lobbyInfo' || msg.t === 'tvView') &&
-      msg.players.some((player) => player.name === name && !player.connected),
+      msg.players.some((player) => 'name' in player && player.name === name && !player.connected),
   );
 }
 

@@ -10,7 +10,9 @@ import { connect, type TestClient } from './wsTestClient';
 /** Long enough for a loopback message that should not come. */
 export const SILENCE_MS = 150;
 
-type Message<T extends ServerMessage['t']> = Extract<ServerMessage, { t: T }>;
+/** A `tvView` is a room; `receiveMap` reads the map. */
+type Message<T extends ServerMessage['t']> = Exclude<Extract<ServerMessage, { t: T }>, { scene: 'map' }>;
+type MapMessage = Extract<ServerMessage, { scene: 'map' }>;
 
 export const ROOM = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
 export const START_TILES: Record<ElfId, Tile> = {
@@ -35,13 +37,20 @@ export const FURNITURE = [
   { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], open: false },
 ];
 
-/** Skips messages until one of type `t` fits; fails after 1 second. */
+const isMap = (msg: ServerMessage): msg is MapMessage => msg.t === 'tvView' && msg.scene === 'map';
+
+/** Skips messages until one of type `t` fits, and every map; fails after 1 second. */
 export async function receive<T extends ServerMessage['t']>(
   client: TestClient,
   t: T,
   fits: (msg: Message<T>) => boolean = () => true,
 ): Promise<Message<T>> {
-  return (await client.until((msg) => msg.t === t && fits(msg as Message<T>))) as Message<T>;
+  return (await client.until((msg) => msg.t === t && !isMap(msg) && fits(msg as Message<T>))) as Message<T>;
+}
+
+/** Skips messages until the map of the factory comes; fails after 1 second. */
+export async function receiveMap(client: TestClient): Promise<MapMessage> {
+  return (await client.until(isMap)) as MapMessage;
 }
 
 export const send = (phone: TestClient, fields: object): void =>

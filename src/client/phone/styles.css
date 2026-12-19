@@ -758,7 +758,7 @@ s.close-up-line {
   opacity: 0.4;
 }
 
-/* The end. In the middle, so the button is not where Action was. */
+/* The end, and the way to the next room. In the middle, so the button is not where Action was. */
 .done {
   justify-content: center;
   gap: 16px;

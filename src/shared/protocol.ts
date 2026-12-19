@@ -4,6 +4,7 @@
 import { TOAST_CODES, type Toast, type ToastCode } from './game/gameState';
 import type { CloseUpView, KeypadView, PhoneView } from './game/phoneView';
 import type { GameAction } from './game/reduceGame';
+import type { TvMapView } from './game/tvMap';
 import type { TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
@@ -188,6 +189,7 @@ const PHONE_SCREENS: readonly unknown[] = [
   'lobby',
   'pad',
   'done',
+  'onTheWay',
 ] satisfies PhoneView['screen'][];
 
 function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMessage> {
@@ -229,8 +231,32 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   };
 }
 
+function readMapFloor({ name, rooms }: Fields): TvMapView['floors'][number] | null {
+  const floorName = readOptionalText(name) ?? null;
+  const names = readList(rooms, (room) => readOptionalText(room) ?? null);
+  return floorName === null || names === null || names.length === 0
+    ? null
+    : { name: floorName, rooms: names };
+}
+
+function readMapPlayer({ elf, connected }: Fields): TvMapView['players'][number] | null {
+  return isElfId(elf) && typeof connected === 'boolean' ? { elf, connected } : null;
+}
+
+function readTvMap(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
+  const { next } = m;
+  const floors = readList(m.floors, readMapFloor);
+  if (floors === null || floors.length === 0) return invalidField(m.t, 'floors');
+  const roomCount = floors.reduce((sum, { rooms }) => sum + rooms.length, 0);
+  if (!isPositiveInteger(next) || next >= roomCount) return invalidField(m.t, 'next');
+  const players = readList(m.players, readMapPlayer);
+  if (players === null) return invalidField(m.t, 'players');
+  return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'tvView', scene: 'map', floors, next, players } };
+}
+
 function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   const { scene, title, seconds, hostId, hasNextRoom, totalSeconds } = m;
+  if (scene === 'map') return readTvMap(m);
   if (scene !== 'room' && scene !== 'roomDone') return invalidField(m.t, 'scene');
   const room = readTvRoom(m.room);
   if (room === null) return invalidField(m.t, 'room');

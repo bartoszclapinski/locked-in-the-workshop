@@ -189,6 +189,17 @@ describe('a completed room', () => {
     }
   });
 
+  it('is the screen of the walk for everybody once the host has set off, with nothing to press', () => {
+    const walking = { ...over, completed: { ...completed, walkingSince: 9000 } };
+    for (const id of ['p1', 'p2']) {
+      expect(viewForPhone(walking, lobby, id, room, true)).toEqual({
+        ...viewForPlayer(lobby, id),
+        ...NOTHING,
+        screen: 'onTheWay',
+      });
+    }
+  });
+
   it('is the end also for a player who comes back, and the next player is the host until then', () => {
     const without = markAbsent(lobby, 'p1', 0);
     const left = gameAfterLobbyChange(over, without, room, 0);

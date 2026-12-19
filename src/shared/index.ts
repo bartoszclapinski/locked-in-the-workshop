@@ -8,6 +8,7 @@ export * from './game/phoneView';
 export * from './game/playAgain';
 export * from './game/push';
 export * from './game/reduceGame';
+export * from './game/tvMap';
 export * from './game/tvView';
 export * from './grid/direction';
 export * from './grid/tile';

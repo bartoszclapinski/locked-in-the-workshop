@@ -5,7 +5,7 @@ import type { CloseUpContent } from '../rooms/closeUps';
 import type { ObjectLook } from '../rooms/objects';
 import { objectToInspect, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
-import type { GameState, Toast } from './gameState';
+import { isWalking, type GameState, type Toast } from './gameState';
 import { openCloseUp, type OpenCloseUp } from './openCloseUp';
 
 /** A keypad without its code. */
@@ -26,8 +26,8 @@ export interface CloseUpView extends CloseUpContent {
 
 /** Everything one phone shows after joining. */
 export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
-  /** `done` = the room is completed. */
-  readonly screen: LobbyPhoneView['screen'] | 'done';
+  /** `done` = the room is completed, `onTheWay` = everybody walks to the next one. */
+  readonly screen: LobbyPhoneView['screen'] | 'done' | 'onTheWay';
   /** The last message of this player; only this phone gets it. */
   readonly toast: Toast | null;
   /** The name of the object the Magnifier would show. */
@@ -53,6 +53,7 @@ export function viewForPhone(
   const { elf } = view;
   const nothing = { toast: null, nearby: null, closeUp: null, hasNextRoom: false };
   if (game === null || elf === null) return { ...view, ...nothing };
+  if (isWalking(game)) return { ...view, screen: 'onTheWay', ...nothing };
   if (game.completed !== null) return { ...view, screen: 'done', ...nothing, hasNextRoom };
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);

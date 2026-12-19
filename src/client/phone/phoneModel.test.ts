@@ -133,7 +133,7 @@ describe('the answer', () => {
 
   it('phoneView opens its screen', () => {
     expect(joined('Ola 2')).toMatchObject({ joinedName: 'Ola 2', name: 'Ola', joining: false, view });
-    for (const screen of ['chooseElf', 'lobby', 'pad', 'done'] as const) {
+    for (const screen of ['chooseElf', 'lobby', 'pad', 'done', 'onTheWay'] as const) {
       const model = applyMessage(joined(), phoneView({ screen }));
       expect(screenOf(model)).toBe(screen);
       expect(canAct(model)).toBe(true);
@@ -378,6 +378,29 @@ describe.each([
   it('is not disturbed by the refusal of a second tap', () => {
     const model = applyMessage(over(true), phoneView({ screen: 'pad', elf: 'tiny' }));
     expect(applyMessage(model, error('notAllowed'))).toEqual(model);
+  });
+});
+
+describe('the walk to the next room', () => {
+  const walking = applyMessage(joined(), phoneView({ screen: 'onTheWay', elf: 'tiny', isHost: true }));
+
+  it('sends nothing, whatever is pressed', () => {
+    const presses = [
+      nextRoom,
+      playAgain,
+      pressAction,
+      pressMagnifier,
+      closeCloseUp,
+      (model: PhoneModel) => move(model, 'ne'),
+      (model: PhoneModel) => pressKey(model, 'ok'),
+    ];
+    for (const press of presses) expect(press(walking)).toEqual({ model: walking, send: null });
+  });
+
+  it('does not show the refusal of a second tap', () => {
+    const refused = applyMessage(walking, error('notAllowed'));
+    expect(refused).toMatchObject({ error: null, toast: null });
+    expect(screenOf(refused)).toBe('onTheWay');
   });
 });
 

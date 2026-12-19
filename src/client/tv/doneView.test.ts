@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TvPlayer, TvView } from '../../shared/game/tvView';
+import type { TvPlayer, TvRoomView } from '../../shared/game/tvView';
 import { ELF_IDS } from '../../shared/lobby/elves';
 import { doneView, sameDone, timeText } from './doneView';
 
@@ -20,7 +20,7 @@ interface Changes {
   hasNextRoom?: boolean;
   totalSeconds?: number | null;
 }
-const finished = (count: number, changes: Changes = {}): TvView => ({
+const finished = (count: number, changes: Changes = {}): TvRoomView => ({
   scene: 'roomDone',
   room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
   players: players(count),

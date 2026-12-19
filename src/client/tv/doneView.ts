@@ -1,4 +1,4 @@
-import type { TvView } from '../../shared/game/tvView';
+import type { TvRoomView } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { localize } from '../../shared/i18n/localizedText';
 import type { ElfId } from '../../shared/lobby/elves';
@@ -18,7 +18,7 @@ export interface DoneView {
 }
 
 /** `null` before the end of the room. */
-export function doneView(game: TvView, language: Language): DoneView | null {
+export function doneView(game: TvRoomView, language: Language): DoneView | null {
   if (game.scene !== 'roomDone') return null;
   const { title, seconds, hostId, players, hasNextRoom, totalSeconds } = game;
   const t = strings[language];

@@ -335,3 +335,25 @@ test('on a small phone the end screen fits, and its button is not where Action w
   }
   expectNoProblems(phone);
 });
+
+test('on a small phone the screen of the walk fits, and has no button', async ({ browser }) => {
+  const { phone, show } = await openPad(browser);
+  const section = phone.getByTestId('on-the-way');
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await phone.getByTestId('language-button').tap();
+    const t = strings[language];
+    show({ ...onPad, screen: 'onTheWay' });
+    await expect(section.locator('h1'), language).toHaveText(t.onTheWayTitle);
+    await expect(section.locator('p'), language).toHaveText(t.onTheWayText);
+    await expect(section, language).toBeVisible();
+    await expect(section.locator('button'), language).toHaveCount(0);
+    const seen = await measure(phone);
+    expect(seen.page, language).toEqual(SMALL_PHONE);
+    expect(seen.overlaps, language).toEqual([]);
+    expect(seen.outside, language).toEqual([]);
+    for (const { name, font } of seen.fonts) {
+      expect(font, `${name}, ${language}`).toBeGreaterThanOrEqual(MIN_TEXT);
+    }
+  }
+  expectNoProblems(phone);
+});

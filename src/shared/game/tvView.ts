@@ -6,6 +6,7 @@ import type { ObjectLook } from '../rooms/objects';
 import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { secondsOf, type GameState } from './gameState';
+import type { TvMapView } from './tvMap';
 
 export interface TvPlayer {
   readonly id: PlayerId;
@@ -40,8 +41,8 @@ interface TvRoomParts {
   readonly objects: readonly TvObject[];
 }
 
-/** Everything the TV shows after Start: the room, and after the end the room with the result. */
-export type TvView =
+/** The room, and after the end the room with the result. */
+export type TvRoomView =
   | ({ readonly scene: 'room' } & TvRoomParts)
   | ({
       readonly scene: 'roomDone';
@@ -56,11 +57,14 @@ export type TvView =
       readonly totalSeconds: number | null;
     } & TvRoomParts);
 
+/** Everything the TV shows after Start. */
+export type TvView = TvRoomView | TvMapView;
+
 /**
  * Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. Without
  * `hasNextRoom` this room is the last one.
  */
-export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvView {
+export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvRoomView {
   const { id, cols, rows, tileWidth } = room;
   const parts: TvRoomParts = {
     room: { id, cols, rows, tileWidth },
