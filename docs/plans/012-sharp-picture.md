@@ -1,7 +1,7 @@
 # Plan 012. Sharp picture on the TV
 
 - Spec: `docs/specs/012-sharp-picture.md` (story S-30)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode; otherwise `feat/012-sharp-picture`)
 
@@ -106,7 +106,7 @@ Each step: test first, then code, `npm run check`, commit `…(012): …`.
   - Results with the name of the computer go to `docs/reviews/012-sharp-picture.md`, in the section "Smoothness"; if the review does not exist yet, to the night log, and the reviewer copies them.
   - In the same script, count the WebGL textures before and after 5 changes of size there and back, in the lobby and in the room: the number must not grow (the prototype counted them only in its first version).
   - If the target is missed: measure with `?picture=1080` and `?picture=720`. A long game step means our drawing (fix it here if it is small); a short one means the graphics card. Do not change the limit or the spec: write it down for Bartosz, with `?picture=1080` as the way to play.
-- [ ] 8. **Documents.** `ARCHITECTURE.md` (a short section on layout and drawing), `src/client/tv/README.md` (scale, `drawnScale`, `?picture=`), `tests/e2e/README.md` (sizes other than 1280×720, the new helpers), backlog — test: the whole `npm run check` and `npm run test:e2e`.
+- [x] 8. **Documents.** `ARCHITECTURE.md` (a short section on layout and drawing), `src/client/tv/README.md` (scale, `drawnScale`, `?picture=`), `tests/e2e/README.md` (sizes other than 1280×720, the new helpers), backlog — test: the whole `npm run check` and `npm run test:e2e`.
 
 ### Criteria
 
