@@ -1,7 +1,7 @@
 # Plan 010. Skills: crate, shaft, runes and UV Torch
 
 - Spec: `docs/specs/010-skills.md` (story S-09)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/010-skills`)
 
@@ -304,7 +304,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 - [x] 10. **Four phones find the digits** — test, `skills.spec.ts`, with `startedPlayers(browser, tv, { name, elf }[])` in `pages.ts` (`startedPair` uses it): Strongman, Tiny, Rune Reader and UV Torch. Push → 9 and „cyfra 4
       z 4”, 7 and „cyfra 2 z 4”, 1 and „cyfra 3 z 4”, each only on its own phone (11, 13, 14); the Strongman at the shaft sees „Za wąsko” and „Żółty” with the picture. Then all E2E tests twice in a row.
       Commit `test(010): four players find the digits`.
-- [ ] 11. **Documents** — check: `npm run check`; the example in the README of the rooms goes through the parser.
+- [x] 11. **Documents** — check: `npm run check`; the example in the README of the rooms goes through the parser.
       `PROTOCOL.md`: `tiles` are current, what an `action` sends (and the sentence about "only `phoneView`"), whose skill it is, a covered object. `ARCHITECTURE.md`: `movedTiles`, `roomNow`, `finderOf`, `push`
       instead of the planned `moveObject`. `GDD.md`: section 3 and the first open question. `content/rooms/README.md`: the effect, its checks, "put it first", meaning of `skill`, covered objects, "a pushed
       object needs a look that stands". READMEs of phone, TV, server and E2E. `BACKLOG.md`: status.

@@ -59,19 +59,41 @@ the room it opens: with a wrong file it does not start and prints the file, the 
 - **Long objects** (`conveyor`, `table`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
 - `shaft` is flat on the floor, so another object can stand on it.
+- An object is **covered** while other blocking objects stand on all its tiles. It can then be neither used nor looked at, and its name is on no phone. An object on two tiles with only one of them covered still works.
 
 **Action** takes the first object of the list that has rules and can be used from the tile of the elf, and then the first of its rules whose conditions are all met. All effects of this rule are applied in
 order. It does not go on to the next object, so the last rule usually has `"conditions": []`, which is always met.
 
-| Condition | Fields | Met when                                                                          |
-| --------- | ------ | --------------------------------------------------------------------------------- |
-| `skill`   | `elf`  | the player has this elf                                                           |
-| `flag`    | `flag` | the flag is set; "not set" is written as an earlier rule for the flag that is set |
+| Condition | Fields | Met when                                                                                              |
+| --------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| `skill`   | `elf`  | the player has this elf, or this elf is not on the floor: nobody has chosen it, or its player is away |
+| `flag`    | `flag` | the flag is set; "not set" is written as an earlier rule for the flag that is set                     |
 
-| Effect    | Fields | What it does                                                                                                                                                          |
-| --------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message` | `text` | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone |
-| `setFlag` | `flag` | sets the flag until the end of the game                                                                                                                               |
+| Effect    | Fields        | What it does                                                                                                                                                                                                        |
+| --------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message` | `text`        | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
+| `push`    | `blockedText` | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
+| `setFlag` | `flag`        | sets the flag until the end of the game                                                                                                                                                                             |
+
+**Pushing**
+
+```json
+{
+  "conditions": [{ "type": "skill", "elf": "strongman" }],
+  "effects": [
+    {
+      "type": "push",
+      "blockedText": { "pl": "Nie ma miejsca, żeby ją pchnąć.", "en": "There is no room to push it." }
+    },
+    { "type": "message", "text": { "pl": "Skrzynia przesunięta!", "en": "The crate has moved!" } }
+  ]
+}
+```
+
+- Put `push` first. After a blocked push the rest of the rule is not applied, but the effects before it stay.
+- The object must block, have exactly one tile and no `useFrom`; it is always used from the tiles around it. Otherwise the file is refused.
+- Give it a look that stands. Flat ones (`shaft`, `runeBoard`, `door`) belong to the picture of the empty room and would not move on the TV. Nothing checks this.
+- Add a test that no push makes the room impossible, like "there is no dead end" in `rooms.test.ts`.
 
 ## Close-ups
 
@@ -111,7 +133,7 @@ What the **Magnifier** shows, only on the phone of the player who pressed it. An
 | `helper`     | no       | the elf that can help; the phone shows its picture and color                                                              |
 
 The Magnifier takes the first object of the list that has close-ups and can be used from the tile of the elf, whether it has rules or not. A flag that changes while a close-up is open changes what it
-shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks that no elf is sent to itself, and `npm run test:e2e` that
+shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks for every choice of 2–6 elves that a player is sent only to another elf who plays, and `npm run test:e2e` that
 every close-up fits on a 360×640 phone.
 
 Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a condition on a flag that no effect in the room sets. The tests of this folder check

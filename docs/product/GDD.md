@@ -77,8 +77,8 @@ A player whose phone loses the connection is **napping** („Drzemie…”): dim
 the way nor holds anything. The phone returns by itself to the same elf, on the same tile or the nearest free one. Before Start the place waits 60
 seconds. After Start it waits as long as anybody is connected; 10 minutes after the last phone is gone the game ends and the lobby opens again.
 
-With fewer than 6 players, the skills of unchosen elves must be unnecessary or taken over
-(to be decided in the scaling spec).
+A skill whose elf is not on the floor belongs to **everybody**: nobody has chosen this elf, or its player is napping. When the player returns, the skill is only theirs again. So any 2–6 elves can finish a room,
+and "not for you" always names an elf who is really there. (Decided in night mode in spec 010, to be confirmed by Bartosz; S-18 may replace it with something finer.)
 
 ## 4. Puzzle building blocks (for assembling rooms)
 
@@ -140,6 +140,5 @@ timer, safe state/progress), "Room complete" screen, route to the sleigh (room t
 
 ## 9. Open questions
 
-- What do the skills do when fewer than 6 people play?
 - How is the difficulty changed?
 - Sound: background music only on the TV? Phone vibration for "only you can see this"?

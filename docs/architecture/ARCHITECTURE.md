@@ -50,11 +50,16 @@ viewForPhone(game: GameState | null, lobby: LobbyState, id: PlayerId, room: Room
 ## Rooms as data
 
 `content/rooms/<id>.json` describes: dimensions, starting tiles of the elves and objects (look, tiles, whether it blocks, from where it can be used, rules, name, close-ups). A rule has
-conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,
-and `reduceGame` applies its effects to `GameState.flags` and `GameState.toasts`.
+conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`, `push`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,
+and `reduceGame` applies its effects to `GameState.flags`, `GameState.toasts` and `GameState.movedTiles`.
+
+**Where objects stand.** The room file has the starting tiles, and `GameState.movedTiles` only the new tiles of objects that were pushed. `roomNow` (`src/shared/rooms/placedRoom.ts`) combines them and says which
+objects are covered. Every rule and view takes the objects from it: its type `PlacedRoom` has a field that `Room` does not, so most functions do not compile with the starting tiles.
+**Whose skill it is** is decided in one place, `finderOf` (`src/shared/game/finder.ts`), for rules and close-ups: the own skill, and those of elves that are not on the floor.
+
 A close-up is what the Magnifier shows; it is chosen by the same conditions. `GameState.inspecting` holds only the id of the object a player is looking at, and `viewForPhone` takes the content from the room. All fields and checks are in `content/rooms/README.md`.
 
-More types (`hasItem`, `playerOnTile`, `moveObject`, `giveItem`, `showPrivate`…) come with the stories that need them: a new member of `Condition` (`src/shared/rooms/conditions.ts`,
+More types (`hasItem`, `playerOnTile`, `giveItem`, `showPrivate`…) come with the stories that need them: a new member of `Condition` (`src/shared/rooms/conditions.ts`,
 with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in `reduceGame`). Otherwise a new room = a new JSON + graphics.
 
 ## Languages

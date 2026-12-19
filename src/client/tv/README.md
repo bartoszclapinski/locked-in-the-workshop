@@ -1,15 +1,16 @@
 # src/client/tv
 
 The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Route to the sleigh, Finale.
-It only renders the messages from the server. Design: `docs/design/`. After S-08: the lobby with elves and the first room,
-in which the elves walk among the furniture, with a magnifier above those whose players are looking at a close-up.
+It only renders the messages from the server. Design: `docs/design/`. After S-09: the lobby with elves and the first room,
+in which the elves walk among the furniture and push the crate, with a magnifier above those whose players are looking at a close-up.
 
 - `lobbyView.ts` and `roomView.ts` decide what is shown, `LobbyScene.ts` and `RoomScene.ts` draw it (common parts in `sceneParts.ts`).
 - `roomShapes.ts` turns a room into polygons and `stripLayout.ts` places the players in the strip under it. Neither needs Phaser, so
   both have unit tests.
 - `objectShapes.ts` (with `isoBox.ts`) has the shapes of every look. Things on the walls and on the floor are drawn once with the empty room. Standing ones are cut into one piece for every tile, so
   `RoomScene` can sort them together with the elves (`inDrawingOrder`); one key for a whole table would be wrong at one of its ends. Cut objects have no outline.
-- `slide.ts` says where every elf is at a given moment: it slides to its new tile for 130 ms. `RoomScene` moves the pictures in every frame, but draws
+  Shapes are drawn once for a room. A pushed object only gets another position: `pieceTile` says on which tile every piece is.
+- `slide.ts` says where every elf and every object is at a given moment: it slides to its new tile for 130 ms. `RoomScene` moves the pictures in every frame, but draws
   the texts again only when they change (`sameTexts`), because making text textures would be seen as a jerk.
 - `drawElf.ts` draws an elf and the magnifier above it in one picture, so both slide and are sorted together. `RoomScene` draws it again when `looking` changes.
 - `secondLine.ts` gives the text under a name: the skill, or „Drzemie…” for an absent player, whose tile or pill is also dimmed (`NAPPING_ALPHA`). An absent
