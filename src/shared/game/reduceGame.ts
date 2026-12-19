@@ -9,6 +9,7 @@ import type { Effect } from '../rooms/rules';
 import { finderOf } from './finder';
 import { isFree } from './floor';
 import { withoutCloseUp, type GameState, type Toast } from './gameState';
+import { pushObject } from './push';
 
 /** What a player can do in the room. No action says which object it concerns: it is the one next to the elf. */
 export type GameAction =
@@ -76,15 +77,26 @@ function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
 function use(game: GameState, { id, elf, tile }: Actor, room: Room): GameState {
   const { objects } = roomNow(room, game.movedTiles);
-  const rules = objectInReach(objects, tile)?.rules ?? [];
-  const rule = firstMet(rules, finderOf(game, elf));
-  if (rule === null) {
+  const object = objectInReach(objects, tile);
+  const rule = object && firstMet(object.rules, finderOf(game, elf));
+  if (!rule) {
     return withToast(game, id, objectToInspect(objects, tile) === null ? 'nothingHere' : 'tryMagnifier');
   }
-  return rule.effects.reduce((state, effect) => applyEffect(state, id, effect), game);
+  let state = game;
+  for (const effect of rule.effects) {
+    if (effect.type === 'push') {
+      const pushed = pushObject(state, tile, object.id, room);
+      // A blocked push ends the rule.
+      if (pushed === null) return withToast(state, id, effect.blockedText);
+      state = pushed;
+    } else {
+      state = applyEffect(state, id, effect);
+    }
+  }
+  return state;
 }
 
-function applyEffect(game: GameState, id: PlayerId, effect: Effect): GameState {
+function applyEffect(game: GameState, id: PlayerId, effect: Exclude<Effect, { type: 'push' }>): GameState {
   switch (effect.type) {
     case 'message':
       return withToast(game, id, effect.text);

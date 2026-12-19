@@ -74,7 +74,25 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   const useFrom =
     fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
   const rules = fields.rules === undefined ? [] : readRules(fields.rules, `${place}.rules`);
+  refuseWrongPush(rules, { blocks, tiles, hasUseFrom: fields.useFrom !== undefined }, place);
   return { id, look, tiles, blocks, useFrom, rules, ...readLookingAt(fields, place) };
+}
+
+/** A pushed object must take its place on the floor and the tiles to use it from with it. */
+function refuseWrongPush(
+  rules: readonly Rule[],
+  { blocks, tiles, hasUseFrom }: { blocks: boolean; tiles: readonly Tile[]; hasUseFrom: boolean },
+  place: string,
+): void {
+  rules.forEach(({ effects }, i) =>
+    effects.forEach(({ type }, j) => {
+      if (type !== 'push') return;
+      const because = `because rules[${i}].effects[${j}] pushes the object`;
+      if (!blocks) throw new Error(`${place}.blocks must be true, ${because}`);
+      if (tiles.length > 1) throw new Error(`${place}.tiles must be one tile, ${because}`);
+      if (hasUseFrom) throw new Error(`${place}.useFrom must be left out, ${because}`);
+    }),
+  );
 }
 
 /** The name and the close-ups: both or neither. */

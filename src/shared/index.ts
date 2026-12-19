@@ -3,6 +3,7 @@ export * from './game/finder';
 export * from './game/floor';
 export * from './game/gameState';
 export * from './game/phoneView';
+export * from './game/push';
 export * from './game/reduceGame';
 export * from './game/tvView';
 export * from './grid/direction';

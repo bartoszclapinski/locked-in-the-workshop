@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIRECTIONS, type Direction } from '../grid/direction';
+import { DIRECTIONS, neighbour, type Direction } from '../grid/direction';
 import { isInside, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
@@ -349,6 +349,154 @@ describe('Action', () => {
     const game = withTiles({ strongman: { x: 2, y: 1 }, tiny: { x: 1, y: 6 } });
     expect(act(game, 'p2').toasts.p2?.text).toEqual({ pl: 'Zamknięte.', en: 'Locked.' });
     expect(act(act(game, 'p1'), 'p2').toasts.p2?.text).toEqual({ pl: 'Otwarte.', en: 'Open.' });
+  });
+});
+
+describe('a push', () => {
+  const text = (pl: string, en: string) => ({ pl, en });
+  const [moved, blocked, helper] = [
+    text('Przesunięty!', 'Moved!'),
+    text('Nie ma miejsca.', 'No room.'),
+    text('Nie słyszysz jak.', 'You cannot hear how.'),
+  ];
+  const says = (message: object): object => ({ type: 'message', text: message });
+  const looks = { name: helper, closeUps: [{ conditions: [], title: helper, lines: [{ text: helper }] }] };
+  const start = { x: 3, y: 3 };
+  /** A present that only the Keen Ear pushes: the engine names neither the crate nor the Strongman. */
+  const playground = parseRoom('playground', {
+    cols: room.cols,
+    rows: room.rows,
+    tileWidth: room.tileWidth,
+    startTiles: room.startTiles,
+    objects: [
+      {
+        ...{ id: 'hole', look: 'shaft', tiles: [start], blocks: false, ...looks },
+        useFrom: [start, ...DIRECTIONS.map((dir) => neighbour(start, dir))],
+      },
+      { id: 'rug', look: 'runeBoard', tiles: [{ x: 3, y: 4 }], blocks: false },
+      { id: 'wall', look: 'table', tiles: [{ x: 5, y: 1 }], blocks: true, ...looks },
+      {
+        ...{ id: 'gift', look: 'present', tiles: [start], blocks: true, ...looks },
+        rules: [
+          {
+            conditions: [{ type: 'skill', elf: 'keenEar' }],
+            effects: [
+              { type: 'push', blockedText: blocked },
+              { type: 'setFlag', flag: 'pushed' },
+              says(moved),
+            ],
+          },
+          { conditions: [], effects: [says(helper)] },
+        ],
+      },
+      {
+        ...{ id: 'heavy', look: 'crate', tiles: [{ x: 0, y: 6 }], blocks: true },
+        rules: [
+          {
+            conditions: [],
+            effects: [
+              { type: 'setFlag', flag: 'tried' },
+              { type: 'push', blockedText: blocked },
+              says(moved),
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  /** p1 is the Keen Ear, p2 is Tiny, who stands far away unless the test says more. */
+  const listeners = playing('keenEar', 'tiny');
+  const far = { x: 7, y: 6 };
+  const at = (keenEar: Tile, more: Partial<GameState> = {}): GameState =>
+    Object.freeze({ ...withTiles({ keenEar, tiny: far }), ...more });
+  function take(game: GameState, action: GameAction, id = 'p1', lobby = listeners): GameState {
+    const result = reduceGame(game, lobby, id, action, playground);
+    if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
+    return result.state;
+  }
+  const push = (game: GameState, id = 'p1', lobby = listeners): GameState =>
+    take(game, { t: 'action' }, id, lobby);
+  const OPPOSITE = { ne: 'sw', se: 'nw', sw: 'ne', nw: 'se' } as const;
+
+  it.each(DIRECTIONS)('%s moves the object one tile away, and the elf stays', (dir) => {
+    const game = at(neighbour(start, OPPOSITE[dir]));
+    expect(push(game)).toEqual({
+      ...game,
+      movedTiles: { gift: neighbour(start, dir) },
+      flags: ['pushed'],
+      toasts: { p1: { number: 1, text: moved } },
+    });
+    expect(game.movedTiles).toEqual({});
+  });
+
+  it.each<[string, Tile, Direction, Partial<GameState>?]>([
+    ['the edge at the upper right', { x: 2, y: 0 }, 'ne'],
+    ['the edge at the lower right', { x: 7, y: 3 }, 'se'],
+    ['the edge at the lower left', { x: 2, y: 6 }, 'sw'],
+    ['the edge at the upper left', { x: 0, y: 3 }, 'nw'],
+    ['a blocking object', { x: 4, y: 1 }, 'se'],
+    ['an elf', { x: 6, y: 6 }, 'se'],
+  ])('against %s only says that there is no room', (_case, gift, dir) => {
+    const game = at(neighbour(gift, OPPOSITE[dir]), { movedTiles: { gift } });
+    const after = push(game);
+    expect(after).toEqual({ ...game, toasts: { p1: { number: 1, text: blocked } } });
+    expect(after.movedTiles).toBe(game.movedTiles);
+  });
+
+  it('is not blocked by an absent elf or an object that does not block', () => {
+    const below = { x: 3, y: 4 };
+    const without = markAbsent(listeners, 'p2', 0);
+    const game: GameState = { ...withTiles({ keenEar: { x: 3, y: 2 } }), absentTiles: { tiny: below } };
+    expect(push(game, 'p1', without).movedTiles).toEqual({ gift: below });
+  });
+
+  it('that is blocked keeps what the rule did before it, and nothing after it', () => {
+    const after = push(at({ x: 0, y: 5 }));
+    expect(after.flags).toEqual(['tried']);
+    expect(after.toasts.p1?.text).toEqual(blocked);
+    expect(after.movedTiles).toEqual({});
+  });
+
+  it('needs the elf with the skill while that elf is on the floor', () => {
+    const tiny = { x: 2, y: 3 };
+    const game = { ...withTiles({ keenEar: far, tiny }) };
+    const refused = push(game, 'p2');
+    expect(refused).toEqual({ ...game, toasts: { p2: { number: 1, text: helper } } });
+
+    const others = playing('strongman', 'tiny');
+    const alone = withTiles({ strongman: far, tiny });
+    expect(push(alone, 'p2', others).movedTiles).toEqual({ gift: { x: 4, y: 3 } });
+  });
+
+  it('is one tile for one press: a second one finds the object out of reach', () => {
+    const once = push(at({ x: 2, y: 3 }));
+    const twice = push(once);
+    expect(twice.movedTiles).toBe(once.movedTiles);
+    expect(twice.toasts.p1).toEqual({ number: 2, text: 'tryMagnifier' });
+  });
+
+  it('of two players at the same moment is handled one after the other', () => {
+    const others = playing('strongman', 'tiny');
+    const game = withTiles({ strongman: { x: 2, y: 3 }, tiny: { x: 3, y: 2 } });
+    const strongmanFirst = push(push(game, 'p1', others), 'p2', others);
+    expect(strongmanFirst.movedTiles).toEqual({ gift: { x: 4, y: 3 } });
+    const tinyFirst = push(push(game, 'p2', others), 'p1', others);
+    expect(tinyFirst.movedTiles).toEqual({ gift: { x: 3, y: 4 } });
+  });
+
+  it('can be followed by a step onto the old tile and another push', () => {
+    const walked = take(push(at({ x: 2, y: 3 })), { t: 'move', dir: 'se' });
+    expect(walked.tiles.keenEar).toEqual(start);
+    expect(push(walked).movedTiles).toEqual({ gift: { x: 5, y: 3 } });
+  });
+
+  it('can put the object back onto the one it covered', () => {
+    const away = at({ x: 5, y: 3 }, { movedTiles: { gift: { x: 4, y: 3 } } });
+    const back = push(away);
+    expect(back.movedTiles).toEqual({ gift: start });
+    const isHoleCovered = ({ movedTiles }: GameState) =>
+      roomNow(playground, movedTiles).objects.find(({ id }) => id === 'hole')?.isCovered;
+    expect([isHoleCovered(away), isHoleCovered(back)]).toEqual([false, true]);
   });
 });
 

@@ -241,7 +241,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       now under the object returns to the nearest free one (9). `phoneView.test.ts`, `tvView.test.ts`: `nearby` and `tiles` of a moved object. The 2000 random moves also run with a moved crate.
       Code: `placedRoom.ts`, `objects.ts`, `room.ts`, `floor.ts`, `gameState.ts`, `reduceGame.ts`, both views.
       Commit `refactor(010): one source for where objects stand now`.
-- [ ] 3. **The effect `push`** — tests: `rules.test.ts`, `room.test.ts`, `roomFile.test.ts`: every row of "Checks of the room file" (25). `reduceGame.test.ts` with a room of the test, in which a **present** is pushed
+- [x] 3. **The effect `push`** — tests: `rules.test.ts`, `room.test.ts`, `roomFile.test.ts`: every row of "Checks of the room file" (25). `reduceGame.test.ts` with a room of the test, in which a **present** is pushed
       with the skill of the **Keen Ear** (26): four directions, the elf stays (1); blocked by each edge, a blocking object, an elf; not by an absent elf or an object that does not block (2); blocked: the
       same tiles and flags, only `blockedText`, effects after it not applied; another elf cannot push while the Keen Ear is there (4) and can when nobody has it (16); one press = one tile, two players one
       after the other in both orders (7); back onto the covered object.

@@ -209,6 +209,33 @@ describe('parseRoom', () => {
     });
   });
 
+  describe('an object that a rule pushes', () => {
+    const text = { pl: 'Nie ma miejsca.', en: 'There is no room.' };
+    const message = { type: 'message', text };
+    const rules = [
+      { conditions: [], effects: [message] },
+      { conditions: [], effects: [message, { type: 'push', blockedText: text }] },
+    ];
+    const parse = (more: object) =>
+      parseRoom('test-room', { ...valid, objects: [tree, { ...crate, rules, ...more }] });
+
+    it('is fine when it blocks one tile and is used from the tiles next to it', () => {
+      expect(parse({}).objects[1]?.rules).toEqual(rules);
+    });
+
+    it.each([
+      ['does not block', { blocks: false }, 'objects[1].blocks must be true'],
+      ['has two tiles', { tiles: [4, 3].map((x) => ({ x, y: 5 })) }, 'objects[1].tiles must be one tile'],
+      [
+        'has its own list of tiles to use it from',
+        { useFrom: [{ x: 3, y: 5 }] },
+        'objects[1].useFrom must be left out',
+      ],
+    ])('is refused when it %s', (_case, more, problem) => {
+      expect(() => parse(more)).toThrow(`${problem}, because rules[1].effects[1] pushes the object`);
+    });
+  });
+
   describe('a condition on a flag', () => {
     const asksFor = (flag: string): object => ({
       ...tree,

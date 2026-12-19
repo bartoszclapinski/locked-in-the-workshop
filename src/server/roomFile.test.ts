@@ -37,6 +37,16 @@ describe('loadRoom', () => {
     );
   });
 
+  it('names the file, the place and the problem of a pushed object in one error', () => {
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const rules = [{ conditions: [], effects: [{ type: 'push', blockedText: { pl: 'Nie.', en: 'No.' } }] }];
+    const objects = [{ id: 'tree', look: 'tree', tiles: [{ x: 0, y: 0 }], blocks: false, rules }];
+    writeFileSync(join(dir, 'bad-push.json'), JSON.stringify({ ...room, objects }));
+    expect(() => loadRoom('bad-push', dir)).toThrow(
+      /bad-push\.json: objects\[0\]\.blocks must be true, because rules\[0\]\.effects\[0\] pushes the object$/,
+    );
+  });
+
   it('names the file, the place and the problem of a close-up in one error', () => {
     const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
     const name = { pl: 'Choinka', en: 'Tree' };

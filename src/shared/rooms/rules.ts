@@ -5,7 +5,12 @@ import { readFields, readItems, readLocalized, readText, readType } from './fiel
 export type Effect =
   /** Only for the player who pressed Action. */
   | { readonly type: 'message'; readonly text: LocalizedText }
-  | { readonly type: 'setFlag'; readonly flag: string };
+  | { readonly type: 'setFlag'; readonly flag: string }
+  /**
+   * Moves the object of the rule one tile away from the elf. When the way is blocked, the player gets `blockedText` and
+   * the effects after this one are not applied.
+   */
+  | { readonly type: 'push'; readonly blockedText: LocalizedText };
 
 export interface Rule {
   /** All must be met; an empty list always is. */
@@ -35,6 +40,10 @@ function readEffect(value: unknown, place: string): Effect {
     case 'setFlag': {
       const { flag } = readFields(value, place, ['type', 'flag']);
       return { type, flag: readText(flag, `${place}.flag`) };
+    }
+    case 'push': {
+      const { blockedText } = readFields(value, place, ['type', 'blockedText']);
+      return { type, blockedText: readLocalized(blockedText, `${place}.blockedText`) };
     }
     default:
       throw new Error(`${place}.type is not a known effect: ${JSON.stringify(type)}`);

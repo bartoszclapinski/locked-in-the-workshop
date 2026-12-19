@@ -13,7 +13,7 @@ describe('readRules', () => {
           { type: 'skill', elf: 'tiny' },
           { type: 'flag', flag: 'lampOn' },
         ],
-        effects: [{ type: 'setFlag', flag: 'seen' }, message],
+        effects: [{ type: 'setFlag', flag: 'seen' }, { type: 'push', blockedText: text }, message],
       },
       rule,
     ];
@@ -79,6 +79,26 @@ describe('readRules', () => {
       'rules[1].conditions[0].value is not a known field',
     ],
 
+    [
+      'push without a text for a blocked way',
+      effect({ type: 'push' }),
+      'rules[0].effects[1].blockedText: must be an object with the texts "pl" and "en"',
+    ],
+    [
+      'push with a text without English',
+      effect({ type: 'push', blockedText: { pl: 'Nie.' } }),
+      'rules[0].effects[1].blockedText: "en" is missing',
+    ],
+    [
+      'push with a text without Polish',
+      effect({ type: 'push', blockedText: { en: 'No.' } }),
+      'rules[0].effects[1].blockedText: "pl" is missing',
+    ],
+    [
+      'an unknown field of push',
+      effect({ type: 'push', blockedText: text, dir: 'ne' }),
+      'rules[0].effects[1].dir is not a known field',
+    ],
     ['a text instead of an effect', effect('message'), 'rules[0].effects[1] must be an object'],
     [
       'an unknown effect',
