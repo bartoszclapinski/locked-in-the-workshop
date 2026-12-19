@@ -29,7 +29,7 @@ const welcome = (name: string, sessionToken = TOKEN): ServerMessage => ({
 const error = (code: ErrorCode): ServerMessage => ({ v: 0, t: 'error', code, message: 'technical text' });
 
 const connected = (search = '?room=MROZ'): PhoneModel =>
-  applyStatus(initialPhoneModel(search), 'connected').model;
+  applyStatus(initialPhoneModel(search, null), 'connected').model;
 const ready = (): PhoneModel => typeName(connected(), 'Ola');
 const joining = (): PhoneModel => submit(ready()).model;
 const welcomed = (finalName = 'Ola'): PhoneModel => applyMessage(joining(), welcome(finalName));
@@ -58,13 +58,14 @@ const rejoining = (model = joined()): PhoneModel =>
 
 describe('the code from the address', () => {
   it('is used without asking for it', () => {
-    expect(initialPhoneModel('?room=MROZ')).toEqual({
+    expect(initialPhoneModel('?room=MROZ', null)).toEqual({
       status: 'connecting',
       name: '',
       code: 'MROZ',
       askCode: false,
       joining: false,
       token: null,
+      cover: null,
       joinedName: null,
       view: null,
       error: null,
@@ -72,7 +73,7 @@ describe('the code from the address', () => {
   });
 
   it.each(['', '?room=', '?room=%20', '?other=1'])('is asked for when the address has %j', (search) => {
-    expect(initialPhoneModel(search)).toMatchObject({ code: '', askCode: true });
+    expect(initialPhoneModel(search, null)).toMatchObject({ code: '', askCode: true });
   });
 });
 
@@ -85,7 +86,7 @@ describe('submitting', () => {
   });
 
   it.each([
-    ['connecting', typeName(initialPhoneModel('?room=MROZ'), 'Ola')],
+    ['connecting', typeName(initialPhoneModel('?room=MROZ', null), 'Ola')],
     ['disconnected', applyStatus(ready(), 'disconnected').model],
     ['without a name', connected()],
     ['with a blank name', typeName(connected(), '   ')],
@@ -267,6 +268,78 @@ describe('a lost connection', () => {
   });
 
   it('sends nothing when the phone has not joined before', () => {
-    expect(applyStatus(initialPhoneModel('?room=MROZ'), 'connected').send).toBeNull();
+    expect(applyStatus(initialPhoneModel('?room=MROZ', null), 'connected').send).toBeNull();
+  });
+});
+
+describe('a page that was just loaded', () => {
+  const seat = { token: TOKEN, room: 'MROZ' };
+  const opened = (search = '?room=MROZ'): PhoneModel => initialPhoneModel(search, seat);
+  const asking = (search?: string): PhoneModel => applyStatus(opened(search), 'connected').model;
+
+  it('asks for its seat as soon as it is connected, without a name', () => {
+    expect(screenOf(opened())).toBe('returning');
+    const { model, send } = applyStatus(opened(), 'connected');
+    expect(send).toStrictEqual({ v: 0, t: 'join', room: 'MROZ', name: '', sessionToken: TOKEN });
+    expect(model.joining).toBe(true);
+    expect(screenOf(model)).toBe('returning');
+    expect(canSubmit(model)).toBe(false);
+    expect(canAct(model)).toBe(false);
+  });
+
+  it('shows no form before the first phoneView', () => {
+    const answered = applyMessage(asking(), welcome('Ola'));
+    expect(screenOf(answered)).toBe('returning');
+    const back = applyMessage(answered, phoneView({ screen: 'pad', elf: 'tiny' }));
+    expect(screenOf(back)).toBe('pad');
+    expect(back).toMatchObject({ joinedName: 'Ola', cover: null, joining: false });
+    expect(canAct(back)).toBe(true);
+  });
+
+  it('still returns after a connection lost on the way', () => {
+    for (const model of [asking(), applyMessage(asking(), welcome('Ola'))]) {
+      const dropped = applyStatus(model, 'disconnected').model;
+      expect(screenOf(dropped)).toBe('returning');
+      const again = applyStatus(dropped, 'connected');
+      expect(again.send).toMatchObject({ t: 'join', sessionToken: TOKEN });
+      expect(screenOf(again.model)).toBe('returning');
+    }
+  });
+
+  it('uses the remembered code when the address has none', () => {
+    const { send } = applyStatus(opened(''), 'connected');
+    expect(send).toMatchObject({ room: 'MROZ', sessionToken: TOKEN });
+    // The seat is gone: the form has the code that the server has just accepted.
+    const form = applyMessage(asking(''), error('badName'));
+    expect(form).toMatchObject({ code: 'MROZ', askCode: true, error: null });
+  });
+
+  it.each(['?room=mróz', '?room=%20Mroz%20'])('knows the same code written as %s', (search) => {
+    expect(opened(search)).toMatchObject({ cover: 'returning', token: TOKEN });
+  });
+
+  it('does not use the token of another room', () => {
+    const model = initialPhoneModel('?room=ZIMA', seat);
+    expect(model).toEqual(initialPhoneModel('?room=ZIMA', null));
+    expect(applyStatus(model, 'connected').send).toBeNull();
+  });
+
+  it('shows the ordinary form without an error when the seat is gone', () => {
+    const model = applyMessage(asking(), error('badName'));
+    expect(model).toMatchObject({ cover: null, token: null, error: null, askCode: false, code: 'MROZ' });
+    expect(screenOf(model)).toBe('form');
+    expect(submit(typeName(model, 'Ola')).send).toStrictEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
+  });
+
+  it('asks for the code without an error when the room has another one', () => {
+    const model = applyMessage(asking(), error('wrongRoom'));
+    expect(model).toMatchObject({ cover: null, token: null, error: null, askCode: true, code: '' });
+    expect(screenOf(model)).toBe('form');
+  });
+
+  it('explains that a game is on', () => {
+    const model = applyMessage(asking(), error('gameStarted'));
+    expect(model).toMatchObject({ cover: null, token: null, error: 'gameStarted' });
+    expect(screenOf(model)).toBe('form');
   });
 });

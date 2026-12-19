@@ -91,6 +91,12 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* One sentence in the middle instead of the form. */
+.message {
+  justify-content: center;
+  text-align: center;
+}
+
 .field {
   display: flex;
   flex-direction: column;

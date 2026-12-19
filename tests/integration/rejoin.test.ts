@@ -39,6 +39,7 @@ async function joinAsOla(port: number): Promise<() => PhoneModel> {
     url: `ws://127.0.0.1:${port}/ws?role=phone`,
     createSocket: (url) => (socket = new WebSocket(url)),
     search: '?room=MROZ',
+    seats: { read: () => null, save: () => {}, forget: () => {} },
     onChange: (next) => (model = next),
   });
   await waitFor(() => current().status === 'connected', 2000);

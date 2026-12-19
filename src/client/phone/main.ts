@@ -6,9 +6,10 @@ import { wsUrl } from '../common/wsUrl';
 import { directionOfKey } from './arrowKeys';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
-import { canAct, canSubmit, screenOf, type PhoneModel } from './phoneModel';
+import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
+import { createSeatStorage } from './seatStorage';
 import { strings } from './strings';
 
 function find<T extends HTMLElement>(selector: string): T {
@@ -31,6 +32,8 @@ const nameInput = find<HTMLInputElement>('#name');
 const nameError = find('#name-error');
 const formError = find('[data-testid="form-error"]');
 const joinButton = find<HTMLButtonElement>('[data-testid="join-button"]');
+const returning = find('[data-testid="returning"]');
+const returningText = find('#returning-text');
 const choose = find('[data-testid="choose"]');
 const chooseTitle = find('#choose-title');
 const chooseText = find('#choose-text');
@@ -49,22 +52,29 @@ const padElf = find('[data-testid="pad-elf"]');
 const padSkill = find('#pad-skill');
 const padText = find('#pad-text');
 
-type Screen = ReturnType<typeof screenOf>;
-const sections: Record<Screen, HTMLElement> = { form, chooseElf: choose, lobby: waiting, pad };
+const sections: Record<PhoneScreen, HTMLElement> = {
+  form,
+  returning,
+  chooseElf: choose,
+  lobby: waiting,
+  pad,
+};
 
-/** A new screen ignores taps for this long, so a double tap does not press what appears under the finger. */
+/** A new screen, except the first, ignores taps for this long, so a double tap does not press what appears there. */
 const NEW_SCREEN_PAUSE_MS = 400;
-let shownScreen: Screen = 'form';
+let shownScreen: PhoneScreen | null = null;
 let pause: ReturnType<typeof setTimeout> | undefined;
 
-function showScreen(screen: Screen): void {
+function showScreen(screen: PhoneScreen): void {
   if (screen === shownScreen) return;
+  const isFirst = shownScreen === null;
   shownScreen = screen;
   main.dataset.screen = screen;
   for (const [name, section] of Object.entries(sections)) {
     section.hidden = name !== screen;
-    section.inert = true;
+    section.inert = !isFirst;
   }
+  if (isFirst) return;
   clearTimeout(pause);
   pause = setTimeout(() => {
     for (const section of Object.values(sections)) section.inert = false;
@@ -87,6 +97,7 @@ function render(model: PhoneModel, language: Language): void {
   nameLabel.textContent = t.nameLabel;
   joinButton.textContent = t.join;
   statusEl.textContent = t[model.status];
+  returningText.textContent = t.returning;
 
   renderForm(model, t);
   renderJoined(model, language);
@@ -157,6 +168,7 @@ const session = createPhoneSession({
   url: wsUrl(location, 'phone'),
   createSocket: (url) => new WebSocket(url),
   search: location.search,
+  seats: createSeatStorage(() => localStorage),
   onChange: (model) => {
     shown = model;
     render(shown, language.current);

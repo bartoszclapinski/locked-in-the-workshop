@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test';
+import {
+  expectNoProblems,
+  joinAs,
+  joinPath,
+  openPhone,
+  openTab,
+  openTv,
+  roomCode,
+  startedPair,
+  takeElf,
+  tapReady,
+} from './pages';
+
+const WITHIN_A_SECOND = { timeout: 1000 };
+
+// The server is shared: a phone left open would stay in the lobby of the next test.
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
+
+test('a reloaded phone is back in the lobby without typing, and never shows the form', async ({
+  browser,
+}) => {
+  const tv = await openTv(browser);
+  const ola = await openPhone(browser, await joinPath(tv));
+  await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
+
+  await ola.addInitScript(() => {
+    const lookForForm = (): void => {
+      const form = document.querySelector<HTMLElement>('[data-testid="join-form"]');
+      if (form && !form.hidden) document.documentElement.dataset.formSeen = 'yes';
+    };
+    const everything = { subtree: true, childList: true, attributes: true };
+    new MutationObserver(lookForForm).observe(document, everything);
+  });
+  await ola.reload();
+  await expect(ola.getByTestId('waiting-name')).toHaveText('Cześć, Ola!');
+  await expect(ola.getByTestId('waiting-elf')).toHaveText('Czerwony · Siłacz');
+  await expect(ola.getByTestId('returning')).toBeHidden();
+  await expect(ola.locator('html')).not.toHaveAttribute('data-form-seen');
+
+  const player = tv.getByTestId('tv-player');
+  await expect(player).toHaveText(['Ola']);
+  await expect(player).toHaveAttribute('data-connected', 'true');
+  await expect(player).toHaveAttribute('data-ready', 'true');
+  for (const page of [tv, ola]) expectNoProblems(page);
+});
+
+test('a closed page opened again from the QR code goes on from the same tile', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const path = await joinPath(tv);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const players = tv.getByTestId('tv-player');
+  await ola.getByTestId('arrow-ne').tap();
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3', WITHIN_A_SECOND);
+
+  await ola.close();
+  await expect(players.nth(0)).toHaveAttribute('data-connected', 'false', WITHIN_A_SECOND);
+  const back = await openTab(ola, path);
+  await expect(back.getByTestId('pad-elf')).toHaveText('Czerwony · Siłacz');
+  await expect(players).toHaveText(['Ola', 'Kuba']);
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3');
+
+  await expect(back.getByTestId('pad')).not.toHaveAttribute('inert');
+  await back.getByTestId('arrow-ne').tap();
+  await expect(players.nth(0)).toHaveAttribute('data-tile', '4,2', WITHIN_A_SECOND);
+  for (const page of [tv, back, kuba]) expectNoProblems(page);
+});
+
+test('a phone that typed the code returns too, and its browser does not remember the name', async ({
+  browser,
+}) => {
+  const tv = await openTv(browser);
+  const phone = await openPhone(browser, '/phone/');
+  const code = await roomCode(tv);
+  await phone.getByTestId('code-input').fill(code);
+  await joinAs(phone, 'Maksymiliana');
+  await expect(phone.getByTestId('choose')).toBeVisible();
+  await phone.getByTestId('language-button').tap();
+
+  await phone.reload();
+  await expect(phone.getByTestId('choose')).toBeVisible();
+  await expect(tv.getByTestId('tv-player')).toHaveText(['Maksymiliana']);
+
+  const saved = await phone.evaluate(() => ({ ...localStorage }) as Record<string, string>);
+  expect(Object.keys(saved).sort()).toEqual(['language-phone', 'seat']);
+  expect(JSON.parse(saved.seat ?? '')).toEqual({ token: expect.any(String) as unknown, room: code });
+  expect(JSON.stringify(saved)).not.toContain('Maksymiliana');
+  for (const page of [tv, phone]) expectNoProblems(page);
+});

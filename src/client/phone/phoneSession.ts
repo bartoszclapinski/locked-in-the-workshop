@@ -15,12 +15,15 @@ import {
   type PhoneModel,
   type PhoneStep,
 } from './phoneModel';
+import type { SeatStorage } from './seatStorage';
 
 export interface PhoneSessionOptions {
   url: string;
   createSocket: (url: string) => SocketLike;
   /** Query of the page address, e.g. `?room=MROZ`. */
   search: string;
+  /** Where the browser remembers the seat. */
+  seats: SeatStorage;
   /** Called with every new model, for the first time before `createPhoneSession` returns. */
   onChange: (model: PhoneModel) => void;
 }
@@ -38,9 +41,14 @@ export interface PhoneSession {
 
 /** Connects the phone model to the server; knows nothing about the DOM. */
 export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
-  let model = initialPhoneModel(options.search);
+  const { seats } = options;
+  let model = initialPhoneModel(options.search, seats.read());
 
   const update = (next: PhoneModel): void => {
+    if (next.token !== model.token) {
+      if (next.token !== null) seats.save({ token: next.token, room: next.code });
+      else if (model.token !== null) seats.forget(model.token);
+    }
     model = next;
     options.onChange(model);
   };

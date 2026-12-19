@@ -12,10 +12,14 @@ import {
   type ServerMessage,
 } from '../../shared/protocol';
 import type { ConnectionStatus } from '../common/connection';
+import type { Seat } from './seatStorage';
 
 export interface PhoneModel {
   readonly status: ConnectionStatus;
-  /** As typed, used again for the rejoin; the final name may have a number added. */
+  /**
+   * As typed, used again for the rejoin; the final name may have a number added. Empty after a page load, so a `join`
+   * with an empty name is always an automatic one.
+   */
   readonly name: string;
   /** From the address or typed. */
   readonly code: string;
@@ -24,6 +28,8 @@ export interface PhoneModel {
   readonly joining: boolean;
   /** The secret that gives the seat back; `null` = no seat. */
   readonly token: string | null;
+  /** Shown instead of the form: `returning` = this page has a seat and waits for its first view. */
+  readonly cover: 'returning' | null;
   /** The final name; `null` = not joined. */
   readonly joinedName: string | null;
   /** The last one from the server; stays on screen while disconnected and joining again. */
@@ -36,26 +42,34 @@ export interface PhoneStep {
   send: PhoneMessage | null;
 }
 
-/** `search` is the query of the page address, e.g. `?room=MROZ` from the QR code. */
-export function initialPhoneModel(search: string): PhoneModel {
-  const code = new URLSearchParams(search).get('room')?.trim() ?? '';
+/**
+ * `search` is the query of the page address, e.g. `?room=MROZ` from the QR code. `seat` is what the browser remembers;
+ * it is not used when the address has the code of another room.
+ */
+export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel {
+  const codeInAddress = new URLSearchParams(search).get('room')?.trim() ?? '';
+  const fits =
+    seat !== null &&
+    (codeInAddress === '' || normalizeRoomCode(codeInAddress) === normalizeRoomCode(seat.room));
   return {
     status: 'connecting',
     name: '',
-    code,
-    askCode: code === '',
+    code: codeInAddress === '' && fits ? seat.room : codeInAddress,
+    askCode: codeInAddress === '',
     joining: false,
-    token: null,
+    token: fits ? seat.token : null,
+    cover: fits ? 'returning' : null,
     joinedName: null,
     view: null,
     error: null,
   };
 }
 
-/** A phone that had joined joins again by itself when the connection comes back. */
+/** A phone that has a seat asks for it by itself when the connection comes. */
 export function applyStatus(model: PhoneModel, status: ConnectionStatus): PhoneStep {
   const next = { ...model, status, joining: false };
-  return status === 'connected' && model.joinedName !== null ? join(next) : { model: next, send: null };
+  const hasSeat = model.joinedName !== null || model.cover === 'returning';
+  return status === 'connected' && hasSeat ? join(next) : { model: next, send: null };
 }
 
 export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel {
@@ -63,7 +77,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
     case 'welcome':
       return { ...model, token: msg.sessionToken, joinedName: msg.name, error: null };
     case 'phoneView':
-      return { ...model, joining: false, view: msg };
+      return { ...model, joining: false, cover: null, view: msg };
     case 'error': {
       if (!model.joining) {
         // The other codes answer a tap that came too late; the next `phoneView` explains the situation.
@@ -73,15 +87,21 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
         ...model,
         joining: false,
         token: null,
+        cover: null,
         joinedName: null,
         view: null,
-        error: msg.code,
+        error: isSilent(model, msg.code) ? null : msg.code,
       };
       return msg.code === 'wrongRoom' ? { ...refused, askCode: true, code: '' } : refused;
     }
     default:
       return model;
   }
+}
+
+/** After a page load the player has typed nothing wrong: the seat is simply gone. */
+function isSilent({ name }: PhoneModel, code: ErrorCode): boolean {
+  return name === '' && (code === 'badName' || code === 'wrongRoom');
 }
 
 export function typeName(model: PhoneModel, name: string): PhoneModel {
@@ -96,6 +116,7 @@ export function canSubmit(model: PhoneModel): boolean {
   return (
     model.status === 'connected' &&
     !model.joining &&
+    model.cover === null &&
     model.joinedName === null &&
     normalizePlayerName(model.name) !== null &&
     normalizeRoomCode(model.code) !== ''
@@ -106,14 +127,18 @@ export function submit(model: PhoneModel): PhoneStep {
   return canSubmit(model) ? join({ ...model, error: null }) : { model, send: null };
 }
 
+export type PhoneScreen = 'form' | 'returning' | PhoneView['screen'];
+
 /** The form also covers the moment between `welcome` and the first `phoneView`. */
-export function screenOf({ joinedName, view }: PhoneModel): 'form' | PhoneView['screen'] {
+export function screenOf({ cover, joinedName, view }: PhoneModel): PhoneScreen {
+  if (cover !== null) return cover;
   return joinedName === null || view === null ? 'form' : view.screen;
 }
 
 /** Whether the buttons of a joined player work. */
 export function canAct(model: PhoneModel): boolean {
-  return model.status === 'connected' && !model.joining && screenOf(model) !== 'form';
+  const { status, joining, cover, joinedName, view } = model;
+  return status === 'connected' && !joining && cover === null && joinedName !== null && view !== null;
 }
 
 export function chooseElf(model: PhoneModel, elf: ElfId): PhoneStep {

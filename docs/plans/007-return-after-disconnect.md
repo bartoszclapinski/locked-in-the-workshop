@@ -209,7 +209,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
 
 ### Phone
 
-- [ ] 9. **Return after a page load** — tests: `seatStorage.test.ts`: only token and room are written (22), damaged values, blocked storage, `forget` of
+- [x] 9. **Return after a page load** — tests: `seatStorage.test.ts`: only token and room are written (22), damaged values, blocked storage, `forget` of
       another token. `phoneModel.test.ts`: no form before the first `phoneView` (4), also after a drop while returning; seat gone → form without an
       error, `gameStarted` with its text, the token forgotten (15); no code in the address, the same code in another form, another code (3, 16).
       `return.spec.ts`: Ola reloads in the lobby → waiting screen with her elf, nothing typed; after Start she closes the page and opens the QR

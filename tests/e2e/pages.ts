@@ -1,4 +1,11 @@
-import { devices, expect, type Browser, type Page, type ViewportSize } from '@playwright/test';
+import {
+  devices,
+  expect,
+  type Browser,
+  type BrowserContext,
+  type Page,
+  type ViewportSize,
+} from '@playwright/test';
 import type { ElfId } from '../../src/shared/lobby/elves';
 
 /** Page errors and console errors collected since the page was opened. */
@@ -15,6 +22,11 @@ const activities = new WeakMap<Page, SocketActivity>();
 async function openPage(browser: Browser, options: object, path: string): Promise<Page> {
   // An English browser, because the game must start in Polish anyway.
   const context = await browser.newContext({ ...options, locale: 'en-US' });
+  return openTabIn(context, path);
+}
+
+/** A new page that shares the storage with the other pages of the context. */
+async function openTabIn(context: BrowserContext, path: string): Promise<Page> {
   const page = await context.newPage();
   const found: string[] = [];
   problems.set(page, found);
@@ -57,6 +69,11 @@ export function openPhone(
   viewport: ViewportSize = devices['Pixel 7'].viewport,
 ): Promise<Page> {
   return openPage(browser, { ...devices['Pixel 7'], viewport }, path);
+}
+
+/** Another page in the browser of this phone, which itself may be closed already. */
+export function openTab(phone: Page, path: string): Promise<Page> {
+  return openTabIn(phone.context(), path);
 }
 
 export async function roomCode(tv: Page): Promise<string> {

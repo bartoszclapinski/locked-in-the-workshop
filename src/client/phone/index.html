@@ -22,12 +22,13 @@
         <circle cx="34.5" cy="33" r="1.8" class="elf-eye" />
       </symbol>
     </svg>
+    <!-- All screens are hidden until the script knows which one to show. -->
     <main class="phone">
       <header class="header">
         <p class="status" data-testid="phone-status" role="status"></p>
         <button class="language" type="button" data-testid="language-button"></button>
       </header>
-      <form class="screen" data-testid="join-form" autocomplete="off" novalidate>
+      <form class="screen" data-testid="join-form" autocomplete="off" novalidate hidden>
         <h1 class="title" id="title"></h1>
         <div class="field" id="code-field">
           <label class="label" for="code" id="code-label"></label>
@@ -63,6 +64,9 @@
         <p class="error" data-testid="form-error" role="alert"></p>
         <button class="main-button" type="submit" data-testid="join-button" disabled></button>
       </form>
+      <section class="screen message" data-testid="returning" hidden>
+        <h1 class="title" id="returning-text" role="status"></h1>
+      </section>
       <section class="screen choose" data-testid="choose" hidden>
         <h1 class="title" id="choose-title"></h1>
         <p class="text" id="choose-text"></p>
