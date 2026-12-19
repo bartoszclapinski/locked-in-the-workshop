@@ -188,3 +188,35 @@ Afterwards: this test several times in a row, then one full green run. Do not sk
 ### Checklist
 
 Everything passes except the green E2E run (B2). "Not verified" of round 1 still applies.
+
+## Fixes (2026-12-19, round 2)
+
+Only tests and the configuration of the tools changed; the game code is the same. The verdict of round 2 is from before these fixes.
+
+- **B2** (`d243d45`): the cause is found, and it is neither the strip on the TV nor a lost message. The test browser drew the TV with the processor (SwiftShader), in a
+  process with a higher priority than the server of the game. The server then got no processor time for up to 1.9 s, and it noticed the closed
+  phone late. Temporary measurements in the server and the page, removed afterwards, show it:
+  - During these gaps the server used 0–16 ms of its own processor time, so it was waiting, not working.
+  - The TV changed the text within about 0.1 s after the server had sent the view.
+
+  | Drawn by                       | Code      | From closing the phone to „Drzemie…” | Over the limit of 1 s |
+  | ------------------------------ | --------- | ------------------------------------ | --------------------- |
+  | processor                      | this one  | 145–3238 ms                          | 10 of 17              |
+  | processor, no screenshots      | this one  | 161–1217 ms                          | 2 of 8                |
+  | processor                      | `5b8cbcf` | 344–1357 ms                          | 2 of 10               |
+  | graphics card (`--enable-gpu`) | this one  | 13–34 ms                             | 0 of 16               |
+
+  The test was therefore already unstable before S-10. The load of the laptop changed between the runs, so the table does not tell whether S-10 made it
+  slower. The tests now use the graphics card. The limit of 1 s stays.
+
+- **Comparing pictures** (`9721d37`): a consequence of the graphics card. Two pictures of a still screen differ by 1 of 255 in up to 47 color values, so the first full
+  run failed in `room.spec.ts:77` (61 of 62). `changedPixels` now compares them with the tolerance of 3 that `countPixels` already had. It is used in
+  `room`, `language` and `elf-choice`, also where a change is expected, because there the noise alone would have passed the test.
+- **N3** (`83fc9e1`): `walkOlaToTheSafe` and `openKeypad` have the default limit; "the keypad collects four digits…" and the opening of the safe in
+  "two players find the code…" pass `WITHIN_A_SECOND`.
+- **Lint** (`5c8e946`): not from the review. `npm run check` failed on scripts in `.night/`, which git ignores, so ESLint skips this folder now, too.
+
+Results: `npm run check` green (79 files / 1753 tests), `return.spec.ts` and `safe.spec.ts` 3 times 48 of 48, `room`, `language` and `elf-choice` 3 times 45 of 45,
+then the full `npm run test:e2e` 62 of 62 (8.6 minutes; before 14.5–19.7).
+
+Still open: on a computer without a graphics card Chromium goes back to drawing with the processor, and the limits of 1 s can fail again.
