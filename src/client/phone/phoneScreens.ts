@@ -32,9 +32,15 @@ export function startBlocker(
 }
 
 /** What the card above the buttons shows. */
-export type CardKind = 'empty' | 'nearby' | 'closeUp';
+export type CardKind = 'empty' | 'plate' | 'nearby' | 'closeUp';
 
-export function cardKind({ nearby, closeUp }: Pick<PhoneView, 'nearby' | 'closeUp'>): CardKind {
+/** An elf on a plate can look at what is next to it, so the plate gives way to that. */
+export function cardKind({
+  nearby,
+  closeUp,
+  plate,
+}: Pick<PhoneView, 'nearby' | 'closeUp' | 'plate'>): CardKind {
   if (closeUp !== null) return 'closeUp';
-  return nearby === null ? 'empty' : 'nearby';
+  if (nearby !== null) return 'nearby';
+  return plate === null ? 'empty' : 'plate';
 }

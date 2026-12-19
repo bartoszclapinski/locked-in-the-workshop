@@ -52,6 +52,22 @@ describe('phone strings', () => {
     expect([strings.pl.levelHeading, strings.en.levelHeading]).toEqual(['Poziom trudności', 'Difficulty']);
   });
 
+  it('tell the player on a plate what to do', () => {
+    expect([strings.pl.plateTitle, strings.en.plateTitle]).toEqual([
+      'Stoisz na płycie',
+      'You are on a plate',
+    ]);
+    expect([strings.pl.plateText, strings.en.plateText]).toEqual([
+      'Zostań tu! Liczy się dopiero, gdy wszystkie świecące są zajęte.',
+      'Stay here! It only counts when all the shining ones are taken.',
+    ]);
+    expect([strings.pl.goneOutTitle, strings.en.goneOutTitle]).toEqual(['Za wcześnie!', 'Too early!']);
+    expect([strings.pl.goneOutText, strings.en.goneOutText]).toEqual([
+      'Zejdź z płyty. Umówcie się i wejdźcie wszyscy naraz.',
+      'Step off. Agree on a signal and all step on at once.',
+    ]);
+  });
+
   it('greet the player by name', () => {
     expect(strings.pl.greeting('Ola')).toBe('Cześć, Ola!');
     expect(strings.en.greeting('Ola')).toBe('Hi, Ola!');

@@ -313,7 +313,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 6. **The lines** (45 min). Commit `feat(018): the tv says how holding goes`.
   - `plateLines.test.ts`: the texts of the spec in both languages, in the order of the file; nothing when nobody is on a shining plate (22). `plateLinesLayout.test.ts` with the measured widths: two groups in both languages are right of the floor of 16×12 (from `roomProjection`), above `PILL.top` and inside the screen (23). `roomView.test.ts`: `sameLines`.
   - Code: `plateLines.ts`, `plateLinesLayout.ts`, `strings.ts`, `RoomScene.ts`, `tv-plates-line` in `mirror.ts`.
-- [ ] 7. **The card on the phone** (45 min). Commit `feat(018): the phone says to stay on the plate`.
+- [x] 7. **The card on the phone** (45 min). Commit `feat(018): the phone says to stay on the plate`.
   - `phoneScreens.test.ts`: the order of the four kinds (24, 25). `strings.test.ts`: the four texts in both languages.
   - `card-layout.spec.ts`: cards with 1 to 6 plates, gone out or not; `.plate-square` joins the measured parts (26). Run this file.
   - Code: `card.ts`, `phoneScreens.ts`, `strings.ts`, `styles.css`.

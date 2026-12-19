@@ -10,6 +10,7 @@ import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
 import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { MAX_CODE_LENGTH } from '../../src/shared/rooms/keypad';
+import { MAX_PLATES } from '../../src/shared/rooms/plates';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
 import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
@@ -91,6 +92,20 @@ function digitsToTry(digit: CloseUpView['digit'], level: Level): CloseUpView['di
   return Array.from({ length: 10 }, (_, value) => ({ ...digit, value }));
 }
 
+/** An elf on a plate, with every number of plates, in time and too early. */
+const plateCases = Array.from({ length: MAX_PLATES }, (_, i) => i + 1).flatMap((needed): Case[] =>
+  [false, true].map((goneOut) => ({
+    name: `${needed} plates, ${goneOut ? 'too early' : 'in time'}`,
+    view: { ...onPad, plate: { occupied: needed - 1, needed, goneOut } },
+    shows: [
+      'plate-text',
+      goneOut
+        ? { pl: strings.pl.goneOutText, en: strings.en.goneOutText }
+        : { pl: strings.pl.plateText, en: strings.en.plateText },
+    ],
+  })),
+);
+
 /** Everything the card can show. A close-up with a keypad has its own screen and its own test. */
 const allCases: Case[] = [
   ...ELF_IDS.flatMap((elf): Case[] => [
@@ -117,6 +132,7 @@ const allCases: Case[] = [
       }));
     }),
   ),
+  ...plateCases,
 ];
 const cases = withoutRepeated(allCases, ({ view }) => view);
 
@@ -164,7 +180,8 @@ function measure(phone: Page) {
     const parts = [...main.querySelectorAll('*')].filter(
       (el) =>
         isSeen(el) &&
-        (ownText(el) !== '' || el.matches('button, svg:not(svg svg), .helper, .digit-dot, .toast, .slot')),
+        (ownText(el) !== '' ||
+          el.matches('button, svg:not(svg svg), .helper, .digit-dot, .plate-square, .toast, .slot')),
     );
     const nameOf = (el: Element): string =>
       el.getAttribute('data-testid') ?? `${el.tagName} ${el.getAttribute('class') ?? ''} ${ownText(el)}`;
@@ -243,6 +260,9 @@ test('on a small phone every close-up and every name fits, and the buttons never
       // Cards that differ only in the digit have the same lines.
       const digit = view.closeUp?.digit;
       if (digit) await expect(phone.getByTestId('close-up-digit'), where).toHaveText(String(digit.value));
+      // And cards of plates that differ only in the number.
+      const squares = phone.locator('.plate-square:visible');
+      await expect(squares, where).toHaveCount(view.plate?.needed ?? 0);
       if (testId === 'nearby') {
         const color = strings[language][`${view.elf ?? 'tiny'}Color`];
         await expect(phone.getByTestId('pad-elf'), where).toContainText(color);

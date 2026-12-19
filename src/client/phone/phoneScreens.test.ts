@@ -68,11 +68,15 @@ describe('cardKind', () => {
     helper: null,
     keypad: null,
   } as const;
+  const plate = { occupied: 1, needed: 2, goneOut: false };
 
   it.each([
-    ['empty', { nearby: null, closeUp: null }],
-    ['nearby', { nearby: name, closeUp: null }],
-    ['closeUp', { nearby: name, closeUp }],
+    ['empty', { nearby: null, closeUp: null, plate: null }],
+    ['plate', { nearby: null, closeUp: null, plate }],
+    ['nearby', { nearby: name, closeUp: null, plate: null }],
+    ['nearby', { nearby: name, closeUp: null, plate }],
+    ['closeUp', { nearby: name, closeUp, plate: null }],
+    ['closeUp', { nearby: name, closeUp, plate }],
   ] as const)('is %s', (kind, shown) => {
     expect(cardKind(shown)).toBe(kind);
   });

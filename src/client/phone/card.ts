@@ -1,4 +1,5 @@
 import type { CloseUpView, PhoneView } from '../../shared/game/phoneView';
+import type { PlateView } from '../../shared/game/plates';
 import type { Language } from '../../shared/i18n/language';
 import { localize } from '../../shared/i18n/localizedText';
 import type { CloseUpLine, CodeDigit } from '../../shared/rooms/closeUps';
@@ -28,8 +29,9 @@ export function createCard(
   onClose: () => void,
 ): (view: PhoneView, language: Language, enabled: boolean) => void {
   const around = createAround();
+  const plate = createPlate();
   const closeUp = createCloseUp(onClose);
-  root.append(around.root, closeUp.root);
+  root.append(around.root, plate.root, closeUp.root);
 
   return (view, language, enabled) => {
     const kind = cardKind(view);
@@ -38,9 +40,11 @@ export function createCard(
     root.toggleAttribute('data-open', view.closeUp?.open ?? false);
     // The same object has other colors for the one who finds its digit.
     root.toggleAttribute('data-digit', (view.closeUp?.digit ?? null) !== null);
-    around.root.hidden = kind === 'closeUp';
+    around.root.hidden = kind !== 'nearby' && kind !== 'empty';
+    plate.root.hidden = kind !== 'plate';
     closeUp.root.hidden = kind !== 'closeUp';
     around.update(view, language);
+    if (view.plate !== null) plate.update(view.plate, language);
     if (view.closeUp !== null) closeUp.update(view.closeUp, language);
     closeUp.setEnabled(enabled);
   };
@@ -72,6 +76,28 @@ function createAround() {
     if (elf === null) return;
     elfLabel.textContent = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
     skill.textContent = t[`${elf}Skill`];
+  };
+  return { root, update };
+}
+
+/** What to do on a pressure plate, with one square for every plate that is needed. */
+function createPlate() {
+  const root = element('div', 'card-content', 'plate');
+  const title = element('h1', 'card-title', 'plate-title');
+  const text = element('p', 'card-text', 'plate-text');
+  const squares = element('div', 'plate-squares', 'plate-squares');
+  squares.ariaHidden = 'true';
+  root.append(title, text, squares);
+
+  const update = ({ occupied, needed, goneOut }: PlateView, language: Language): void => {
+    const t = strings[language];
+    title.textContent = goneOut ? t.goneOutTitle : t.plateTitle;
+    text.textContent = goneOut ? t.goneOutText : t.plateText;
+    squares.replaceChildren(
+      ...Array.from({ length: needed }, (_, i) =>
+        element('span', i < occupied ? 'plate-square plate-square-full' : 'plate-square'),
+      ),
+    );
   };
   return { root, update };
 }

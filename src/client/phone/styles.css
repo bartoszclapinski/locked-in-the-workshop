@@ -512,6 +512,25 @@ body {
   line-height: 1.2;
 }
 
+/* Full = an elf stands on this plate. */
+.plate-squares {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+
+.plate-square {
+  width: 22px;
+  height: 22px;
+  border: 2px dashed #7d7150;
+  border-radius: 6px;
+}
+
+.plate-square-full {
+  border: 0;
+  background: #f4c947;
+}
+
 /* The colors of a close-up come from the object, as in the design. */
 .card[data-kind='closeUp'] {
   --line: var(--cream);
