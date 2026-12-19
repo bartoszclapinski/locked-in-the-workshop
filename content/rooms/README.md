@@ -41,6 +41,7 @@ The server does not start, and prints the file and the problem, when:
 | `tileWidth`  | width of a tile in pixels of the 1280×720 screen; the height is half of it                              |
 | `startTiles` | the tile `{ "x", "y" }` of every elf when the room opens; all six elves, inside the room, all different |
 | `objects`    | list of objects, may be empty; its order is the priority of Action and the Magnifier                    |
+| `levels`     | optional: what is different on Easy and on Hard, see "Levels"                                           |
 
 `parseRoom` in `src/shared/rooms/room.ts` checks the file. `npm run test` does it for every file in this folder, and the server for
 every room of the adventure: with a wrong file it does not start and prints the file, the place and the problem, e.g. `objects[6].rules[0].effects[0].text: "en" is missing`.
@@ -196,6 +197,58 @@ every close-up fits on a 360×640 phone.
 
 Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect and no keypad in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
+
+## Levels
+
+The file is the room on **Normal**. The optional `levels` says only what is different on Easy and on Hard:
+
+```json
+{
+  "levels": {
+    "easy": { "table": { "closeUps": [] } },
+    "hard": { "conveyor": { "useFrom": [], "name": {}, "closeUps": [] } }
+  }
+}
+```
+
+(The values are shortened here; a real one is complete.) The key is the `id` of an object. A field in a level **replaces the whole field** of this object, so write all its close-ups or rules, also those that stay the same. A field or an object that is not there is as on Normal, and a level that is not there is the same room as Normal.
+A field cannot be taken away, only replaced.
+
+- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`.
+- **Always the same:** `id`, `look`, `tiles`, `blocks`, the size, the starting tiles, and the number and order of objects. It is one room with one map.
+
+Every level is checked like a whole room when the server starts, and by all tests in `rooms.test.ts`.
+
+| Error                                                   | Meaning                                                                                                     |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `levels.medium is not a known field`                    | only `easy` and `hard`; Normal is the room itself                                                           |
+| `levels.hard.sofa is not an object of the room`         | a typo in the id, or a field of the room, e.g. `cols`                                                       |
+| `levels.hard.safe.look must be the same on every level` | this field may not differ                                                                                   |
+| `levels.easy.safe.nmae is not a known field`            | a typo in the name of a field                                                                               |
+| `levels.easy: objects[6].closeUps[1]…`                  | a mistake that is only on this level. `6` is the place in `objects`, counted from 0; look up the `id` there |
+| `levels.hard: no rule completes the room`               | nobody could leave the room on this level                                                                   |
+
+An error without a level is a mistake of Normal. It is always reported first.
+
+### How to design them
+
+1. **Normal first**, with its playthrough test. A room without `levels` can be played on every level, so Easy and Hard may come later.
+2. Then change only what the table says:
+
+|                              | Easy                        | Normal     | Hard                                   |
+| ---------------------------- | --------------------------- | ---------- | -------------------------------------- |
+| Length of the code           | shorter                     | –          | longer                                 |
+| Steps                        | fewer                       | –          | more                                   |
+| Hints                        | a list of places to look at | –          | no list                                |
+| Who can help ("not for you") | names the elf, with picture | as on Easy | says only what kind of skill is needed |
+| Decoys                       | none                        | none       | a few, always fair                     |
+
+3. Add a playthrough of both levels with 2 and with 6 players (`packing-room-v1.levels.test.ts` is the pattern; `testPackingRoom.ts` has its helpers).
+
+- **A fair decoy** can be told from a real clue by a careful player. A real digit is always a `digit` with its place („cyfra 2 z 5”); a decoy is only a number in a sentence, and it is not a digit of the code.
+- **The digits** need the right `of` on every level, also in objects where nothing else changes.
+- **An object that can be used only on one level** must not take the place of another one. Next to a door give it its own `useFrom` without the tiles of the door, like the conveyor of the Packing Room on Hard.
+- **Copies.** Because a whole field is replaced, e.g. the text of the open safe is in the file three times. Whoever changes such a part on Normal must change it on every level. A test of the Packing Room finds a forgotten copy; write one for a new room, too.
 
 ## Player-facing texts
 

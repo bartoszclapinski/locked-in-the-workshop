@@ -1,7 +1,7 @@
 # src/client/tv
 
 The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Map of the factory, Finale.
-It only renders the messages from the server. Design: `docs/design/`. After S-32: the lobby with elves, the map between rooms and the rooms of the adventure,
+It only renders the messages from the server. Design: `docs/design/`. After S-33: the lobby with elves and the chosen level under the hint, the map between rooms and the rooms of the adventure,
 in which the elves walk among the furniture and push the crate, with a magnifier above those whose players are looking at a close-up, the safe and the door open, and a card shows the time of the room and the total.
 
 - `lobbyView.ts` and `roomView.ts` decide what is shown, `LobbyScene.ts` and `RoomScene.ts` draw it (common parts in `sceneParts.ts`).

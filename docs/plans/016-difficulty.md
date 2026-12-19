@@ -1,7 +1,7 @@
 # Plan 016. Difficulty: Easy, Normal, Hard
 
 - Spec: `docs/specs/016-difficulty.md` (story S-33)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/016-difficulty`)
 
@@ -233,7 +233,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Easy: the table has the three places, and 3 slots and the code 719 open the safe (10, 16).
   - Hard: Kuba finds „cyfra 5 z 5” at the conveyor, 5 slots, 47196, the end. Play again: Hard is still marked (7, 10).
   - **Proof, not committed:** `leaveLobby` keeps the level → steps 3 and 4 must fail; the hub always takes `adventures.normal` → step 4 and this file must fail; `viewForPhone` sends the code → the search for secrets must fail. Write the results in the night log.
-- [ ] 8. **Documents** (45 min). Test: `npm run check`. Commit `docs(016): …`.
+- [x] 8. **Documents** (45 min). Test: `npm run check`. Commit `docs(016): …`.
   - `PROTOCOL.md`: `chooseLevel` in the tables and in the order of checks, `level` in `lobbyInfo` and `phoneView`, the moments from the table above; `start` of the later messages loses `difficulty`. `ARCHITECTURE.md`: signatures, "Levels" in "Rooms as data", the hub; in the table of modules the difficulty moves from `game` to `lobby` and `rooms`.
   - `GDD.md`: section 3 (on Hard "not for you" does not name the elf), 5 (the three codes and the conveyor), 8 (the level in the lobby), 10 (who chooses, and when it goes back to Normal).
   - `content/rooms/README.md`: the format, the new errors, and a guide for authors: Normal first, then the table "What the levels change", fair decoys, `useFrom` for an object next to a door, and that copied parts of a field must be changed on every level.

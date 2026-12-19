@@ -1,9 +1,12 @@
 # src/client/phone
 
 The phone page (TypeScript + DOM/CSS, no framework): joining, elf choice, pad (45° D-pad, Action, Magnifier),
-private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-32: join form, returning to the seat, elf choice, waiting screen with Start, and the pad with the four arrows, Action, the Magnifier, the private message and the card with „Obok ciebie” or the open close-up, the keypad, and the end screen on which the host opens the next room or, after the last one, plays again (two buttons, one visible), and the screen „W drogę!” without a button during the walk to the next room.
+private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-33: join form, returning to the seat, elf choice, waiting screen with Start and the level (buttons for the host, a line for the others), and the pad with the four arrows, Action, the Magnifier, the private message and the card with „Obok ciebie” or the open close-up, the keypad, and the end screen on which the host opens the next room or, after the last one, plays again (two buttons, one visible), and the screen „W drogę!” without a button during the walk to the next room.
 `phoneModel.ts` (pure) and `phoneSession.ts` (connection, automatic rejoin) know nothing about the DOM; `phoneScreens.ts` turns the view into rows and texts; `main.ts`, `elfList.ts`, `dpad.ts` and `card.ts` draw them
 in the language of this phone (`strings.ts`); the button that switches it is in the header. A new screen ignores taps for 400 ms, so a double tap does not press what appears under the finger.
+
+**The level.** On the waiting screen a tap of the host is always sent, also on the marked level, because an earlier tap may still be on its way; the mark moves only when the server answers. Without a connection the buttons are disabled.
+The screen is exactly as high as the phone: with long names in „Czekamy na…” the picture of the elf shrinks, never a button.
 
 One press = one step or one Action, however long it lasts. `pressButton.ts` counts `pointerdown`, and a `click` without a pointer (Enter, screen readers); on a computer the arrow keys
 Space, Enter and Escape (`padKeys.ts`) work too. On the pad Space is always Action and Enter the Magnifier, whatever has the focus; only buttons with `data-keeps-enter` (language, „Zamknij”) keep Enter for themselves. The phone does not know where its elf is and never guesses whether a move worked: the TV shows it.

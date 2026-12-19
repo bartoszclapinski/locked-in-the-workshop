@@ -38,25 +38,36 @@ playAgain(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, a
 
 ## Modules
 
-| Module                | Responsibility                                                                                             | May import                                                                                   |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `src/shared/grid`     | tile coordinates, size of a room, directions                                                               | –                                                                                            |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                         | grid                                                                                         |
-| `src/shared/rooms`    | room schema (JSON) with a strict check, objects, conditions, effects and close-ups; the order of rooms     | grid, i18n, lobby (elf ids)                                                                  |
-| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                               | rooms                                                                                        |
-| `src/shared/game`     | `GameState`, `reduceGame` (movement, collisions, applying effects), `viewFor*`, difficulty levels          | all of shared                                                                                |
-| `src/shared/lobby`    | room code and name rules, joining, absence and returning, elves, ready, host and Start, views of the lobby | –                                                                                            |
-| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                            | –                                                                                            |
-| `src/shared/protocol` | message types + validation                                                                                 | game, grid, i18n, lobby, rooms (types and the checks `isElfId`, `readTile`, `isObjectLook`…) |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                         | shared, `ws`                                                                                 |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                    | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
-| `src/client/phone`    | phone DOM screens, sending actions                                                                         | shared (game and grid types, i18n, lobby, protocol), common                                  |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names         | shared (i18n, lobby, protocol)                                                               |
+| Module                | Responsibility                                                                                                                    | May import                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/shared/grid`     | tile coordinates, size of a room, directions                                                                                      | –                                                                                            |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                                                | grid                                                                                         |
+| `src/shared/rooms`    | room schema (JSON) with a strict check, objects, conditions, effects and close-ups; the order of rooms; what Easy and Hard change | grid, i18n, lobby (elf ids, levels)                                                          |
+| `src/shared/puzzles`  | puzzle types (plates, safe, scale…) as rules                                                                                      | rooms                                                                                        |
+| `src/shared/game`     | `GameState`, `reduceGame` (movement, collisions, applying effects), `viewFor*`                                                    | all of shared                                                                                |
+| `src/shared/lobby`    | room code and name rules, joining, absence and returning, elves, ready, host, the difficulty level and Start, views of the lobby  | –                                                                                            |
+| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                                                   | –                                                                                            |
+| `src/shared/protocol` | message types + validation                                                                                                        | game, grid, i18n, lobby, rooms (types and the checks `isElfId`, `readTile`, `isObjectLook`…) |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                                                | shared, `ws`                                                                                 |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                                           | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
+| `src/client/phone`    | phone DOM screens, sending actions                                                                                                | shared (game and grid types, i18n, lobby, protocol), common                                  |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, elf names                                | shared (i18n, lobby, protocol)                                                               |
 
 ## Rooms as data
 
-**The adventure** is `content/adventure.json`: floors from the lowest one, with a name in both languages, and their rooms in the order of play, each with its id and name. The server reads it with all its rooms at the start (`src/server/adventureFile.ts`) and gives the hub an `Adventure`
-(`src/shared/rooms/adventure.ts`). `GameState.roomId` says which room is played; the ids are unique, so there is no number of the room. Names and floors are only in `Adventure`, and only `viewForMap` reads them, so nothing about later rooms can get into another view. With a mistake in the list or in a listed room the server does not start.
+**The adventure** is `content/adventure.json`: floors from the lowest one, with a name in both languages, and their rooms in the order of play, each with its id and name. The server reads it with all its rooms at the start (`src/server/adventureFile.ts`) and gives the hub an `Adventure` for every level
+(`Adventures`, `src/shared/rooms/adventure.ts`). `GameState.roomId` says which room is played; the ids are unique, so there is no number of the room. Names and floors are only in `Adventure`, and only `viewForMap` reads them, so nothing about later rooms can get into another view. With a mistake in the list or in a listed room the server does not start.
+
+**Levels.** The room file is the room on Normal. Its optional part `levels` has, for Easy and Hard, whole fields of single objects that replace those of Normal (`src/shared/rooms/levels.ts`). They are put into the raw data, and the ordinary parser reads the result, so every check is also made on every level.
+The floor and the picture (`id`, `look`, `tiles`, `blocks`, the size, the starting tiles) cannot differ.
+
+```ts
+parseRoom(id: string, data: unknown, level: Level = 'normal'): Room  // src/shared/rooms: Normal first, then the changes of the level
+loadAdventures(dir = CONTENT_DIR): Adventures  // src/server: Record<Level, Adventure>, all read at the start
+```
+
+The chosen level is only in `LobbyState.level`. The hub plays `adventures[lobby.level]`; `GameState`, `reduceGame` and the views of the game do not know that levels exist. A started lobby refuses to change the level, so it cannot change during a game.
+When the last seat ends, it is Normal again in the same call that closes the game; this is safe, because the three adventures have the same ids of rooms.
 
 `content/rooms/<id>.json` describes: dimensions, starting tiles of the elves and objects (look, tiles, whether it blocks, from where it can be used, rules, name, close-ups). A rule has
 conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`, `push`, `showCloseUp`, `completeRoom`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,

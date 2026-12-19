@@ -90,7 +90,7 @@ A room is complete when one elf goes out through the open door, and the TV shows
 From the second room on the TV also shows the total of all room times. The time between rooms, with the walk, does not count, so a break does not spoil the result. The game ends after the last room of the adventure (section 10). Then the host can play again, from the first room: everybody goes back to the elf choice, with the same names and elves.
 
 A skill whose elf is not on the floor belongs to **everybody**: nobody has chosen this elf, or its player is napping. When the player returns, the skill is only theirs again. So any 2–6 elves can finish a room,
-and "not for you" always names an elf who is really there. (Decided in night mode in spec 010, to be confirmed by Bartosz; S-18 may replace it with something finer.)
+and on Easy and Normal "not for you" always names an elf who is really there. On Hard it says only what kind of skill is needed, without the elf, the color or a picture. (Decided in night mode in spec 010, to be confirmed by Bartosz; S-18 may replace it with something finer.)
 
 ## 4. Puzzle building blocks (for assembling rooms)
 
@@ -107,7 +107,13 @@ and "not for you" always names an elf who is really there. (Decided in night mod
 
 Packing Room, 4 rooms in a series. Solution: the Strongman moves the crate → Tiny crawls into the shaft →
 the Rune Reader reads the runes → the UV Torch shines on the present → a note on the table → safe (4 digits: 4, 7, 1, 9 in the prototype) → door.
-"Not for you" messages say who can help (in-game: „Runy przeczyta tylko Niebieski” – "Only Blue can read the runes").
+"Not for you" messages say who can help (in-game: „Runy przeczyta tylko Niebieski” – "Only Blue can read the runes"), but not on Hard.
+
+| Level  | Code  | What is different                                                                                                              |
+| ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Easy   | 719   | the note on the table has no digit; it tells everybody the three places to look at                                             |
+| Normal | 4719  | –                                                                                                                              |
+| Hard   | 47196 | the fifth digit is in the conveyor, for the Handyman; two decoys (numbers in a sentence, never a digit with a place); no names |
 
 ## 6. Room 1 – final version (file 02)
 
@@ -147,7 +153,7 @@ you can take a break for pierogi); a "time to midnight" counter.
 
 ## 8. TV screens
 
-Lobby (QR, address and code, e.g. "MRÓZ", list of elves, start from the host's phone), room with HUD (room name,
+Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level, start from the host's phone), room with HUD (room name,
 timer, safe state/progress), "Room complete" screen, map of the factory between rooms (a cross-section with floors and names of all rooms:
 finished ones lit with a ✓, the next one in a golden frame, later ones dark; a golden arrow above the walking elves), finale.
 
@@ -183,7 +189,7 @@ Rules:
 - **Size.** The Packing Room stays small, as a warm-up. Later rooms grow to about 16×12 tiles, and stay readable from the sofa.
 - **Length.** 5–10 minutes per room on Normal after the warm-up, for 3–4 players. Wider, not longer: every player has something to do.
 - **Factory map** on the TV between rooms: a cross-section of the factory, finished rooms lit, the elves walk to the next one.
-- **Difficulty.** The host chooses Easy, Normal or Hard before Start, for the whole adventure. It is one room with one map and
+- **Difficulty.** The host chooses Easy, Normal or Hard on their phone before Start, for the whole adventure; the TV and the other phones show it. It starts as Normal, stays for „Zagraj jeszcze raz”, and goes back to Normal when everybody has left. It is one room with one map and
   one idea; only data in the room file changes. Normal is designed first. Easy: more hints, shorter codes, fewer steps. Hard: decoys,
   longer codes, fewer hints, more at the same time. A room without Hard data plays as Normal.
 - **Random codes.** The codes are drawn at every start of a game, so that a second game is not only a race.
