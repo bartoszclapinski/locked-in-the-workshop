@@ -1,7 +1,7 @@
 # Plan 017. Random codes
 
 - Spec: `docs/specs/017-random-codes.md` (story S-34)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/017-random-codes`)
 
@@ -206,7 +206,7 @@ The numbers 4719, 4791 etc. in `keypad.test.ts` (phone and shared), `phoneModel.
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game can be played after every step; until step 5 it has the old codes. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **Drawing** (30 min). Commit `feat(017): draw codes from a seed`.
+- [x] 1. **Drawing** (30 min). Commit `feat(017): draw codes from a seed`.
   - `src/shared/rooms/drawnCodes.test.ts`: the same seed, room and name → the same code; known results; the seeds 0–9999 as above for 3 of 10, 4 of 10 and 5 of 8 digits; two rooms that draw in the same way, and two codes in one room, are different in at least 99% of the seeds (3); the seeds 0 and `MAX_SEED` work.
   - Code: `DrawnCode`, `MAX_SEED`, `drawCodes`.
 - [ ] 2. **The seed of a game** (60 min). Commit `feat(017): every game has a seed`.

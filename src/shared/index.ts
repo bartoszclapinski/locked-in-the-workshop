@@ -26,6 +26,7 @@ export * from './protocol';
 export * from './rooms/adventure';
 export * from './rooms/closeUps';
 export * from './rooms/conditions';
+export * from './rooms/drawnCodes';
 export * from './rooms/keypad';
 export * from './rooms/levels';
 export * from './rooms/objects';
