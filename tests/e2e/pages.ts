@@ -15,6 +15,7 @@ const problems = new WeakMap<Page, string[]>();
 export interface SocketActivity {
   opened: number;
   sent: string[];
+  received: number;
 }
 
 const activities = new WeakMap<Page, SocketActivity>();
@@ -36,11 +37,12 @@ async function openTabIn(context: BrowserContext, path: string, prepare?: Prepar
   problems.set(page, found);
   page.on('pageerror', (err) => found.push(err.message));
   page.on('console', (msg) => msg.type() === 'error' && found.push(msg.text()));
-  const activity: SocketActivity = { opened: 0, sent: [] };
+  const activity: SocketActivity = { opened: 0, sent: [], received: 0 };
   activities.set(page, activity);
   page.on('websocket', (socket) => {
     activity.opened++;
     socket.on('framesent', ({ payload }) => activity.sent.push(payload.toString()));
+    socket.on('framereceived', () => activity.received++);
   });
   await page.goto(path);
   return page;
@@ -204,6 +206,58 @@ export async function startedPlayers(
 /** The pair of `readyPair` after Start. */
 export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
   return pairOf(await startedPlayers(browser, tv, PAIR));
+}
+
+// The safe of the packing room.
+
+export const WITHIN_A_SECOND = { timeout: 1000 };
+/** The default limit of Playwright, where the spec sets no time or the step is only a preparation. */
+export const NO_HURRY = {};
+/** Opens the safe of the packing room. */
+export const CODE = '4719';
+
+export async function walk(phone: Page, ...dirs: string[]): Promise<void> {
+  for (const dir of dirs) await phone.getByTestId(`arrow-${dir}`).tap();
+}
+
+/** Ola at (6, 0), from where the door can be used, too. */
+export async function walkOlaToTheSafe(ola: Page): Promise<void> {
+  await walk(ola, 'ne');
+  await expect(ola.getByTestId('nearby')).toHaveText('Sejf');
+}
+
+/** Waits until the new screen takes taps. */
+export async function takesTaps(
+  phone: Page,
+  screen: 'pad' | 'keypad',
+  limit: { timeout?: number } = WITHIN_A_SECOND,
+): Promise<void> {
+  await expect(phone.getByTestId(screen)).toBeVisible(limit);
+  await expect(phone.getByTestId(screen)).not.toHaveAttribute('inert');
+}
+
+/** A preparation, unless the test gives a limit. */
+export async function openKeypad(
+  phone: Page,
+  button: 'action' | 'magnifier' = 'action',
+  limit: { timeout?: number } = NO_HURRY,
+): Promise<void> {
+  await phone.getByTestId(`${button}-button`).tap();
+  await takesTaps(phone, 'keypad', limit);
+}
+
+export async function tapKeys(phone: Page, ...keys: string[]): Promise<void> {
+  for (const key of keys) await phone.getByTestId(`key-${key}`).tap();
+}
+
+/** Ola opens the safe and goes out through the door. A preparation; other tests check how quick it is. */
+export async function finish(ola: Page): Promise<void> {
+  await ola.getByTestId('action-button').tap();
+  await takesTaps(ola, 'keypad', NO_HURRY);
+  await tapKeys(ola, ...CODE, 'ok');
+  await takesTaps(ola, 'pad', NO_HURRY);
+  await ola.getByTestId('action-button').tap();
+  await expect(ola.getByTestId('done')).toBeVisible();
 }
 
 /** The size of the drawing on the TV, in its own pixels. */

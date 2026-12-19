@@ -1,15 +1,28 @@
-import { expect, test, type Page, type ViewportSize } from '@playwright/test';
+import { expect, test, type Page, type ViewportSize, type WebSocketRoute } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { PILL_TEXT_X } from '../../src/client/tv/stripLayout';
 import {
+  CANVAS,
+  CODE,
   KEEN_EAR_PLACE,
   STRIP,
+  WITHIN_A_SECOND,
   blurredPixels,
+  changedPixels,
+  drawingSize,
   drawn,
   edgesOf,
   expectNoProblems,
+  openKeypad,
   openTv,
+  openTvPage,
+  picture,
+  socketActivity,
   startedPlayers,
+  takesTaps,
+  tapKeys,
+  walk,
+  walkOlaToTheSafe,
   type Edges,
   type Part,
   type Player,
@@ -42,21 +55,23 @@ async function nameInStrip(tv: Page): Promise<Part> {
   return { ...NAMES, x: pills.left + PILL_TEXT_X - 2, width: 60 };
 }
 
+/**
+ * The part is drawn with more pixels than the layout has, so less than `most` of the blurred pixels are left.
+ * `enlarged` is the same screen with `?picture=720`.
+ */
+async function expectSharper(tv: Page, enlarged: Page, part: Part, most = 1): Promise<void> {
+  for (const page of [tv, enlarged]) await drawn(page);
+  expect(await blurredPixels(tv, part)).toBeLessThan(most * (await blurredPixels(enlarged, part)));
+}
+
 test('in 4K the letters have more pixels, and are not only enlarged', async ({ browser }) => {
   const tv = await openTv(browser, { viewport: UHD });
   const enlarged = await openTv(browser, { viewport: UHD, query: '?picture=720' });
-  const expectSharper = async (part: Part): Promise<void> => {
-    await drawn(enlarged);
-    const blurred = await blurredPixels(enlarged, part);
-    expect(blurred).toBeGreaterThan(0);
-    expect(await blurredPixels(tv, part)).toBeLessThan(blurred / 2);
-  };
-  await drawn(tv);
-  await expectSharper(CODE_LETTER);
+  await expectSharper(tv, enlarged, CODE_LETTER, 0.5);
   const phones = await startedPlayers(browser, tv, PAIR);
   for (const page of [tv, enlarged]) await expect(page.getByTestId('tv-room')).toBeAttached();
   await drawn(tv);
-  await expectSharper(await nameInStrip(tv));
+  await expectSharper(tv, enlarged, await nameInStrip(tv), 0.5);
   for (const page of [tv, enlarged, ...phones]) expectNoProblems(page);
 });
 
@@ -110,4 +125,104 @@ test('every size of the window has the same layout', async ({ browser }) => {
   for (const tv of bigger) await expect(tv.getByTestId('tv-room')).toBeAttached();
   await expectSamePlaces(ROOM_THINGS);
   for (const page of [small, ...bigger, ...phones]) expectNoProblems(page);
+});
+
+/** Changes the window and waits until the drawing has its size. */
+async function resize(tv: Page, viewport: ViewportSize): Promise<void> {
+  await tv.setViewportSize(viewport);
+  await expect.poll(() => drawingSize(tv), WITHIN_A_SECOND).toEqual(viewport);
+}
+
+test('a window that changes in the middle of a game changes only the number of pixels', async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const tv = await openTv(browser);
+  const [ola, kuba, zosia] = await startedPlayers(browser, tv, [...PAIR, { name: 'Zosia', elf: 'tiny' }]);
+  if (!ola || !kuba || !zosia) throw new Error('a phone is missing');
+  const phones = [ola, kuba];
+
+  await test.step('elves that have moved, an open safe and a napping player', async () => {
+    await walkOlaToTheSafe(ola);
+    await openKeypad(ola);
+    await tapKeys(ola, ...CODE, 'ok');
+    await takesTaps(ola, 'pad');
+    await ola.getByTestId('close-button').tap();
+    await walk(kuba, 'ne');
+    await zosia.close();
+    await expect(tv.getByTestId('tv-skill').nth(2)).toHaveText('Drzemie…');
+    await expect(tv.locator('[data-id="safe"]')).toHaveAttribute('data-open', 'true');
+    // Two equal pictures in a row: nobody slides any more.
+    await expect.poll(async () => changedPixels(tv, await picture(tv, CANVAS), CANVAS)).toBe(0);
+  });
+
+  const players = tv.getByTestId('tv-player');
+  const tiles = (): Promise<(string | undefined)[]> =>
+    players.evaluateAll((all: HTMLElement[]) => all.map(({ dataset }) => dataset.tile));
+  const messages = (): number[] =>
+    phones.flatMap((phone) => [socketActivity(phone).sent.length, socketActivity(phone).received]);
+  const before = {
+    picture: await picture(tv, CANVAS),
+    pills: await edgesOf(tv, STRIP, palette.tile.css),
+    tiles: await tiles(),
+    messages: messages(),
+  };
+  expect(before.tiles).toEqual(['6,0', '6,3', '']);
+
+  await test.step('bigger, and sharp', async () => {
+    await resize(tv, FULL_HD);
+    const enlarged = await openTvPage(browser, { viewport: FULL_HD, query: '?picture=720' });
+    await expect(enlarged.getByTestId('tv-room')).toBeAttached();
+    await expectSharper(tv, enlarged, await nameInStrip(tv));
+    const pills = await edgesOf(tv, STRIP, palette.tile.css);
+    expect(Math.abs(pills.left - before.pills.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(pills.right - before.pills.right)).toBeLessThanOrEqual(1);
+    expect(await tiles()).toEqual(before.tiles);
+    await enlarged.close();
+  });
+
+  await test.step('and back', async () => {
+    await resize(tv, HD);
+    await drawn(tv);
+    expect(await changedPixels(tv, before.picture, CANVAS)).toBe(0);
+    expect(await tiles()).toEqual(before.tiles);
+  });
+  expect(socketActivity(tv).opened).toBe(1);
+  expect(messages()).toEqual(before.messages);
+  for (const phone of phones) await expect(phone.getByTestId('pad')).toBeVisible();
+  for (const page of [tv, ...phones]) expectNoProblems(page);
+});
+
+test('the status without a connection stays in its place and is sharp', async ({ browser }) => {
+  /** A TV that shows the lobby and then loses the server for good. */
+  const openLost = async (viewport: ViewportSize, query = ''): Promise<Page> => {
+    const sockets: WebSocketRoute[] = [];
+    const tv = await openTvPage(browser, { viewport, query }, async (page) => {
+      await page.routeWebSocket(/\/ws/, async (route) => {
+        sockets.push(route);
+        if (sockets.length === 1) route.connectToServer();
+        // Never answered: the page goes on trying to connect.
+        else await new Promise(() => {});
+      });
+    });
+    await expect(tv.getByTestId('tv-room-code')).not.toBeEmpty();
+    await sockets[0]?.close();
+    await expect(tv.getByTestId('tv-status')).toHaveText('Brak połączenia z serwerem – ponowne łączenie…');
+    await drawn(tv);
+    return tv;
+  };
+  /** The gold pill at the top, without the language label next to it. */
+  const top: Part = { x: 300, y: 4, width: 680, height: 60 };
+  const tv = await openLost(HD);
+  const enlarged = await openLost(FULL_HD, '?picture=720');
+  const before = await edgesOf(tv, top, palette.gold.css);
+  await resize(tv, FULL_HD);
+  await drawn(tv);
+  const after = await edgesOf(tv, top, palette.gold.css);
+  for (const side of ['left', 'top', 'right', 'bottom'] as const) {
+    expect(Math.abs(after[side] - before[side]), side).toBeLessThanOrEqual(1);
+  }
+  const inside = { x: before.left + 28, y: 14, width: before.right - before.left - 56, height: 40 };
+  await expectSharper(tv, enlarged, inside);
+  for (const page of [tv, enlarged]) expectNoProblems(page);
 });

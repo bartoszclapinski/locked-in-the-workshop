@@ -1,5 +1,5 @@
 import { expect, test, type Page, type ViewportSize } from '@playwright/test';
-import { drawingSize, expectNoProblems, openTv, socketActivity } from './pages';
+import { WITHIN_A_SECOND, drawingSize, expectNoProblems, openTv, socketActivity } from './pages';
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
@@ -58,8 +58,6 @@ for (const { query, drawing } of ADDRESSES) {
 }
 
 test.describe('an open tv page follows', () => {
-  const WITHIN_A_SECOND = { timeout: 1000 };
-
   test('the size of the window', async ({ browser }) => {
     const tv = await openTv(browser);
     for (const viewport of [size(1920, 1080), size(1280, 720)]) {

@@ -1,15 +1,24 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import {
+  CODE,
+  NO_HURRY,
+  WITHIN_A_SECOND,
   countAllPixels,
   countPixels,
   expectNoProblems,
+  finish,
+  openKeypad,
   openTv,
   sentCount,
   sentMessages,
   startedPlayers,
   takeElf,
+  takesTaps,
+  tapKeys,
   tapReady,
+  walk,
+  walkOlaToTheSafe,
   type Part,
 } from './pages';
 
@@ -17,11 +26,6 @@ import {
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });
-
-const WITHIN_A_SECOND = { timeout: 1000 };
-/** The default limit of Playwright, where the spec sets no time or the step is only a preparation. */
-const NO_HURRY = {};
-const CODE = '4719';
 
 interface Evening {
   tv: Page;
@@ -41,40 +45,10 @@ async function startedEvening(browser: Browser): Promise<Evening> {
   return { tv, ola, kuba };
 }
 
-async function walk(phone: Page, ...dirs: string[]): Promise<void> {
-  for (const dir of dirs) await phone.getByTestId(`arrow-${dir}`).tap();
-}
-
-/** Ola at (6, 0), from where the door can be used, too. */
-async function walkOlaToTheSafe(ola: Page): Promise<void> {
-  await walk(ola, 'ne');
-  await expect(ola.getByTestId('nearby')).toHaveText('Sejf');
-}
-
 /** Kuba at (7, 1). */
 async function walkKubaToTheSafe(kuba: Page): Promise<void> {
   await walk(kuba, 'ne', 'se', 'ne', 'ne');
   await expect(kuba.getByTestId('nearby')).toHaveText('Sejf', WITHIN_A_SECOND);
-}
-
-/** Waits until the new screen takes taps. */
-async function takesTaps(
-  phone: Page,
-  screen: 'pad' | 'keypad',
-  limit: { timeout?: number } = WITHIN_A_SECOND,
-): Promise<void> {
-  await expect(phone.getByTestId(screen)).toBeVisible(limit);
-  await expect(phone.getByTestId(screen)).not.toHaveAttribute('inert');
-}
-
-/** A preparation, unless the test gives a limit. */
-async function openKeypad(
-  phone: Page,
-  button: 'action' | 'magnifier' = 'action',
-  limit: { timeout?: number } = NO_HURRY,
-): Promise<void> {
-  await phone.getByTestId(`${button}-button`).tap();
-  await takesTaps(phone, 'keypad', limit);
 }
 
 async function closeKeypad(phone: Page): Promise<void> {
@@ -82,25 +56,11 @@ async function closeKeypad(phone: Page): Promise<void> {
   await takesTaps(phone, 'pad');
 }
 
-async function tapKeys(phone: Page, ...keys: string[]): Promise<void> {
-  for (const key of keys) await phone.getByTestId(`key-${key}`).tap();
-}
-
 const expectSlots = (phone: Page, digits: string): Promise<void> =>
   expect(phone.getByTestId('slot')).toHaveText(Array.from({ length: 4 }, (_, i) => digits[i] ?? ''));
 
 const codesSent = (phone: Page): unknown[] => sentMessages(phone).filter(({ t }) => t === 'keypad');
 const codeMessage = (digits: string): object => ({ v: 0, t: 'keypad', digits });
-
-/** Ola opens the safe and goes out through the door. A preparation; other tests check how quick it is. */
-async function finish(ola: Page): Promise<void> {
-  await ola.getByTestId('action-button').tap();
-  await takesTaps(ola, 'keypad', NO_HURRY);
-  await tapKeys(ola, ...CODE, 'ok');
-  await takesTaps(ola, 'pad', NO_HURRY);
-  await ola.getByTestId('action-button').tap();
-  await expect(ola.getByTestId('done')).toBeVisible();
-}
 
 const backgroundOf = (phone: Page, testId: string): Promise<string> =>
   phone.getByTestId(testId).evaluate((el) => {
