@@ -186,5 +186,9 @@ Rules:
 - **Finale.** In Santa's Bedroom everybody wakes him together. All players, 2 to 6, must be needed at the same time.
 - Every room has its own main idea and is not a copy of another one. It uses the blocks of section 4.
 - Every room has a playthrough test on every difficulty, with 2 and with 6 players.
+- **Hardware (decided by Bartosz on 2026-12-19).** On Christmas Eve the game runs on a Dell XPS laptop with integrated Intel graphics, connected to a 4K TV.
+  So the TV picture is at most Full HD (1920×1080) by default, also on a 4K screen, and everything on the TV has to be light for integrated graphics: no
+  full-screen filters, shaders or heavy particles, and things that do not move are drawn once. The computer where the AI works is a desktop with a strong
+  graphics card, so a smooth picture there proves nothing about the laptop.
 - **No spoilers.** Bartosz plays too. Solutions of rooms from room 2 on stay in the spec, the plan, the room file and the tests. The night
   log, the backlog and final replies do not give them away.
