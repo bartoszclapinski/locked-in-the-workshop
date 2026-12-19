@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
-import type { Room } from '../rooms/room';
+import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { viewForTv } from './tvView';
 
@@ -44,7 +44,52 @@ describe('viewForTv', () => {
         { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 } },
         { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 } },
       ],
+      objects: [],
     });
+  });
+
+  it('has only the id, the look and the tiles of an object, also when there are rules, flags and messages', () => {
+    const text = { pl: 'Kod to 4719.', en: 'The code is 4719.' };
+    const { id, ...file } = room;
+    const furnished = parseRoom(id, {
+      ...file,
+      objects: [
+        { id: 'shaft', look: 'shaft', tiles: [{ x: 2, y: 2 }], blocks: false, useFrom: [{ x: 2, y: 2 }] },
+        {
+          id: 'table',
+          look: 'table',
+          tiles: [
+            { x: 2, y: 5 },
+            { x: 3, y: 5 },
+          ],
+          blocks: true,
+          rules: [
+            {
+              conditions: [],
+              effects: [
+                { type: 'setFlag', flag: 'read' },
+                { type: 'message', text },
+              ],
+            },
+            { conditions: [{ type: 'flag', flag: 'read' }], effects: [{ type: 'message', text }] },
+          ],
+        },
+      ],
+    });
+    const played: GameState = { ...game, flags: ['read'], toasts: { p2: { number: 1, text } } };
+    const view = viewForTv(played, lobby, furnished);
+    expect(view.objects).toEqual([
+      { id: 'shaft', look: 'shaft', tiles: [{ x: 2, y: 2 }] },
+      {
+        id: 'table',
+        look: 'table',
+        tiles: [
+          { x: 2, y: 5 },
+          { x: 3, y: 5 },
+        ],
+      },
+    ]);
+    expect(Object.keys(view).sort()).toEqual(['objects', 'players', 'room', 'scene']);
   });
 
   it('keeps an absent player in their place, without a tile and without the time of the loss', () => {

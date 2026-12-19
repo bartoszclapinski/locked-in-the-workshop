@@ -351,7 +351,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       later Action has number 1 (15). Return (12): after a closed connection, and through a newer connection **while the old one is still open**, the first `phoneView` has `toast: null`, and so has the next one.
       Code: parser, `play` (who gets what), `withoutToast` in `join`.
       Commit `feat(008): action button message on the server`.
-- [ ] 7. **Objects for the TV** — tests: `tvView.test.ts`: exactly `id`, `look`, `tiles`, from a room with rules, texts and flags (21). `protocol.test.ts`: refuses an unknown look, no tiles, a tile outside, an empty id; drops
+- [x] 7. **Objects for the TV** — tests: `tvView.test.ts`: exactly `id`, `look`, `tiles`, from a room with rules, texts and flags (21). `protocol.test.ts`: refuses an unknown look, no tiles, a tile outside, an empty id; drops
       `rules`. `roomView.test.ts`: `sameTexts` does not depend on objects. `action.test.ts`: the raw `tvView` after Start and after an Action has none of `rules`, `conditions`, `effects`,
       `useFrom`, `flags` or the texts (21). `room.spec.ts`: nine `tv-object` elements on the right tiles, also after a reload of the TV.
       Code: `viewForTv`, parser, `roomView.ts`, `mirror.ts`, test data.

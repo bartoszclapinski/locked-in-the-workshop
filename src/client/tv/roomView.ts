@@ -1,4 +1,4 @@
-import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { strings } from './strings';
@@ -13,6 +13,7 @@ export interface RoomView {
   readonly room: TvRoom;
   /** In joining order. */
   readonly players: readonly TvPlayer[];
+  readonly objects: readonly TvObject[];
 }
 
 /** What the TV shows now; `scene` is the key of the Phaser scene that draws it. */
@@ -27,10 +28,11 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     status: status === 'connected' ? '' : strings[language][status],
     room: game.room,
     players: game.players,
+    objects: game.objects,
   };
 }
 
-/** Whether the strip, the language label and the status look the same; the tiles do not matter. */
+/** Whether the strip, the language label and the status look the same; the tiles and the objects do not matter. */
 export function sameTexts(a: RoomView, b: RoomView): boolean {
   return (
     a.language === b.language &&

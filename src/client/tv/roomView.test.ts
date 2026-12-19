@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import { lobbyView } from './lobbyView';
 import { sameTexts, tvScreen, type RoomView } from './roomView';
@@ -10,6 +10,7 @@ const players: TvPlayer[] = [
   { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 } },
   { id: 'p2', name: 'Kuba', elf: 'tiny', connected: true, tile: { x: 5, y: 5 } },
 ];
+const objects: TvObject[] = [{ id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }] }];
 const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({
   id,
   name,
@@ -27,7 +28,7 @@ const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   hostId: 'p1',
   canStart: true,
 });
-const playing = applyMessage(inLobby, { v: 0, t: 'tvView', scene: 'room', room, players });
+const playing = applyMessage(inLobby, { v: 0, t: 'tvView', scene: 'room', room, players, objects });
 
 describe('tvScreen', () => {
   it('is the lobby before start and before the first message', () => {
@@ -36,7 +37,14 @@ describe('tvScreen', () => {
   });
 
   it('is the room with the players after start', () => {
-    expect(tvScreen(playing, 'en')).toEqual({ scene: 'room', language: 'en', status: '', room, players });
+    expect(tvScreen(playing, 'en')).toEqual({
+      scene: 'room',
+      language: 'en',
+      status: '',
+      room,
+      players,
+      objects,
+    });
   });
 
   it('keeps the room under the status message while disconnected', () => {
@@ -46,17 +54,22 @@ describe('tvScreen', () => {
       status: 'Brak połączenia z serwerem – ponowne łączenie…',
       room,
       players,
+      objects,
     });
   });
 });
 
 describe('sameTexts', () => {
   const [ola, kuba] = players as [TvPlayer, TvPlayer];
-  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players };
+  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects };
 
   it('is true when the elves only stand somewhere else', () => {
     const walked = [{ ...ola, tile: { x: 0, y: 0 } }, kuba];
     expect(sameTexts(view, { ...view, room: { ...room }, players: walked })).toBe(true);
+  });
+
+  it('does not depend on the objects', () => {
+    expect(sameTexts(view, { ...view, objects: [] })).toBe(true);
   });
 
   it.each<[string, Partial<RoomView>]>([

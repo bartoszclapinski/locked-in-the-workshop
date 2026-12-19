@@ -89,6 +89,24 @@ describe('an action', () => {
   });
 });
 
+describe('the tv', () => {
+  it('gets no rules, flags or texts of the room, after Start and after an action', async () => {
+    const server = await startTestServer(running);
+    const tv = await watchingTv(server);
+    const frames = rawFrames(tv);
+    const { ola, kuba } = await startedPair(server);
+    action(kuba);
+    await receive(kuba, 'phoneView');
+    move(ola, 'ne');
+    await receive(tv, 'tvView', ({ players }) => players[0]?.tile?.y === 3);
+    const all = frames.join('\n');
+    expect(all).toContain('"look":"crate"');
+    const secrets = ['rules', 'conditions', 'effects', 'useFrom', 'blocks', 'flags', 'toast', 'pl', 'en'];
+    for (const field of secrets) expect(all).not.toContain(`"${field}"`);
+    for (const text of [FOR_OTHERS, FOR_THE_STRONGMAN]) expect(all).not.toContain(text.pl);
+  });
+});
+
 describe('a refused action', () => {
   it('from a phone that has not joined', async () => {
     const server = await startTestServer(running);

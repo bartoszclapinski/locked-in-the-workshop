@@ -1,6 +1,7 @@
 import type { GridSize, Tile } from '../grid/tile';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
+import type { ObjectLook } from '../rooms/objects';
 import type { Room } from '../rooms/room';
 import type { GameState } from './gameState';
 
@@ -19,15 +20,23 @@ export interface TvRoom extends GridSize {
   readonly tileWidth: number;
 }
 
+/** The public part of an object; its rules stay on the server. */
+export interface TvObject {
+  readonly id: string;
+  readonly look: ObjectLook;
+  readonly tiles: readonly Tile[];
+}
+
 /** Everything the TV shows after Start. */
 export interface TvView {
   readonly scene: 'room';
   readonly room: TvRoom;
   /** In joining order. */
   readonly players: readonly TvPlayer[];
+  readonly objects: readonly TvObject[];
 }
 
-/** Picks the fields of the room one by one, so that nothing secret from its file gets to the TV. */
+/** Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. */
 export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvView {
   const { id, cols, rows, tileWidth } = room;
   return {
@@ -36,5 +45,6 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room): TvVie
     players: lobby.players.flatMap(({ id, name, elf, absentSince }) =>
       elf === null ? [] : [{ id, name, elf, connected: absentSince === null, tile: game.tiles[elf] ?? null }],
     ),
+    objects: room.objects.map(({ id, look, tiles }) => ({ id, look, tiles })),
   };
 }

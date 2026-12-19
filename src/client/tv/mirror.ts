@@ -1,3 +1,5 @@
+import type { TvObject } from '../../shared/game/tvView';
+import type { Tile } from '../../shared/grid/tile';
 import type { ElfId } from '../../shared/lobby/elves';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
@@ -47,13 +49,22 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
   ];
 }
 
+const tileText = ({ x, y }: Tile): string => `${x},${y}`;
+
+function objectElement({ id, look, tiles }: TvObject): HTMLElement {
+  const object = textElement('tv-object', '');
+  Object.assign(object.dataset, { id, look, tiles: tiles.map(tileText).join(' ') });
+  return object;
+}
+
 function roomElements(view: RoomView): HTMLElement[] {
   const room = textElement('tv-room', '');
   room.dataset.room = view.room.id;
   return [
     room,
+    ...view.objects.map(objectElement),
     ...view.players.flatMap((player) =>
-      playerElements(player, { tile: player.tile ? `${player.tile.x},${player.tile.y}` : '' }, view),
+      playerElements(player, { tile: player.tile ? tileText(player.tile) : '' }, view),
     ),
   ];
 }

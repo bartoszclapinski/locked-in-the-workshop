@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ELF_IDS } from '../shared/lobby/elves';
 import type { GameServer } from './gameServer';
 import {
+  FURNITURE,
   ROOM,
   SILENCE_MS,
   START_TILES,
@@ -147,7 +148,14 @@ describe('start', () => {
     for (const { name, elf } of players) phones.push(await readyPlayer(server, name, elf));
 
     start(phones[0] as TestClient);
-    expect(await receive(tv, 'tvView')).toEqual({ v: 0, t: 'tvView', scene: 'room', room: ROOM, players });
+    expect(await receive(tv, 'tvView')).toEqual({
+      v: 0,
+      t: 'tvView',
+      scene: 'room',
+      room: ROOM,
+      players,
+      objects: FURNITURE,
+    });
     for (const [i, phone] of phones.entries()) {
       const view = await receive(phone, 'phoneView', ({ screen }) => screen === 'pad');
       expect(view.elf).toBe(players[i]?.elf);

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
   KEEN_EAR_PLACE,
@@ -23,6 +23,28 @@ test.afterEach(async ({ browser }) => {
 
 const WITHIN_A_SECOND = { timeout: 1000 };
 
+/** Every object of the packing room with its tiles, in the order of the file. */
+const FURNITURE = [
+  ['tree', '0,0'],
+  ['conveyor', '1,0 2,0 3,0 4,0'],
+  ['table', '5,2 6,2'],
+  ['runeBoard', '0,2 0,3'],
+  ['present', '2,4'],
+  ['shaft', '4,5'],
+  ['safe', '7,0'],
+  ['door', '5,0 6,0'],
+  ['crate', '4,5'],
+];
+
+async function expectFurniture(tv: Page): Promise<void> {
+  const objects = tv.getByTestId('tv-object');
+  await expect(objects).toHaveCount(FURNITURE.length);
+  const shown = await objects.evaluateAll((all: HTMLElement[]) =>
+    all.map(({ dataset }) => [dataset.look, dataset.tiles]),
+  );
+  expect(shown).toEqual(FURNITURE);
+}
+
 test('start opens the room with every elf on its starting tile', async ({ browser }) => {
   const tv = await openTv(browser);
   const { ola, kuba } = await readyPair(browser, tv);
@@ -39,6 +61,7 @@ test('start opens the room with every elf on its starting tile', async ({ browse
   await expect(players.nth(0)).toHaveAttribute('data-tile', '4,4');
   await expect(players.nth(1)).toHaveAttribute('data-elf', 'tiny');
   await expect(players.nth(1)).toHaveAttribute('data-tile', '5,5');
+  await expectFurniture(tv);
 
   const { strongman, tiny, keenEar } = elfColors;
   // Less than the whole elf, because Tiny covers a part of it.
@@ -126,6 +149,7 @@ test('elves stay where they walked after a language switch, a player who leaves 
   await test.step('a reloaded tv shows the room again', async () => {
     await tv.reload();
     await expect(room).toHaveAttribute('data-room', 'packing-room-v1', WITHIN_A_SECOND);
+    await expectFurniture(tv);
     await expect(players).toHaveText(['Ola', 'Kuba']);
     await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3');
     await expect.poll(() => countPixels(tv, WALKED_PLACE, strongman.css)).toBeGreaterThan(600);

@@ -29,6 +29,16 @@ const tvView: ServerMessage = {
     { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 } },
     { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null },
   ],
+  objects: [
+    {
+      id: 'table',
+      look: 'table',
+      tiles: [
+        { x: 5, y: 2 },
+        { x: 6, y: 2 },
+      ],
+    },
+  ],
 };
 
 describe('parsePhoneMessage', () => {
@@ -278,13 +288,23 @@ describe('tvView', () => {
   const player = { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 } };
   const absent = { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null };
 
-  it('loses extra fields, also in the room and the tile', () => {
+  const table = {
+    id: 'table',
+    look: 'table',
+    tiles: [
+      { x: 5, y: 2 },
+      { x: 6, y: 2 },
+    ],
+  };
+
+  it('loses extra fields, also in the room, the tile and the object', () => {
     const changed = {
       room: { ...room, startTiles: {}, code: '4719' },
       players: [
         { ...player, tile: { x: 4, y: 0, secret: 1 }, ready: true },
         { ...absent, absentSince: 5 },
       ],
+      objects: [{ ...table, blocks: true, useFrom: [], rules: [{ conditions: [], effects: [] }] }],
       secret: 1,
     };
     expect(parseChanged(tvView, changed)).toEqual({ ok: true, msg: tvView });
@@ -323,6 +343,25 @@ describe('tvView', () => {
     expect(parseChanged(tvView, { players: [{ ...player, tile }] })).toEqual({
       ok: false,
       reason: 'invalid field players in tvView',
+    });
+  });
+
+  it.each([
+    undefined,
+    null,
+    [null],
+    [{ ...table, id: '' }],
+    [{ ...table, id: undefined }],
+    [{ ...table, look: 'box' }],
+    [{ ...table, look: 'toString' }],
+    [{ ...table, tiles: undefined }],
+    [{ ...table, tiles: [] }],
+    [{ ...table, tiles: [{ x: 5 }] }],
+    [{ ...table, tiles: [...table.tiles, { x: 8, y: 2 }] }],
+  ])('is rejected with the objects %o', (objects) => {
+    expect(parseChanged(tvView, { objects })).toEqual({
+      ok: false,
+      reason: 'invalid field objects in tvView',
     });
   });
 
