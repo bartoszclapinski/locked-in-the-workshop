@@ -157,6 +157,8 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         rules: [],
         name: null,
         closeUps: [],
+        openWhen: null,
+        lastWhen: null,
       },
       {
         id: 'crate',
@@ -167,6 +169,8 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         rules: [],
         name: null,
         closeUps: [],
+        openWhen: null,
+        lastWhen: null,
       },
       {
         id: 'rug',
@@ -177,6 +181,8 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         rules: [],
         name: null,
         closeUps: [],
+        openWhen: null,
+        lastWhen: null,
       },
     ],
   };

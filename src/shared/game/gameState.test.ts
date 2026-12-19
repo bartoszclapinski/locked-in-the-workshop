@@ -190,6 +190,8 @@ describe('an absent player', () => {
           rules: [],
           name: null,
           closeUps: [],
+          openWhen: null,
+          lastWhen: null,
         },
       ],
     };
@@ -211,6 +213,8 @@ describe('an absent player', () => {
           rules: [],
           name: null,
           closeUps: [],
+          openWhen: null,
+          lastWhen: null,
         },
       ],
     };

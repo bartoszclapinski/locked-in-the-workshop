@@ -33,6 +33,8 @@ const furnished: Room = {
       rules: [],
       name: null,
       closeUps: [],
+      openWhen: null,
+      lastWhen: null,
     },
     {
       id: 'rug',
@@ -43,6 +45,8 @@ const furnished: Room = {
       rules: [],
       name: null,
       closeUps: [],
+      openWhen: null,
+      lastWhen: null,
     },
   ],
 };

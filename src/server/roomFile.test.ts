@@ -57,4 +57,16 @@ describe('loadRoom', () => {
       /bad-close-up\.json: objects\[0\]\.closeUps\[0\]\.helper is not a known elf: "santa"$/,
     );
   });
+
+  it('names the file, the place and the problem of a keypad in one error', () => {
+    const room = JSON.parse(readFileSync(join(ROOMS_DIR, `${FIRST_ROOM}.json`), 'utf8')) as object;
+    const name = { pl: 'Sejf', en: 'Safe' };
+    const keypad = { code: 4719, flag: 'safeOpen', message: name };
+    const closeUps = [{ conditions: [], title: name, lines: [{ text: name }], keypad }];
+    const objects = [{ id: 'safe', look: 'safe', tiles: [{ x: 7, y: 0 }], blocks: true, name, closeUps }];
+    writeFileSync(join(dir, 'bad-keypad.json'), JSON.stringify({ ...room, objects }));
+    expect(() => loadRoom('bad-keypad', dir)).toThrow(
+      /bad-keypad\.json: objects\[0\]\.closeUps\[0\]\.keypad\.code must be a text of 1 to 6 digits$/,
+    );
+  });
 });

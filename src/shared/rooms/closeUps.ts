@@ -2,7 +2,8 @@ import { isPositiveInteger } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import { isElfId, type ElfId } from '../lobby/elves';
 import { readConditions, type Condition } from './conditions';
-import { isFields, readFields, readItems, readLocalized } from './fields';
+import { isFields, readFields, readItems, readLocalized, type Fields } from './fields';
+import { readKeypad, type Keypad } from './keypad';
 
 export interface CloseUpLine {
   readonly text: LocalizedText;
@@ -28,6 +29,8 @@ export interface CloseUpContent {
 /** What the Magnifier shows to the elves that meet the conditions. */
 export interface CloseUp extends CloseUpContent {
   readonly conditions: readonly Condition[];
+  /** Never together with a digit or a helper. */
+  readonly keypad: Keypad | null;
 }
 
 /** The last one is for everybody. Throws an `Error` that names the place and the problem. */
@@ -53,14 +56,22 @@ export function digitProblem(value: unknown): string | null {
 }
 
 function readCloseUp(value: unknown, place: string): CloseUp {
-  const fields = readFields(value, place, ['conditions', 'title', 'lines', 'digit', 'helper']);
+  const fields = readFields(value, place, ['conditions', 'title', 'lines', 'digit', 'helper', 'keypad']);
+  refuseMixedKeypad(fields, place);
   return {
     conditions: readConditions(fields.conditions, `${place}.conditions`),
     title: readLocalized(fields.title, `${place}.title`),
     lines: readItems(fields.lines, `${place}.lines`, readLine),
     digit: fields.digit === undefined ? null : readDigit(fields.digit, `${place}.digit`),
     helper: fields.helper === undefined ? null : readHelper(fields.helper, `${place}.helper`),
+    keypad: fields.keypad === undefined ? null : readKeypad(fields.keypad, `${place}.keypad`),
   };
+}
+
+function refuseMixedKeypad(fields: Fields, place: string): void {
+  if (fields.keypad === undefined) return;
+  const other = ['digit', 'helper'].find((field) => fields[field] !== undefined);
+  if (other !== undefined) throw new Error(`${place}.keypad cannot be together with ${other}`);
 }
 
 function readLine(value: unknown, place: string): CloseUpLine {

@@ -5,6 +5,7 @@ const title = { pl: 'Kartka', en: 'Note' };
 const line = { text: { pl: 'Kod zaczyna się od:', en: 'The code starts with:' } };
 const closeUp = { conditions: [], title, lines: [line] };
 const digit = { value: 4, place: 1, of: 4 };
+const keypad = { code: '071', flag: 'open', message: { pl: 'Klik!', en: 'Click!' } };
 const forTiny = { ...closeUp, conditions: [{ type: 'skill', elf: 'tiny' }] };
 
 describe('readCloseUps', () => {
@@ -29,13 +30,27 @@ describe('readCloseUps', () => {
         ],
         digit,
         helper: null,
+        keypad: null,
       },
-      { conditions: [], title, lines: [{ ...line, crossedOut: false }], digit: null, helper: 'tiny' },
+      {
+        ...{ conditions: [], title, lines: [{ ...line, crossedOut: false }] },
+        ...{ digit: null, helper: 'tiny', keypad: null },
+      },
     ]);
+  });
+
+  it('reads a keypad, also with a code that starts with 0', () => {
+    expect(readCloseUps([{ ...closeUp, keypad }], 'closeUps')[0]).toMatchObject({
+      keypad,
+      digit: null,
+      helper: null,
+    });
   });
 
   const one = (more: object): unknown[] => [{ ...closeUp, ...more }];
   const badDigit = (more: object): unknown[] => one({ digit: { ...digit, ...more } });
+  const badKeypad = (more: object): unknown[] => one({ keypad: { ...keypad, ...more } });
+  const NOT_A_CODE = 'closeUps[0].keypad.code must be a text of 1 to 6 digits';
   const NOT_A_DIGIT = 'closeUps[0].digit: value must be a whole number from 0 to 9';
   const NOT_A_PLACE = 'closeUps[0].digit: place must be a whole number from 1 to 4';
   const NO_LINES = 'closeUps[0].lines must be a list that is not empty';
@@ -99,6 +114,43 @@ describe('readCloseUps', () => {
       'an unknown field of a digit',
       badDigit({ color: 'red' }),
       'closeUps[0].digit.color is not a known field',
+    ],
+    ['a code instead of a keypad', one({ keypad: '071' }), 'closeUps[0].keypad must be an object'],
+    ['an empty code', badKeypad({ code: '' }), NOT_A_CODE],
+    ['a code of 7 digits', badKeypad({ code: '1234567' }), NOT_A_CODE],
+    ['a code with a letter', badKeypad({ code: '47a9' }), NOT_A_CODE],
+    ['a number as the code', badKeypad({ code: 4719 }), NOT_A_CODE],
+    ['a keypad without a code', badKeypad({ code: undefined }), NOT_A_CODE],
+    ['a keypad with a digit', one({ keypad, digit }), 'closeUps[0].keypad cannot be together with digit'],
+    [
+      'a keypad with a helper',
+      one({ keypad, helper: 'tiny' }),
+      'closeUps[0].keypad cannot be together with helper',
+    ],
+    [
+      'a keypad without a flag',
+      badKeypad({ flag: undefined }),
+      'closeUps[0].keypad.flag must be a text that is not empty',
+    ],
+    [
+      'a keypad without a message',
+      badKeypad({ message: undefined }),
+      'closeUps[0].keypad.message: must be an object',
+    ],
+    [
+      'a message of a keypad without English',
+      badKeypad({ message: { pl: 'Klik!' } }),
+      'closeUps[0].keypad.message: "en" is missing',
+    ],
+    [
+      'a message of a keypad without Polish',
+      badKeypad({ message: { en: 'Click!' } }),
+      'closeUps[0].keypad.message: "pl" is missing',
+    ],
+    [
+      'an unknown field of a keypad',
+      badKeypad({ flags: ['open'] }),
+      'closeUps[0].keypad.flags is not a known field',
     ],
     ['an unknown helper', one({ helper: 'santa' }), 'closeUps[0].helper is not a known elf: "santa"'],
   ])('refuses %s', (_case, value, problem) => {

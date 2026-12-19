@@ -28,6 +28,9 @@ export const OBJECT_LOOKS = [
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
+/** Those that the TV can also draw open. */
+export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door'];
+
 export interface RoomObject {
   /** Unique in the room. */
   readonly id: string;
@@ -44,6 +47,10 @@ export interface RoomObject {
   readonly name: LocalizedText | null;
   /** What the Magnifier shows; empty = nothing to look at. */
   readonly closeUps: readonly CloseUp[];
+  /** The flag with which it is open; `null` = it never is. */
+  readonly openWhen: string | null;
+  /** The flag after which it comes after the other objects in reach; `null` = it never does. */
+  readonly lastWhen: string | null;
 }
 
 export function isObjectLook(value: unknown): value is ObjectLook {
@@ -60,7 +67,18 @@ export function readObjects(value: unknown, size: GridSize): RoomObject[] {
   return objects;
 }
 
-const FIELDS = ['id', 'look', 'tiles', 'blocks', 'useFrom', 'rules', 'name', 'closeUps'];
+const FIELDS = [
+  'id',
+  'look',
+  'tiles',
+  'blocks',
+  'useFrom',
+  'rules',
+  'name',
+  'closeUps',
+  'openWhen',
+  'lastWhen',
+];
 
 function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   const fields = readFields(value, place, FIELDS);
@@ -75,7 +93,16 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
     fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
   const rules = fields.rules === undefined ? [] : readRules(fields.rules, `${place}.rules`);
   refuseWrongPush(rules, { blocks, tiles, hasUseFrom: fields.useFrom !== undefined }, place);
-  return { id, look, tiles, blocks, useFrom, rules, ...readLookingAt(fields, place) };
+  const openWhen = readOptionalFlag(fields, 'openWhen', place);
+  if (openWhen !== null && !OPENING_LOOKS.includes(look)) {
+    throw new Error(`${place}.openWhen is only for the looks ${OPENING_LOOKS.join(', ')}`);
+  }
+  const lastWhen = readOptionalFlag(fields, 'lastWhen', place);
+  return { id, look, tiles, blocks, useFrom, rules, ...readLookingAt(fields, place), openWhen, lastWhen };
+}
+
+function readOptionalFlag(fields: Fields, name: 'openWhen' | 'lastWhen', place: string): string | null {
+  return fields[name] === undefined ? null : readText(fields[name], `${place}.${name}`);
 }
 
 /** A pushed object must take its place on the floor and the tiles to use it from with it. */
@@ -140,18 +167,24 @@ function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
 
 function refuseFlagsNobodySets(objects: readonly RoomObject[]): void {
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
-  const set = new Set(effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])));
+  const keypads = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
+  const set = new Set([
+    ...effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])),
+    ...keypads.map(({ flag }) => flag),
+  ]);
+  const checkFlag = (flag: string, place: string): void => {
+    if (!set.has(flag)) throw new Error(`${place}: no effect in the room sets the flag "${flag}"`);
+  };
   const check = (items: readonly { readonly conditions: readonly Condition[] }[], place: string): void =>
     items.forEach(({ conditions }, j) =>
       conditions.forEach((condition, k) => {
-        if (condition.type !== 'flag' || set.has(condition.flag)) return;
-        throw new Error(
-          `${place}[${j}].conditions[${k}]: no effect in the room sets the flag "${condition.flag}"`,
-        );
+        if (condition.type === 'flag') checkFlag(condition.flag, `${place}[${j}].conditions[${k}]`);
       }),
     );
-  objects.forEach(({ rules, closeUps }, i) => {
+  objects.forEach(({ rules, closeUps, openWhen, lastWhen }, i) => {
     check(rules, `objects[${i}].rules`);
     check(closeUps, `objects[${i}].closeUps`);
+    if (openWhen !== null) checkFlag(openWhen, `objects[${i}].openWhen`);
+    if (lastWhen !== null) checkFlag(lastWhen, `objects[${i}].lastWhen`);
   });
 }

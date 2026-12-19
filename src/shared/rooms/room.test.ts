@@ -85,7 +85,10 @@ describe('parseRoom', () => {
   it('reads the objects in the order of the file', () => {
     const { objects } = parseRoom('test-room', { ...valid, objects: [shaft, crate, tree] });
     expect(objects.map(({ id }) => id)).toEqual(['shaft', 'crate', 'tree']);
-    expect(objects[0]).toEqual({ ...shaft, rules: [], name: null, closeUps: [] });
+    expect(objects[0]).toEqual({
+      ...shaft,
+      ...{ rules: [], name: null, closeUps: [], openWhen: null, lastWhen: null },
+    });
   });
 
   it.each([
@@ -172,8 +175,17 @@ describe('parseRoom', () => {
       const lines = [{ text: name, crossedOut: false }];
       expect(parse({ name, closeUps: [closeUp] }).objects[0]).toMatchObject({
         name,
-        closeUps: [{ ...closeUp, lines, digit: null, helper: null }],
+        closeUps: [{ ...closeUp, lines, digit: null, helper: null, keypad: null }],
       });
+    });
+
+    it('can ask for a flag that a keypad sets', () => {
+      const keypad = { code: '071', flag: 'x', message: name };
+      const closeUps = [
+        { ...closeUp, conditions: [{ type: 'flag', flag: 'x' }] },
+        { ...closeUp, keypad },
+      ];
+      expect(parse({ name, closeUps }).objects[0]?.closeUps[1]).toMatchObject({ keypad });
     });
 
     it.each([
@@ -233,6 +245,40 @@ describe('parseRoom', () => {
       ],
     ])('is refused when it %s', (_case, more, problem) => {
       expect(() => parse(more)).toThrow(`${problem}, because rules[1].effects[1] pushes the object`);
+    });
+  });
+
+  describe('an object that opens or goes last with a flag', () => {
+    const text = { pl: 'Sejf', en: 'Safe' };
+    const keypad = { code: '071', flag: 'byKeypad', message: text };
+    const safe = {
+      ...{ ...crate, id: 'safe', look: 'safe', name: text },
+      rules: [{ conditions: [], effects: [{ type: 'setFlag', flag: 'byRule' }] }],
+      closeUps: [{ conditions: [], title: text, lines: [{ text }], keypad }],
+    };
+    const parse = (more: object) =>
+      parseRoom('test-room', { ...valid, objects: [tree, { ...safe, ...more }] }).objects[1];
+
+    it.each(['byKeypad', 'byRule'])('is read when the flag is set: %s', (flag) => {
+      expect(parse({ openWhen: flag, lastWhen: flag })).toMatchObject({ openWhen: flag, lastWhen: flag });
+    });
+
+    it.each(['safe', 'door'])('can open with the look %s', (look) => {
+      expect(parse({ look, openWhen: 'byRule' })?.openWhen).toBe('byRule');
+    });
+
+    it.each([
+      ['openWhen that nothing sets', { openWhen: 'x' }, 'openWhen: no effect in the room sets the flag "x"'],
+      ['lastWhen that nothing sets', { lastWhen: 'x' }, 'lastWhen: no effect in the room sets the flag "x"'],
+      ['an empty openWhen', { openWhen: '' }, 'openWhen must be a text that is not empty'],
+      ['a list in lastWhen', { lastWhen: ['byRule'] }, 'lastWhen must be a text that is not empty'],
+      [
+        'openWhen of a look without an open shape',
+        { look: 'table', openWhen: 'byRule' },
+        'openWhen is only for the looks safe, door',
+      ],
+    ])('is refused with %s', (_case, more, problem) => {
+      expect(() => parse(more)).toThrow(`objects[1].${problem}`);
     });
   });
 

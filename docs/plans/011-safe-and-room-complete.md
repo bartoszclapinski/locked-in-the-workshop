@@ -1,7 +1,7 @@
 # Plan 011. Safe, door and "Room complete"
 
 - Spec: `docs/specs/011-safe-and-room-complete.md` (story S-10)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/011-safe-and-room-complete`)
 
@@ -217,7 +217,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Shared
 
-- [ ] 1. **Keypads and opening in the room file** — tests: `keypad.test.ts` (new): `isDigits` for `0`, `0719`, 6 digits, and not for an empty text, 7 digits, a letter, a space, a number, other digits of Unicode.
+- [x] 1. **Keypads and opening in the room file** — tests: `keypad.test.ts` (new): `isDigits` for `0`, `0719`, 6 digits, and not for an empty text, 7 digits, a letter, a space, a number, other digits of Unicode.
       `closeUps.test.ts`, `room.test.ts`, `roomFile.test.ts`: the rows of "Checks of the room file" marked 1; a flag set by a keypad is good for conditions, `openWhen` and `lastWhen`.
       Code: `keypad.ts`, `closeUps.ts`, `objects.ts`. Nothing uses the fields yet, and no room has them.
       Commit `feat(011): keypads and opening objects in the room file`.
