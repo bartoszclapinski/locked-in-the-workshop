@@ -277,7 +277,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
       Code: `strings.ts`, `index.html`, `styles.css`, `dpad.ts` with `pointerdown` and the pressed look, `main.ts`. The translation check finds the new
       texts by itself.
       Commit `feat(006): pad with four arrows on the phone`.
-- [ ] 7. **One press = one step** — tests in `pad.spec.ts`: (a) 4 quick taps on ↖ lead from (4, 4) to (0, 4), then 5 quick taps on ↘ to (5, 4); the
+- [x] 7. **One press = one step** — tests in `pad.spec.ts`: (a) 4 quick taps on ↖ lead from (4, 4) to (0, 4), then 5 quick taps on ↘ to (5, 4); the
       page has scale 1, scroll 0 and no selection (9); (b) at the wall the arrow gets `data-pressed` while the finger is on it and loses it
       afterwards, `data-tile` stays and no page has an error (5); (c) two fingers on ↗ and ↘, as real touches through CDP
       (`Input.dispatchTouchEvent`), give two steps; (d) a finger held for 3 s gives one step, an arrow key held with repeats one step (10);

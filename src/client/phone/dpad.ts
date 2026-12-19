@@ -33,6 +33,15 @@ function createArrow(dir: Direction, onMove: (dir: Direction) => void): HTMLButt
     button.dataset.pressed = '';
   });
   button.addEventListener('lostpointercapture', () => delete button.dataset.pressed);
+
+  // Enter, Space and screen readers click without a pointer; the click after a tap has `detail` 1.
+  button.addEventListener('click', (event) => {
+    if (event.detail === 0) onMove(dir);
+  });
+  // A held Enter would click again and again.
+  button.addEventListener('keydown', (event) => {
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
+  });
   return button;
 }
 

@@ -3,6 +3,7 @@ import { createLanguageSetting } from '../common/languageSetting';
 import { elfColors } from '../common/palette';
 import { strings as elfNames } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
+import { directionOfKey } from './arrowKeys';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { canAct, canSubmit, screenOf, type PhoneModel } from './phoneModel';
@@ -175,3 +176,11 @@ form.addEventListener('submit', (event) => {
 readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 startButton.addEventListener('click', () => session.start());
+// For a computer: the arrow keys work wherever the focus is, but only on the pad.
+window.addEventListener('keydown', (event) => {
+  const dir = shownScreen === 'pad' ? directionOfKey(event) : null;
+  if (dir === null) return;
+  event.preventDefault();
+  // `inert` stops taps on a new screen, but not this listener.
+  if (!event.repeat && !pad.inert) session.move(dir);
+});

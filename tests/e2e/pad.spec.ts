@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
-import { DIRECTIONS } from '../../src/shared/grid/direction';
+import { DIRECTIONS, type Direction } from '../../src/shared/grid/direction';
 import {
   countPixels,
   elfPlace,
@@ -9,6 +9,8 @@ import {
   joinPath,
   openPhone,
   openTv,
+  readyPair,
+  socketActivity,
   startedPair,
   takeElf,
   tapReady,
@@ -114,4 +116,156 @@ test('on a small phone the whole pad fits and every arrow is big enough', async 
     await ola.getByTestId('language-button').tap();
   }
   expectNoProblems(ola);
+});
+
+/** The directions of all steps this phone has asked for. */
+function stepsSent(phone: Page): string[] {
+  const messages = socketActivity(phone).sent.map(
+    (frame) => JSON.parse(frame) as { t: string; dir?: string },
+  );
+  return messages.flatMap(({ t, dir }) => (t === 'move' && dir !== undefined ? [dir] : []));
+}
+
+async function centreOf(phone: Page, dir: Direction): Promise<{ x: number; y: number }> {
+  const box = await phone.getByTestId(`arrow-${dir}`).boundingBox();
+  if (!box) throw new Error(`the arrow ${dir} is not visible`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+test('one press is exactly one step, with fingers and with keys', async ({ browser }) => {
+  // One long walk of Ola; a held finger alone takes 3 seconds.
+  test.setTimeout(60_000);
+  const tv = await openTv(browser);
+  const { ola, kuba } = await startedPair(browser, tv);
+  const fingers = await ola.context().newCDPSession(ola);
+  type TouchPoint = { x: number; y: number; id: number };
+  const touch = (type: 'touchStart' | 'touchEnd', touchPoints: TouchPoint[]): Promise<unknown> =>
+    fingers.send('Input.dispatchTouchEvent', { type, touchPoints });
+
+  const tile = async (expected: string): Promise<void> => {
+    await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', expected, WITHIN_A_SECOND);
+  };
+  let before = 0;
+  /** Checks the steps sent since the last check and where they led. */
+  const expectSteps = async (steps: Direction[], expected: string): Promise<void> => {
+    await expect.poll(() => stepsSent(ola).slice(before)).toEqual(steps);
+    before += steps.length;
+    await tile(expected);
+  };
+  await tile('4,4');
+
+  await test.step('quick taps', async () => {
+    const tapQuickly = async (dir: Direction, times: number): Promise<void> => {
+      const { x, y } = await centreOf(ola, dir);
+      for (let i = 0; i < times; i++) await ola.touchscreen.tap(x, y);
+    };
+    await tapQuickly('nw', 4);
+    await expectSteps(['nw', 'nw', 'nw', 'nw'], '0,4');
+    await tapQuickly('se', 5);
+    await expectSteps(['se', 'se', 'se', 'se', 'se'], '5,4');
+    const page = await ola.evaluate(() => ({
+      scale: window.visualViewport?.scale,
+      scroll: [window.scrollX, window.scrollY],
+      selected: String(window.getSelection()),
+    }));
+    expect(page).toEqual({ scale: 1, scroll: [0, 0], selected: '' });
+  });
+
+  await test.step('two fingers on two arrows', async () => {
+    const first = { ...(await centreOf(ola, 'ne')), id: 1 };
+    const second = { ...(await centreOf(ola, 'se')), id: 2 };
+    await touch('touchStart', [first]);
+    await touch('touchStart', [first, second]);
+    await expect(ola.locator('[data-pressed]')).toHaveCount(2);
+    await touch('touchEnd', []);
+    await expect(ola.locator('[data-pressed]')).toHaveCount(0);
+    await expectSteps(['ne', 'se'], '6,3');
+  });
+
+  await test.step('an arrow pressed at the wall reacts, but the elf stays', async () => {
+    await ola.getByTestId('arrow-se').tap();
+    await expectSteps(['se'], '7,3');
+    const arrow = ola.getByTestId('arrow-se');
+    await touch('touchStart', [{ ...(await centreOf(ola, 'se')), id: 1 }]);
+    await expect(arrow).toHaveAttribute('data-pressed');
+    await touch('touchEnd', []);
+    await expect(arrow).not.toHaveAttribute('data-pressed');
+    await expectSteps(['se'], '7,3');
+  });
+
+  await test.step('a finger held for 3 seconds', async () => {
+    await touch('touchStart', [{ ...(await centreOf(ola, 'sw')), id: 1 }]);
+    await ola.waitForTimeout(3000);
+    await touch('touchEnd', []);
+    await expectSteps(['sw'], '7,4');
+  });
+
+  await test.step('arrow keys, also held', async () => {
+    // Every further `down` of the same key is a repeat.
+    for (let i = 0; i < 5; i++) await ola.keyboard.down('ArrowUp');
+    await ola.keyboard.up('ArrowUp');
+    await expectSteps(['ne'], '7,3');
+    await ola.keyboard.press('ArrowLeft');
+    await expectSteps(['nw'], '6,3');
+    await ola.keyboard.press('ArrowDown');
+    await expectSteps(['sw'], '6,4');
+    await ola.keyboard.press('ArrowRight');
+    await expectSteps(['se'], '7,4');
+    expect(await ola.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  await test.step('Enter and Space on an arrow with the focus', async () => {
+    await ola.getByTestId('arrow-nw').focus();
+    await ola.keyboard.press('Enter');
+    await expectSteps(['nw'], '6,4');
+    await ola.keyboard.press('Space');
+    await expectSteps(['nw'], '5,4');
+    for (let i = 0; i < 5; i++) await ola.keyboard.down('Enter');
+    await ola.keyboard.up('Enter');
+    await expectSteps(['nw'], '4,4');
+  });
+
+  await expect(tv.getByTestId('tv-player').nth(1)).toHaveAttribute('data-tile', '5,5');
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('arrow keys do nothing in the game before the pad is ready', async ({ browser }) => {
+  const tv = await openTv(browser);
+  const form = await openPhone(browser, await joinPath(tv));
+  const name = form.getByTestId('name-input');
+  await name.fill('Ola');
+  await name.press('ArrowLeft');
+  await form.keyboard.type('x');
+  // The cursor has moved, so the key was left to the browser.
+  await expect(name).toHaveValue('Olxa');
+  await form.context().close();
+
+  const { ola, kuba } = await readyPair(browser, tv);
+  await ola.keyboard.press('ArrowUp');
+  await ola.getByTestId('change-button').tap();
+  await expect(ola.getByTestId('choose')).toBeVisible();
+  await ola.keyboard.press('ArrowUp');
+  await tapReady(ola);
+
+  // Presses the key in the very moment the pad appears, long before its pause is over.
+  await ola.evaluate(() => {
+    const main = document.querySelector('main');
+    if (!main) throw new Error('no main element');
+    new MutationObserver(() => {
+      const press = new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true });
+      window.dispatchEvent(press);
+      main.dataset.earlyKey = press.defaultPrevented ? 'swallowed' : 'left to the browser';
+    }).observe(main, { attributeFilter: ['data-screen'] });
+  });
+  await ola.getByTestId('start-button').tap();
+  const pad = ola.getByTestId('pad');
+  await expect(pad).toBeVisible();
+  await expect(ola.locator('main')).toHaveAttribute('data-early-key', 'swallowed');
+  await expect(pad).not.toHaveAttribute('inert');
+  expect(stepsSent(ola)).toEqual([]);
+
+  await ola.keyboard.press('ArrowUp');
+  await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', '4,3', WITHIN_A_SECOND);
+  expect(stepsSent(ola)).toEqual(['ne']);
+  for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
