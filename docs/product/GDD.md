@@ -55,8 +55,8 @@ next room / wing → finale: everyone holds a lever and the sleigh takes off.
   holding an arrow does not walk on. Elves block each other: two of them never stand on one tile.
 - **Action** – contextual: push, feed, pick up, put down, shine, start.
 - **Magnifier** – close-up of the object next to the elf, visible only on that phone.
-- Special screens: safe/lock keypad, a huge lever button (finale), "Next to you" with the name of the one object that the Magnifier would show.
-- Dev: keyboard (arrows, space = Action, Enter = Magnifier, digits at the safe).
+- Special screens: safe/lock keypad (opened with the Magnifier or Action; digits, C = clear, OK; everybody types on their own phone), a huge lever button (finale), "Next to you" with the name of the one object that the Magnifier would show.
+- Dev: keyboard (arrows, space = Action, Enter = Magnifier, Escape = close; at the safe digits, Backspace = C, Enter = OK).
 
 ## 3. Elves and skills
 
@@ -76,6 +76,8 @@ joined and everybody is ready. After Start nobody new can join until the game en
 A player whose phone loses the connection is **napping** („Drzemie…”): dimmed on the TV, and after Start their elf is not on the floor, so it neither stands in
 the way nor holds anything. The phone returns by itself to the same elf, on the same tile or the nearest free one. Before Start the place waits 60
 seconds. After Start it waits as long as anybody is connected; 10 minutes after the last phone is gone the game ends and the lobby opens again.
+
+A game also ends when the room is complete: one elf goes out through the open door, and the TV shows the time. Nobody loses, the time only counts up. Then the host can play again: everybody goes back to the elf choice, with the same names and elves.
 
 A skill whose elf is not on the floor belongs to **everybody**: nobody has chosen this elf, or its player is napping. When the player returns, the skill is only theirs again. So any 2–6 elves can finish a room,
 and "not for you" always names an elf who is really there. (Decided in night mode in spec 010, to be confirmed by Bartosz; S-18 may replace it with something finer.)

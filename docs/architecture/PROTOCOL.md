@@ -4,7 +4,7 @@ All messages are JSON `{ "t": "<type>", ...fields }`. Types live in `src/shared/
 the server validates every incoming message and rejects unknown ones. A protocol change = an update of this file + an ADR
 if it changes the rules.
 
-## Implemented today (S-09: lobby, elf choice, Start, the room with its objects, movement, Action with pushing, the Magnifier, skills and returning after a disconnect)
+## Implemented today (S-10: lobby, elf choice, Start, the room with its objects, movement, Action with pushing, the Magnifier, skills, the keypad, the end of a room, playing again and returning after a disconnect)
 
 What `src/shared/protocol.ts` implements. The tables further down are the target for later stories.
 
@@ -20,45 +20,50 @@ What `src/shared/protocol.ts` implements. The tables further down are the target
   automatically). A client that has not answered since the previous ping is terminated, so a silently lost phone
   counts as absent within 10 s.
 
-| Direction      | t            | fields                                                                                                                                           | when                                                                                                                                     |
-| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| phone → server | `join`       | `room`, `name`, `sessionToken?` (strings)                                                                                                        | Join button; again by itself after a reconnect or a page load; „Graj tutaj”                                                              |
-| phone → server | `chooseElf`  | `elf` (elf id)                                                                                                                                   | tap on an elf                                                                                                                            |
-| phone → server | `ready`      | `ready` (boolean)                                                                                                                                | Ready button; `false` = back to the choice                                                                                               |
-| phone → server | `start`      | –                                                                                                                                                | Start button of the host                                                                                                                 |
-| phone → server | `move`       | `dir`: `ne`, `se`, `sw` or `nw`                                                                                                                  | arrow on the pad; one message = one tile                                                                                                 |
-| phone → server | `action`     | –                                                                                                                                                | Action on the pad, Space on a computer                                                                                                   |
-| phone → server | `inspect`    | –                                                                                                                                                | Magnifier on the pad, Enter on a computer, when no close-up is open                                                                      |
-| phone → server | `closePanel` | –                                                                                                                                                | the Magnifier again, „Zamknij”, Escape on a computer                                                                                     |
-| server → phone | `welcome`    | `playerId` (`p1`, `p2`…), `name` (final name), `sessionToken`                                                                                    | answer to a successful `join`                                                                                                            |
-| server → phone | `phoneView`  | see below                                                                                                                                        | after `welcome`, after every change of the lobby, and after any request in the game that changes this view                               |
-| server → any   | `error`      | `code`, `message`                                                                                                                                | refused request or invalid message                                                                                                       |
-| server → TV    | `lobbyInfo`  | `room`, `joinUrl` or `null`, `players[{id,name,elf,ready,connected}]`, `hostId` or `null`, `canStart`                                            | before Start: on connect and after every change                                                                                          |
-| server → TV    | `tvView`     | `scene: "room"`, `room{id,cols,rows,tileWidth}`, `players[{id,name,elf,connected,tile{x,y} or null,looking}]`, `objects[{id,look,tiles[{x,y}]}]` | after Start: on connect, after every change of the lobby, after every step, when an object is pushed and when a close-up opens or closes |
+| Direction      | t            | fields                                                                                                                                                                                                                                  | when                                                                                                                                                           |
+| -------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| phone → server | `join`       | `room`, `name`, `sessionToken?` (strings)                                                                                                                                                                                               | Join button; again by itself after a reconnect or a page load; „Graj tutaj”                                                                                    |
+| phone → server | `chooseElf`  | `elf` (elf id)                                                                                                                                                                                                                          | tap on an elf                                                                                                                                                  |
+| phone → server | `ready`      | `ready` (boolean)                                                                                                                                                                                                                       | Ready button; `false` = back to the choice                                                                                                                     |
+| phone → server | `start`      | –                                                                                                                                                                                                                                       | Start button of the host                                                                                                                                       |
+| phone → server | `move`       | `dir`: `ne`, `se`, `sw` or `nw`                                                                                                                                                                                                         | arrow on the pad; one message = one tile                                                                                                                       |
+| phone → server | `action`     | –                                                                                                                                                                                                                                       | Action on the pad, Space on a computer                                                                                                                         |
+| phone → server | `inspect`    | –                                                                                                                                                                                                                                       | Magnifier on the pad, Enter on a computer, when no close-up is open                                                                                            |
+| phone → server | `closePanel` | –                                                                                                                                                                                                                                       | the Magnifier again, „Zamknij”, Escape on a computer                                                                                                           |
+| phone → server | `keypad`     | `digits`: 1–6 characters `0`–`9`                                                                                                                                                                                                        | OK on the keypad, Enter on a computer                                                                                                                          |
+| phone → server | `playAgain`  | –                                                                                                                                                                                                                                       | „Zagraj jeszcze raz” of the host on the end screen                                                                                                             |
+| server → phone | `welcome`    | `playerId` (`p1`, `p2`…), `name` (final name), `sessionToken`                                                                                                                                                                           | answer to a successful `join`                                                                                                                                  |
+| server → phone | `phoneView`  | see below                                                                                                                                                                                                                               | after `welcome`, after every change of the lobby, and after any request in the game that changes this view                                                     |
+| server → any   | `error`      | `code`, `message`                                                                                                                                                                                                                       | refused request or invalid message                                                                                                                             |
+| server → TV    | `lobbyInfo`  | `room`, `joinUrl` or `null`, `players[{id,name,elf,ready,connected}]`, `hostId` or `null`, `canStart`                                                                                                                                   | before Start: on connect and after every change                                                                                                                |
+| server → TV    | `tvView`     | `scene`: `room` or `roomDone`, `room{id,cols,rows,tileWidth}`, `players[{id,name,elf,connected,tile{x,y} or null,looking}]`, `objects[{id,look,tiles[{x,y}],open}]`; with `roomDone` also `title{pl,en}`, `seconds`, `hostId` or `null` | after Start: on connect, after every change of the lobby, after every step, when an object is pushed or opens, when a close-up opens or closes, and at the end |
 
 In `tvView` `players` is in joining order, `looking` says whether the player has a close-up open (never what it shows, and always `false` for an absent player), `tile` is the current tile of the elf and is always inside `room`; it is `null` exactly when
 `connected` is `false`, because the elf of an absent player is not on the floor. The TV gets only these
-fields of a room, because the room file also holds rules and texts, and later codes and solutions.
+fields of a room, because the room file also holds rules, texts and the code of the safe.
 
 `objects` has all objects of the room in the order of the room file. `look` is `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or
-`crate`; `tiles` are where the object stands **now** (a pushed one moves), at least one tile, always inside `room`, and the shape is drawn from the first one. An object under another one is on the list, too. Rules, close-ups, flags, texts and the tiles from which an object can be used stay on the server.
+`crate`; `tiles` are where the object stands **now** (a pushed one moves), at least one tile, always inside `room`, and the shape is drawn from the first one. An object under another one is on the list, too. `open` says whether it has its open shape. Rules, close-ups, flags, texts and the tiles from which an object can be used stay on the server.
+
+**`roomDone`** comes after the room is completed and until somebody plays again. `seconds` is the time from Start to the end, rounded down; a TV that is reloaded gets the same one. `title` is the big text of the card, and `hostId` is
+the player who can play again, `null` when nobody is connected.
 
 Elf ids: `strongman`, `handyman`, `tiny`, `uvTorch`, `runeReader`, `keenEar`; `elf: null` = not chosen yet.
 
 **`phoneView`** is everything one phone shows:
 
-| field        | meaning                                                                                                                |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `screen`     | `chooseElf` (not ready), `lobby` (ready) or `pad` (after Start)                                                        |
-| `elf`        | the player's own elf or `null`                                                                                         |
-| `takenElves` | `[{elf,name}]`, elves of the others                                                                                    |
-| `isHost`     | the host is the **connected** player who joined first, so it can change and come back; the same for `hostId` on the TV |
-| `hostName`   | name of the host                                                                                                       |
-| `canStart`   | at least 2 players and all of them ready                                                                               |
-| `waitingFor` | names of players who are not ready, also absent ones; empty while `canStart` is `false` = fewer than 2 players         |
-| `toast`      | the last message of this player, or `null`: `{number, text}`                                                           |
-| `nearby`     | the name of the object that the Magnifier would show, `{pl, en}`, or `null`                                            |
-| `closeUp`    | the open close-up of this player, or `null`; see below                                                                 |
+| field        | meaning                                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `screen`     | `chooseElf` (not ready), `lobby` (ready), `pad` (after Start) or `done` (after the end; then `toast`, `nearby` and `closeUp` are `null`) |
+| `elf`        | the player's own elf or `null`                                                                                                           |
+| `takenElves` | `[{elf,name}]`, elves of the others                                                                                                      |
+| `isHost`     | the host is the **connected** player who joined first, so it can change and come back; the same for `hostId` on the TV                   |
+| `hostName`   | name of the host                                                                                                                         |
+| `canStart`   | at least 2 players and all of them ready                                                                                                 |
+| `waitingFor` | names of players who are not ready, also absent ones; empty while `canStart` is `false` = fewer than 2 players                           |
+| `toast`      | the last message of this player, or `null`: `{number, text}`                                                                             |
+| `nearby`     | the name of the object that the Magnifier would show, `{pl, en}`, or `null`                                                              |
+| `closeUp`    | the open close-up of this player, or `null`; see below                                                                                   |
 
 `toast.text` is a text of the room in both languages (`{pl, en}`) or a code, whose text is in the `strings.ts` of the phone: `nothingHere`, `tryMagnifier` (Action does nothing here,
 but there is a close-up) or `moveCloser` (the Magnifier with nothing next to the elf). `number` counts the messages of
@@ -78,9 +83,21 @@ When that player returns, the skill is only theirs again.
 two quick presses leave it open. **`closePanel`** closes it, and changes nothing when none is open. The phone decides which of the two a press of the Magnifier sends. A step also closes the
 close-up, a blocked move does not.
 
-`closeUp` is `{look, title, lines[{text, crossedOut}], digit, helper}`: `look` is the look of the object, `title` and `text` are in both languages, there is at least one line, `digit` is
-`{value, place, of}` (e.g. 4, the first of 4) or `null`, `helper` is the elf that can help or `null`. It is chosen by the skills and the flags for every view, so a flag set by another player, or a player who goes away or returns, can change
+`closeUp` is `{look, open, title, lines[{text, crossedOut}], digit, helper, keypad}`: `look` is the look of the object, `open` whether it is open, `title` and `text` are in both languages, there is at least one line, `digit` is
+`{value, place, of}` (e.g. 4, the first of 4) or `null`, `helper` is the elf that can help or `null`, `keypad` is `{length, wrongCodes}` or `null`. It is chosen by the skills and the flags for every view, so a flag set by another player, or a player who goes away or returns, can change
 an open one. Its content leaves the server only after `inspect` and only to this phone.
+
+**`keypad`** tries a code. The phone collects the digits and sends them only with OK; nobody else sees them. The server compares them with the code of the keypad in the open close-up, and keeps neither them nor the code in any view:
+the phone knows only the `length`.
+
+- Wrong: `wrongCodes` grows by one, so also the second identical mistake changes the view. It counts for this player since the keypad was opened.
+- Right: the flag of the keypad is set, the player gets its message, and every open close-up and the TV show what is open now.
+- With no keypad open (the safe was opened by somebody else at that moment, or the room is completed) nothing happens, and there is no error.
+
+A rule of an object can also open a close-up, so Action at the closed safe shows the same keypad as the Magnifier. The screen with the keys is a matter of the phone: `screen` is still `pad`.
+
+**The end.** A rule can complete the room. Every phone gets `screen: "done"`, every TV `roomDone`. After that `move`, `action`, `inspect`, `closePanel` and `keypad` change nothing and get no answer.
+**`playAgain`** of the host opens the lobby again with the same code: names, elves and the joining order stay, nobody is ready, and the room is forgotten. A player who is absent at that moment has 60 s to return, as always before Start.
 
 **`move`** takes the elf of the player to the next tile: `ne` = y − 1, `se` = x + 1, `sw` = y + 1, `nw` = x − 1. At the edge of the
 room, next to another elf and next to an object that blocks the way the move is accepted, but nothing changes. Moves are handled in the order they arrive.
@@ -100,8 +117,9 @@ room, next to another elf and next to an object that blocks the way the move is 
 - The message and the open close-up of a player who was away are gone: the first `phoneView` after every `join` has `toast: null` and `closeUp: null`. Flags set by that player stay.
 
 **Who gets what.** After an accepted lobby request that changes something, and after a player becomes absent, returns or loses the seat: `phoneView` to every joined phone,
-then `lobbyInfo` or `tvView` to every TV. After a `move`, `action`, `inspect` or `closePanel` the server compares every view before and after it, and sends only those that have changed: after a step `tvView`, and `phoneView` to the player who
-moved if `nearby` or `closeUp` is different; after `inspect` and `closePanel` `phoneView` to this player and `tvView` (`looking`); after an `action` `phoneView`, usually to one phone; after a push also `tvView`, and `phoneView` to everybody whose `nearby` or `closeUp` is different.
+then `lobbyInfo` or `tvView` to every TV. After a `move`, `action`, `inspect`, `closePanel` or `keypad` the server compares every view before and after it, and sends only those that have changed: after a step `tvView`, and `phoneView` to the player who
+moved if `nearby` or `closeUp` is different; after `inspect` and `closePanel` `phoneView` to this player and `tvView` (`looking`); after an `action` `phoneView`, usually to one phone; after a push also `tvView`, and `phoneView` to everybody whose `nearby` or `closeUp` is different; after a wrong code `phoneView` only to the one who typed; after the right one `tvView`, and `phoneView` to everybody who sees the change; at the end everybody gets a message. After `playAgain` the
+same goes out as after a request in the lobby.
 After a `join` the new phone gets `welcome` before its `phoneView`; when nothing has changed for the others (the loss was not noticed), only this phone gets them, and the TVs a `tvView` if a close-up was open. A request that changes nothing (a repeated tap, a blocked move) gets no answer. A refused request: one `error` to the sender, nothing to the others.
 
 **Order of checks.** The first problem is the answer, and the state does not change:
@@ -113,6 +131,8 @@ After a `join` the new phone gets `welcome` before its `phoneView`; when nothing
 | `ready`                           | not a boolean → `badMessage`; not joined → `notAllowed`; after Start → `gameStarted`; `true` without an elf → `notAllowed`                                          |
 | `start`                           | not joined → `notAllowed`; after Start → `gameStarted`; not the host → `notAllowed`; fewer than 2 players or somebody not ready → `cannotStart`                     |
 | `move`                            | missing or unknown `dir` → `badMessage`; not joined → `notAllowed`; before Start → `notAllowed`                                                                     |
+| `keypad`                          | not 1–6 digits → `badMessage` (the answer does not repeat them); not joined → `notAllowed`; before Start → `notAllowed`                                             |
+| `playAgain`                       | not joined → `notAllowed`; not the host → `notAllowed`; before the end → `notAllowed`                                                                               |
 | `action`, `inspect`, `closePanel` | not joined → `notAllowed`; before Start → `notAllowed`                                                                                                              |
 
 - `wrongRoom`: letter case, surrounding spaces and diacritics are ignored (`mroz` = `MRÓZ`). `badName`: empty, blank, longer than
@@ -138,15 +158,16 @@ After a `join` the new phone gets `welcome` before its `phoneView`; when nothing
 | `inspect`    | –                               | Magnifier button                       |
 | `closePanel` | –                               | closing the close-up                   |
 | `keypad`     | `digits: string`                | safe / lock                            |
+| `playAgain`  | –                               | host only, after the end               |
 | `hold`       | `down: boolean`                 | lever in the finale, hold-down plates  |
 
 ## Server → phone
 
-| t           | fields                                                                                                                            |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `welcome`   | `playerId`, `name`, `sessionToken`                                                                                                |
-| `phoneView` | full `PhoneView`: screen (`lobby`/`chooseElf`/`pad`/`keypad`/`lever`/`done`), elf, host, "Next to you", open private panel, toast |
-| `error`     | `code`, `message` (technical, in English; the phone shows its own text for `code`)                                                |
+| t           | fields                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `welcome`   | `playerId`, `name`, `sessionToken`                                                                                       |
+| `phoneView` | full `PhoneView`: screen (`lobby`/`chooseElf`/`pad`/`lever`/`done`), elf, host, "Next to you", open private panel, toast |
+| `error`     | `code`, `message` (technical, in English; the phone shows its own text for `code`)                                       |
 
 ## Server → TV
 

@@ -1,7 +1,7 @@
 # src/client/phone
 
 The phone page (TypeScript + DOM/CSS, no framework): joining, elf choice, pad (45° D-pad, Action, Magnifier),
-private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-09: join form, returning to the seat, elf choice, waiting screen with Start, and the pad with the four arrows, Action, the Magnifier, the private message and the card with „Obok ciebie” or the open close-up.
+private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-10: join form, returning to the seat, elf choice, waiting screen with Start, and the pad with the four arrows, Action, the Magnifier, the private message and the card with „Obok ciebie” or the open close-up, the keypad, and the end screen on which the host can play again.
 `phoneModel.ts` (pure) and `phoneSession.ts` (connection, automatic rejoin) know nothing about the DOM; `phoneScreens.ts` turns the view into rows and texts; `main.ts`, `elfList.ts`, `dpad.ts` and `card.ts` draw them
 in the language of this phone (`strings.ts`); the button that switches it is in the header. A new screen ignores taps for 400 ms, so a double tap does not press what appears under the finger.
 
@@ -10,6 +10,9 @@ Space, Enter and Escape (`padKeys.ts`) work too. On the pad Space is always Acti
 
 **The card** (`card.ts`) is above the buttons: nothing near, „Obok ciebie”, or a close-up in the colors of its object (`data-look`). Someone who finds a digit gets other colors at the present and the shaft (`data-digit`). Its size does not depend on the content, so the buttons never move; a content that is too
 long scrolls inside. A press of the Magnifier sends `closePanel` when the view has a close-up, otherwise `inspect`; the phone does not guess what the server will answer.
+
+**The keypad** (`keypad.ts` pure, `keypadScreen.ts` draws it) takes the place of the whole pad while the close-up has a `keypad`; the server still says `screen: "pad"`. The typed digits are only in `model.entry`: OK sends and empties them, another `wrongCodes` makes the slots red, and
+closing or losing the connection empties them. The place of the error is always there, so the keys never move. On a computer digits, Backspace (C), Enter (OK) and Escape work; arrows and Space do nothing there.
 
 **Messages.** `view.toast` is the last message the server has, `model.toast` the one on the screen. `phoneSession.ts` hides it after 4 seconds; its `number` tells a new message from one that the phone
 already knows. Its place above the buttons is always there, so a message never moves the arrows.

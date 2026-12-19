@@ -33,10 +33,11 @@ the room it opens: with a wrong file it does not start and prints the file, the 
     { "x": 5, "y": 0 },
     { "x": 6, "y": 0 }
   ],
+  "openWhen": "gateOpen",
   "rules": [
     {
-      "conditions": [{ "type": "flag", "flag": "leverPulled" }],
-      "effects": [{ "type": "message", "text": { "pl": "Otwarte!", "en": "Open!" } }]
+      "conditions": [{ "type": "flag", "flag": "gateOpen" }],
+      "effects": [{ "type": "completeRoom", "title": { "pl": "Brama otwarta!", "en": "The gate is open!" } }]
     },
     {
       "conditions": [],
@@ -46,15 +47,17 @@ the room it opens: with a wrong file it does not start and prints the file, the 
 }
 ```
 
-| Field              | Required | Meaning                                                                                                                                             |
-| ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`               | yes      | not empty, unique in the room                                                                                                                       |
-| `look`             | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts` |
-| `tiles`            | yes      | at least one; the shape is drawn from the first one                                                                                                 |
-| `blocks`           | yes      | whether elves are kept away from `tiles`                                                                                                            |
-| `useFrom`          | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                              |
-| `rules`            | no       | what Action does; without it Action passes over the object                                                                                          |
-| `name`, `closeUps` | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                              |
+| Field              | Required | Meaning                                                                                                                                                       |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | yes      | not empty, unique in the room                                                                                                                                 |
+| `look`             | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts`           |
+| `tiles`            | yes      | at least one; the shape is drawn from the first one                                                                                                           |
+| `blocks`           | yes      | whether elves are kept away from `tiles`                                                                                                                      |
+| `useFrom`          | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                        |
+| `openWhen`         | no       | a flag; while it is set, the object has its open shape. Only for `safe` and `door`, because only they have one                                                |
+| `lastWhen`         | no       | a flag; while it is set, the object is at the end of the list, so another one on the same tile goes first, e.g. the door before the safe that is already open |
+| `rules`            | no       | what Action does; without it Action passes over the object                                                                                                    |
+| `name`, `closeUps` | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                        |
 
 - **Long objects** (`conveyor`, `table`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
@@ -69,11 +72,13 @@ order. It does not go on to the next object, so the last rule usually has `"cond
 | `skill`   | `elf`  | the player has this elf, or this elf is not on the floor: nobody has chosen it, or its player is away |
 | `flag`    | `flag` | the flag is set; "not set" is written as an earlier rule for the flag that is set                     |
 
-| Effect    | Fields        | What it does                                                                                                                                                                                                        |
-| --------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message` | `text`        | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
-| `push`    | `blockedText` | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
-| `setFlag` | `flag`        | sets the flag until the end of the game                                                                                                                                                                             |
+| Effect         | Fields        | What it does                                                                                                                                                                                                        |
+| -------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`      | `text`        | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
+| `push`         | `blockedText` | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
+| `showCloseUp`  | –             | opens the close-up of the object, as the Magnifier does; the object must have one                                                                                                                                   |
+| `completeRoom` | `title`       | ends the game; the TV shows the title and the time. Put it last: the effects after it are not applied                                                                                                               |
+| `setFlag`      | `flag`        | sets the flag until the end of the game                                                                                                                                                                             |
 
 **Pushing**
 
@@ -131,12 +136,37 @@ What the **Magnifier** shows, only on the phone of the player who pressed it. An
 | `lines`      | yes      | at least one; `text` in both languages, optional `crossedOut`                                                             |
 | `digit`      | no       | a digit of a code (`value` from 0 to 9) and its place: `place` from 1 to `of`                                             |
 | `helper`     | no       | the elf that can help; the phone shows its picture and color                                                              |
+| `keypad`     | no       | the phone shows keys for typing a code, see below; not together with `digit` or `helper`                                  |
+
+**Keypad**
+
+```json
+{
+  "conditions": [],
+  "title": { "pl": "Sejf", "en": "Safe" },
+  "lines": [{ "text": { "pl": "Wpisz 3 cyfry.", "en": "Type 3 digits." } }],
+  "keypad": {
+    "code": "071",
+    "flag": "gateOpen",
+    "message": { "pl": "Klik!", "en": "Click!" }
+  }
+}
+```
+
+| Field     | Meaning                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| `code`    | a **text** of 1 to 6 digits; a number would lose the 0 at the start. It never leaves the server |
+| `flag`    | set by the right code                                                                           |
+| `message` | for the player who typed it; at most 70 characters in each language                             |
+
+- Put a close-up for the flag before the one with the keypad, or the open safe will still ask for a code.
+- The same object may have more close-ups with a keypad, e.g. one with a hint for one elf. Write the same code in each; a test checks this, and that the digits found in the room are the code.
 
 The Magnifier takes the first object of the list that has close-ups and can be used from the tile of the elf, whether it has rules or not. A flag that changes while a close-up is open changes what it
 shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks for every choice of 2–6 elves that a player is sent only to another elf who plays, and `npm run test:e2e` that
 every close-up fits on a 360×640 phone.
 
-Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a condition on a flag that no effect in the room sets. The tests of this folder check
+Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect and no keypad in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
 
 ## Player-facing texts

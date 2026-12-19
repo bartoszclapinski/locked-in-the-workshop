@@ -1,7 +1,7 @@
 # Plan 011. Safe, door and "Room complete"
 
 - Spec: `docs/specs/011-safe-and-room-complete.md` (story S-10)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/011-safe-and-room-complete`)
 
@@ -287,10 +287,10 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### E2E and documents
 
-- [ ] 15. **A whole evening** — test, `safe.spec.ts`, 1 TV and 2 phones: find the four digits with the Handyman and the Keen Ear, type them, both screens open, Action at the door → TV and both phones within a second (18), „2 elfy”, reload of the TV (22), play again (23), other elf for
+- [x] 15. **A whole evening** — test, `safe.spec.ts`, 1 TV and 2 phones: find the four digits with the Handyman and the Keen Ear, type them, both screens open, Action at the door → TV and both phones within a second (18), „2 elfy”, reload of the TV (22), play again (23), other elf for
       Kuba, second Start with the safe closed (26). Then all E2E tests twice in a row.
       Commit `test(011): two players complete the room twice`.
-- [ ] 16. **Documents** — check: `npm run check`; the example in the README of the rooms goes through the parser.
+- [x] 16. **Documents** — check: `npm run check`; the example in the README of the rooms goes through the parser.
       `PROTOCOL.md`: both messages, checks, new fields, `roomDone`, "who gets what". `ARCHITECTURE.md`: signatures with `now`, effects, `lastWhen`, the way back to the lobby. `GDD.md`: section 2 (keypad with Action, keys), section 3 (a game also ends when the room is complete).
       `content/rooms/README.md`: fields, effects, all checks. READMEs of server, phone, TV and E2E. `BACKLOG.md`: status.
       Commit `docs(011): safe, door and room complete`.
@@ -382,3 +382,16 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 ## ADR
 
 Needed? No. ADR 0003 covers the code checked on the server and time as an argument, ADR 0004 new fields and effects with a spec and a test. `playAgain` is a new message, but changes no rule of the protocol, and there is no new dependency.
+
+## Deviations
+
+- **E2E runs**: one full run after step 8 (52 of 52), none after step 6. After step 15 the first runs were not green: 1, 3 and 1 failed tests. Then came one green run, a small change of a test, and two green runs in a row (62 of 62) on the final code.
+  - Three of the five failures were in existing tests of `return.spec.ts`, all at the same place: a phone page is closed and the TV must show it within 1 s. In the one trace I read, the page had closed 1.1 s earlier and the TV did not know it yet. Alone, the two tests tried passed
+    16 of 16 times on the code before this story and 32 of 32 on the present one, so they were not changed.
+  - Two were races in the new `safe.spec.ts`, now fixed: the second tap is made by the page itself at the moment of the change, and the test of the golden door waits until the close-up of the safe is gone.
+- **Effects after `completeRoom`** in the same rule are not applied. The README of the rooms says to put it last.
+- **An absent player after the end**: a late request of an elf without a tile gets no error, like every other late request.
+- **`phoneScreens.ts`** takes only the fields it needs (`Pick`), because the end screen came before its buttons.
+- **`countAllPixels` in `pages.ts`** is new: many colors from one screenshot. One screenshot for each color passed the limit of 30 s. The two tests of `safe.spec.ts` with pixels and the whole evening have a limit of 90 s, as `room.spec.ts` has.
+- **The heading of the card on the TV** is „Pokój ukończony” as in the spec, without the capitals and wide letters of the design.
+- **`Numpad` keys** are only in the unit test: Playwright presses them without Num Lock.
