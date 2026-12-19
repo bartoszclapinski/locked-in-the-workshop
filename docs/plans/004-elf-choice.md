@@ -327,7 +327,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       on the choice, waiting and start screens and `L` on the TV start screen change all texts; elf, ready and the socket stay the
       same, no frame is sent (17).
       Commit `test(004): e2e elf choice and start`.
-- [ ] 12. **Look at the screenshots** (criteria 18, 19) — a throwaway Playwright script outside the repository with made-up messages
+- [x] 12. **Look at the screenshots** (criteria 18, 19) — a throwaway Playwright script outside the repository with made-up messages
       (`page.routeWebSocket`), both languages. TV 1280×720: 0 players; 6 ready with 12-character names, also 12 × "W"; the longest
       hint; the start screen with 6; no connection. Phone 360×640: choice with long names and with `elfTaken`; waiting as host with
       five names; waiting as another player; started; form with `gameStarted`. Compare with the design by eye.

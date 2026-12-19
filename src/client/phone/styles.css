@@ -171,6 +171,11 @@ body {
   position: absolute;
 }
 
+.drawings symbol {
+  /* The bobble of the hat sticks out a little. */
+  overflow: visible;
+}
+
 .elf-color {
   fill: var(--elf);
 }
@@ -202,8 +207,8 @@ body {
 }
 
 .elf-picture-big {
-  width: 120px;
-  height: 156px;
+  width: 96px;
+  height: 125px;
 }
 
 /* The list scrolls inside, so the button below it is always visible. */
@@ -281,7 +286,8 @@ body {
 
 .elf-owner {
   flex: none;
-  max-width: 84px;
+  /* A usual name of 12 letters fits in one line. */
+  max-width: 104px;
   font-size: 16px;
   line-height: 1.2;
   text-align: right;
