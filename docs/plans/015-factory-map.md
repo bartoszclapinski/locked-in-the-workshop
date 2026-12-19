@@ -278,7 +278,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - Everybody gone with a walk shorter than the seats: the room opens, then the lobby, then silence. With seats (200 ms) shorter than the walk (600): the lobby opens, no room comes for 900 ms, and a new game starts in the first room (19).
     - Secrets: the names of all floors and later rooms join the searched texts of the first room. During the walk every frame of the TV has only the keys of `TvMapView`, no frame has an id, code or text of a later room, and the phones do not even get its name (20).
   - Code: `config.ts`, `main.ts`, `gameServer.ts`, `hub.ts`; `nextRoom` is deleted, and `nextRoom.test.ts` gets its new helper.
-- [ ] 5. **The picture as pure functions** (60 min). Commit `feat(015): the layout of the factory and the way through it`.
+- [x] 5. **The picture as pure functions** (60 min). Commit `feat(015): the layout of the factory and the way through it`.
   - `factoryView.test.ts`: states and names for both walks of the test adventure, the sentence, both languages (10, 15); `sameFactory` notices the language, the status and `next`, but not an absent player.
   - `factoryLayout.test.ts`: the ten rooms of the GDD, both languages, 1–6 elves, with the **measured** widths of the names in the test (letters of one average width would be too rough here): every text at least 24 px and in its place, nothing over a name or beyond the screen (13).
     The order of the rooms on even and odd floors; the same boxes in both languages; a very long name is cut.

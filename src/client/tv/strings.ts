@@ -26,6 +26,9 @@ const pl = {
   /** The last words of this and the next one are on the host's button. */
   nextRoom: (host: string) => `Idziemy dalej? ${host} naciska Następny pokój`,
   playAgain: (host: string) => `Jeszcze raz? ${host} naciska Zagraj jeszcze raz`,
+  /** The title of the map between rooms. */
+  factory: 'Fabryka Mikołaja',
+  nextRoomIs: (name: string) => `Następny pokój: ${name}`,
   /** The language to switch to, in that language, and the key that does it. */
   switchLanguage: 'English · L',
 };
@@ -53,6 +56,8 @@ const en: typeof pl = {
   adventureComplete: 'The end of the adventure',
   nextRoom: (host: string) => `Shall we go on? ${host} presses Next room`,
   playAgain: (host: string) => `Once more? ${host} presses Play again`,
+  factory: "Santa's Factory",
+  nextRoomIs: (name: string) => `Next room: ${name}`,
   switchLanguage: 'Polski · L',
 };
 
