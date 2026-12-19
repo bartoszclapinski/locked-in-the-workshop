@@ -3,6 +3,8 @@ import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import type { ElfId } from '../../shared/lobby/elves';
 import { elfColors, palette } from '../common/palette';
+import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
+import type { DoneView } from './doneView';
 import { drawElf, drawMagnifier } from './drawElf';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
@@ -16,6 +18,7 @@ import {
   measureText,
 } from './sceneParts';
 import { secondLine } from './secondLine';
+import { HEIGHT, WIDTH } from './screen';
 import { positionAt, slidesAfter, type Slides } from './slide';
 import { strings } from './strings';
 import { PILL, PILL_TEXT_X, stripPills } from './stripLayout';
@@ -25,6 +28,15 @@ const ELF = { scale: 0.95, feetX: 30, feetY: 73 };
 /** Centres of the two lines of a pill, from its middle. */
 const NAME_Y = -13;
 const SKILL_Y = 14;
+
+/** The colors of the card at the end, converted once from oklch; the dark layer is over the room. */
+const DONE = { layer: 0x020511, layerAlpha: 0.72 };
+const DONE_TEXT: Record<DoneText['part'], string> = {
+  heading: '#9c433f',
+  title: palette.night.css,
+  result: '#404858',
+  again: palette.night.css,
+};
 
 /** Something that stands on the floor: an elf or a piece of furniture. */
 interface Standing {
@@ -49,7 +61,7 @@ export class RoomScene extends Phaser.Scene {
   private empty!: Phaser.GameObjects.Container;
   /** The elves and the furniture among them. */
   private standing!: Phaser.GameObjects.Container;
-  /** The strip, the language label and the status. */
+  /** The strip, the card at the end, the language label and the status. */
   private texts!: Phaser.GameObjects.Container;
   /** One for every elf in the room, drawn again only when its player opens or closes a close-up. */
   private pictures = new Map<ElfId, ElfPicture>();
@@ -170,8 +182,25 @@ export class RoomScene extends Phaser.Scene {
   private drawTexts(view: RoomView): void {
     this.texts.removeAll(true);
     this.drawStrip(view);
+    if (view.done !== null) this.drawDone(view.done);
     this.texts.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
     if (view.status !== '') this.texts.add(addStatusPill(this, view.status));
+  }
+
+  /** The room stays in the background, under a dark layer. */
+  private drawDone(done: DoneView): void {
+    const { card, texts, dots } = doneLayout(done, measureText);
+    const g = this.add.graphics();
+    g.fillStyle(DONE.layer, DONE.layerAlpha).fillRect(0, 0, WIDTH, HEIGHT);
+    g.fillStyle(palette.cream.hex).fillRoundedRect(card.x, card.y, card.width, card.height, CARD.corner);
+    dots.forEach(({ x, y }, i) => {
+      const elf = done.elves[i];
+      if (elf !== undefined) g.fillStyle(elfColors[elf].hex).fillCircle(x, y, DOT_RADIUS);
+    });
+    this.texts.add(g);
+    for (const { part, text, size, bold, centerY } of texts) {
+      this.texts.add(addText(this, WIDTH / 2, centerY, text, size, DONE_TEXT[part], bold).setOrigin(0.5));
+    }
   }
 
   /** Who is who: one dark pill per player under the room. */

@@ -1,5 +1,6 @@
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
+import { doneView, sameDone, type DoneView } from './doneView';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
@@ -14,6 +15,8 @@ export interface RoomView {
   /** In joining order. */
   readonly players: readonly TvPlayer[];
   readonly objects: readonly TvObject[];
+  /** The card over the room; `null` before the end. */
+  readonly done: DoneView | null;
 }
 
 /** What the TV shows now; `scene` is the key of the Phaser scene that draws it. */
@@ -29,6 +32,7 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     room: game.room,
     players: game.players,
     objects: game.objects,
+    done: doneView(game, language),
   };
 }
 
@@ -44,11 +48,12 @@ export function sameFurniture(a: RoomView, b: RoomView): boolean {
   );
 }
 
-/** Whether the strip, the language label and the status look the same; the tiles and the objects do not matter. */
+/** Whether the strip, the card at the end, the language label and the status look the same; the tiles and the objects do not matter. */
 export function sameTexts(a: RoomView, b: RoomView): boolean {
   return (
     a.language === b.language &&
     a.status === b.status &&
+    sameDone(a.done, b.done) &&
     a.players.length === b.players.length &&
     a.players.every(({ name, elf, connected }, i) => {
       const other = b.players[i];

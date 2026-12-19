@@ -280,7 +280,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       numbers, again after a reload of the TV (13, 17).
       Code: `roomShapes.ts`, `objectShapes.ts`, `roomView.ts`, `RoomScene.ts`, `mirror.ts` (`data-open`).
       Commit `feat(011): open safe and door on the tv`.
-- [ ] 14. **"Room complete" on the TV** — tests: `doneView.test.ts` (new): `00:00`, `02:41`, `75:30` (19); 2, 4, 5 and 6 elves in both languages (20); no sentence without a host. `doneLayout.test.ts` (new): with letters 0.6 of their size wide (_measured_ at most 0.54) and the longest name, 2 and 6
+- [x] 14. **"Room complete" on the TV** — tests: `doneView.test.ts` (new): `00:00`, `02:41`, `75:30` (19); 2, 4, 5 and 6 elves in both languages (20); no sentence without a host. `doneLayout.test.ts` (new): with letters 0.6 of their size wide (_measured_ at most 0.54) and the longest name, 2 and 6
       dots: everything inside the card, lines apart, card on the screen, texts at least 24 px; with 0.75 the title gets smaller and fits (35). `roomView.test.ts`: `sameTexts` notices the end and a new host. `safe.spec.ts`: pixels of the cream card and of two dots.
       Code: `doneView.ts`, `doneLayout.ts`, `roomView.ts`, `RoomScene.ts`, `mirror.ts`, `strings.ts`.
       Commit `feat(011): room complete on the tv`.

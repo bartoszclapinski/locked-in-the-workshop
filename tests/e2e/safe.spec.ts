@@ -1,7 +1,8 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { palette } from '../../src/client/common/palette';
+import { elfColors, palette } from '../../src/client/common/palette';
 import {
   countAllPixels,
+  countPixels,
   expectNoProblems,
   openTv,
   sentCount,
@@ -78,6 +79,15 @@ const expectSlots = (phone: Page, digits: string): Promise<void> =>
 
 const codesSent = (phone: Page): unknown[] => sentMessages(phone).filter(({ t }) => t === 'keypad');
 const codeMessage = (digits: string): object => ({ v: 0, t: 'keypad', digits });
+
+/** Ola opens the safe and goes out through the door. */
+async function finish(ola: Page): Promise<void> {
+  await openKeypad(ola);
+  await tapKeys(ola, ...CODE, 'ok');
+  await takesTaps(ola, 'pad');
+  await ola.getByTestId('action-button').tap();
+  await expect(ola.getByTestId('done')).toBeVisible(WITHIN_A_SECOND);
+}
 
 const backgroundOf = (phone: Page, testId: string): Promise<string> =>
   phone.getByTestId(testId).evaluate((el) => {
@@ -361,4 +371,46 @@ test('the tv shows the open safe and the open door, also after a reload', async 
   await expect(tv.locator('canvas')).toBeVisible();
   await expectOnTv(tv, true);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the tv shows "Room complete" over the dark room', async ({ browser }) => {
+  // Many screenshots, and each one is slow without a graphics card.
+  test.setTimeout(90_000);
+  const { tv, ola, kuba } = await startedEvening(browser);
+  await walkOlaToTheSafe(ola);
+  await finish(ola);
+  const texts = (language: string, ...expected: string[]) =>
+    test.step(language, async () => {
+      for (const [i, part] of ['heading', 'title', 'result', 'again'].entries()) {
+        await expect(tv.getByTestId(`tv-done-${part}`)).toHaveText(new RegExp(expected[i] ?? ''));
+      }
+    });
+  await texts(
+    'pl',
+    '^Pokój ukończony$',
+    '^Pakowalnia otwarta!$',
+    '^Czas 00:\\d\\d · 2 elfy$',
+    '^Jeszcze raz\\? Ola naciska Zagraj jeszcze raz$',
+  );
+  // The padding of the card, above the texts: nothing but cream.
+  const top: Part = { x: 540, y: 206, width: 200, height: 20 };
+  await expect.poll(() => countPixels(tv, top, palette.cream.css)).toBe(top.width * top.height);
+  const dots: Part = { x: 600, y: 410, width: 80, height: 34 };
+  for (const elf of ['keenEar', 'handyman'] as const) {
+    await expect.poll(() => countPixels(tv, dots, elfColors[elf].css), elf).toBeGreaterThan(250);
+  }
+  // The layer covers the light of the door.
+  await expect.poll(() => countPixels(tv, DOORWAY, '#f5cb70')).toBe(0);
+
+  await tv.keyboard.press('l');
+  await texts(
+    'en',
+    '^Room complete$',
+    '^The Packing Room is open!$',
+    '^Time 00:\\d\\d · 2 elves$',
+    '^Once more\\? Ola presses Play again$',
+  );
+  await ola.close();
+  await expect(tv.getByTestId('tv-done-again')).toHaveText('Once more? Kuba presses Play again');
+  for (const page of [tv, kuba]) expectNoProblems(page);
 });

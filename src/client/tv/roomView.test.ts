@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
+import type { DoneView } from './doneView';
 import { lobbyView } from './lobbyView';
 import { sameFurniture, sameTexts, tvScreen, type RoomView } from './roomView';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
@@ -18,6 +19,8 @@ const lobbyPlayers: TvLobbyPlayer[] = players.map(({ id, name, elf }) => ({
   ready: true,
   connected: true,
 }));
+
+const DONE: DoneView = { heading: 'Koniec', title: 'Otwarte!', result: '01:01', again: 'Ola', elves: [] };
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
   v: 0,
@@ -44,6 +47,7 @@ describe('tvScreen', () => {
       room,
       players,
       objects,
+      done: null,
     });
   });
 
@@ -55,13 +59,46 @@ describe('tvScreen', () => {
       room,
       players,
       objects,
+      done: null,
+    });
+  });
+});
+
+describe('the end', () => {
+  const end = { title: { pl: 'Otwarte!', en: 'Open!' }, seconds: 61, hostId: 'p2' };
+  const completed = applyMessage(playing, {
+    v: 0,
+    t: 'tvView',
+    scene: 'roomDone',
+    room,
+    players,
+    objects,
+    ...end,
+  });
+
+  it('is the room with a card over it', () => {
+    expect(tvScreen(completed, 'pl')).toEqual({
+      ...tvScreen(playing, 'pl'),
+      done: {
+        heading: 'Pokój ukończony',
+        title: 'Otwarte!',
+        result: 'Czas 01:01 · 2 elfy',
+        again: 'Jeszcze raz? Kuba naciska Zagraj jeszcze raz',
+        elves: ['strongman', 'tiny'],
+      },
     });
   });
 });
 
 describe('sameTexts', () => {
   const [ola, kuba] = players as [TvPlayer, TvPlayer];
-  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects };
+  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects, done: null };
+
+  it('notices a new host at the end', () => {
+    const before: RoomView = { ...view, done: DONE };
+    expect(sameTexts(before, { ...view, done: { ...DONE } })).toBe(true);
+    expect(sameTexts(before, { ...view, done: { ...DONE, again: 'Kuba' } })).toBe(false);
+  });
 
   it('is true when the elves only stand somewhere else', () => {
     const walked = [{ ...ola, tile: { x: 0, y: 0 } }, kuba];
@@ -84,6 +121,7 @@ describe('sameTexts', () => {
     ['another order', { players: [kuba, ola] }],
     ['another name', { players: [{ ...ola, name: 'Ala' }, kuba] }],
     ['another elf', { players: [{ ...ola, elf: 'keenEar' }, kuba] }],
+    ['the end', { done: DONE }],
     ['a player who became absent', { players: [{ ...ola, connected: false, tile: null }, kuba] }],
   ])('is false for %s', (_case, change) => {
     expect(sameTexts(view, { ...view, ...change })).toBe(false);
@@ -91,7 +129,7 @@ describe('sameTexts', () => {
 });
 
 describe('sameFurniture', () => {
-  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects };
+  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects, done: null };
   const [crate] = objects as [TvObject];
 
   it('is true when the crate, the elves and the texts change', () => {

@@ -1,6 +1,7 @@
 import type { TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import type { ElfId } from '../../shared/lobby/elves';
+import type { DoneView } from './doneView';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
 import { secondLine } from './secondLine';
@@ -57,6 +58,21 @@ function objectElement({ id, look, tiles, open }: TvObject): HTMLElement {
   return object;
 }
 
+function doneElements({ heading, title, result, again, elves }: DoneView): HTMLElement[] {
+  const dots = elves.map((elf) => {
+    const dot = textElement('tv-done-dot', '');
+    dot.dataset.elf = elf;
+    return dot;
+  });
+  return [
+    textElement('tv-done-heading', heading),
+    textElement('tv-done-title', title),
+    textElement('tv-done-result', result),
+    ...dots,
+    textElement('tv-done-again', again),
+  ];
+}
+
 function roomElements(view: RoomView): HTMLElement[] {
   const room = textElement('tv-room', '');
   room.dataset.room = view.room.id;
@@ -70,6 +86,7 @@ function roomElements(view: RoomView): HTMLElement[] {
         view,
       ),
     ),
+    ...(view.done === null ? [] : doneElements(view.done)),
   ];
 }
 
