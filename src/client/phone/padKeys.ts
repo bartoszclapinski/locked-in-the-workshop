@@ -19,6 +19,16 @@ export function isActionKey(event: KeyPress): boolean {
   return event.key === ' ' && !hasModifier(event);
 }
 
+/** Enter, as in the GDD. */
+export function isMagnifierKey(event: KeyPress): boolean {
+  return event.key === 'Enter' && !hasModifier(event);
+}
+
+/** Closes a close-up. */
+export function isCloseKey(event: KeyPress): boolean {
+  return event.key === 'Escape' && !hasModifier(event);
+}
+
 function hasModifier({ ctrlKey, altKey, metaKey, shiftKey }: KeyPress): boolean {
   return ctrlKey || altKey || metaKey || shiftKey;
 }

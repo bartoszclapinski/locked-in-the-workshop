@@ -9,7 +9,7 @@ import { createCard } from './card';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { watchNetwork } from './networkEvents';
-import { directionOfKey, isActionKey } from './padKeys';
+import { directionOfKey, isActionKey, isCloseKey, isMagnifierKey } from './padKeys';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
@@ -213,16 +213,30 @@ onPress(actionButton, () => session.pressAction());
 onPress(magnifierButton, () => session.pressMagnifier());
 // A long press would open the menu of the browser.
 find('#controls').addEventListener('contextmenu', (event) => event.preventDefault());
-// For a computer: the arrow keys and Space work wherever the focus is, but only on the pad.
+
+/** Without a mouse Enter is the only way to press these two. */
+const keepsEnter = (): boolean => document.activeElement?.matches('[data-keeps-enter]') ?? false;
+
+/** What the key does on the pad; `null` = it belongs to the browser. */
+function pressOfKey(event: KeyboardEvent): (() => void) | null {
+  const dir = directionOfKey(event);
+  if (dir !== null) return () => session.move(dir);
+  if (isActionKey(event)) return () => session.pressAction();
+  if (isCloseKey(event)) return () => session.closeCloseUp();
+  if (isMagnifierKey(event) && !keepsEnter()) return () => session.pressMagnifier();
+  return null;
+}
+
+// For a computer: the keys work wherever the focus is, but only on the pad.
 window.addEventListener('keydown', (event) => {
   if (shownScreen !== 'pad') return;
-  const dir = directionOfKey(event);
-  if (dir === null && !isActionKey(event)) return;
-  event.preventDefault();
+  const press = pressOfKey(event);
+  if (press === null) return;
+  // Escape also leaves the full screen.
+  if (!isCloseKey(event)) event.preventDefault();
   // `inert` stops taps on a new screen, but not this listener.
   if (event.repeat || pad.inert) return;
-  if (dir === null) session.pressAction();
-  else session.move(dir);
+  press();
 });
 // Some browsers click the focused button at the release of Space, although its `keydown` was cancelled.
 window.addEventListener('keyup', (event) => {

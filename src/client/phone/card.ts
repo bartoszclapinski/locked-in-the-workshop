@@ -93,6 +93,7 @@ function createCloseUp(onClose: () => void) {
   closeButton.type = 'button';
   closeButton.className = 'close-button';
   closeButton.dataset.testid = 'close-button';
+  closeButton.dataset.keepsEnter = '';
   onPress(closeButton, onClose);
   const bottom = element('div', 'close-up-bottom');
   bottom.append(digit, placeBox, helper, closeButton);

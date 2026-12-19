@@ -303,7 +303,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       close-up (14). `return.spec.ts`: with an open close-up and no connection every button of the pad is disabled (18).
       Code: the third form of the card, its colors, the helper, „Zamknij” through `onPress` and `setEnabled`.
       Commit `feat(009): private close-up on the phone`.
-- [ ] 12. **Enter and Escape** — tests: `padKeys.test.ts`: both keys, not with a modifier. `pad.spec.ts`: Enter with the focus on nothing, an arrow and Action is one `inspect` and no step; on the language button
+- [x] 12. **Enter and Escape** — tests: `padKeys.test.ts`: both keys, not with a modifier. `pad.spec.ts`: Enter with the focus on nothing, an arrow and Action is one `inspect` and no step; on the language button
       it only switches the language; on „Zamknij” it sends one `closePanel` (17); held for 3 s it is one press (16); Escape closes, and does nothing with nothing open (12). Before Start Enter submits the
       form and presses the focused Ready button.
       Code: `padKeys.ts`, the `keydown` listener in `main.ts`.

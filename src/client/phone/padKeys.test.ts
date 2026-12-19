@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { directionOfKey, isActionKey } from './padKeys';
+import { directionOfKey, isActionKey, isCloseKey, isMagnifierKey } from './padKeys';
 
 const press = (key: string, modifiers: object = {}) => ({
   key,
@@ -43,5 +43,19 @@ describe('isActionKey', () => {
 
   it.each(['ctrlKey', 'altKey', 'metaKey', 'shiftKey'])('leaves Space with %s to the browser', (modifier) => {
     expect(isActionKey(press(' ', { [modifier]: true }))).toBe(false);
+  });
+});
+
+describe.each([
+  ['isMagnifierKey', isMagnifierKey, 'Enter', 'Escape'],
+  ['isCloseKey', isCloseKey, 'Escape', 'Enter'],
+] as const)('%s', (_name, isKey, key, other) => {
+  it(`is true only for ${key}`, () => {
+    expect(isKey(press(key))).toBe(true);
+    for (const wrong of [other, ' ', 'ArrowUp', 'l', '']) expect(isKey(press(wrong))).toBe(false);
+  });
+
+  it.each(['ctrlKey', 'altKey', 'metaKey', 'shiftKey'])('leaves it with %s to the browser', (modifier) => {
+    expect(isKey(press(key, { [modifier]: true }))).toBe(false);
   });
 });
