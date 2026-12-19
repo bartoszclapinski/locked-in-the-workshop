@@ -497,6 +497,12 @@ body {
   background: #6e401e;
 }
 
+.card[data-look='door'][data-open] {
+  --line: var(--night);
+  background: var(--gold);
+  color: var(--night);
+}
+
 .card[data-look='crate'] {
   background: #83592e;
 }
@@ -604,7 +610,8 @@ s.close-up-line {
   touch-action: manipulation;
 }
 
-.card[data-look='table'] .close-button {
+.card[data-look='table'] .close-button,
+.card[data-look='door'][data-open] .close-button {
   background: rgb(27 33 48 / 0.1);
   color: #1b2130;
 }
@@ -612,6 +619,11 @@ s.close-up-line {
 .close-button[data-pressed] {
   background: var(--gold);
   color: var(--night);
+}
+
+.card[data-look='door'][data-open] .close-button[data-pressed] {
+  background: var(--night);
+  color: var(--cream);
 }
 
 .close-button:disabled {
@@ -744,6 +756,26 @@ s.close-up-line {
 
 .key:disabled {
   opacity: 0.4;
+}
+
+/* The end. In the middle, so the button is not where Action was. */
+.done {
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--gold);
+}
+
+.done .title,
+.done .text {
+  color: var(--night);
+}
+
+.done .main-button {
+  margin-top: 8px;
+  background: var(--night);
+  color: var(--cream);
 }
 
 /* Always there, so a message does not move the arrows. Three lines fit. */

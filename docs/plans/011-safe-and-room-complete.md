@@ -272,7 +272,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `card-layout.spec.ts`: keypads of all room files and one with 6 digits, both languages, with and without the error: sizes of (34), keys on the same places.
       Code: `keypadScreen.ts`, `main.ts`, `index.html`, `styles.css`, `strings.ts`, `translationCheck.ts`.
       Commit `feat(011): keypad on the phone`.
-- [ ] 12. **The end and the golden door on the phone** — tests, `card-layout.spec.ts` with the fake server: `done` for the host and for the others, longest name, both languages (34); the button does not touch the place of Action, measured on the pad before (28). `safe.spec.ts`: colors of the
+- [x] 12. **The end and the golden door on the phone** — tests, `card-layout.spec.ts` with the fake server: `done` for the host and for the others, longest name, both languages (34); the button does not touch the place of Action, measured on the pad before (28). `safe.spec.ts`: colors of the
       cards „Sejf otwarty” and „Drzwi otwarte”; the button only for the host, and for the next one when the host's page closes (24).
       Code: `main.ts`, `index.html`, `styles.css`, `card.ts`, `phoneModel.ts`, `phoneSession.ts`, `strings.ts`.
       Commit `feat(011): end screen on the phone`.

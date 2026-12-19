@@ -66,6 +66,8 @@ const keypad = find('[data-testid="keypad"]');
 const done = find('[data-testid="done"]');
 const doneTitle = find('#done-title');
 const doneText = find('#done-text');
+const playAgainButton = find<HTMLButtonElement>('[data-testid="play-again-button"]');
+const playAgainHint = find('[data-testid="play-again-hint"]');
 
 const sections: Record<PhoneScreen, HTMLElement> = {
   form,
@@ -175,6 +177,11 @@ function renderJoined(model: PhoneModel, language: Language): void {
 
   doneTitle.textContent = t.doneTitle;
   doneText.textContent = t.doneText;
+  playAgainButton.textContent = t.playAgain;
+  playAgainButton.hidden = !view.isHost;
+  playAgainButton.disabled = !enabled;
+  playAgainHint.textContent = t.hostCanPlayAgain(view.hostName);
+  playAgainHint.hidden = view.isHost;
 
   if (elf === null) {
     main.style.removeProperty('--elf');
@@ -226,6 +233,7 @@ playHereButton.addEventListener('click', () => session.playHere());
 readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 startButton.addEventListener('click', () => session.start());
+playAgainButton.addEventListener('click', () => session.playAgain());
 onPress(actionButton, () => session.pressAction());
 onPress(magnifierButton, () => session.pressMagnifier());
 // A long press would open the menu of the browser.

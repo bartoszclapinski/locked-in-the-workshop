@@ -104,6 +104,8 @@ const pl = {
   okKey: 'OK',
   doneTitle: 'Brawo, elfy!',
   doneText: 'Spójrz na telewizor.',
+  playAgain: 'Zagraj jeszcze raz',
+  hostCanPlayAgain: (host: string) => `Jeszcze raz? Grę zacznie ${host}.`,
   ...plElves,
   ...plErrors,
 };
@@ -150,6 +152,8 @@ const en: typeof pl = {
   okKey: 'OK',
   doneTitle: 'Well done, elves!',
   doneText: 'Look at the TV.',
+  playAgain: 'Play again',
+  hostCanPlayAgain: (host: string) => `Once more? ${host} can start the game.`,
   ...enElves,
   ...enErrors,
 };

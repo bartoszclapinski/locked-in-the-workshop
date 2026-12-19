@@ -10,6 +10,7 @@ import {
   hideToast,
   initialPhoneModel,
   move,
+  playAgain,
   playHere,
   pressAction,
   pressKey,
@@ -46,6 +47,8 @@ export interface PhoneSession {
   chooseElf(elf: ElfId): void;
   setReady(ready: boolean): void;
   start(): void;
+  /** The host, after the end. */
+  playAgain(): void;
   move(dir: Direction): void;
   pressAction(): void;
   pressMagnifier(): void;
@@ -107,6 +110,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     chooseElf: (elf) => take(chooseElf(model, elf)),
     setReady: (ready) => take(setReady(model, ready)),
     start: () => take(start(model)),
+    playAgain: () => take(playAgain(model)),
     move: (dir) => take(move(model, dir)),
     pressAction: () => take(pressAction(model)),
     pressMagnifier: () => take(pressMagnifier(model)),

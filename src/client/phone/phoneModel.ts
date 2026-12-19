@@ -219,6 +219,12 @@ export function start(model: PhoneModel): PhoneStep {
   return act(model, { t: 'start' });
 }
 
+/** Only for the host on the end screen; everybody goes back to the choice. */
+export function playAgain(model: PhoneModel): PhoneStep {
+  if (screenOf(model) !== 'done' || model.view?.isHost !== true) return { model, send: null };
+  return act(model, { t: 'playAgain' });
+}
+
 /** Only on the pad. The result is seen on the TV, also when the way is blocked. */
 export function move(model: PhoneModel, dir: Direction): PhoneStep {
   return actOnPad(model, { t: 'move', dir });
@@ -261,7 +267,7 @@ function actOnPad(model: PhoneModel, action: GameAction): PhoneStep {
 }
 
 /** The phone does not guess the result: the next `phoneView` shows it. */
-function act(model: PhoneModel, action: LobbyAction | GameAction): PhoneStep {
+function act(model: PhoneModel, action: LobbyAction | GameAction | { t: 'playAgain' }): PhoneStep {
   if (!canAct(model)) return { model, send: null };
   return { model: { ...model, error: null }, send: { v: PROTOCOL_VERSION, ...action } };
 }

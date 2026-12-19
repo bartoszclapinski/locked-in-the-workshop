@@ -13,6 +13,7 @@ import {
   hideToast,
   initialPhoneModel,
   move,
+  playAgain,
   playHere,
   pressAction,
   pressKey,
@@ -346,6 +347,26 @@ describe('the keypad', () => {
     for (const key of ['1', 'clear', 'ok'] as const) {
       expect(pressKey(model, key)).toEqual({ model, send: null });
     }
+  });
+});
+
+describe('playing again', () => {
+  const over = (isHost: boolean): PhoneModel =>
+    applyMessage(joined(), phoneView({ screen: 'done', elf: 'tiny', isHost }));
+
+  it('is asked for by the host after the end', () => {
+    expect(playAgain(over(true))).toEqual({ model: over(true), send: { v: 0, t: 'playAgain' } });
+  });
+
+  it.each([
+    ['by another player', over(false)],
+    ['on the pad', applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }))],
+    ['on the waiting screen', applyMessage(joined(), phoneView({ screen: 'lobby', elf: 'tiny' }))],
+    ['on the form', ready()],
+    ['while disconnected', applyStatus(over(true), 'disconnected').model],
+    ['while joining again', rejoining(over(true))],
+  ])('is not possible %s', (_case, model) => {
+    expect(playAgain(model)).toEqual({ model, send: null });
   });
 });
 

@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { palette } from '../../src/client/common/palette';
 import { expectNoProblems, openTv, sentCount, sentMessages, startedPlayers } from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
@@ -69,6 +70,12 @@ const expectSlots = (phone: Page, digits: string): Promise<void> =>
 
 const codesSent = (phone: Page): unknown[] => sentMessages(phone).filter(({ t }) => t === 'keypad');
 const codeMessage = (digits: string): object => ({ v: 0, t: 'keypad', digits });
+
+const backgroundOf = (phone: Page, testId: string): Promise<string> =>
+  phone.getByTestId(testId).evaluate((el) => {
+    const channels = getComputedStyle(el).backgroundColor.match(/\d+/g) ?? [];
+    return `#${channels.map((value) => Number(value).toString(16).padStart(2, '0')).join('')}`;
+  });
 
 test('the keypad collects four digits, and only OK sends them', async ({ browser }) => {
   const { tv, ola, kuba } = await startedEvening(browser);
@@ -261,4 +268,40 @@ test('without a connection the keys look inactive and send nothing, also later',
   await expect(ola.getByTestId('nearby')).toHaveText('Sejf');
   expect(codesSent(ola)).toEqual([]);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the open door and the end are golden, and only the host can play again', async ({ browser }) => {
+  const { tv, ola, kuba } = await startedEvening(browser);
+  const kubasButton = kuba.getByTestId('play-again-button');
+  await walkOlaToTheSafe(ola);
+  await openKeypad(ola);
+  await tapKeys(ola, ...CODE, 'ok');
+  await takesTaps(ola, 'pad');
+  await expect(ola.getByTestId('close-up-title')).toHaveText('Sejf otwarty');
+  expect(await backgroundOf(ola, 'card')).toBe('#202730');
+  await ola.getByTestId('close-button').tap();
+  await expect(ola.getByTestId('nearby')).toHaveText('Drzwi wyjściowe', WITHIN_A_SECOND);
+  await ola.getByTestId('magnifier-button').tap();
+  await expect(ola.getByTestId('close-up-title')).toHaveText('Drzwi otwarte', WITHIN_A_SECOND);
+  expect(await backgroundOf(ola, 'card')).toBe(palette.gold.css);
+
+  await ola.getByTestId('action-button').tap();
+  for (const phone of [ola, kuba]) {
+    await expect(phone.getByTestId('done')).toBeVisible(WITHIN_A_SECOND);
+    await expect(phone.getByTestId('done')).toContainText('Brawo, elfy!');
+    await expect(phone.getByTestId('done')).toContainText('Spójrz na telewizor.');
+    expect(await backgroundOf(phone, 'done')).toBe(palette.gold.css);
+  }
+  await expect(ola.getByTestId('play-again-button')).toHaveText('Zagraj jeszcze raz');
+  await expect(ola.getByTestId('play-again-hint')).toBeHidden();
+  await expect(kubasButton).toBeHidden();
+  await expect(kuba.getByTestId('play-again-hint')).toHaveText('Jeszcze raz? Grę zacznie Ola.');
+
+  await ola.close();
+  await expect(kubasButton).toBeEnabled();
+  await expect(kuba.getByTestId('play-again-hint')).toBeHidden();
+  await kubasButton.tap();
+  await expect(kuba.getByTestId('choose')).toBeVisible(WITHIN_A_SECOND);
+  await expect(kuba.getByTestId('elf-handyman')).toHaveAttribute('aria-pressed', 'true');
+  for (const page of [tv, kuba]) expectNoProblems(page);
 });

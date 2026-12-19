@@ -8,6 +8,7 @@ import type { Language } from '../../src/shared/i18n/language';
 import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
 import { MAX_CODE_LENGTH } from '../../src/shared/rooms/keypad';
+import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
 import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
 import { expectNoProblems, openPhone } from './pages';
 
@@ -156,7 +157,8 @@ function measure(phone: Page) {
     };
     const outside = parts.filter((el) => {
       const outer =
-        el.parentElement?.closest('button, .helper, #card, .toast-place, .slot, .keypad, .header') ?? main;
+        el.parentElement?.closest('button, .helper, #card, .toast-place, .slot, .keypad, .done, .header') ??
+        main;
       return !isWithin(el, outer);
     });
     const keypad = main.querySelector('[data-testid="keypad"]');
@@ -284,6 +286,44 @@ test('on a small phone the keypad fits, and the error does not move the keys', a
         }
         places ??= seen.keys.slice(1);
         expect(seen.keys.slice(1), where).toEqual(places);
+      }
+    }
+  }
+  expectNoProblems(phone);
+});
+
+test('on a small phone the end screen fits, and "Zagraj jeszcze raz" is not where Action was', async ({
+  browser,
+}) => {
+  const { phone, show } = await openPad(browser);
+  const action = await phone.getByTestId('action-button').boundingBox();
+  if (!action) throw new Error('Action is not visible');
+  const button = phone.getByTestId('play-again-button');
+  const hint = phone.getByTestId('play-again-hint');
+  const host = 'W'.repeat(MAX_NAME_LENGTH);
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await phone.getByTestId('language-button').tap();
+    for (const isHost of [true, false]) {
+      const where = `host: ${isHost}, ${language}`;
+      show({ ...onPad, screen: 'done', isHost, hostName: host });
+      await expect(phone.getByTestId('done')).toContainText(strings[language].doneTitle);
+      if (isHost) {
+        await expect(button, where).toHaveText(strings[language].playAgain);
+        await expect(hint, where).toBeHidden();
+        const box = await button.boundingBox();
+        if (!box) throw new Error('no button');
+        expect(box.height, where).toBeGreaterThanOrEqual(MIN_KEY);
+        expect(box.y >= action.y + action.height || box.y + box.height <= action.y, where).toBe(true);
+      } else {
+        await expect(hint, where).toHaveText(strings[language].hostCanPlayAgain(host));
+        await expect(button, where).toBeHidden();
+      }
+      const seen = await measure(phone);
+      expect(seen.page, where).toEqual(SMALL_PHONE);
+      expect(seen.overlaps, where).toEqual([]);
+      expect(seen.outside, where).toEqual([]);
+      for (const { name, font } of seen.fonts) {
+        expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
       }
     }
   }

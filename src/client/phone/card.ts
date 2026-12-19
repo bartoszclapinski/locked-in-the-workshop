@@ -35,6 +35,7 @@ export function createCard(
     const kind = cardKind(view);
     root.dataset.kind = kind;
     root.dataset.look = view.closeUp?.look ?? '';
+    root.toggleAttribute('data-open', view.closeUp?.open ?? false);
     // The same object has other colors for the one who finds its digit.
     root.toggleAttribute('data-digit', (view.closeUp?.digit ?? null) !== null);
     around.root.hidden = kind === 'closeUp';
