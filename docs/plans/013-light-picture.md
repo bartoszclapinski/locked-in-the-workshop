@@ -65,7 +65,7 @@ Each step: `npm run check`, the named E2E files, commit `…(013): …`.
   - `sharp-picture.spec.ts`: only the address changes to `?picture=2160`, with all limits as they are (criterion 6), in these three places: the `tv` page of "in 4K the letters have more pixels…" (not its `?picture=720` page),
     the 3840×2160 page of "every size of the window has the same layout", and the 3840×2160 case of "a click on the label changes the language…". All other tests there use Full HD or smaller and do not change.
   - Commit `feat(013): the tv draws at most full hd by default`.
-- [ ] 2. **A 4K window with the normal address.** `sharp-picture.spec.ts`; the code is there already, so the proof is to break it (below).
+- [x] 2. **A 4K window with the normal address.** `sharp-picture.spec.ts`; the code is there already, so the proof is to break it (below).
   - Letters (criterion 4): the test gets a third page with `/tv/` in the same game. `expectSharper` takes one part or a list and adds the numbers; `CODE_LETTERS` are the four boxes, 70 px apart. Limit 0.88, with a comment that has the measured ranges. The page with `?picture=2160` keeps its first letter and 0.5.
   - Layout (criterion 3): a fourth page, 3840×2160 with `/tv/`. The message of a failure also names the address. `test.setTimeout(60_000)`, because the test took 20 s instead of 13 s (_measured_) and the limit is 30 s.
   - Label and QR code (criterion 5): a third case, 3840×2160 with `/tv/`.

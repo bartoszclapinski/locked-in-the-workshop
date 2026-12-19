@@ -51,6 +51,8 @@ const PAIR: Player[] = [
 /** The box of the first letter of the room code, as drawn by `LobbyScene`, and the inside of it. */
 const CODE_BOX: Part = { x: 314, y: 562, width: 70, height: 82 };
 const CODE_LETTER: Part = { x: 324, y: 572, width: 50, height: 62 };
+/** All four: the code is random, and one letter alone does not tell a sharp picture from an enlarged one at Full HD. */
+const CODE_LETTERS = [0, 1, 2, 3].map((i): Part => ({ ...CODE_LETTER, x: CODE_LETTER.x + i * 70 }));
 
 /** The line with the names, above the skills. */
 const NAMES: Part = { ...STRIP, y: 636, height: 28 };
@@ -67,25 +69,42 @@ async function nameInStrip(tv: Page): Promise<Part> {
  */
 const FULL_HD_TEXT = 0.73;
 const FULL_HD_STATUS = 0.58;
+/**
+ * The same for a drawing in Full HD that the browser enlarges to a 4K window. Measured for all codes of
+ * `content/room-codes.json`: 0.66–0.82 for the four letters when the texts are made for Full HD, 0.95–1.18 when they are
+ * only stretched. For „Ola” in the strip: 0.72 and 0.97.
+ */
+const ENLARGED_FULL_HD_TEXT = 0.88;
 
 /**
- * The part is drawn with more pixels than the layout has, so less than `most` of the blurred pixels are left.
- * `enlarged` is the same screen with `?picture=720`.
+ * The parts are drawn with more pixels than the layout has, so less than `most` of the blurred pixels are left in all of
+ * them together. `enlarged` is the same screen with `?picture=720`.
  */
-async function expectSharper(tv: Page, enlarged: Page, part: Part, most: number): Promise<void> {
-  for (const page of [tv, enlarged]) await drawn(page);
-  expect(await blurredPixels(tv, part)).toBeLessThan(most * (await blurredPixels(enlarged, part)));
+async function expectSharper(tv: Page, enlarged: Page, part: Part | Part[], most: number): Promise<void> {
+  const blurred = async (page: Page): Promise<number> => {
+    await drawn(page);
+    let sum = 0;
+    for (const one of [part].flat()) sum += await blurredPixels(page, one);
+    return sum;
+  };
+  expect(await blurred(tv)).toBeLessThan(most * (await blurred(enlarged)));
 }
 
-test('in 4K the letters have more pixels, and are not only enlarged', async ({ browser }) => {
+test('in a 4K window the letters have more pixels, and are not only enlarged', async ({ browser }) => {
   const tv = await openTv(browser, { viewport: UHD, query: IN_4K });
+  const light = await openTv(browser, { viewport: UHD });
   const enlarged = await openTv(browser, { viewport: UHD, query: '?picture=720' });
+  expect(await drawingSize(tv)).toEqual(UHD);
+  expect(await drawingSize(light)).toEqual(FULL_HD);
   await expectSharper(tv, enlarged, CODE_LETTER, 0.5);
+  await expectSharper(light, enlarged, CODE_LETTERS, ENLARGED_FULL_HD_TEXT);
   const phones = await startedPlayers(browser, tv, PAIR);
-  for (const page of [tv, enlarged]) await expect(page.getByTestId('tv-room')).toBeAttached();
+  for (const page of [tv, light, enlarged]) await expect(page.getByTestId('tv-room')).toBeAttached();
   await drawn(tv);
-  await expectSharper(tv, enlarged, await nameInStrip(tv), 0.5);
-  for (const page of [tv, enlarged, ...phones]) expectNoProblems(page);
+  const name = await nameInStrip(tv);
+  await expectSharper(tv, enlarged, name, 0.5);
+  await expectSharper(light, enlarged, name, ENLARGED_FULL_HD_TEXT);
+  for (const page of [tv, light, enlarged, ...phones]) expectNoProblems(page);
 });
 
 /** A part with one thing of this color on a background, whose edges are compared. */
@@ -109,12 +128,22 @@ const ROOM_THINGS: Thing[] = [
   ['elf', KEEN_EAR_PLACE, elfColors.keenEar.css],
 ];
 
+/** The windows bigger than the layout, and the size of the drawing in them. */
+const BIGGER = [
+  { viewport: FULL_HD, query: '', drawing: FULL_HD },
+  { viewport: UHD, query: IN_4K, drawing: UHD },
+  { viewport: UHD, query: '', drawing: FULL_HD },
+];
+
 test('every size of the window has the same layout', async ({ browser }) => {
+  test.setTimeout(60_000);
   const small = await openTv(browser, { viewport: HD });
-  const bigger = [
-    await openTv(browser, { viewport: FULL_HD }),
-    await openTv(browser, { viewport: UHD, query: IN_4K }),
-  ];
+  const bigger: Page[] = [];
+  for (const { viewport, query, drawing } of BIGGER) {
+    const tv = await openTv(browser, { viewport, query });
+    expect(await drawingSize(tv)).toEqual(drawing);
+    bigger.push(tv);
+  }
   const expectSamePlaces = async (things: Thing[]): Promise<void> => {
     for (const tv of [small, ...bigger]) await drawn(tv);
     for (const [what, part, color] of things) {
@@ -122,7 +151,7 @@ test('every size of the window has the same layout', async ({ browser }) => {
       for (const tv of bigger) {
         const edges = await edgesOf(tv, part, color);
         for (const side of ['left', 'top', 'right', 'bottom'] satisfies (keyof Edges)[]) {
-          const message = `${side} of ${what} at ${tv.viewportSize()?.width}`;
+          const message = `${side} of ${what} at ${tv.viewportSize()?.width} in ${tv.url()}`;
           expect.soft(Math.abs(edges[side] - expected[side]), message).toBeLessThanOrEqual(1);
         }
       }
@@ -249,14 +278,12 @@ const LANGUAGE_LABEL: Part = { x: 1000, y: 30, width: 230, height: 40 };
 const QR: Part = { x: 72, y: 426, width: 222, height: 222 };
 const QUIET_MODULES = 4;
 
-for (const { viewport, query } of [
-  { viewport: FULL_HD, query: '' },
-  { viewport: UHD, query: IN_4K },
-]) {
+for (const { viewport, query, drawing } of BIGGER) {
   test(`/tv/${query} at ${viewport.width}×${viewport.height}: a click on the label changes the language, and the QR code is right`, async ({
     browser,
   }) => {
     const tv = await openTv(browser, { viewport, query });
+    expect(await drawingSize(tv)).toEqual(drawing);
     await drawn(tv);
 
     await test.step('the label', async () => {
