@@ -1,7 +1,7 @@
 # Plan 006. Phone pad and movement
 
 - Spec: `docs/specs/006-phone-pad.md` (story S-05)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/006-phone-pad`)
 
@@ -224,7 +224,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
 
 ### Shared
 
-- [ ] 1. **Directions** — tests: `grid/direction.test.ts`: the four neighbours of a tile in the middle as in the table of the spec (2); a
+- [x] 1. **Directions** — tests: `grid/direction.test.ts`: the four neighbours of a tile in the middle as in the table of the spec (2); a
       neighbour may be outside the room; the input is not changed; `isDirection` accepts the four and refuses `'up'`, `'NE'`, `''`, `null`, `0`,
       `['ne']`. `iso/iso.test.ts`: with 96 px tiles `tileCentre` of the neighbour minus `tileCentre` of the tile is (48, −24), (48, 24),
       (−48, 24), (−48, −24) for `ne`, `se`, `sw`, `nw` (3).

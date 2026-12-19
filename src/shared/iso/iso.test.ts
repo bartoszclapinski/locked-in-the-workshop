@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { neighbour } from '../grid/direction';
 import { inDrawingOrder, project, tileCentre, type Projection } from './iso';
 
 const projection: Projection = { origin: { x: 616, y: 236 }, tileWidth: 96 };
@@ -30,6 +31,18 @@ describe('tileCentre', () => {
     ['keenEar', 6, 1, 856, 428],
   ])('is the pixel from the design for %s', (_elf, x, y, pixelX, pixelY) => {
     expect(tileCentre(projection, { x, y })).toEqual({ x: pixelX, y: pixelY });
+  });
+
+  it.each([
+    ['ne', 48, -24],
+    ['se', 48, 24],
+    ['sw', -48, 24],
+    ['nw', -48, -24],
+  ] as const)('moves with a step %s by the pixels of the arrow', (dir, right, down) => {
+    const tile = { x: 4, y: 4 };
+    const from = tileCentre(projection, tile);
+    const to = tileCentre(projection, neighbour(tile, dir));
+    expect({ x: to.x - from.x, y: to.y - from.y }).toEqual({ x: right, y: down });
   });
 });
 
