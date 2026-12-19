@@ -189,8 +189,10 @@ export async function startedPlayers(
   browser: Browser,
   tv: Page,
   players: readonly Player[],
+  beforeStart?: () => Promise<void>,
 ): Promise<Page[]> {
   const phones = await readyPlayers(browser, tv, players);
+  await beforeStart?.();
   await phones[0]?.getByTestId('start-button').tap();
   for (const phone of phones) {
     await expect(phone.getByTestId('pad')).toBeVisible();
@@ -236,7 +238,7 @@ export const STRIP: Part = { x: 0, y: 632, width: 1280, height: 64 };
 /** Graphics cards round colors a little differently in every frame, and nobody can see that. */
 const COLOR_TOLERANCE = 3;
 
-/** How many pixels of the part of the canvas have (almost) this color. */
+/** How many pixels of the part of the canvas have (almost) this color. Only in a window of 1280×720. */
 export async function countPixels(tv: Page, part: Part, color: string): Promise<number> {
   const [count] = await countAllPixels(tv, [{ part, color }]);
   return count ?? 0;
@@ -271,7 +273,7 @@ export async function countAllPixels(tv: Page, wanted: { part: Part; color: stri
   );
 }
 
-/** A part of the canvas, for `changedPixels`. */
+/** A part of the canvas, for `changedPixels`. Only in a window of 1280×720. */
 export async function picture(tv: Page, part: Part): Promise<string> {
   // The viewport of the TV is as big as the canvas, so the coordinates are the same.
   return (await tv.screenshot({ clip: part })).toString('base64');
@@ -305,4 +307,124 @@ export async function changedPixels(tv: Page, before: string, part: Part): Promi
     },
     { pngs: [before, await picture(tv, part)], tolerance: COLOR_TOLERANCE },
   );
+}
+
+// Windows other than 1280×720. Parts and results stay in pixels of the layout.
+
+/** The place of a part of the layout in a drawing that is `scale` times bigger, in whole pixels. */
+export function scaledPart({ x, y, width, height }: Part, scale: number): Part {
+  const [left, top] = [Math.floor(x * scale), Math.floor(y * scale)];
+  return {
+    x: left,
+    y: top,
+    width: Math.ceil((x + width) * scale) - left,
+    height: Math.ceil((y + height) * scale) - top,
+  };
+}
+
+/** How much bigger than the layout the picture is on this page; its window must be 16:9. */
+export const windowScale = (tv: Page): number => (tv.viewportSize()?.width ?? CANVAS.width) / CANVAS.width;
+
+/** Waits until the canvas shows what the hidden texts already say; a new scene needs a few frames. */
+export async function drawn(tv: Page): Promise<void> {
+  await expect(tv.locator('canvas')).toBeVisible();
+  await tv.evaluate(async () => {
+    for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame);
+  });
+}
+
+interface Pixels {
+  width: number;
+  height: number;
+  at(x: number, y: number): [red: number, green: number, blue: number];
+}
+
+/** What is really on the screen in this part, in pixels of the screen. */
+async function screenPixels(tv: Page, part: Part): Promise<Pixels> {
+  const png = (await tv.screenshot({ clip: scaledPart(part, windowScale(tv)) })).toString('base64');
+  const { width, height, base64 } = await tv.evaluate(async (png) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${png}`;
+    await image.decode();
+    const { width, height } = image;
+    const context = new OffscreenCanvas(width, height).getContext('2d');
+    if (!context) throw new Error('no 2d context');
+    context.drawImage(image, 0, 0);
+    const reader = new FileReader();
+    const read = new Promise((resolve) => (reader.onload = resolve));
+    reader.readAsDataURL(new Blob([context.getImageData(0, 0, width, height).data]));
+    await read;
+    return { width, height, base64: String(reader.result).split(',')[1] ?? '' };
+  }, png);
+  const data = Buffer.from(base64, 'base64');
+  const channel = (i: number): number => data[i] ?? 0;
+  return {
+    width,
+    height,
+    at: (x, y) => {
+      const i = 4 * (y * width + x);
+      return [channel(i), channel(i + 1), channel(i + 2)];
+    },
+  };
+}
+
+/** How many pixels of the screen are between the dark and the bright color of this part, like the edges of letters. */
+export async function blurredPixels(tv: Page, part: Part): Promise<number> {
+  const { width, height, at } = await screenPixels(tv, part);
+  const luminance = Array.from({ length: width * height }, (_, i) => {
+    const [red, green, blue] = at(i % width, Math.floor(i / width));
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  });
+  const darkest = luminance.reduce((a, b) => Math.min(a, b));
+  const range = luminance.reduce((a, b) => Math.max(a, b)) - darkest;
+  // The background alone has no edges, so a number from it would mean nothing.
+  if (range < 100) throw new Error('nothing bright on something dark in this part');
+  return luminance.filter((value) => value > darkest + 0.1 * range && value < darkest + 0.9 * range).length;
+}
+
+export interface Edges {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Around all pixels of the part that are closer to this color than to the one in its top left corner. */
+export async function edgesOf(tv: Page, part: Part, color: string): Promise<Edges> {
+  const scale = windowScale(tv);
+  const { width, height, at } = await screenPixels(tv, part);
+  const wanted = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  const corner = at(0, 0);
+  const distance = (a: readonly number[], b: readonly number[]): number =>
+    Math.hypot(...a.map((value, i) => value - (b[i] ?? 0)));
+  const box = { left: width, top: height, right: 0, bottom: 0 };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = at(x, y);
+      if (distance(pixel, wanted) >= distance(pixel, corner)) continue;
+      box.left = Math.min(box.left, x);
+      box.top = Math.min(box.top, y);
+      box.right = Math.max(box.right, x + 1);
+      box.bottom = Math.max(box.bottom, y + 1);
+    }
+  }
+  if (box.right === 0) throw new Error(`no ${color} in this part`);
+  const from = scaledPart(part, scale);
+  return {
+    left: (from.x + box.left) / scale,
+    top: (from.y + box.top) / scale,
+    right: (from.x + box.right) / scale,
+    bottom: (from.y + box.bottom) / scale,
+  };
+}
+
+/** The colors in these places of the layout, as `#rrggbb`, from one picture of the part they are in. */
+export async function colorsAt(tv: Page, part: Part, places: { x: number; y: number }[]): Promise<string[]> {
+  const scale = windowScale(tv);
+  const { at } = await screenPixels(tv, part);
+  const from = scaledPart(part, scale);
+  return places.map(({ x, y }) => {
+    const color = at(Math.floor(x * scale) - from.x, Math.floor(y * scale) - from.y);
+    return `#${color.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+  });
 }
