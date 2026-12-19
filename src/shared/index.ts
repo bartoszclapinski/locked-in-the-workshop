@@ -6,4 +6,5 @@ export * from './lobby/lobby';
 export * from './lobby/playerName';
 export * from './lobby/reduceLobby';
 export * from './lobby/roomCode';
+export * from './lobby/views';
 export * from './protocol';

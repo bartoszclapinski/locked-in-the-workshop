@@ -12,6 +12,8 @@ function connectedTv(names: string[], joinUrl: string | null = JOIN_URL): TvMode
     room: 'MRÓZ',
     joinUrl,
     players,
+    hostId: players[0]?.id ?? null,
+    canStart: false,
   });
 }
 

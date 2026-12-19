@@ -1,0 +1,59 @@
+import type { ElfId } from './elves';
+import { canStart, hostOf, type LobbyState, type PlayerId } from './lobby';
+
+export interface TakenElf {
+  readonly elf: ElfId;
+  readonly name: string;
+}
+
+/** Everything one phone shows after joining. */
+export interface PhoneView {
+  readonly screen: 'chooseElf' | 'lobby' | 'pad';
+  readonly elf: ElfId | null;
+  /** Elves of the others, in joining order. */
+  readonly takenElves: readonly TakenElf[];
+  readonly isHost: boolean;
+  readonly hostName: string;
+  readonly canStart: boolean;
+  /** Players who are not ready, in joining order; empty and `!canStart` = fewer than `MIN_PLAYERS`. */
+  readonly waitingFor: readonly string[];
+}
+
+export interface TvPlayer {
+  readonly id: PlayerId;
+  readonly name: string;
+  readonly elf: ElfId;
+}
+
+/** Everything the TV shows after Start. */
+export interface TvView {
+  readonly scene: 'room';
+  /** In joining order. */
+  readonly players: readonly TvPlayer[];
+}
+
+/** Throws for a player who is not in the lobby. */
+export function viewForPlayer(state: LobbyState, id: PlayerId): PhoneView {
+  const player = state.players.find((other) => other.id === id);
+  const host = hostOf(state);
+  if (!player || !host) throw new Error(`no player ${id} in the lobby`);
+  return {
+    screen: state.started ? 'pad' : player.ready ? 'lobby' : 'chooseElf',
+    elf: player.elf,
+    takenElves: state.players.flatMap(({ id: otherId, name, elf }) =>
+      otherId === id || elf === null ? [] : [{ elf, name }],
+    ),
+    isHost: host === player,
+    hostName: host.name,
+    canStart: canStart(state),
+    waitingFor: state.players.filter(({ ready }) => !ready).map(({ name }) => name),
+  };
+}
+
+/** The view after Start, when every player has an elf. */
+export function viewForTv(state: LobbyState): TvView {
+  return {
+    scene: 'room',
+    players: state.players.flatMap(({ id, name, elf }) => (elf === null ? [] : [{ id, name, elf }])),
+  };
+}

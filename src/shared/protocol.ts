@@ -3,6 +3,8 @@
 
 import { isElfId } from './lobby/elves';
 import type { LobbyPlayer, PlayerId } from './lobby/lobby';
+import type { LobbyAction } from './lobby/reduceLobby';
+import type { PhoneView, TakenElf, TvPlayer, TvView } from './lobby/views';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -19,16 +21,28 @@ export type ErrorCode =
   | 'notAllowed';
 
 /** Phone → server. */
-export type PhoneMessage = { v: Version; t: 'join'; room: string; name: string };
+export type PhoneMessage =
+  { v: Version; t: 'join'; room: string; name: string } | ({ v: Version } & LobbyAction);
 
 /** Server → phone. */
 export type ServerToPhoneMessage =
   | { v: Version; t: 'welcome'; playerId: PlayerId; name: string }
+  | ({ v: Version; t: 'phoneView' } & PhoneView)
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
 /** Server → TV. */
 export type ServerToTvMessage =
-  | { v: Version; t: 'lobbyInfo'; room: string; joinUrl: string | null; players: readonly LobbyPlayer[] }
+  | {
+      v: Version;
+      t: 'lobbyInfo';
+      room: string;
+      joinUrl: string | null;
+      players: readonly LobbyPlayer[];
+      /** `null` in an empty lobby. */
+      hostId: PlayerId | null;
+      canStart: boolean;
+    }
+  | ({ v: Version; t: 'tvView' } & TvView)
   | { v: Version; t: 'error'; code: ErrorCode; message: string };
 
 export type ServerMessage = ServerToPhoneMessage | ServerToTvMessage;
@@ -53,18 +67,60 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
 }
 
-/** `null` when the value is not a list of `LobbyPlayer`. */
-function readPlayers(value: unknown): LobbyPlayer[] | null {
+/** `null` when the value is not a list or `readItem` refuses one of its items. */
+function readList<T>(value: unknown, readItem: (item: Fields) => T | null): T[] | null {
   if (!Array.isArray(value)) return null;
-  const players: LobbyPlayer[] = [];
+  const list: T[] = [];
   for (const item of value as unknown[]) {
-    if (typeof item !== 'object' || item === null) return null;
-    const { id, name, elf, ready } = item as Fields;
-    if (!isNonEmptyString(id) || !isNonEmptyString(name)) return null;
-    if ((elf !== null && !isElfId(elf)) || typeof ready !== 'boolean') return null;
-    players.push({ id, name, elf, ready });
+    const read = typeof item === 'object' && item !== null ? readItem(item as Fields) : null;
+    if (read === null) return null;
+    list.push(read);
   }
-  return players;
+  return list;
+}
+
+function readLobbyPlayer({ id, name, elf, ready }: Fields): LobbyPlayer | null {
+  if (!isNonEmptyString(id) || !isNonEmptyString(name)) return null;
+  if ((elf !== null && !isElfId(elf)) || typeof ready !== 'boolean') return null;
+  return { id, name, elf, ready };
+}
+
+function readTakenElf({ elf, name }: Fields): TakenElf | null {
+  return isElfId(elf) && isNonEmptyString(name) ? { elf, name } : null;
+}
+
+function readTvPlayer({ id, name, elf }: Fields): TvPlayer | null {
+  return isNonEmptyString(id) && isNonEmptyString(name) && isElfId(elf) ? { id, name, elf } : null;
+}
+
+const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];
+
+function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMessage> {
+  const { screen, elf, isHost, hostName, canStart, waitingFor } = m;
+  if (!PHONE_SCREENS.includes(screen)) return invalidField(m.t, 'screen');
+  if (elf !== null && !isElfId(elf)) return invalidField(m.t, 'elf');
+  const takenElves = readList(m.takenElves, readTakenElf);
+  if (takenElves === null) return invalidField(m.t, 'takenElves');
+  if (typeof isHost !== 'boolean') return invalidField(m.t, 'isHost');
+  if (!isNonEmptyString(hostName)) return invalidField(m.t, 'hostName');
+  if (typeof canStart !== 'boolean') return invalidField(m.t, 'canStart');
+  if (!Array.isArray(waitingFor) || !waitingFor.every(isNonEmptyString)) {
+    return invalidField(m.t, 'waitingFor');
+  }
+  return {
+    ok: true,
+    msg: {
+      v: PROTOCOL_VERSION,
+      t: 'phoneView',
+      screen: screen as PhoneView['screen'],
+      elf,
+      takenElves,
+      isHost,
+      hostName,
+      canStart,
+      waitingFor,
+    },
+  };
 }
 
 function readEnvelope(raw: string): ParseResult<Fields & { t: string }> {
@@ -100,6 +156,14 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
       if (typeof m.room !== 'string') return invalidField(m.t, 'room');
       if (typeof m.name !== 'string') return invalidField(m.t, 'name');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'join', room: m.room, name: m.name } };
+    case 'chooseElf':
+      if (!isElfId(m.elf)) return invalidField(m.t, 'elf');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'chooseElf', elf: m.elf } };
+    case 'ready':
+      if (typeof m.ready !== 'boolean') return invalidField(m.t, 'ready');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'ready', ready: m.ready } };
+    case 'start':
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'start' } };
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };
   }
@@ -122,9 +186,20 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
     case 'lobbyInfo': {
       if (!isNonEmptyString(m.room)) return invalidField(m.t, 'room');
       if (m.joinUrl !== null && typeof m.joinUrl !== 'string') return invalidField(m.t, 'joinUrl');
-      const players = readPlayers(m.players);
+      const players = readList(m.players, readLobbyPlayer);
       if (players === null) return invalidField(m.t, 'players');
-      return { ok: true, msg: { v, t: 'lobbyInfo', room: m.room, joinUrl: m.joinUrl, players } };
+      if (m.hostId !== null && !isNonEmptyString(m.hostId)) return invalidField(m.t, 'hostId');
+      if (typeof m.canStart !== 'boolean') return invalidField(m.t, 'canStart');
+      const { room, joinUrl, hostId, canStart } = m;
+      return { ok: true, msg: { v, t: 'lobbyInfo', room, joinUrl, players, hostId, canStart } };
+    }
+    case 'phoneView':
+      return readPhoneView(m);
+    case 'tvView': {
+      if (m.scene !== 'room') return invalidField(m.t, 'scene');
+      const players = readList(m.players, readTvPlayer);
+      if (players === null) return invalidField(m.t, 'players');
+      return { ok: true, msg: { v, t: 'tvView', scene: 'room', players } };
     }
     default:
       return { ok: false, reason: `unknown message type ${m.t}` };

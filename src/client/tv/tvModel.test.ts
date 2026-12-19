@@ -8,6 +8,8 @@ const lobby = (players: LobbyPlayer[]): LobbyInfo => ({
   room: 'MRÓZ',
   joinUrl: null,
   players,
+  hostId: players[0]?.id ?? null,
+  canStart: false,
 });
 
 const ola: LobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false };

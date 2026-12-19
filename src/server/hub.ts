@@ -1,4 +1,12 @@
-import { createLobby, joinLobby, leaveLobby, type LobbyState, type PlayerId } from '../shared/lobby/lobby';
+import {
+  canStart,
+  createLobby,
+  hostOf,
+  joinLobby,
+  leaveLobby,
+  type LobbyState,
+  type PlayerId,
+} from '../shared/lobby/lobby';
 import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
@@ -53,7 +61,14 @@ export class Hub {
       phone.send(error('badMessage', parsed.reason));
       return;
     }
-    this.join(phone, parsed.msg);
+    const { msg } = parsed;
+    switch (msg.t) {
+      case 'join':
+        this.join(phone, msg);
+        break;
+      default:
+        phone.send(error('notAllowed', `${msg.t} is not possible now`));
+    }
   }
 
   /** The TV sends nothing in protocol v0. */
@@ -85,7 +100,15 @@ export class Hub {
 
   private lobbyInfo(): ServerToTvMessage {
     const { room, players } = this.lobby;
-    return { v: PROTOCOL_VERSION, t: 'lobbyInfo', room, joinUrl: this.joinUrl, players };
+    return {
+      v: PROTOCOL_VERSION,
+      t: 'lobbyInfo',
+      room,
+      joinUrl: this.joinUrl,
+      players,
+      hostId: hostOf(this.lobby)?.id ?? null,
+      canStart: canStart(this.lobby),
+    };
   }
 }
 

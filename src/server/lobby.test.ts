@@ -46,6 +46,8 @@ describe('lobbyInfo', () => {
       room: 'MRÓZ',
       joinUrl: `http://192.168.1.20:${server.port}/phone/?room=MROZ`,
       players: [],
+      hostId: null,
+      canStart: false,
     });
   });
 
@@ -89,6 +91,8 @@ describe('joining', () => {
         { id: 'p1', name: 'Ola' },
         { id: 'p2', name: 'Kuba' },
       ],
+      hostId: 'p1',
+      canStart: false,
     });
     await ola.silence(SILENCE_MS);
   });

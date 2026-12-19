@@ -234,7 +234,7 @@ steps 4–12. A step that turns out bigger than 60 minutes is split and noted un
       Code: the functions, `started` in `LobbyState`, the four codes in `ErrorCode` and `ERROR_CODES`, their texts in the phone's
       `strings.ts`, the list in `strings.test.ts`.
       Commit `feat(004): rules for elves, ready, host and start`.
-- [ ] 3. **Views and messages** — tests: `views.test.ts`: the three values of `screen`; `takenElves` without the player's own elf;
+- [x] 3. **Views and messages** — tests: `views.test.ts`: the three values of `screen`; `takenElves` without the player's own elf;
       `isHost` and `hostName` after the host leaves; `waitingFor` in joining order; a lone ready host has `canStart: false` and an
       empty `waitingFor` (criterion 8); `viewForTv` lists players with elves.
       `protocol.test.ts`: each new message is accepted and extra fields are dropped; `chooseElf` without or with an unknown

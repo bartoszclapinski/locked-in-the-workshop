@@ -7,6 +7,25 @@ import {
   type ServerMessage,
 } from './protocol';
 
+const phoneView: ServerMessage = {
+  v: 0,
+  t: 'phoneView',
+  screen: 'chooseElf',
+  elf: 'strongman',
+  takenElves: [{ elf: 'tiny', name: 'Kuba' }],
+  isHost: false,
+  hostName: 'Kuba',
+  canStart: false,
+  waitingFor: ['Ola', 'Kuba'],
+};
+
+const tvView: ServerMessage = {
+  v: 0,
+  t: 'tvView',
+  scene: 'room',
+  players: [{ id: 'p1', name: 'Ola', elf: 'strongman' }],
+};
+
 describe('parsePhoneMessage', () => {
   it('accepts a join and drops extra fields', () => {
     expect(parsePhoneMessage('{"v":0,"t":"join","room":"mroz","name":"Ola","isHost":true}')).toEqual({
@@ -19,7 +38,21 @@ describe('parsePhoneMessage', () => {
     expect(parsePhoneMessage('{"v":0,"t":"join","room":"","name":""}').ok).toBe(true);
   });
 
+  it.each<PhoneMessage>([
+    { v: 0, t: 'chooseElf', elf: 'runeReader' },
+    { v: 0, t: 'ready', ready: true },
+    { v: 0, t: 'ready', ready: false },
+    { v: 0, t: 'start' },
+  ])('accepts %o and drops extra fields', (msg) => {
+    expect(parsePhoneMessage(JSON.stringify({ ...msg, playerId: 'p1' }))).toEqual({ ok: true, msg });
+  });
+
   it.each([
+    ['chooseElf without an elf', '{"v":0,"t":"chooseElf"}'],
+    ['chooseElf with an unknown elf', '{"v":0,"t":"chooseElf","elf":"santa"}'],
+    ['chooseElf with null', '{"v":0,"t":"chooseElf","elf":null}'],
+    ['ready without ready', '{"v":0,"t":"ready"}'],
+    ['ready with a text', '{"v":0,"t":"ready","ready":"true"}'],
     ['a join without a room', '{"v":0,"t":"join","name":"Ola"}'],
     ['a join without a name', '{"v":0,"t":"join","room":"MROZ"}'],
     ['a join with a number as the room', '{"v":0,"t":"join","room":5,"name":"Ola"}'],
@@ -55,7 +88,7 @@ describe('parseServerMessage', () => {
     { v: 0, t: 'error', code: 'cannotStart', message: 'x' },
     { v: 0, t: 'error', code: 'gameStarted', message: 'x' },
     { v: 0, t: 'error', code: 'notAllowed', message: 'x' },
-    { v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [] },
+    { v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [], hostId: null, canStart: false },
     {
       v: 0,
       t: 'lobbyInfo',
@@ -65,7 +98,21 @@ describe('parseServerMessage', () => {
         { id: 'p1', name: 'Ola', elf: 'strongman', ready: true },
         { id: 'p2', name: 'Kuba', elf: null, ready: false },
       ],
+      hostId: 'p1',
+      canStart: false,
     },
+    phoneView,
+    {
+      ...phoneView,
+      screen: 'lobby',
+      elf: null,
+      takenElves: [],
+      waitingFor: [],
+      isHost: true,
+      canStart: true,
+    },
+    { ...phoneView, screen: 'pad' },
+    tvView,
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
   });
@@ -76,10 +123,6 @@ describe('parseServerMessage', () => {
     ['the old welcome', '{"v":0,"t":"welcome","phoneNumber":1}'],
     ['the removed pong', '{"v":0,"t":"pong","id":7}'],
     ['the removed pinged', '{"v":0,"t":"pinged","phoneNumber":1}'],
-    ['lobbyInfo with an empty room', '{"v":0,"t":"lobbyInfo","room":"","joinUrl":null,"players":[]}'],
-    ['lobbyInfo without joinUrl', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","players":[]}'],
-    ['lobbyInfo without players', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null}'],
-    ['lobbyInfo with a null player', '{"v":0,"t":"lobbyInfo","room":"MRÓZ","joinUrl":null,"players":[null]}'],
     ['error with unknown code', '{"v":0,"t":"error","code":"oops","message":"x"}'],
     ['error without message', '{"v":0,"t":"error","code":"badMessage"}'],
     ['the removed status', '{"v":0,"t":"status","phones":0}'],
@@ -91,22 +134,39 @@ describe('parseServerMessage', () => {
   });
 });
 
-describe('a player in lobbyInfo', () => {
+/** A valid message with some fields changed; `undefined` removes a field. */
+const parseChanged = (msg: object, changed: object) =>
+  parseServerMessage(JSON.stringify({ ...msg, ...changed }));
+
+describe('lobbyInfo', () => {
   const player = { id: 'p1', name: 'Ola', elf: 'tiny', ready: true };
-  const parse = (changed: object) =>
-    parseServerMessage(
-      JSON.stringify({
-        v: 0,
-        t: 'lobbyInfo',
-        room: 'MRÓZ',
-        joinUrl: null,
-        players: [{ ...player, ...changed }],
-      }),
-    );
+  const lobbyInfo = {
+    v: 0,
+    t: 'lobbyInfo',
+    room: 'MRÓZ',
+    joinUrl: null,
+    players: [player],
+    hostId: 'p1',
+    canStart: false,
+  };
 
   it('loses extra fields', () => {
-    expect(parse({ secret: 1 })).toMatchObject({ ok: true, msg: { players: [player] } });
-    expect(JSON.stringify(parse({ secret: 1 }))).not.toContain('secret');
+    const players = [{ ...player, secret: 1 }];
+    expect(parseChanged(lobbyInfo, { players, secret: 1 })).toEqual({ ok: true, msg: lobbyInfo });
+  });
+
+  it.each([
+    { room: '' },
+    { joinUrl: undefined },
+    { players: undefined },
+    { players: [null] },
+    { hostId: undefined },
+    { hostId: '' },
+    { hostId: 1 },
+    { canStart: undefined },
+    { canStart: 'yes' },
+  ])('is rejected with %o', (changed) => {
+    expect(parseChanged(lobbyInfo, changed).ok).toBe(false);
   });
 
   it.each([
@@ -120,8 +180,57 @@ describe('a player in lobbyInfo', () => {
     { ready: undefined },
     { ready: 'yes' },
     { ready: null },
+  ])('is rejected with a player with %o', (changed) => {
+    expect(parseChanged(lobbyInfo, { players: [{ ...player, ...changed }] }).ok).toBe(false);
+  });
+});
+
+describe('phoneView', () => {
+  it('loses extra fields', () => {
+    const takenElves = [{ elf: 'tiny', name: 'Kuba', id: 'p2' }];
+    expect(parseChanged(phoneView, { takenElves, secret: 1 })).toEqual({ ok: true, msg: phoneView });
+  });
+
+  it.each([
+    { screen: undefined },
+    { screen: 'finale' },
+    { elf: undefined },
+    { elf: 'santa' },
+    { takenElves: undefined },
+    { takenElves: [null] },
+    { takenElves: [{ elf: null, name: 'Kuba' }] },
+    { takenElves: [{ elf: 'tiny', name: '' }] },
+    { isHost: undefined },
+    { isHost: 1 },
+    { hostName: undefined },
+    { hostName: '' },
+    { canStart: undefined },
+    { canStart: null },
+    { waitingFor: undefined },
+    { waitingFor: 'Kuba' },
+    { waitingFor: ['Kuba', 5] },
+    { waitingFor: [''] },
   ])('is rejected with %o', (changed) => {
-    expect(parse(changed).ok).toBe(false);
+    expect(parseChanged(phoneView, changed).ok).toBe(false);
+  });
+});
+
+describe('tvView', () => {
+  it('loses extra fields', () => {
+    const players = [{ id: 'p1', name: 'Ola', elf: 'strongman', ready: true }];
+    expect(parseChanged(tvView, { players, secret: 1 })).toEqual({ ok: true, msg: tvView });
+  });
+
+  it.each([
+    { scene: undefined },
+    { scene: 'lobby' },
+    { players: undefined },
+    { players: [null] },
+    { players: [{ id: '', name: 'Ola', elf: 'tiny' }] },
+    { players: [{ id: 'p1', name: '', elf: 'tiny' }] },
+    { players: [{ id: 'p1', name: 'Ola', elf: null }] },
+  ])('is rejected with %o', (changed) => {
+    expect(parseChanged(tvView, changed).ok).toBe(false);
   });
 });
 
