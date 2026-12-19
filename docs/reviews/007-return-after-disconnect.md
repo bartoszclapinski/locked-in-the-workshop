@@ -128,3 +128,53 @@ the room. Without `setAlpha` in `LobbyScene` all tests would stay green. Confirm
   and expects a new socket (`ee71f39`).
 - **N2 – not changed**: to be looked at in the playtest, as recommended.
 - **N3 – fixed** (`cfaad49`). The privacy test also reads what both returning phones get.
+
+## Second review (2026-12-19, after fixes round 1)
+
+- Range: the whole story `1be049e..4d680a2`, with a closer look at the fixes `1433030..4d680a2`
+- Reviewer: agent `reviewer` (read-only); the main session ran the checks
+
+### Verdict: ✅ done – no blocking issues
+
+This verdict replaces the one at the top. `npm run check`: ✅ green, 921 tests. `npm run test:e2e`: ✅ green, 34 scenarios (Chromium, 5.8 min, one run).
+
+### Earlier findings
+
+| Finding | Status        | Evidence                                                                                                                                             |
+| ------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1      | Fixed         | In a copy outside the repository, removing the storage check, or the claim on page load, or the claim in „Graj tutaj”, makes `rejoin.test.ts` fail   |
+| B2      | Fixed         | By reading: without the dimming the red pixels stay until the seat ends. The fix phase reports a failing test without the dimming; not repeated here |
+| N1      | Fixed         | By reading: the token is gone after `wrongRoom`; `visibilitychange` gives a new socket in E2E                                                        |
+| N2      | Open, planned | For the playtest                                                                                                                                     |
+| N3      | Fixed         | By reading: the messages of both returning phones are checked for the other player's token                                                           |
+
+### Acceptance criteria
+
+All 22 are met. The table above stays valid, with these changes:
+
+| #   | Test                                                                                            | Met?                              |
+| --- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| 7   | ST "keeps its elf until its time is over…", E2E "the tv shows who is napping…", now with pixels | Yes                               |
+| 15  | PM; RJ also checks that the stored token is forgotten                                           | Yes                               |
+| 17  | ST, PM, RJ "two pages of one browser", E2E "a second tab takes the seat…"                       | Yes, also when page 1 was offline |
+| 22  | `seatStorage.test.ts`, E2E checks the exact content, with the page id                           | Yes                               |
+
+### Suggestions (non-blocking)
+
+- **S1. Two seats in one browser: the first page can lose its own elf and take the other player's** – `src/client/phone/phoneSession.ts:78`
+  and `:87`, `src/client/phone/phoneModel.ts:178`. New with the fix of B1. **Reproduced** by the reviewer with a temporary test: two tabs both show the form, Ola joins in A,
+  Kuba in B, the game starts, A reconnects. A shows „Grasz już w innej karcie.” although its seat is valid, and „Graj tutaj” gives it Kuba's
+  elf. Ola's token is overwritten, so nobody can return to her elf in that game. Not blocking: it needs two open forms in one browser, and the
+  README warns that two tabs share a seat. Fix: in `submit`, when another page of this browser has a seat in this room, show `replaced`
+  instead of creating a second seat; add the case to `rejoin.test.ts`.
+- **S2. Storage that can be read but not written asks for a tap at every reconnect** – `src/client/phone/seatStorage.ts:63`. Reproduced with a fake
+  storage, very unlikely in a real browser. Fix: after a failed `save`, `isWithAnotherPage` returns `false`.
+- **S3. The dimming check in E2E has little time to spare** – `tests/e2e/return.spec.ts:201`. It must finish within the 4 s of the seat. Inferred; green
+  in this run. Fix, if it ever flakes: a longer `LOBBY_SEAT_MS` in `playwright.config.ts`, with `SEAT_ENDS` to match.
+- **S4. A lost first `welcome` leaves a ghost for 60 s** – `src/server/hub.ts` (`join`). Inferred. The child joins again as "Ola 2", and the unready "Ola"
+  blocks Start until her seat ends. Already in the night log (plan); rare and clears itself.
+
+### Checklist
+
+- Passed: everything listed in the first review, and now also "every criterion has a test and is met" and "disconnect and rejoin".
+- Not verified: real phones, iOS Safari (also its back/forward cache), a real TV, the dimmed text from the sofa. The playtest list above stays valid.
