@@ -1,3 +1,4 @@
+import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
 import { createConnection, type SocketLike } from '../common/connection';
 import {
@@ -5,6 +6,7 @@ import {
   applyStatus,
   chooseElf,
   initialPhoneModel,
+  move,
   setReady,
   start,
   submit,
@@ -30,6 +32,7 @@ export interface PhoneSession {
   chooseElf(elf: ElfId): void;
   setReady(ready: boolean): void;
   start(): void;
+  move(dir: Direction): void;
   close(): void;
 }
 
@@ -60,6 +63,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     chooseElf: (elf) => take(chooseElf(model, elf)),
     setReady: (ready) => take(setReady(model, ready)),
     start: () => take(start(model)),
+    move: (dir) => take(move(model, dir)),
     close: () => connection.close(),
   };
 }

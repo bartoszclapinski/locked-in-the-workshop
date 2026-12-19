@@ -8,6 +8,7 @@ import {
   canSubmit,
   chooseElf,
   initialPhoneModel,
+  move,
   screenOf,
   setReady,
   start,
@@ -172,6 +173,30 @@ describe('requests in the lobby', () => {
     expect(later.error).toBe('elfTaken');
     expect(chooseElf(later, 'keenEar').model.error).toBeNull();
     expect(setReady(later, true).model.error).toBeNull();
+  });
+});
+
+describe('a move', () => {
+  const onPad = (): PhoneModel => applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }));
+
+  it.each(['ne', 'se', 'sw', 'nw'] as const)('%s is sent from the pad and changes nothing', (dir) => {
+    const model = onPad();
+    expect(move(model, dir)).toEqual({ model, send: { v: 0, t: 'move', dir } });
+  });
+
+  it.each([
+    ['on the form', ready()],
+    ['on the choice', joined()],
+    ['on the waiting screen', applyMessage(joined(), phoneView({ screen: 'lobby', elf: 'tiny' }))],
+    ['while disconnected', applyStatus(onPad(), 'disconnected').model],
+    ['while joining again', rejoining(onPad())],
+  ])('is not sent %s', (_case, model) => {
+    expect(move(model, 'ne')).toEqual({ model, send: null });
+  });
+
+  it('made without a connection is not sent later', () => {
+    const pressed = move(applyStatus(onPad(), 'disconnected').model, 'ne').model;
+    expect(applyStatus(pressed, 'connected').send).toEqual({ v: 0, t: 'join', room: 'MROZ', name: 'Ola' });
   });
 });
 

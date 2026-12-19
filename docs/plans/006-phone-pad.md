@@ -259,7 +259,7 @@ and 6–10. A step that turns out bigger than 60 minutes is split and noted unde
 
 ### Phone
 
-- [ ] 5. **Model and keys** — tests: `phoneModel.test.ts`: `move` on the pad sends `{ v: 0, t: 'move', dir }` and does not change the view;
+- [x] 5. **Model and keys** — tests: `phoneModel.test.ts`: `move` on the pad sends `{ v: 0, t: 'move', dir }` and does not change the view;
       before Start (form, choice, waiting) it sends nothing (11); while disconnected, joining again and after that nothing is sent, and the step
       after reconnecting contains only the `join` (12).
       `arrowKeys.test.ts`: the four keys as in the table (11); other keys, also `'w'`, Space and Enter, and an arrow with Ctrl, Alt, Shift or Meta

@@ -1,3 +1,5 @@
+import type { GameAction } from '../../shared/game/reduceGame';
+import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
 import { normalizePlayerName } from '../../shared/lobby/playerName';
 import type { LobbyAction } from '../../shared/lobby/reduceLobby';
@@ -116,8 +118,13 @@ export function start(model: PhoneModel): PhoneStep {
   return act(model, { t: 'start' });
 }
 
+/** Only on the pad. The result is seen on the TV, also when the way is blocked. */
+export function move(model: PhoneModel, dir: Direction): PhoneStep {
+  return screenOf(model) === 'pad' ? act(model, { t: 'move', dir }) : { model, send: null };
+}
+
 /** The phone does not guess the result: the next `phoneView` shows it. */
-function act(model: PhoneModel, action: LobbyAction): PhoneStep {
+function act(model: PhoneModel, action: LobbyAction | GameAction): PhoneStep {
   if (!canAct(model)) return { model, send: null };
   return { model: { ...model, error: null }, send: { v: PROTOCOL_VERSION, ...action } };
 }
