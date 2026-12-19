@@ -4,6 +4,7 @@ import {
   NO_HURRY,
   WITHIN_A_SECOND,
   chooseLevel,
+  codeOn,
   expectNoProblems,
   finish,
   openKeypad,
@@ -122,7 +123,7 @@ test('on Easy the table says where to look, and the safe has 3 digits', async ({
   await expect(ola.getByTestId('slot')).toHaveCount(3);
   await ola.getByTestId('keypad').getByTestId('keypad-close').tap();
   await expect(ola.getByTestId('pad')).not.toHaveAttribute('inert');
-  await finish(ola, '719');
+  await finish(ola, codeOn('easy'));
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
@@ -134,7 +135,7 @@ test('on Hard the Handyman finds the fifth digit, and the level stays for the ne
   await expect(kuba.getByTestId('nearby')).toHaveText('Taśma');
   await kuba.getByTestId('magnifier-button').tap();
   await expect(kuba.getByTestId('close-up-title')).toHaveText('Pod klapką');
-  await expect(kuba.getByTestId('close-up-digit')).toHaveText('6');
+  await expect(kuba.getByTestId('close-up-digit')).toHaveText(codeOn('hard').charAt(4));
   await expect(kuba.getByTestId('close-up')).toContainText('cyfra 5 z 5');
 
   await walkOlaToTheSafe(ola);
@@ -142,7 +143,7 @@ test('on Hard the Handyman finds the fifth digit, and the level stays for the ne
   await expect(ola.getByTestId('slot')).toHaveCount(5);
   await ola.getByTestId('keypad').getByTestId('keypad-close').tap();
   await expect(ola.getByTestId('pad')).not.toHaveAttribute('inert');
-  await finish(ola, '47196');
+  await finish(ola, codeOn('hard'));
 
   await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
   await ola.getByTestId('play-again-button').tap();

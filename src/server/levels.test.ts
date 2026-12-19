@@ -6,6 +6,7 @@ import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
 import { LEVELS, type Level } from '../shared/lobby/level';
 import { objectToInspect, roomNow } from '../shared/rooms/placedRoom';
 import type { Room } from '../shared/rooms/room';
+import { TEST_SEED, codeIn } from '../shared/rooms/testCodes';
 import { loadAdventures } from './adventureFile';
 import type { GameServer } from './gameServer';
 import {
@@ -32,7 +33,15 @@ import type { TestClient } from './wsTestClient';
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
 
-const CODES: Record<Level, string> = { easy: '719', normal: '4719', hard: '47196' };
+/** The Packing Room. */
+const rooms = Object.fromEntries(
+  Object.entries(loadAdventures()).map(([level, { rooms: all }]) => [level, all[0]]),
+) as Record<Level, Room>;
+const CODES: Record<Level, string> = {
+  easy: codeIn(rooms.easy),
+  normal: codeIn(rooms.normal),
+  hard: codeIn(rooms.hard),
+};
 const chooseLevel = (phone: TestClient, level: unknown): void => send(phone, { t: 'chooseLevel', level });
 const action = (phone: TestClient): void => send(phone, { t: 'action' });
 const type = (phone: TestClient, digits: string): void => send(phone, { t: 'keypad', digits });
@@ -208,10 +217,6 @@ describe('an adventure where only the second room is different on Hard', () => {
 });
 
 describe('what is sent', () => {
-  const rooms = Object.fromEntries(
-    Object.entries(loadAdventures()).map(([level, { rooms: all }]) => [level, all[0]]),
-  ) as Record<Level, Room>;
-
   /** Every text and digit of the room as whole JSON values, because a text can be the beginning of another one. */
   function valuesOf(room: Room): Set<string> {
     const values = new Set<string>();
@@ -223,13 +228,13 @@ describe('what is sent', () => {
       } else if (typeof place === 'number') values.add(JSON.stringify(value));
       else Object.values(value).forEach(collect);
     };
-    collect(room.objects);
+    collect(roomNow(room, { movedTiles: {}, flags: [], seed: TEST_SEED }).objects);
     return values;
   }
 
   /** The shortest way to one of the tiles, around everybody else. */
   function wayTo(goals: readonly Tile[], elf: ElfId, tiles: Record<ElfId, Tile>, room: Room): Direction[] {
-    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: 0 });
+    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: TEST_SEED });
     const others = Object.fromEntries(Object.entries(tiles).filter(([other]) => other !== elf));
     const isGoal = ({ x, y }: Tile): boolean => goals.some((goal) => goal.x === x && goal.y === y);
     const seen = new Set([JSON.stringify(tiles[elf])]);
@@ -273,7 +278,7 @@ describe('what is sent', () => {
     action(host);
     await receive(host, 'phoneView', ({ toast }) => toast !== null);
     const room = rooms[level];
-    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: 0 });
+    const now = roomNow(room, { movedTiles: { crate: { x: 4, y: 6 } }, flags: [], seed: TEST_SEED });
     const tiles = { ...START_TILES };
     for (const [elf, phone] of phones) {
       for (const { id, look, useFrom, closeUps } of now.objects) {

@@ -5,6 +5,7 @@ import { elfColors, palette } from '../../src/client/common/palette';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { LEVELS } from '../../src/shared/lobby/level';
 import {
+  CODE,
   countPixels,
   elfPlace,
   expectNoProblems,
@@ -99,7 +100,7 @@ test('the note is only on the phone that opened it, in its language, until it is
     all.map((line) => getComputedStyle(line).textDecorationLine),
   );
   expect(decorations).toEqual(['line-through', 'none', 'none']);
-  await expect(ola.getByTestId('close-up-digit')).toHaveText('4');
+  await expect(ola.getByTestId('close-up-digit')).toHaveText(CODE.charAt(0));
   await expect(closeUp).toContainText('cyfra 1 z 4');
   await expect(ola.getByTestId('close-up-helper')).toBeHidden();
   await expect(nearby).toBeHidden();

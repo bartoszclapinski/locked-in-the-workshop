@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
+  CODE,
   countPixels,
   elfPlace,
   expectNoProblems,
@@ -148,9 +149,9 @@ test('four phones find a digit each, and only the own one', async ({ browser }) 
   await expect(stas.getByTestId('nearby')).toHaveText('Duży prezent');
 
   const finds = [
-    { phone: kuba, title: 'W szybie', digit: '9', place: 'cyfra 4 z 4' },
-    { phone: zosia, title: 'Runy elfów', digit: '7', place: 'cyfra 2 z 4' },
-    { phone: stas, title: 'Latarka UV', digit: '1', place: 'cyfra 3 z 4' },
+    { phone: kuba, title: 'W szybie', digit: CODE.charAt(3), place: 'cyfra 4 z 4' },
+    { phone: zosia, title: 'Runy elfów', digit: CODE.charAt(1), place: 'cyfra 2 z 4' },
+    { phone: stas, title: 'Latarka UV', digit: CODE.charAt(2), place: 'cyfra 3 z 4' },
   ];
   for (const { phone, title, digit, place } of finds) {
     await openCloseUp(phone, title);

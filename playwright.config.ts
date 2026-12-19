@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { TEST_SEED } from './src/shared/rooms/testCodes';
 
 // E2E scenarios: one context as the TV (1280×720), the others as phones (see the test-writer agent).
 // The game runs on its own port so a running `npm run dev` (port 3000) does not get in the way.
@@ -25,6 +26,8 @@ export default defineConfig({
       LAN_IP: '192.168.1.20',
       LOBBY_SEAT_MS: '4000',
       GAME_SEATS_MS: '4000',
+      // So that the tests know the codes, see `codeOn` in `tests/e2e/pages.ts`.
+      GAME_SEED: String(TEST_SEED),
     },
     url: `http://localhost:${E2E_PORT}/tv/`,
     reuseExistingServer: !process.env.CI,

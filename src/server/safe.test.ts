@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ServerMessage } from '../shared/protocol';
+import { codeIn } from '../shared/rooms/testCodes';
 import type { GameServer } from './gameServer';
+import { loadRoom } from './roomFile';
 import {
   FURNITURE,
   SILENCE_MS,
@@ -23,7 +25,7 @@ import type { TestClient } from './wsTestClient';
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
 
-const CODE = '4719';
+const CODE = codeIn(loadRoom('packing-room-v1'));
 const SAFE = { pl: 'Sejf', en: 'Safe' };
 const DOOR = { pl: 'Drzwi wyjściowe', en: 'Exit door' };
 const CLICK = { pl: 'Klik! Sejf otwarty.', en: 'Click! The safe is open.' };

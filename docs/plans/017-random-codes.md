@@ -220,7 +220,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `levels.test.ts` (shared): a level replaces the whole `drawnCodes`; without it Normal counts. `roomFile.test.ts`: the name of the file in front of one of the new errors.
   - `placedRoom.test.ts`: the three test rooms are the same with two seeds (15). `nextRoom.test.ts`: two rooms that draw; after the walk only the code of the second one opens (11).
   - Code: the rest of `src/shared/rooms`.
-- [ ] 4. **Tests ask the game for the code** (60 min). No change of the game: still 4719. Commit `test(017): tests take the code from the room`.
+- [x] 4. **Tests ask the game for the code** (60 min). No change of the game: still 4719. Commit `test(017): tests take the code from the room`.
   - `testCodes.ts`, `startTestServer`, `playwright.config.ts` and the first table above. What the tests check stays.
   - Run `safe`, `skills`, `close-up`, `difficulty`, `sharp-picture` and `card-layout` of the E2E tests.
 - [ ] 5. **The Packing Room** (60 min). Commit `feat(017): the packing room draws its code`.

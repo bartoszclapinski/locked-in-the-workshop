@@ -9,6 +9,7 @@ import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
 import { firstMet } from '../../src/shared/rooms/conditions';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
+import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
 
 // For the tests of the Packing Room on every level: playing it, and what its close-ups show on Normal.
 
@@ -18,9 +19,11 @@ export function playing(...elves: ElfId[]): LobbyState {
 }
 
 /** Starts the room with these elves; every player has the id of their elf. */
-export function play(room: Room, ...elves: ElfId[]) {
+export const play = (room: Room, ...elves: ElfId[]) => playWithSeed(TEST_SEED, room, ...elves);
+
+export function playWithSeed(seed: number, room: Room, ...elves: ElfId[]) {
   const lobby = playing(...elves);
-  const first = gameAfterLobbyChange(null, lobby, room, 0);
+  const first = gameAfterLobbyChange(null, lobby, room, 0, seed);
   if (first === null) throw new Error('the game has not started');
   let game: GameState = first;
   const take = (elf: ElfId, action: GameAction): void => {
@@ -84,10 +87,11 @@ export interface Expected {
   title: [pl: string, en: string];
   lines: [pl: string, en: string][];
   crossedOut?: number[];
-  digit?: { value: number; place: number; of: number } | undefined;
+  /** Its value comes from the code of the game. */
+  digit?: { place: number; of: number } | undefined;
   helper?: ElfId | undefined;
-  /** Only for the safe. */
-  code?: string;
+  /** Only for the safe: there is a keypad with the code of the game. */
+  asksForCode?: boolean;
 }
 
 /** What `special` sees at the object and what everybody else sees. */
@@ -110,7 +114,7 @@ export const CLOSE_UPS: Record<string, ExpectedObject> = {
         ['3. Kod sejfu zaczyna się od:', '3. The safe code starts with:'],
       ],
       crossedOut: [0],
-      digit: { value: 4, place: 1, of: 4 },
+      digit: { place: 1, of: 4 },
     },
   },
   runeBoard: {
@@ -121,7 +125,7 @@ export const CLOSE_UPS: Record<string, ExpectedObject> = {
       lines: [
         ['„Druga cyfra to tyle, ile dni ma tydzień”', '“The second digit is the number of days in a week”'],
       ],
-      digit: { value: 7, place: 2, of: 4 },
+      digit: { place: 2, of: 4 },
     },
     others: {
       title: ['Dziwne znaki. Nic z tego nie rozumiesz.', 'Strange signs. They make no sense to you.'],
@@ -140,7 +144,7 @@ export const CLOSE_UPS: Record<string, ExpectedObject> = {
     forSpecial: {
       title: ['Latarka UV', 'UV Torch'],
       lines: [['Na kokardzie coś świeci pod lampą', 'Something on the bow glows under the lamp']],
-      digit: { value: 1, place: 3, of: 4 },
+      digit: { place: 3, of: 4 },
     },
     others: {
       title: ['Duży prezent', 'Large present'],
@@ -160,7 +164,7 @@ export const CLOSE_UPS: Record<string, ExpectedObject> = {
     forSpecial: {
       title: ['W szybie', 'In the shaft'],
       lines: [['Między kurzem leży zwinięta karteczka', 'A rolled-up note lies in the dust']],
-      digit: { value: 9, place: 4, of: 4 },
+      digit: { place: 4, of: 4 },
     },
     others: {
       title: ['Za wąsko', 'Too narrow'],
@@ -185,12 +189,12 @@ export const CLOSE_UPS: Record<string, ExpectedObject> = {
           'You hear a quiet click inside. This safe has 4 digits.',
         ],
       ],
-      code: '4719',
+      asksForCode: true,
     },
     others: {
       title: ['Sejf', 'Safe'],
       lines: [['Wpisz 4 cyfry i naciśnij OK.', 'Type 4 digits and press OK.']],
-      code: '4719',
+      asksForCode: true,
     },
   },
   door: {
@@ -259,7 +263,9 @@ export function expectCloseUp(
   flags: string[] = [],
 ): void {
   if (!expected) throw new Error('nothing expected');
-  const object = room.objects.find((other) => other.id === id);
+  const code = codeIn(room);
+  const { objects } = roomNow(room, { movedTiles: {}, flags, seed: TEST_SEED });
+  const object = objects.find((other) => other.id === id);
   const tiles = Object.fromEntries(onFloor.map((other) => [other, room.startTiles[other]]));
   expect(firstMet(object?.closeUps ?? [], finderOf({ tiles, flags }, elf))).toMatchObject({
     title: localized(expected.title),
@@ -267,8 +273,8 @@ export function expectCloseUp(
       text: localized(text),
       crossedOut: expected.crossedOut?.includes(i) ?? false,
     })),
-    digit: expected.digit ?? null,
+    digit: expected.digit ? { ...expected.digit, value: Number(code[expected.digit.place - 1]) } : null,
     helper: expected.helper ?? null,
-    keypad: expected.code === undefined ? null : { code: expected.code, flag: 'safeOpen', message: CLICK },
+    keypad: expected.asksForCode ? { code, flag: 'safeOpen', message: CLICK } : null,
   });
 }

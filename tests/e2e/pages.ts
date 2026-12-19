@@ -6,8 +6,10 @@ import {
   type Page,
   type ViewportSize,
 } from '@playwright/test';
+import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import type { ElfId } from '../../src/shared/lobby/elves';
 import type { Level } from '../../src/shared/lobby/level';
+import { codeIn } from '../../src/shared/rooms/testCodes';
 
 /** Page errors and console errors collected since the page was opened. */
 const problems = new WeakMap<Page, string[]>();
@@ -221,8 +223,9 @@ export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Pa
 export const WITHIN_A_SECOND = { timeout: 1000 };
 /** The default limit of Playwright, where the spec sets no time or the step is only a preparation. */
 export const NO_HURRY = {};
-/** Opens the safe of the packing room. */
-export const CODE = '4719';
+/** Opens the safe of the packing room, because the server of the tests has a fixed seed. */
+export const codeOn = (level: Level): string => codeIn(loadRoom('packing-room-v1', ROOMS_DIR, level));
+export const CODE = codeOn('normal');
 
 export async function walk(phone: Page, ...dirs: string[]): Promise<void> {
   for (const dir of dirs) await phone.getByTestId(`arrow-${dir}`).tap();

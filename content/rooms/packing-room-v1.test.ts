@@ -6,6 +6,7 @@ import { reduceGame } from '../../src/shared/game/reduceGame';
 import type { Direction } from '../../src/shared/grid/direction';
 import type { Tile } from '../../src/shared/grid/tile';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
+import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
 import {
   CLICK,
   CLOSE_UPS,
@@ -22,6 +23,9 @@ import {
 // The playthrough on Normal, from Start to the open door.
 
 const room = loadRoom('packing-room-v1');
+const CODE = codeIn(room);
+/** The digit at this place, as `digit` gives it. */
+const at = (place: number): string => `${CODE[place - 1]} at ${place}`;
 
 const WAY_TO_THE_CRATE: Record<ElfId, Direction[]> = {
   strongman: [],
@@ -85,7 +89,7 @@ describe('the packing room', () => {
       expect(look(elf)).toMatchObject({ look: 'safe', keypad: { length: 4, wrongCodes: 0 } });
     }
     expect(type('strongman', '4791')).toBeUndefined();
-    expect(type('strongman', '4719')).toEqual(CLICK);
+    expect(type('strongman', CODE)).toEqual(CLICK);
 
     expect(nearby('strongman')).toBe('Exit door');
     expect(nearby('keenEar')).toBe('Safe');
@@ -117,16 +121,16 @@ describe('the whole room', () => {
     expect(act('strongman')).toEqual(MOVED);
     expect(crate()).toEqual([{ x: 4, y: 6 }]);
     const fourth = digit('tiny');
-    expect(fourth).toBe('9 at 4');
+    expect(fourth).toBe(at(4));
     expect(walk('runeReader', 'sw', 'nw')).toEqual({ x: 0, y: 2 });
     const second = digit('runeReader');
-    expect(second).toBe('7 at 2');
+    expect(second).toBe(at(2));
     expect(walk('uvTorch', 'sw')).toEqual({ x: 1, y: 4 });
     const third = digit('uvTorch');
-    expect(third).toBe('1 at 3');
+    expect(third).toBe(at(3));
     expect(walk('strongman', 'ne', 'ne')).toEqual({ x: 4, y: 2 });
     const first = digit('strongman');
-    expect(first).toBe('4 at 1');
+    expect(first).toBe(at(1));
 
     expect(walk('keenEar', 'ne')).toEqual({ x: 6, y: 0 });
     expect(look('keenEar')?.keypad?.length).toBe(4);
@@ -142,16 +146,16 @@ describe('the whole room', () => {
     expect(act('handyman')).toEqual(MOVED);
     expect(crate()).toEqual([{ x: 4, y: 6 }]);
     const fourth = digit('handyman');
-    expect(fourth).toBe('9 at 4');
+    expect(fourth).toBe(at(4));
     expect(walk('handyman', 'ne', 'nw', 'nw', 'nw', 'nw')).toEqual({ x: 0, y: 3 });
     const second = digit('handyman');
-    expect(second).toBe('7 at 2');
+    expect(second).toBe(at(2));
     expect(walk('handyman', 'sw', 'se')).toEqual({ x: 1, y: 4 });
     const third = digit('handyman');
-    expect(third).toBe('1 at 3');
+    expect(third).toBe(at(3));
     expect(walk('keenEar', 'nw')).toEqual({ x: 5, y: 1 });
     const first = digit('keenEar');
-    expect(first).toBe('4 at 1');
+    expect(first).toBe(at(1));
 
     expect(walk('keenEar', 'se', 'ne')).toEqual({ x: 6, y: 0 });
     expect(look('keenEar')?.keypad?.length).toBe(4);
@@ -197,7 +201,7 @@ describe('the close-ups of the packing room', () => {
 
   it('of the shaft and its name are on no phone while the crate is on it', () => {
     const lobby = playing(...ELF_IDS);
-    const first = gameAfterLobbyChange(null, lobby, room, 0);
+    const first = gameAfterLobbyChange(null, lobby, room, 0, TEST_SEED);
     if (first === null) throw new Error('the game has not started');
     const { name, forSpecial, others } = CLOSE_UPS.shaft ?? {};
     const secrets = [
@@ -226,7 +230,7 @@ describe('the close-ups of the packing room', () => {
           const view = viewForPhone(result.state, lobby, elf, room);
           expect(view.nearby).toEqual({ pl: 'Skrzynia', en: 'Crate' });
           const sent = JSON.stringify(view);
-          for (const text of [...texts, '"value":9']) expect(sent).not.toContain(text);
+          for (const text of [...texts, `"value":${CODE[3]}`]) expect(sent).not.toContain(text);
         }
       }
     }

@@ -9,6 +9,7 @@ import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import type { CloseUp } from '../../src/shared/rooms/closeUps';
 import { firstMet } from '../../src/shared/rooms/conditions';
 import { objectInReach, objectToInspect, roomNow } from '../../src/shared/rooms/placedRoom';
+import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
 import {
   CLICK,
   CLOSE_UPS,
@@ -26,7 +27,11 @@ import {
 // The Packing Room on Easy and Hard, see the tables of spec 016.
 
 const onLevel = (level: Level) => loadRoom('packing-room-v1', ROOMS_DIR, level);
-const CODES: Record<Level, string> = { easy: '719', normal: '4719', hard: '47196' };
+const CODES: Record<Level, string> = {
+  easy: codeIn(onLevel('easy')),
+  normal: codeIn(onLevel('normal')),
+  hard: codeIn(onLevel('hard')),
+};
 
 describe.each(LEVELS)('the whole room on %s', (level) => {
   const room = onLevel(level);
@@ -93,8 +98,8 @@ function changed(
 }
 
 /** The first line of the safe for everybody, the second one only for the Keen Ear. */
-const safeWith = (code: string, first: [string, string], second: [string, string]): ExpectedObject =>
-  changed('safe', { forSpecial: { lines: [first, second], code }, others: { lines: [first], code } });
+const safeWith = (first: [string, string], second: [string, string]): ExpectedObject =>
+  changed('safe', { forSpecial: { lines: [first, second] }, others: { lines: [first] } });
 
 const toDo = (third: [string, string]): [string, string][] => [
   ['1. Zapakować 300 kolejek', '1. Wrap 300 toy trains'],
@@ -118,13 +123,12 @@ const EASY: Record<string, ExpectedObject> = {
       lines: [
         ['„Pierwsza cyfra to tyle, ile dni ma tydzień”', '“The first digit is the number of days in a week”'],
       ],
-      digit: { value: 7, place: 1, of: 3 },
+      digit: { place: 1, of: 3 },
     },
   }),
-  present: changed('present', { forSpecial: { digit: { value: 1, place: 2, of: 3 } } }),
-  shaft: changed('shaft', { forSpecial: { digit: { value: 9, place: 3, of: 3 } } }),
+  present: changed('present', { forSpecial: { digit: { place: 2, of: 3 } } }),
+  shaft: changed('shaft', { forSpecial: { digit: { place: 3, of: 3 } } }),
   safe: safeWith(
-    '719',
     ['Wpisz 3 cyfry i naciśnij OK.', 'Type 3 digits and press OK.'],
     [
       'Słyszysz cichy trzask zapadek. Ten sejf ma 3 cyfry.',
@@ -144,7 +148,7 @@ const CONVEYOR: ExpectedObject = {
         'You unscrew the cover. A note is stuck between the wheels.',
       ],
     ],
-    digit: { value: 6, place: 5, of: 5 },
+    digit: { place: 5, of: 5 },
   },
   others: {
     title: ['Taśma numer 2', 'Conveyor number 2'],
@@ -160,16 +164,16 @@ const CONVEYOR: ExpectedObject = {
 const HARD: Record<string, ExpectedObject> = {
   conveyor: CONVEYOR,
   ...CLOSE_UPS,
-  table: changed('table', { others: { digit: { value: 4, place: 1, of: 5 } } }),
+  table: changed('table', { others: { digit: { place: 1, of: 5 } } }),
   runeBoard: changed('runeBoard', {
-    forSpecial: { digit: { value: 7, place: 2, of: 5 } },
+    forSpecial: { digit: { place: 2, of: 5 } },
     others: {
       lines: [['Ktoś z was na pewno umie to przeczytać.', 'One of you can surely read this.']],
       helper: undefined,
     },
   }),
   present: changed('present', {
-    forSpecial: { digit: { value: 1, place: 3, of: 5 } },
+    forSpecial: { digit: { place: 3, of: 5 } },
     others: {
       lines: [
         [
@@ -185,7 +189,7 @@ const HARD: Record<string, ExpectedObject> = {
     },
   }),
   shaft: changed('shaft', {
-    forSpecial: { digit: { value: 9, place: 4, of: 5 } },
+    forSpecial: { digit: { place: 4, of: 5 } },
     others: {
       lines: [
         [
@@ -197,7 +201,6 @@ const HARD: Record<string, ExpectedObject> = {
     },
   }),
   safe: safeWith(
-    '47196',
     ['Wpisz 5 cyfr i naciśnij OK.', 'Type 5 digits and press OK.'],
     [
       'Słyszysz cichy trzask zapadek. Ten sejf ma 5 cyfr.',
@@ -277,7 +280,7 @@ function elvesIn(texts: readonly LocalizedText[]): string[] {
 
 describe('on Hard', () => {
   const room = onLevel('hard');
-  const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+  const { objects } = roomNow(room, { movedTiles: {}, flags: [], seed: TEST_SEED });
 
   it('no text tells those without the skill which elf can help, and there is no picture of one', () => {
     // The same search finds them on Normal.
@@ -320,7 +323,7 @@ describe('on Hard', () => {
         elf,
         ELF_IDS.filter((other) => other !== 'handyman'),
       );
-      expect(alone?.digit).toEqual({ value: 6, place: 5, of: 5 });
+      expect(alone?.digit).toEqual({ value: Number(CODES.hard[4]), place: 5, of: 5 });
     },
   );
 
@@ -339,7 +342,8 @@ describe('on Hard', () => {
 
 describe('the conveyor and the door next to it', () => {
   const IN_FRONT = [1, 2, 3, 4].map((x) => ({ x, y: 1 }));
-  const objectsOn = (level: Level) => roomNow(onLevel(level), { movedTiles: {}, flags: [], seed: 0 }).objects;
+  const objectsOn = (level: Level) =>
+    roomNow(onLevel(level), { movedTiles: {}, flags: [], seed: TEST_SEED }).objects;
 
   it('on Hard the conveyor is looked at from the four tiles in front of it', () => {
     for (const tile of IN_FRONT) expect(objectToInspect(objectsOn('hard'), tile)?.id).toBe('conveyor');

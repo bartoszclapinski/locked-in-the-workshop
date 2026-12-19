@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { parseRoom } from '../shared/rooms/room';
 import { onEveryLevel, onOneFloor } from '../shared/rooms/testAdventure';
+import { codeIn } from '../shared/rooms/testCodes';
 import type { GameServer } from './gameServer';
+import { loadRoom } from './roomFile';
 import {
   SILENCE_MS,
   START_TILES,
@@ -77,7 +79,7 @@ const NOTE = {
       crossedOut: false,
     },
   ],
-  digit: { value: 4, place: 1, of: 4 },
+  digit: { value: Number(codeIn(loadRoom('packing-room-v1'))[0]), place: 1, of: 4 },
   helper: null,
   keypad: null,
 };

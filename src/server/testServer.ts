@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { loadAdventures } from './adventureFile';
+import { TEST_SEED } from '../shared/rooms/testCodes';
 import { createGameServer, type GameServer, type GameServerOptions } from './gameServer';
 
 export const TEST_ROOM = 'MRÓZ';
@@ -20,6 +21,7 @@ export async function startTestServer(
     room: TEST_ROOM,
     adventures: loadAdventures(),
     lanAddress: TEST_LAN_ADDRESS,
+    newSeed: () => TEST_SEED,
     ...options,
   });
   running.push(server);

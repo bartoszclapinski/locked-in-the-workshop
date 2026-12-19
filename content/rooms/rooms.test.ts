@@ -9,11 +9,12 @@ import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import { DIRECTIONS, neighbour } from '../../src/shared/grid/direction';
 import { isInside, type Tile } from '../../src/shared/grid/tile';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
-import { LEVELS, type Level } from '../../src/shared/lobby/level';
+import { LEVELS } from '../../src/shared/lobby/level';
 import { createLobby, type LobbyState } from '../../src/shared/lobby/lobby';
 import { firstMet } from '../../src/shared/rooms/conditions';
 import { objectToInspect, roomNow, type PlacedRoom } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
+import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
 
 const ids = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
@@ -258,12 +259,10 @@ describe('packing-room-v1', () => {
   });
 });
 
-describe.each<[Level, string]>([
-  ['easy', '719'],
-  ['normal', '4719'],
-  ['hard', '47196'],
-])('in packing-room-v1 on %s there is no dead end', (level, code) => {
+describe.each(LEVELS)('in packing-room-v1 on %s there is no dead end', (level) => {
   const room = loadRoom('packing-room-v1', ROOMS_DIR, level);
+  const seed = TEST_SEED;
+  const code = codeIn(room, seed);
   const CRATE_AT_START = { x: 4, y: 5 };
   const ABOVE_THE_CRATE = { x: 4, y: 4 };
   /** Far from everything the test uses. */
@@ -280,7 +279,7 @@ describe.each<[Level, string]>([
         startedAt: 0,
         completed: null,
         wrongCodes: {},
-        seed: 0,
+        seed,
         earlierSeconds: [],
         tiles,
         absentTiles: {},

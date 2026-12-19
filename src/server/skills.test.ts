@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Tile } from '../shared/grid/tile';
+import { codeIn } from '../shared/rooms/testCodes';
 import type { GameServer } from './gameServer';
 import { loadRoom } from './roomFile';
 import {
@@ -31,13 +32,17 @@ const MOVED = { pl: 'Skrzynia przesunięta!', en: 'The crate has moved!' };
 const SHAFT = { pl: 'Szyb wentylacyjny', en: 'Ventilation shaft' };
 const CRATE = { pl: 'Skrzynia', en: 'Crate' };
 const TOO_NARROW = { title: { pl: 'Za wąsko', en: 'Too narrow' }, digit: null, helper: 'tiny' };
+const room = loadRoom('packing-room-v1');
+const { objects } = room;
+const CODE = codeIn(room);
+/** The digit at this place of the code. */
+const at = (place: number): number => Number(CODE[place - 1]);
 const IN_THE_SHAFT = {
   title: { pl: 'W szybie', en: 'In the shaft' },
-  digit: { value: 9, place: 4, of: 4 },
+  digit: { value: at(4), place: 4, of: 4 },
   helper: null,
 };
 
-const { objects } = loadRoom('packing-room-v1');
 /** The titles and lines of these objects in both languages. */
 const textsOf = (ids: readonly string[]): string[] =>
   objects
@@ -46,7 +51,7 @@ const textsOf = (ids: readonly string[]): string[] =>
       closeUps.flatMap(({ title, lines }) => [title, ...lines.map(({ text }) => text)]),
     )
     .flatMap(({ pl, en }) => [pl, en]);
-const SHAFT_SECRETS = [SHAFT.pl, SHAFT.en, ...textsOf(['shaft']), '"value":9'];
+const SHAFT_SECRETS = [SHAFT.pl, SHAFT.en, ...textsOf(['shaft']), `"value":${at(4)}`];
 
 function expectNone(frames: readonly string[], secrets: readonly string[]): void {
   expect(frames.length).toBeGreaterThan(0);
@@ -151,7 +156,7 @@ describe('the covered shaft', () => {
     await tv.silence(SILENCE_MS);
     expectNone(tvFrames, SHAFT_SECRETS);
     // Ola knows only the name of what is next to her.
-    expectNone(seenByOla, [...textsOf(['shaft']), '"value":9']);
+    expectNone(seenByOla, [...textsOf(['shaft']), `"value":${at(4)}`]);
   });
 });
 
@@ -163,20 +168,20 @@ describe('the digits', () => {
     const tv = await watchingTv(server);
     const [tvFrames, others] = [rawFrames(tv), rawFrames(kuba)];
     const ownFrames = rawFrames(ola);
-    const find = async (value: number, place: number): Promise<void> => {
+    const find = async (place: number): Promise<void> => {
       inspect(ola);
       const { closeUp } = await receive(ola, 'phoneView', (view) => view.closeUp !== null);
-      expect(closeUp?.digit).toEqual({ value, place, of: 4 });
+      expect(closeUp?.digit).toEqual({ value: at(place), place, of: 4 });
     };
     walk(ola, 'nw', 'nw');
     action(ola);
-    await find(9, 4);
+    await find(4);
     walk(ola, 'ne', 'nw', 'nw', 'nw', 'nw');
-    await find(7, 2);
+    await find(2);
     walk(ola, 'sw', 'se');
-    await find(1, 3);
+    await find(3);
     walk(ola, 'ne', 'se', 'se', 'se', 'ne');
-    await find(4, 1);
+    await find(1);
     await receive(tv, 'tvView', ({ players }) => {
       const [player] = players;
       return player?.looking === true && player.tile?.x === 4 && player.tile.y === 2;
@@ -188,7 +193,7 @@ describe('the digits', () => {
     const secrets = [...textsOf(objects.map(({ id }) => id)), '"value"', '"digit"'];
     expectNone(tvFrames, secrets);
     expectNone(others, secrets);
-    for (const value of [4, 7, 1, 9]) expect(ownFrames.join()).toContain(`"value":${value}`);
+    for (const value of CODE) expect(ownFrames.join()).toContain(`"value":${value}`);
   });
 });
 
