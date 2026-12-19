@@ -250,11 +250,11 @@ export async function tapKeys(phone: Page, ...keys: string[]): Promise<void> {
   for (const key of keys) await phone.getByTestId(`key-${key}`).tap();
 }
 
-/** Ola opens the safe and goes out through the door. A preparation; other tests check how quick it is. */
-export async function finish(ola: Page): Promise<void> {
+/** Ola opens the safe with this code and goes out through the door. A preparation; other tests check how quick it is. */
+export async function finish(ola: Page, code = CODE): Promise<void> {
   await ola.getByTestId('action-button').tap();
   await takesTaps(ola, 'keypad', NO_HURRY);
-  await tapKeys(ola, ...CODE, 'ok');
+  await tapKeys(ola, ...code, 'ok');
   await takesTaps(ola, 'pad', NO_HURRY);
   await ola.getByTestId('action-button').tap();
   await expect(ola.getByTestId('done')).toBeVisible();

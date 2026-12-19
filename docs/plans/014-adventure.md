@@ -219,7 +219,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `doneView.test.ts`: between rooms, in the first and the second room, at the end of three and of one room, in both languages; `03:20` and `06:01` (16); no total in the first room (18, 21); no sentence when nobody is connected. `sameDone` notices another total.
   - `doneLayout.test.ts`: 2 and 6 elves, both languages, the longest name, „Razem 100:00”, both headings and both sentences (24). `mirror.ts` gets `tv-done-total`.
   - Code: `roomSlides.ts`, `RoomScene.ts`, `doneView.ts`, `doneLayout.ts`, `mirror.ts`, and the three new texts in `strings.ts`.
-- [ ] 8. **E2E.** `tests/e2e/adventure.spec.ts`, a TV and two phones; `finish` in `pages.ts` takes the code. Run the new file, then the whole suite.
+- [x] 8. **E2E.** `tests/e2e/adventure.spec.ts`, a TV and two phones; `finish` in `pages.ts` takes the code. Run the new file, then the whole suite.
   - From the first room to the second: the card without a total, the host's button and the sentence on the other phone (9); both taps in one task of the page (`button.click()` twice), two `nextRoom` sent, the **second** room within 1 s (4, 12); both pads take taps, no page errors.
   - The picture: in the first room Kuba pushes the crate. After the second room has opened, `drawn`, then `picture(CANVAS)`, reload of the TV, `changedPixels` is 0; the tiles in the mirror are the starting ones (6).
   - The end: Ola closes her phone between the second and third room and Kuba gets the button (9). He opens the third room, Ola returns with the same elf, finishes it and is the host again; the card after the last room has „Koniec przygody” and „Razem …” (19); „Zagraj jeszcze raz”, then the first room again (20).
