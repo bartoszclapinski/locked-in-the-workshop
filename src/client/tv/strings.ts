@@ -14,7 +14,6 @@ const pl = {
   start: 'Start',
   startHint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
   everyoneReady: (host: string) => `Wszyscy gotowi! ${host} naciska Start`,
-  started: 'Zaczynamy!',
   /** The language to switch to, in that language, and the key that does it. */
   switchLanguage: 'English · L',
 };
@@ -33,7 +32,6 @@ const en: typeof pl = {
   start: 'Start',
   startHint: 'When everyone is ready, the host presses Start on their phone',
   everyoneReady: (host: string) => `Everyone is ready! ${host} presses Start`,
-  started: 'Here we go!',
   switchLanguage: 'Polski · L',
 };
 

@@ -1,28 +1,31 @@
-import type { TvView } from '../../shared/game/tvView';
+import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
-/** The temporary screen after Start; S-04 replaces it with the room. */
-export interface StartView {
-  readonly scene: 'start';
+/** Everything in the room that changes; drawn by Phaser and mirrored into the DOM. */
+export interface RoomView {
+  readonly scene: 'room';
   readonly language: Language;
   /** Empty when connected. */
   readonly status: string;
-  readonly players: TvView['players'];
+  readonly room: TvRoom;
+  /** In joining order. */
+  readonly players: readonly TvPlayer[];
 }
 
 /** What the TV shows now; `scene` is the key of the Phaser scene that draws it. */
-export type TvScreen = LobbyView | StartView;
+export type TvScreen = LobbyView | RoomView;
 
 export function tvScreen(model: TvModel, language: Language): TvScreen {
   const { status, game } = model;
   if (game === null) return lobbyView(model, language);
   return {
-    scene: 'start',
+    scene: 'room',
     language,
     status: status === 'connected' ? '' : strings[language][status],
+    room: game.room,
     players: game.players,
   };
 }

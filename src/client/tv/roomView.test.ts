@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { LobbyPlayer } from '../../shared/lobby/lobby';
 import { lobbyView } from './lobbyView';
-import { tvScreen } from './startView';
+import { tvScreen } from './roomView';
+
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
@@ -29,15 +30,16 @@ describe('tvScreen', () => {
     expect(tvScreen(initialTvModel, 'en')).toEqual(lobbyView(initialTvModel, 'en'));
   });
 
-  it('is the start screen with the players after start', () => {
-    expect(tvScreen(playing, 'en')).toEqual({ scene: 'start', language: 'en', status: '', players });
+  it('is the room with the players after start', () => {
+    expect(tvScreen(playing, 'en')).toEqual({ scene: 'room', language: 'en', status: '', room, players });
   });
 
-  it('keeps the players under the status message while disconnected', () => {
+  it('keeps the room under the status message while disconnected', () => {
     expect(tvScreen(applyStatus(playing, 'disconnected'), 'pl')).toEqual({
-      scene: 'start',
+      scene: 'room',
       language: 'pl',
       status: 'Brak połączenia z serwerem – ponowne łączenie…',
+      room,
       players,
     });
   });

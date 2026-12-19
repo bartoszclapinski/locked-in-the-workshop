@@ -18,7 +18,7 @@ import {
   measureText,
 } from './sceneParts';
 import { HEIGHT, WIDTH } from './screen';
-import type { TvScreen } from './startView';
+import type { TvScreen } from './roomView';
 import { strings } from './strings';
 
 // Layout from the design: padding 72, left column 560, gap 64.
@@ -67,7 +67,7 @@ export class LobbyScene extends Phaser.Scene {
   /** Runs again when a game ends, so nothing may be left from the previous lobby. */
   create(): void {
     this.createEmptyTileTexture();
-    addBackground(this);
+    addBackground(this, { key: 'lobby-background', x: 0.3, y: 0.4 });
     this.changing = this.add.container();
     this.drawn = null;
   }

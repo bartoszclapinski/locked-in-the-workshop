@@ -11,8 +11,6 @@ export const PADDING = 72;
 /** Smallest text readable from the sofa. */
 export const SMALL = 24;
 
-const BACKGROUND_KEY = 'background';
-
 export function addText(
   scene: Phaser.Scene,
   x: number,
@@ -60,20 +58,23 @@ export function createTexture(
   texture.refresh();
 }
 
-/** `radial-gradient(ellipse 70% 65% at 30% 40%, glow 0%, edge 70%)` from the design. */
-export function addBackground(scene: Phaser.Scene): void {
-  createTexture(scene, BACKGROUND_KEY, WIDTH, HEIGHT, (ctx) => {
+/**
+ * `radial-gradient(ellipse 70% 65% at x y, glow 0%, edge 70%)` from the design; `x` and `y` are fractions of the screen.
+ * Every place of the glow needs its own `key`, because the texture is made once.
+ */
+export function addBackground(scene: Phaser.Scene, glow: { key: string; x: number; y: number }): void {
+  createTexture(scene, glow.key, WIDTH, HEIGHT, (ctx) => {
     const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.7);
     gradient.addColorStop(0, palette.glow.css);
     gradient.addColorStop(1, palette.edge.css);
     ctx.fillStyle = palette.edge.css;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.translate(0.3 * WIDTH, 0.4 * HEIGHT);
+    ctx.translate(glow.x * WIDTH, glow.y * HEIGHT);
     ctx.scale(0.7 * WIDTH, 0.65 * HEIGHT);
     ctx.fillStyle = gradient;
     ctx.fillRect(-1, -1, 2, 2);
   });
-  scene.add.image(0, 0, BACKGROUND_KEY).setOrigin(0);
+  scene.add.image(0, 0, glow.key).setOrigin(0);
 }
 
 /** Quiet, in the top right corner; the status pill in the middle does not reach it. */

@@ -85,3 +85,59 @@ export async function tapReady(phone: Page): Promise<void> {
   await phone.getByTestId('ready-button').tap();
   await expect(phone.getByTestId('waiting')).toBeVisible();
 }
+
+/** Ola (host, Strongman) and Kuba (Tiny), both ready. */
+export async function readyPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
+  const path = await joinPath(tv);
+  const ola = await openPhone(browser, path);
+  await joinAs(ola, 'Ola');
+  await takeElf(ola, 'strongman');
+  await tapReady(ola);
+  const kuba = await openPhone(browser, path);
+  await joinAs(kuba, 'Kuba');
+  await takeElf(kuba, 'tiny');
+  await tapReady(kuba);
+  return { ola, kuba };
+}
+
+/** A part of the 1280×720 canvas. */
+export interface Part {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The 40×70 px an elf takes when its feet are at this pixel. */
+const elfPlace = (x: number, y: number): Part => ({ x: x - 20, y: y - 70, width: 40, height: 70 });
+
+// Starting tiles in the packing room; the pixels are in the spec 005.
+export const STRONGMAN_PLACE = elfPlace(616, 452);
+export const TINY_PLACE = elfPlace(616, 500);
+export const KEEN_EAR_PLACE = elfPlace(856, 428);
+
+/** How many pixels of the part of the canvas have (almost) this color. */
+export async function countPixels(tv: Page, part: Part, color: string): Promise<number> {
+  const png = (await tv.locator('canvas').screenshot()).toString('base64');
+  return tv.evaluate(
+    async ({ png, part, color }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('no 2d context');
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(part.x, part.y, part.width, part.height);
+      const wanted = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (wanted.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= 3)) count++;
+      }
+      return count;
+    },
+    { png, part, color },
+  );
+}

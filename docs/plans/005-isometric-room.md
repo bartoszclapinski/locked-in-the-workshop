@@ -300,7 +300,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
       without touching; a long name gets 22 px, then 20 px, then "…"; a number at the end stays; no players → no pills.
       Code: both files. They do not import `sceneParts.ts`, which needs a DOM.
       Commit `feat(005): shapes of the room and layout of the player strip`.
-- [ ] 6. **Room scene** — tests: `startView.test.ts` becomes `roomView.test.ts`: the lobby before Start, the room with players after it, and
+- [x] 6. **Room scene** — tests: `startView.test.ts` becomes `roomView.test.ts`: the lobby before Start, the room with players after it, and
       while disconnected the same room with the status text (12).
       E2E: `countPixels` and `readyPair` move to `pages.ts`. `room.spec.ts`, first scenario: after Start `tv-room` is there within 1 s with
       `data-room="packing-room-v1"`, the lobby elements are gone, the players have `data-tile` `4,4` and `5,5` (1); the canvas has

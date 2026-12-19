@@ -1,7 +1,7 @@
 import type { ElfId } from '../../shared/lobby/elves';
 import { strings as elfNames } from '../common/strings';
 import type { LobbyView } from './lobbyView';
-import type { StartView, TvScreen } from './startView';
+import type { RoomView, TvScreen } from './roomView';
 import { strings } from './strings';
 
 function textElement(testId: string, text: string): HTMLElement {
@@ -11,10 +11,14 @@ function textElement(testId: string, text: string): HTMLElement {
   return el;
 }
 
-function playerElements(name: string, elf: ElfId | null, ready: boolean, view: TvScreen): HTMLElement[] {
+/** `data` becomes the `data-*` attributes of the player. */
+function playerElements(
+  { name, elf }: { name: string; elf: ElfId | null },
+  data: Record<string, string>,
+  view: TvScreen,
+): HTMLElement[] {
   const player = textElement('tv-player', name);
-  player.dataset.elf = elf ?? '';
-  player.dataset.ready = String(ready);
+  Object.assign(player.dataset, { elf: elf ?? '', ...data });
   return elf === null ? [player] : [player, textElement('tv-skill', elfNames[view.language][elf])];
 }
 
@@ -36,16 +40,20 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
     ...view.tiles.flatMap((tile) =>
       tile === null
         ? [textElement('tv-empty', t.emptyPlace)]
-        : playerElements(tile.name, tile.elf, tile.ready, view),
+        : playerElements(tile, { ready: String(tile.ready) }, view),
     ),
     textElement('tv-hint', view.hint),
   ];
 }
 
-function startElements(view: StartView): HTMLElement[] {
+function roomElements(view: RoomView): HTMLElement[] {
+  const room = textElement('tv-room', '');
+  room.dataset.room = view.room.id;
   return [
-    textElement('tv-started', strings[view.language].started),
-    ...view.players.flatMap(({ name, elf }) => playerElements(name, elf, true, view)),
+    room,
+    ...view.players.flatMap((player) =>
+      playerElements(player, { tile: `${player.tile.x},${player.tile.y}` }, view),
+    ),
   ];
 }
 
@@ -54,6 +62,6 @@ export function renderMirror(container: Element, view: TvScreen): void {
   container.replaceChildren(
     textElement('tv-language', strings[view.language].switchLanguage),
     textElement('tv-status', view.status),
-    ...(view.scene === 'lobby' ? lobbyElements(view) : startElements(view)),
+    ...(view.scene === 'lobby' ? lobbyElements(view) : roomElements(view)),
   );
 }

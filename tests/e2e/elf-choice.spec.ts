@@ -1,12 +1,15 @@
-import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import {
+  STRONGMAN_PLACE,
+  countPixels,
   expectNoProblems,
   joinAs,
   joinPath,
   openPhone,
   openTv,
+  readyPair,
   roomCode,
   socketActivity,
   takeElf,
@@ -105,36 +108,6 @@ test('a double tap on "Gotowe" does not start the game', async ({ browser }) => 
   for (const phone of [ola, kuba]) expectNoProblems(phone);
 });
 
-/** How many pixels of the part of the 1280×720 canvas have (almost) this color. */
-async function countPixels(
-  tv: Page,
-  part: { x: number; y: number; width: number; height: number },
-  color: string,
-): Promise<number> {
-  const png = (await tv.locator('canvas').screenshot()).toString('base64');
-  return tv.evaluate(
-    async ({ png, part, color }) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${png}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('no 2d context');
-      context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(part.x, part.y, part.width, part.height);
-      const wanted = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-      let count = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (wanted.every((value, channel) => Math.abs((data[i + channel] ?? 0) - value) <= 3)) count++;
-      }
-      return count;
-    },
-    { png, part, color },
-  );
-}
-
 /** The first place in the lobby, as drawn by `LobbyScene`. */
 const FIRST_TILE = { x: 696, y: 130, width: 249, height: 132 };
 
@@ -157,20 +130,6 @@ test('the tv draws the elf in its color and a gold ready mark', async ({ browser
   expectNoProblems(tv);
 });
 
-/** Ola (host, Strongman) and Kuba (Tiny), both ready. */
-async function readyPair(browser: Browser, tv: Page): Promise<{ ola: Page; kuba: Page }> {
-  const path = await joinPath(tv);
-  const ola = await openPhone(browser, path);
-  await joinAs(ola, 'Ola');
-  await takeElf(ola, 'strongman');
-  await tapReady(ola);
-  const kuba = await openPhone(browser, path);
-  await joinAs(kuba, 'Kuba');
-  await takeElf(kuba, 'tiny');
-  await tapReady(kuba);
-  return { ola, kuba };
-}
-
 test('start opens the game on the tv, and the lobby comes back when everybody has left', async ({
   browser,
 }) => {
@@ -187,14 +146,13 @@ test('start opens the game on the tv, and the lobby comes back when everybody ha
     await expect(tv.getByTestId('tv-hint')).toHaveText('Wszyscy gotowi! Ola naciska Start');
     const lobby = await picture();
     await ola.getByTestId('start-button').tap();
-    await expect(tv.getByTestId('tv-started')).toHaveText('Zaczynamy!', WITHIN_A_SECOND);
+    await expect(tv.getByTestId('tv-room')).toBeAttached(WITHIN_A_SECOND);
     await expect(tv.getByTestId('tv-player')).toHaveText(['Ola', 'Kuba']);
     await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
     await expect(tv.getByTestId('tv-room-code')).toHaveCount(0);
     await expect.poll(picture).not.toBe(lobby);
-    // The elf is twice as big as in the lobby, so this is really the start screen.
-    const middle = { x: 340, y: 130, width: 600, height: 500 };
-    await expect.poll(() => countPixels(tv, middle, elfColors.strongman.css)).toBeGreaterThan(1500);
+    // The lobby has nothing red in this place.
+    await expect.poll(() => countPixels(tv, STRONGMAN_PLACE, elfColors.strongman.css)).toBeGreaterThan(400);
 
     for (const phone of [ola, kuba]) {
       expectNoProblems(phone);
@@ -308,7 +266,7 @@ test('only the host starts, and only when everybody is ready', async ({ browser 
 
   await startButton.tap();
   await Promise.all([
-    expect(tv.getByTestId('tv-started')).toBeAttached(WITHIN_A_SECOND),
+    expect(tv.getByTestId('tv-room')).toBeAttached(WITHIN_A_SECOND),
     expect(ola.getByTestId('started-elf')).toHaveText('Czerwony · Siłacz', WITHIN_A_SECOND),
     expect(kuba.getByTestId('started-elf')).toHaveText('Żółty · Mały', WITHIN_A_SECOND),
   ]);
@@ -356,9 +314,9 @@ test('every new screen switches its language and nothing else', async ({ browser
   await language.tap();
   await expect(started).toContainText('Here we go! Look at the TV.');
   await expect(started).toContainText('Red · Strongman');
-  await expect(tv.getByTestId('tv-started')).toHaveText('Here we go!');
+  await expect(tv.getByTestId('tv-room')).toBeAttached();
+  await expect(tv.getByTestId('tv-skill')).toHaveText(['Strongman', 'Tiny']);
   await tv.keyboard.press('l');
-  await expect(tv.getByTestId('tv-started')).toHaveText('Zaczynamy!');
   await expect(tv.getByTestId('tv-skill')).toHaveText(['Siłacz', 'Mały']);
   await expect(tv.getByTestId('tv-language')).toHaveText('English · L');
 

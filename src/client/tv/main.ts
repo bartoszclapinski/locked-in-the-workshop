@@ -4,10 +4,10 @@ import { createLanguageSetting } from '../common/languageSetting';
 import { palette } from '../common/palette';
 import { wsUrl } from '../common/wsUrl';
 import { LobbyScene } from './LobbyScene';
-import { StartScene } from './StartScene';
+import { RoomScene } from './RoomScene';
 import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
-import { tvScreen } from './startView';
+import { tvScreen } from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
@@ -60,5 +60,5 @@ new Phaser.Game({
   backgroundColor: palette.night.css,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   // The first one starts by itself; each scene switches to the other when the view says so.
-  scene: [new LobbyScene(() => view, switchLanguage), new StartScene(() => view, switchLanguage)],
+  scene: [new LobbyScene(() => view, switchLanguage), new RoomScene(() => view, switchLanguage)],
 });
