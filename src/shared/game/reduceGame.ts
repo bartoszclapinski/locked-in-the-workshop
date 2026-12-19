@@ -1,7 +1,7 @@
 import { neighbour, type Direction } from '../grid/direction';
-import { isInside, type Tile } from '../grid/tile';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
 import type { Room } from '../rooms/room';
+import { isFree } from './floor';
 import type { GameState } from './gameState';
 
 /** What a player can do in the room. */
@@ -23,11 +23,6 @@ export function reduceGame(
   const tile = elf === null ? undefined : game?.tiles[elf];
   if (game === null || elf === null || tile === undefined) return { ok: false, code: 'notAllowed' };
   const target = neighbour(tile, action.dir);
-  if (!isFree(game, room, target)) return { ok: true, state: game };
+  if (!isFree(game.tiles, room, target)) return { ok: true, state: game };
   return { ok: true, state: { ...game, tiles: { ...game.tiles, [elf]: target } } };
-}
-
-/** Whether an elf can enter the tile. */
-function isFree(game: GameState, room: Room, { x, y }: Tile): boolean {
-  return isInside({ x, y }, room) && !Object.values(game.tiles).some((tile) => tile.x === x && tile.y === y);
 }

@@ -166,7 +166,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       player does not stop Start, one not ready is in `waitingFor` (11); their elf is `elfTaken` (7).
       Code: `lobby.ts`. The hub still calls `leaveLobby`.
       Commit `feat(007): seats that outlive a connection`.
-- [ ] 3. **Tiles of absent elves** — tests: `floor.test.ts`: the own tile if free, else the nearest: with a tie, in a corner, among five elves; the same
+- [x] 3. **Tiles of absent elves** — tests: `floor.test.ts`: the own tile if free, else the nearest: with a tie, in a corner, among five elves; the same
       result every time (6). `gameState.test.ts`: absent → off the floor and remembered; return → same tile, or the nearest, and the others do not
       move (6); one leaves while another returns in one change (N3); two returning elves get different tiles; Start with an absent player (11); all
       absent and one returns (12); same object when nothing changed; frozen input. `reduceGame.test.ts`: the tile of an absent elf can be
