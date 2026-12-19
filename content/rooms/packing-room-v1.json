@@ -1,0 +1,13 @@
+{
+  "cols": 8,
+  "rows": 7,
+  "tileWidth": 96,
+  "startTiles": {
+    "strongman": { "x": 4, "y": 4 },
+    "handyman": { "x": 6, "y": 4 },
+    "tiny": { "x": 5, "y": 5 },
+    "uvTorch": { "x": 1, "y": 3 },
+    "runeReader": { "x": 1, "y": 1 },
+    "keenEar": { "x": 6, "y": 1 }
+  }
+}

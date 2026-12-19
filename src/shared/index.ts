@@ -10,3 +10,4 @@ export * from './lobby/reduceLobby';
 export * from './lobby/roomCode';
 export * from './lobby/views';
 export * from './protocol';
+export * from './rooms/room';

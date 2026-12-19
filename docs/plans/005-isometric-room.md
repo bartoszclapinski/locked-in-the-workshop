@@ -260,7 +260,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
       which have the same `x + y`; frozen input is not changed.
       Code: both files, exports in `index.ts`. Nothing uses them yet.
       Commit `feat(005): tiles, isometric projection and drawing order`.
-- [ ] 2. **The room file** — tests: `rooms/room.test.ts`: a valid room; a text in the error for: not an object, each of `cols`, `rows`,
+- [x] 2. **The room file** — tests: `rooms/room.test.ts`: a valid room; a text in the error for: not an object, each of `cols`, `rows`,
       `tileWidth` missing, 0, 1.5 or a string, `startTiles` missing, an elf without a tile, a tile that is not two whole numbers, a tile
       outside the room (also negative), two elves on one tile, with both names (13). `server/roomFile.test.ts` (a temporary folder, as in
       `roomCodesFile.test.ts`): a missing file, broken JSON and a bad room are named with the file and the problem (13).
