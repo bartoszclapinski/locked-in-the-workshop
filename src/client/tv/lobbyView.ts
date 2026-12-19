@@ -1,6 +1,7 @@
 import type { Language } from '../../shared/i18n/language';
 import type { ElfId } from '../../shared/lobby/elves';
 import { MAX_PLAYERS } from '../../shared/lobby/lobby';
+import { strings as commonStrings } from '../common/strings';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
@@ -32,10 +33,13 @@ export interface LobbyView {
   readonly tiles: readonly (LobbyTile | null)[];
   /** How the game starts; empty before the first `lobbyInfo`. */
   readonly hint: string;
+  /** The chosen difficulty; empty before the first `lobbyInfo`. */
+  readonly level: string;
 }
 
 export function lobbyView({ status, lobby }: TvModel, language: Language): LobbyView {
   const t = strings[language];
+  const { levelIs, ...names } = commonStrings[language];
   const players = lobby?.players ?? [];
   const joinUrl = lobby?.joinUrl ?? null;
   const host = players.find(({ id }) => id === lobby?.hostId);
@@ -56,5 +60,6 @@ export function lobbyView({ status, lobby }: TvModel, language: Language): Lobby
       return { name, elf, ready: ready && connected, connected };
     }),
     hint: lobby === null ? '' : hint,
+    level: lobby === null ? '' : levelIs(names[lobby.level]),
   };
 }

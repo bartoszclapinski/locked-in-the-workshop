@@ -53,6 +53,9 @@ const READY_MARK = { radius: 11, margin: 12 };
 const HINT = { paddingX: 20, paddingY: 10, lineHeight: 30, radius: 28 };
 const HINT_WIDTH = RIGHT_EDGE - RIGHT - 2 * HINT.paddingX;
 
+/** Under the hint, which always ends at the bottom of the column, so the level never moves. */
+const LEVEL_TOP = BOTTOM + 6;
+
 const EMPTY_TILE_KEY = 'lobby-empty-tile';
 
 /** How to join (left) and who is already in (right). Redraws only when the view or the size of the drawing changes. */
@@ -103,6 +106,7 @@ export class LobbyScene extends Phaser.Scene {
     );
     view.tiles.forEach((tile, index) => this.drawTile(tile, index, view));
     if (view.hint !== '') this.drawHint(view.hint, strings[view.language].start);
+    this.changing.add(addText(this, RIGHT, LEVEL_TOP, view.level, SMALL, palette.soft.css));
     if (view.status !== '') this.changing.add(addStatusPill(this, view.status));
   }
 

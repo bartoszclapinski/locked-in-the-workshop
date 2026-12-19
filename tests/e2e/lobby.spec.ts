@@ -1,13 +1,22 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type WebSocketRoute } from '@playwright/test';
 import codes from '../../content/room-codes.json' with { type: 'json' };
+import { palette } from '../../src/client/common/palette';
+import { strings as commonStrings } from '../../src/client/common/strings';
+import { ELF_IDS } from '../../src/shared/lobby/elves';
+import { LEVELS, type Level } from '../../src/shared/lobby/level';
+import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
+import { PROTOCOL_VERSION, type ServerToTvMessage } from '../../src/shared/protocol';
 import { normalizeRoomCode } from '../../src/shared/lobby/roomCode';
 import {
   SEAT_ENDS,
+  drawn,
+  edgesOf,
   expectNoProblems,
   joinAs,
   joinPath,
   openPhone,
   openTv,
+  openTvPage,
   roomCode,
   takeElf,
   tapReady,
@@ -96,4 +105,58 @@ test('the button waits for a name', async ({ browser }) => {
   await expect(button).toBeDisabled();
   await phone.getByTestId('name-input').fill('Ola');
   await expect(button).toBeEnabled();
+});
+
+test('the level is under the hint and covers nothing, with any number of players', async ({ browser }) => {
+  // A fake server, so that the level and the players can be anything.
+  let socket: WebSocketRoute | undefined;
+  const show = (count: number, level: Level): void => {
+    const players = ELF_IDS.slice(0, count).map((elf, i) => ({
+      ...{
+        id: `p${i + 1}`,
+        name: `${'W'.repeat(MAX_NAME_LENGTH)} ${i + 1}`,
+        elf,
+        ready: true,
+        connected: true,
+      },
+    }));
+    const msg: ServerToTvMessage = {
+      ...{ v: PROTOCOL_VERSION, t: 'lobbyInfo', room: 'MRÓZ', level, players },
+      joinUrl: 'http://192.168.1.20:3100/phone/?room=MROZ',
+      ...{ hostId: players[0]?.id ?? null, canStart: count > 1 },
+    };
+    socket?.send(JSON.stringify(msg));
+  };
+  const tv = await openTvPage(browser, {}, async (page) => {
+    await page.routeWebSocket(/\/ws/, (route) => {
+      socket = route;
+      show(0, 'normal');
+    });
+  });
+  await expect(tv.getByTestId('tv-status')).toHaveText('');
+  const cases: [number, Level][] = [
+    ...[0, 1, 2, 3, 4, 5, 6].map((count): [number, Level] => [count, 'normal']),
+    ...LEVELS.map((level): [number, Level] => [6, level]),
+  ];
+  /** Everything under the hint, also next to the column. */
+  const UNDER_THE_HINT = { x: 640, y: 649, width: 640, height: 71 };
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await tv.keyboard.press('l');
+    const t = commonStrings[language];
+    for (const [count, level] of cases) {
+      const where = `${count} players, ${level}, ${language}`;
+      show(count, level);
+      await expect(tv.getByTestId('tv-counter'), where).toHaveText(`${count} / 6`);
+      await expect(tv.getByTestId('tv-level'), where).toHaveText(t.levelIs(t[level]));
+      await drawn(tv);
+      const { left, top, right, bottom } = await edgesOf(tv, UNDER_THE_HINT, palette.soft.css);
+      expect(left, where).toBeGreaterThanOrEqual(696);
+      expect(right, where).toBeLessThanOrEqual(1208);
+      expect(top, where).toBeGreaterThan(652);
+      expect(bottom, where).toBeLessThan(690);
+      // Capital letters of 24 px are about 17 px high.
+      expect(bottom - top, where).toBeGreaterThanOrEqual(16);
+    }
+  }
+  expectNoProblems(tv);
 });

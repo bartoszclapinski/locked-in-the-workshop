@@ -48,6 +48,7 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
         : playerElements(tile, { ready: String(tile.ready) }, view),
     ),
     textElement('tv-hint', view.hint),
+    textElement('tv-level', view.level),
   ];
 }
 

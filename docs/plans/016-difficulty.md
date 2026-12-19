@@ -222,7 +222,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `card-layout.spec.ts`: a new test of the lobby at 360×640 with a fake server, with the names from the table above: host and other player, both languages, all levels. Page size, overlaps, 56 px, 16 px (25); the chosen button has `aria-pressed` and a `::before` with ✓, the others do not (26); the others have no buttons (1).
   - `card-layout.spec.ts`: the cards and the keypads of every level (27). Equal views are measured once: 80 instead of 176 views per language, so 19 s instead of 86 s of the 120 s limit (_measured_). `close-up.spec.ts`: no text or code of any level is in the pages. Run both files.
   - Code: the phone, `common/strings.ts`, the card of the conveyor and the dots of the shaft. Look at the pictures.
-- [ ] 6. **The TV** (30 min). Commit `feat(016): the level in the lobby on the tv`.
+- [x] 6. **The TV** (30 min). Commit `feat(016): the level in the lobby on the tv`.
   - `lobbyView.test.ts`: the text for each level and language, empty before the first `lobbyInfo`.
   - `lobby.spec.ts`, with a fake server: 0 to 6 players with the longest names in both languages, and each level with 6 players. `edgesOf` finds the letters below y = 648 and above 690, between x = 696 and 1208, so they cover nothing (28). Run this file.
   - Code: `lobbyView.ts`, `LobbyScene.ts`, `mirror.ts` (`tv-level`). Look at the pictures with 0 and 6 players.

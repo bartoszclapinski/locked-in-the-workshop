@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LEVELS } from '../../shared/lobby/level';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import { lobbyView } from './lobbyView';
 import { applyMessage, applyStatus, initialTvModel, type TvModel } from './tvModel';
@@ -44,6 +45,7 @@ describe('lobbyView', () => {
       codeLetters: [],
       counter: '',
       hint: '',
+      level: '',
       tiles: [null, null, null, null, null, null],
     });
   });
@@ -59,6 +61,7 @@ describe('lobbyView', () => {
       codeLetters: ['M', 'R', 'Ó', 'Z'],
       counter: '0 / 6',
       hint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
+      level: 'Poziom: Normalny',
       tiles: [null, null, null, null, null, null],
     });
   });
@@ -94,6 +97,16 @@ describe('lobbyView', () => {
     expect(lobbyView(tvWith(players, false), 'en').hint).toBe(
       'When everyone is ready, the host presses Start on their phone',
     );
+  });
+
+  it('names the chosen level', () => {
+    const model = connectedTv(['Ola']);
+    const { lobby } = model;
+    if (lobby === null) throw new Error('no lobby');
+    const shown = (language: 'pl' | 'en'): string[] =>
+      LEVELS.map((level) => lobbyView({ ...model, lobby: { ...lobby, level } }, language).level);
+    expect(shown('pl')).toEqual(['Poziom: Łatwy', 'Poziom: Normalny', 'Poziom: Trudny']);
+    expect(shown('en')).toEqual(['Difficulty: Easy', 'Difficulty: Normal', 'Difficulty: Hard']);
   });
 
   it('shows an absent player without a ready mark and names the connected host', () => {
@@ -142,7 +155,7 @@ describe('lobbyView', () => {
 
   it('changes only the language of a connected lobby', () => {
     const model = connectedTv(['Ola', 'Kuba']);
-    const { hint } = lobbyView(model, 'en');
-    expect(lobbyView(model, 'en')).toEqual({ ...lobbyView(model, 'pl'), language: 'en', hint });
+    const { hint, level } = lobbyView(model, 'en');
+    expect(lobbyView(model, 'en')).toEqual({ ...lobbyView(model, 'pl'), language: 'en', hint, level });
   });
 });
