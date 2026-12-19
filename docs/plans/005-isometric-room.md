@@ -268,7 +268,7 @@ steps 4 and 6–9. A step that turns out bigger than 60 minutes is split and not
       size and tiles are as in the spec (14).
       Code: `room.ts`, `roomFile.ts`, the JSON. The translation check finds the new file by itself and has nothing to complain about.
       Commit `feat(005): packing room file and its check`.
-- [ ] 3. **Game state** — test: `game/gameState.test.ts`: no game before Start; at Start every chosen elf is on its starting tile,
+- [x] 3. **Game state** — test: `game/gameState.test.ts`: no game before Start; at Start every chosen elf is on its starting tile,
       nobody else is in the state, and another joining order gives the same tiles (2); one of three leaves → their elf is gone, the others
       keep their tiles, also tiles that are not the starting ones (9); the last one leaves → `null`; the next Start → starting tiles
       again (10); nothing changed → the same object; frozen input.

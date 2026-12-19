@@ -1,4 +1,5 @@
 // Public API of the game logic (pure functions, no I/O).
+export * from './game/gameState';
 export * from './grid/tile';
 export * from './i18n/language';
 export * from './i18n/localizedText';
