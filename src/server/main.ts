@@ -42,6 +42,7 @@ async function main(): Promise<void> {
       adventure,
       lanAddress: qrAddress,
       seatLimits: config.seatLimits,
+      walkMs: config.walkMs,
       ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
     });
   } catch (err) {

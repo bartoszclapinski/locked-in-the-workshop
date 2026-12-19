@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto';
-import { gameAfterLobbyChange, withoutPrivate, type GameState } from '../shared/game/gameState';
-import { nextRoom } from '../shared/game/nextRoom';
+import { gameAfterLobbyChange, isWalking, withoutPrivate, type GameState } from '../shared/game/gameState';
+import { openAfterWalk, startWalk } from '../shared/game/nextRoom';
 import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
 import { playAgain } from '../shared/game/playAgain';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
+import { viewForMap } from '../shared/game/tvMap';
 import { viewForTv } from '../shared/game/tvView';
 import {
   createLobby,
@@ -57,6 +58,7 @@ export class Hub {
     private readonly joinUrl: string | null,
     private readonly adventure: Adventure,
     private readonly seatLimits: SeatLimits,
+    private readonly walkMs: number,
   ) {
     this.lobby = createLobby(room);
   }
@@ -87,9 +89,13 @@ export class Hub {
     this.updateLobby(markAbsent(this.lobby, id, performance.now()));
   }
 
-  /** Called regularly; ends the seats that have waited too long. */
+  /** Called regularly; ends the seats that have waited too long and opens the next room after the walk. */
   tick(): void {
-    this.updateLobby(dropExpiredSeats(this.lobby, performance.now(), this.seatLimits));
+    const now = performance.now();
+    // First the seats: without players there is no next room.
+    this.updateLobby(dropExpiredSeats(this.lobby, now, this.seatLimits));
+    const game = openAfterWalk(this.game, this.lobby, this.adventure, now, this.walkMs);
+    if (game !== null) this.changeGame(game);
   }
 
   /** A raw text frame from a phone; `null` means a frame that is not text (binary). */
@@ -186,7 +192,7 @@ export class Hub {
 
   private nextRoom(phone: PhonePeer): void {
     const id = this.players.get(phone);
-    const result = nextRoom(this.game, this.lobby, id, this.adventure, performance.now());
+    const result = startWalk(this.game, this.lobby, id, this.adventure, performance.now());
     if (result.ok) this.changeGame(result.state);
     else phone.send(error(result.code, `nextRoom refused: ${result.code}`));
   }
@@ -251,7 +257,9 @@ export class Hub {
 
   private tvMessage(): ServerToTvMessage {
     if (this.game !== null) {
-      const view = viewForTv(this.game, this.lobby, this.room, this.hasNextRoom);
+      const view = isWalking(this.game)
+        ? viewForMap(this.game, this.lobby, this.adventure)
+        : viewForTv(this.game, this.lobby, this.room, this.hasNextRoom);
       return { v: PROTOCOL_VERSION, t: 'tvView', ...view };
     }
     return { v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: this.joinUrl, ...lobbyForTv(this.lobby) };

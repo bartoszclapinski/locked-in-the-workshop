@@ -4,7 +4,7 @@ import { createLobby, hostOf, joinLobby, markAbsent, type LobbyState } from '../
 import { parseRoom, type Room } from '../rooms/room';
 import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, isWalking, type GameState } from './gameState';
-import { WALK_MS, nextRoom, openAfterWalk, startWalk } from './nextRoom';
+import { WALK_MS, openAfterWalk, startWalk } from './nextRoom';
 import { reduceGame, type GameAction } from './reduceGame';
 
 const text = { pl: 'Tekst', en: 'Text' };
@@ -92,15 +92,17 @@ function finished(game: GameState, lobby: LobbyState, inRoom: Room, now: number)
   return end;
 }
 
+/** The next room, without waiting for the walk. */
 function opened(game: GameState, lobby: LobbyState, now: number, id = 'p1'): GameState {
-  const result = nextRoom(game, lobby, id, adventure, now);
-  if (!result.ok) throw new Error('refused');
-  return result.state;
+  const walk = startWalk(game, lobby, id, adventure, now);
+  const next = walk.ok ? openAfterWalk(walk.state, lobby, adventure, now, 0) : null;
+  if (next === null) throw new Error('refused');
+  return next;
 }
 
 const over = finished(started(pair), pair, first, 5000);
 
-describe('nextRoom', () => {
+describe('going on to the next room', () => {
   it('leaves nothing of the finished room, although the ids of objects and flags are the same', () => {
     let game = started(pair);
     game = act(game, pair, 'p2', { t: 'action' }, first);
@@ -132,7 +134,7 @@ describe('nextRoom', () => {
     const inSecond = opened(over, pair, 6000);
     const inThird = opened(finished(inSecond, pair, second, 8000), pair, 9000);
     expect(inThird).toMatchObject({ roomId: 'third', earlierSeconds: [5, 2] });
-    expect(nextRoom(finished(inThird, pair, third, 9500), pair, 'p1', adventure, 9999)).toEqual(refused);
+    expect(startWalk(finished(inThird, pair, third, 9500), pair, 'p1', adventure, 9999)).toEqual(refused);
   });
 
   it.each<[string, GameState | null, string | undefined]>([
@@ -142,18 +144,18 @@ describe('nextRoom', () => {
     ['the host during a room', started(pair), 'p1'],
     ['the host without a game', null, 'p1'],
   ])('is refused for %s', (_case, game, id) => {
-    expect(nextRoom(game, pair, id, adventure, 9000)).toEqual(refused);
+    expect(startWalk(game, pair, id, adventure, 9000)).toEqual(refused);
   });
 
   it('is refused the second time, because the room is already open', () => {
-    expect(nextRoom(opened(over, pair, 9000), pair, 'p1', adventure, 9001)).toEqual(refused);
+    expect(startWalk(opened(over, pair, 9000), pair, 'p1', adventure, 9001)).toEqual(refused);
   });
 
   it('belongs to the next player when the host is gone, and to nobody when all are', () => {
     const without = markAbsent(pair, 'p1', 0);
-    expect(nextRoom(over, without, 'p1', adventure, 9000)).toEqual(refused);
-    expect(nextRoom(over, without, 'p2', adventure, 9000).ok).toBe(true);
-    expect(nextRoom(over, markAbsent(without, 'p2', 0), undefined, adventure, 9000)).toEqual(refused);
+    expect(startWalk(over, without, 'p1', adventure, 9000)).toEqual(refused);
+    expect(startWalk(over, without, 'p2', adventure, 9000).ok).toBe(true);
+    expect(startWalk(over, markAbsent(without, 'p2', 0), undefined, adventure, 9000)).toEqual(refused);
   });
 });
 

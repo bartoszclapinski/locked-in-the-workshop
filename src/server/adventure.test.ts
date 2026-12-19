@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { LocalizedText } from '../shared/i18n/localizedText';
 import type { Room } from '../shared/rooms/room';
 import { onOneFloor } from '../shared/rooms/testAdventure';
 import { loadAdventure } from './adventureFile';
@@ -15,6 +16,7 @@ import {
   ready,
   readyPlayer,
   receive,
+  receiveMap,
   returning,
   send,
   start,
@@ -36,8 +38,14 @@ const CODES = new Map([
   [hall, '57'],
   [attic, '92'],
 ]);
+/** For tests that only want to get to the next room. */
+const SHORT_WALK_MS = 100;
+/** For tests that do something on the map. */
+const LONG_WALK_MS = 600;
+/** The server looks at the clock every 250 ms; the rest is for a slow machine. */
+const LATE_MS = 500;
 const startAdventure = (options: Partial<GameServerOptions> = {}): Promise<GameServer> =>
-  startTestServer(running, { adventure, ...options });
+  startTestServer(running, { adventure, walkMs: SHORT_WALK_MS, ...options });
 
 const action = (phone: TestClient): void => send(phone, { t: 'action' });
 const type = (phone: TestClient, digits: string): void => send(phone, { t: 'keypad', digits });
@@ -80,6 +88,17 @@ async function expectRefused(phone: TestClient, ask: (phone: TestClient) => void
   expect(await phone.next()).toMatchObject({ t: 'error', code: 'notAllowed' });
 }
 
+/** What the TV shows on the way to the room with this number. */
+const mapTo = (next: number): object => ({
+  ...{ t: 'tvView', scene: 'map', next },
+  floors: adventure.floors.map(({ name, rooms }) => ({ name, rooms: rooms.map((room) => room.name) })),
+  players: [
+    { elf: 'strongman', connected: true },
+    { elf: 'tiny', connected: true },
+  ],
+});
+const ON_THE_WAY = { screen: 'onTheWay', toast: null, nearby: null, closeUp: null, hasNextRoom: false };
+
 /** What the TV shows when Ola and Kuba have just entered this room. */
 const opened = (room: Room): object => ({
   scene: 'room',
@@ -121,7 +140,9 @@ describe('the way through three rooms', () => {
     expect(first.seconds).toBeGreaterThanOrEqual(1);
 
     nextRoom(ola);
+    expect(await tv.next()).toMatchObject(mapTo(1));
     expect(await tv.next()).toMatchObject(opened(hall));
+    for (const phone of [ola, kuba]) expect(await phone.next()).toMatchObject(ON_THE_WAY);
     const fresh = { screen: 'pad', toast: null, closeUp: null, hasNextRoom: false };
     expect(await ola.next()).toMatchObject({
       ...fresh,
@@ -140,8 +161,12 @@ describe('the way through three rooms', () => {
     expect(second.totalSeconds).toBe(first.seconds + second.seconds);
 
     nextRoom(ola);
+    expect(await tv.next()).toMatchObject(mapTo(2));
     expect(await tv.next()).toMatchObject(opened(attic));
-    for (const phone of [ola, kuba]) expect(await phone.next()).toMatchObject(fresh);
+    for (const phone of [ola, kuba]) {
+      expect(await phone.next()).toMatchObject(ON_THE_WAY);
+      expect(await phone.next()).toMatchObject(fresh);
+    }
     await finish(pair, attic);
     const third = await result(tv);
     expect(third).toMatchObject({ title: { pl: 'Strych otwarty!' }, hasNextRoom: false });
@@ -211,14 +236,17 @@ describe('a request that is not allowed', () => {
     const tv = await watchingTv(server);
     nextRoom(pair.ola);
     nextRoom(pair.ola);
-    expect(await pair.ola.next()).toMatchObject({ t: 'phoneView', screen: 'pad' });
+    expect(await pair.ola.next()).toMatchObject(ON_THE_WAY);
     expect(await pair.ola.next()).toMatchObject({ t: 'error', code: 'notAllowed' });
+    expect(await pair.kuba.next()).toMatchObject(ON_THE_WAY);
+    expect(await tv.next()).toMatchObject(mapTo(1));
     expect(await tv.next()).toMatchObject(opened(hall));
-    await tv.silence(SILENCE_MS);
     for (const phone of [pair.ola, pair.kuba]) {
-      if (phone === pair.kuba) await phone.next();
-      await phone.silence(0);
+      expect(await phone.next()).toMatchObject({ t: 'phoneView', screen: 'pad' });
     }
+    // Longer than another walk would take.
+    await tv.silence(SHORT_WALK_MS + LATE_MS);
+    for (const phone of [pair.ola, pair.kuba]) await phone.silence(0);
   });
 });
 
@@ -232,6 +260,10 @@ describe('coming back', () => {
     pair.ola.socket.close();
     await receive(tv, 'tvView', ({ players }) => players[0]?.connected === false);
     nextRoom(pair.kuba);
+    expect((await receiveMap(tv)).players).toEqual([
+      { elf: 'strongman', connected: false },
+      { elf: 'tiny', connected: true },
+    ]);
     const away = { name: 'Ola', elf: 'strongman', connected: false, tile: null };
     expect(await tv.next()).toMatchObject({ room: { id: attic.id }, players: [away, { name: 'Kuba' }] });
     const back = await returning(server, pair.ola);
@@ -254,7 +286,7 @@ describe('coming back', () => {
     nextRoom(pair.ola);
     const room = await receive(tv, 'tvView');
     expect(room).toMatchObject(opened(hall));
-    const before = await receive(kuba, 'phoneView');
+    const before = await receive(kuba, 'phoneView', ({ screen }) => screen === 'pad');
     expect(await (await openTv(server)).next()).toEqual(room);
     kuba = await returning(server, pair.kuba);
     expect(await receive(kuba, 'phoneView')).toEqual(before);
@@ -284,6 +316,109 @@ describe('coming back', () => {
   );
 });
 
+describe('the walk', () => {
+  const between = async (options: Partial<GameServerOptions> = {}) => {
+    const server = await startAdventure({ walkMs: LONG_WALK_MS, ...options });
+    const pair = await startedPair(server);
+    await finish(pair, cellar);
+    return { server, ...pair, tv: await watchingTv(server) };
+  };
+
+  it('shows the map at once, and the next room when its time is over', async () => {
+    const { ola, kuba, tv } = await between();
+    const start = performance.now();
+    nextRoom(ola);
+    expect(await tv.next()).toMatchObject(mapTo(1));
+    for (const phone of [ola, kuba]) expect(await phone.next()).toMatchObject(ON_THE_WAY);
+    expect(performance.now() - start).toBeLessThan(LONG_WALK_MS);
+
+    expect(await tv.next(LONG_WALK_MS + LATE_MS)).toMatchObject(opened(hall));
+    for (const phone of [ola, kuba]) expect(await phone.next()).toMatchObject({ screen: 'pad' });
+    const took = performance.now() - start;
+    expect(took).toBeGreaterThanOrEqual(LONG_WALK_MS);
+    expect(took).toBeLessThanOrEqual(LONG_WALK_MS + LATE_MS);
+  });
+
+  it('is not changed by anything a phone sends, and leads to the second room', async () => {
+    const { ola, kuba, tv } = await between();
+    nextRoom(ola);
+    await receiveMap(tv);
+    for (const phone of [ola, kuba]) expect(await phone.next()).toMatchObject(ON_THE_WAY);
+    for (const phone of [ola, kuba]) {
+      send(phone, { t: 'move', dir: 'sw' });
+      action(phone);
+      send(phone, { t: 'inspect' });
+      type(phone, '38');
+      send(phone, { t: 'closePanel' });
+    }
+    await tv.silence(SILENCE_MS);
+    for (const phone of [ola, kuba]) await phone.silence(0);
+    for (const ask of [nextRoom, playAgain]) {
+      for (const phone of [ola, kuba]) await expectRefused(phone, ask);
+    }
+    expect(await tv.next(LONG_WALK_MS + LATE_MS)).toMatchObject(opened(hall));
+  });
+
+  it('is also on a tv and a phone that come in the middle, and ends for them with the others', async () => {
+    const { server, ola, kuba, tv } = await between();
+    nextRoom(ola);
+    const map = await receiveMap(tv);
+    await receive(kuba, 'phoneView');
+    const otherTv = await openTv(server);
+    expect(await otherTv.next()).toEqual(map);
+    const back = await returning(server, kuba);
+    expect(await receive(back, 'phoneView')).toMatchObject({ ...ON_THE_WAY, elf: 'tiny' });
+    const room = await tv.next(LONG_WALK_MS + LATE_MS);
+    expect(room).toMatchObject(opened(hall));
+    expect(await otherTv.next()).toEqual(room);
+    expect(await back.next()).toMatchObject({ t: 'phoneView', screen: 'pad', elf: 'tiny' });
+  });
+
+  it('keeps the elf of a player lost on the way for the new room', async () => {
+    const { server, ola, kuba, tv } = await between();
+    nextRoom(ola);
+    await receiveMap(tv);
+    kuba.socket.close();
+    expect((await receiveMap(tv)).players).toEqual([
+      { elf: 'strongman', connected: true },
+      { elf: 'tiny', connected: false },
+    ]);
+    expect(await tv.next(LONG_WALK_MS + LATE_MS)).toMatchObject({
+      ...{ scene: 'room', room: { id: hall.id } },
+      players: [{ name: 'Ola' }, { name: 'Kuba', connected: false, tile: null }],
+    });
+    const back = await returning(server, kuba);
+    expect(await receive(back, 'phoneView')).toMatchObject({ screen: 'pad', elf: 'tiny' });
+    expect(await tv.next()).toMatchObject(opened(hall));
+  });
+
+  it('ends also without players: the room waits for them until their seats end', async () => {
+    const seatLimits = { lobbyMs: 60_000, gameMs: 1000 };
+    const { ola, kuba, tv } = await between({ walkMs: SHORT_WALK_MS, seatLimits });
+    nextRoom(ola);
+    for (const phone of [ola, kuba]) phone.socket.close();
+    const bothAway = ({ players }: { players: readonly { connected: boolean }[] }): boolean =>
+      players.every(({ connected }) => !connected);
+    expect(await receive(tv, 'tvView', bothAway)).toMatchObject({ scene: 'room', room: { id: hall.id } });
+    expect(await tv.next(seatLimits.gameMs + LATE_MS)).toMatchObject({ t: 'lobbyInfo', players: [] });
+    await tv.silence(SHORT_WALK_MS + LATE_MS);
+  });
+
+  it('ends with the seats of everybody, and no room opens later', async () => {
+    const { server, ola, kuba, tv } = await between({ seatLimits: { lobbyMs: 60_000, gameMs: 200 } });
+    nextRoom(ola);
+    await receiveMap(tv);
+    for (const phone of [ola, kuba]) phone.socket.close();
+    const next = await tv.until(
+      (msg) => msg.t === 'lobbyInfo' || (msg.t === 'tvView' && msg.scene !== 'map'),
+    );
+    expect(next).toMatchObject({ t: 'lobbyInfo', players: [] });
+    await tv.silence(900);
+    await startedPair(server);
+    expect(await receive(tv, 'tvView')).toMatchObject(opened(cellar));
+  });
+});
+
 describe('the later rooms', () => {
   /** Every text of the file: ids, flags, codes and what the players read; and the id of the room. */
   function textsOf({ id }: Room): Set<string> {
@@ -296,12 +431,20 @@ describe('the later rooms', () => {
     return texts;
   }
 
+  /** What is only in the files of the later rooms. */
+  const secrets = [hall, attic]
+    .flatMap((room) => [...textsOf(room)])
+    .filter((text) => !textsOf(cellar).has(text));
+  const textsIn = (texts: readonly LocalizedText[]): string[] => texts.flatMap(({ pl, en }) => [pl, en]);
+  const roomNames = textsIn(adventure.floors.flatMap(({ rooms }) => rooms.map(({ name }) => name))).slice(2);
+  const floorNames = textsIn(adventure.floors.map(({ name }) => name));
+
   it('are in no message while the first one is played', async () => {
-    const known = textsOf(cellar);
-    const secrets = [hall, attic].flatMap((room) => [...textsOf(room)]).filter((text) => !known.has(text));
     expect(secrets).toEqual(
       expect.arrayContaining(['test-hall', 'test-attic', '57', '92', 'Sejf na strychu', 'The hall is open!']),
     );
+    expect(roomNames).toEqual(['Testowy korytarz', 'Test hall', 'Testowy strych', 'Test attic']);
+    expect(floorNames).toContain('Na górze');
 
     // Without the address, which could have the digits of a code.
     const server = await startAdventure({ lanAddress: null });
@@ -335,7 +478,37 @@ describe('the later rooms', () => {
       // A random token can have any digits.
       const sent = screen.filter((raw) => !raw.includes('"welcome"'));
       expect(sent.length).toBeGreaterThan(3);
-      for (const secret of secrets) expect(sent.join('\n')).not.toContain(secret);
+      for (const secret of [...secrets, ...roomNames, ...floorNames]) {
+        expect(sent.join('\n')).not.toContain(secret);
+      }
+    }
+  });
+
+  it('are during the walk only names of floors and rooms, and only on the tv', async () => {
+    const server = await startAdventure({ walkMs: LONG_WALK_MS });
+    const pair = await startedPair(server);
+    await finish(pair, cellar);
+    const tv = await watchingTv(server);
+    const onTv = rawFrames(tv);
+    const onPhones = [pair.ola, pair.kuba].map(rawFrames);
+    nextRoom(pair.ola);
+    await receiveMap(tv);
+    for (const phone of [pair.ola, pair.kuba]) await receive(phone, 'phoneView');
+    pair.kuba.socket.close();
+    await receiveMap(tv);
+
+    expect(onTv).toHaveLength(2);
+    for (const raw of onTv) {
+      const map = JSON.parse(raw) as { floors: object[]; players: object[] };
+      expect(Object.keys(map)).toEqual(['v', 't', 'scene', 'floors', 'next', 'players']);
+      for (const floor of map.floors) expect(Object.keys(floor)).toEqual(['name', 'rooms']);
+      for (const player of map.players) expect(Object.keys(player)).toEqual(['elf', 'connected']);
+      for (const secret of secrets) expect(raw).not.toContain(secret);
+    }
+    const phoneFrames = onPhones.flat();
+    expect(phoneFrames.length).toBeGreaterThanOrEqual(2);
+    for (const secret of [...secrets, ...roomNames, ...floorNames]) {
+      expect(phoneFrames.join('\n')).not.toContain(secret);
     }
   });
 });

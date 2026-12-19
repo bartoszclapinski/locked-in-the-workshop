@@ -10,6 +10,7 @@ describe('parseConfig', () => {
       lanIp: null,
       adventureDir: null,
       seatLimits: { lobbyMs: 60_000, gameMs: 600_000 },
+      walkMs: 6000,
     });
   });
 
@@ -36,7 +37,11 @@ describe('parseConfig', () => {
     });
   });
 
-  describe.each(['LOBBY_SEAT_MS', 'GAME_SEATS_MS'])('%s', (name) => {
+  it('reads how long the walk to the next room takes', () => {
+    expect(parseConfig([], { WALK_MS: '600' }).walkMs).toBe(600);
+  });
+
+  describe.each(['LOBBY_SEAT_MS', 'GAME_SEATS_MS', 'WALK_MS'])('%s', (name) => {
     it.each(['abc', '0', '-1', '1.5', ''])('=%s is rejected with a readable error', (value) => {
       expect(() => parseConfig([], { [name]: value })).toThrow(new RegExp(`${name}.*"${value}"`));
     });

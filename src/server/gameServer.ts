@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { WALK_MS } from '../shared/game/nextRoom';
 import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
 import type { ServerMessage } from '../shared/protocol';
 import type { Adventure } from '../shared/rooms/adventure';
@@ -29,6 +30,8 @@ export interface GameServerOptions {
   heartbeatMs?: number;
   /** How long seats wait for absent players; shorter in tests. */
   seatLimits?: SeatLimits;
+  /** How long the walk to the next room takes; shorter in tests. */
+  walkMs?: number;
 }
 
 const MAX_PAYLOAD_BYTES = 4 * 1024;
@@ -79,6 +82,7 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     buildJoinUrl(options.lanAddress, options.clientPort ?? port, options.room),
     options.adventure,
     options.seatLimits ?? SEAT_LIMITS,
+    options.walkMs ?? WALK_MS,
   );
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 

@@ -43,16 +43,3 @@ export function openAfterWalk(
   const next = room && gameAfterLobbyChange(null, lobby, room, now);
   return next && { ...next, earlierSeconds: [...game.earlierSeconds, secondsOf(completed)] };
 }
-
-/** Both at once, until the server waits for the walk. */
-export function nextRoom(
-  game: GameState | null,
-  lobby: LobbyState,
-  id: PlayerId | undefined,
-  adventure: Adventure,
-  now: number,
-): NextRoomResult {
-  const walk = startWalk(game, lobby, id, adventure, now);
-  const state = walk.ok ? openAfterWalk(walk.state, lobby, adventure, now, 0) : null;
-  return state === null ? { ok: false, code: 'notAllowed' } : { ok: true, state };
-}

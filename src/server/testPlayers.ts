@@ -39,13 +39,17 @@ export const FURNITURE = [
 
 const isMap = (msg: ServerMessage): msg is MapMessage => msg.t === 'tvView' && msg.scene === 'map';
 
-/** Skips messages until one of type `t` fits, and every map; fails after 1 second. */
+/** Skips messages until one of type `t` fits, and every map; fails after `timeoutMs`, or after 1 second. */
 export async function receive<T extends ServerMessage['t']>(
   client: TestClient,
   t: T,
   fits: (msg: Message<T>) => boolean = () => true,
+  timeoutMs?: number,
 ): Promise<Message<T>> {
-  return (await client.until((msg) => msg.t === t && !isMap(msg) && fits(msg as Message<T>))) as Message<T>;
+  return (await client.until(
+    (msg) => msg.t === t && !isMap(msg) && fits(msg as Message<T>),
+    timeoutMs,
+  )) as Message<T>;
 }
 
 /** Skips messages until the map of the factory comes; fails after 1 second. */

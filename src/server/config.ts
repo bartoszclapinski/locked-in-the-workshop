@@ -1,4 +1,5 @@
 import { isIPv4 } from 'node:net';
+import { WALK_MS } from '../shared/game/nextRoom';
 import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
 
 export interface ServerConfig {
@@ -15,6 +16,8 @@ export interface ServerConfig {
   adventureDir: string | null;
   /** How long seats wait for absent players; the variables that change it are meant for tests. */
   seatLimits: SeatLimits;
+  /** How long the walk to the next room takes; `WALK_MS` in the environment is meant for tests. */
+  walkMs: number;
 }
 
 const DEFAULT_PORT = 3000;
@@ -33,6 +36,7 @@ export function parseConfig(
       lobbyMs: parseMs('LOBBY_SEAT_MS', env.LOBBY_SEAT_MS, SEAT_LIMITS.lobbyMs),
       gameMs: parseMs('GAME_SEATS_MS', env.GAME_SEATS_MS, SEAT_LIMITS.gameMs),
     },
+    walkMs: parseMs('WALK_MS', env.WALK_MS, WALK_MS),
   };
 }
 

@@ -269,7 +269,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `protocol.test.ts`: the map is accepted, unknown fields are dropped; every missing or wrong field is refused, `next` also as 0, 1.5 and the number of rooms. `phoneModel.test.ts`: on `onTheWay` nothing can be sent, and a late `notAllowed` shows no error (7).
   - `card-layout.spec.ts`: 360×640 in both languages with the limits of the end screen, no button in the section (21); run this file.
   - Code: `tvMap.ts`, `tvView.ts`, `phoneView.ts`, `protocol.ts`, the phone, `testPlayers.ts`. On the TV only `tvModel.ts` and the type in `doneView.ts`: `game` is a `TvRoomView`, and a map leaves the model as it is, until step 6.
-- [ ] 4. **The server** (60 min). Commit `feat(015): the server opens the next room after the walk`.
+- [x] 4. **The server** (60 min). Commit `feat(015): the server opens the next room after the walk`.
   - `config.test.ts`: `WALK_MS` is read, missing = 6000, the five wrong values are refused.
   - `src/server/adventure.test.ts`. Its servers have `walkMs: 100` by default, and 600 in the tests that do something on the map. `receive` gets an optional time limit.
     - The tests from the table above; on the way through three rooms the TV gets map, room, map, room, and the maps have `next` 1 and 2 (3, 4).
