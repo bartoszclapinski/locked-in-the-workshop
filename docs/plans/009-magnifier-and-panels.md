@@ -1,7 +1,7 @@
 # Plan 009. Magnifier and private panels
 
 - Spec: `docs/specs/009-magnifier-and-panels.md` (story S-08)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → In progress → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-18` (night mode, rule 1; otherwise `feat/009-magnifier-and-panels`)
 
