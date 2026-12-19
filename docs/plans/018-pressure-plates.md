@@ -306,7 +306,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `src/server/plates.test.ts` with a small room made in the test: two players hold and send nothing more; the TV gets fewer seconds and then `done`, the phones the message, not before the time has passed (8); no message in the second after that. The fourth player closes the connection, and the group is done after the full time (10). A TV reloads during a hold and shows the same plates and the same or the next second; a phone reloads: its plate is free, then held again, and the time starts anew; a phone whose loss was not noticed does not stop the hold (28).
   - "What is sent": a whole game with plates on every level, all frames: no flag, no id, no message before the group is done, no `holdSeconds`, no `"2":2` of the file; the same search finds the message afterwards (27).
   - Code: `hub.ts`.
-- [ ] 5. **The TV draws plates** (60 min). Commit `feat(018): the tv shows pressure plates`.
+- [x] 5. **The TV draws plates** (60 min). Commit `feat(018): the tv shows pressure plates`.
   - `plateShapes.test.ts`: the five states differ in fill, light or inner square (21); every square is inside its tile, for tiles of 44, 72 and 96 px; the light is under the squares. `roomView.test.ts`: `samePlates` is true for a moved elf and another second, false for another state and another room.
   - Code: `plateShapes.ts`, `isoBox.ts`, `roomView.ts`, `RoomScene.ts`, `tv-plate` in `mirror.ts`.
   - Look at it once in the browser with a temporary adventure outside the repo (`ADVENTURE_DIR`), and compare with file 02.

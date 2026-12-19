@@ -1,3 +1,4 @@
+import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
@@ -16,6 +17,7 @@ export interface RoomView {
   /** In joining order. */
   readonly players: readonly TvPlayer[];
   readonly objects: readonly TvObject[];
+  readonly plates: readonly TvPlateGroup[];
   /** The card over the room; `null` before the end. */
   readonly done: DoneView | null;
 }
@@ -35,6 +37,7 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     room: game.room,
     players: game.players,
     objects: game.objects,
+    plates: game.plates,
     done: doneView(game, language),
   };
 }
@@ -49,6 +52,12 @@ export function sameFurniture(a: RoomView, b: RoomView): boolean {
       return id === other?.id && open === other.open;
     })
   );
+}
+
+/** Whether the plates of the room look the same; a second that has passed does not matter. */
+export function samePlates(a: RoomView, b: RoomView): boolean {
+  const states = ({ plates }: RoomView) => plates.flatMap((group) => group.plates.map(({ state }) => state));
+  return a.room.id === b.room.id && states(a).join() === states(b).join();
 }
 
 /** Whether the strip, the card at the end, the language label and the status look the same; the tiles and the objects do not matter. */

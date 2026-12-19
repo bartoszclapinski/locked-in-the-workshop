@@ -7,9 +7,10 @@ import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
 import type { DoneView } from './doneView';
 import { drawElf, drawMagnifier } from './drawElf';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
+import { plateShapes } from './plateShapes';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
 import { NO_SLIDES, roomSlidesAfter, type RoomSlides } from './roomSlides';
-import { sameFurniture, sameTexts, type RoomView, type TvScreen } from './roomView';
+import { sameFurniture, samePlates, sameTexts, type RoomView, type TvScreen } from './roomView';
 import {
   NAPPING_ALPHA,
   addBackground,
@@ -63,6 +64,8 @@ interface ElfPicture {
 export class RoomScene extends Phaser.Scene {
   /** The floor, the walls and what is flat on them; drawn again only for another room or when something opens. */
   private empty!: Phaser.GameObjects.Container;
+  /** The pressure plates, under everything that stands; drawn again only when one of them changes. */
+  private plates!: Phaser.GameObjects.Container;
   /** The elves and the furniture among them. */
   private standing!: Phaser.GameObjects.Container;
   /** The strip, the card at the end, the language label and the status. */
@@ -86,6 +89,7 @@ export class RoomScene extends Phaser.Scene {
   create(): void {
     addBackground(this, { key: 'room-background', x: 0.5, y: 0.48 });
     this.empty = this.add.container();
+    this.plates = this.add.container();
     this.standing = this.add.container();
     this.texts = this.add.container();
     this.pictures = new Map();
@@ -114,6 +118,7 @@ export class RoomScene extends Phaser.Scene {
 
   private show(view: RoomView, time: number): void {
     if (this.drawn === null || !sameFurniture(this.drawn, view)) this.drawRoom(view);
+    if (this.drawn === null || !samePlates(this.drawn, view)) this.drawPlates(view);
     this.slides = roomSlidesAfter(this.slides, view, time);
     this.updatePictures(view);
     // Making text textures takes time, which would be seen in the middle of a slide.
@@ -131,6 +136,11 @@ export class RoomScene extends Phaser.Scene {
       graphics: this.drawShapes(piece.shapes),
     }));
     this.standing.add(this.furniture.map(({ graphics }) => graphics));
+  }
+
+  private drawPlates({ room, plates }: RoomView): void {
+    this.plates.removeAll(true);
+    this.plates.add(this.drawShapes(plateShapes(plates, roomProjection(room))));
   }
 
   private drawShapes(shapes: readonly Shape[]): Phaser.GameObjects.Graphics {

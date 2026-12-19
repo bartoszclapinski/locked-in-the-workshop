@@ -1,3 +1,4 @@
+import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import type { ElfId } from '../../shared/lobby/elves';
@@ -60,6 +61,14 @@ function objectElement({ id, look, tiles, open }: TvObject): HTMLElement {
   return object;
 }
 
+function plateElements({ plates }: TvPlateGroup, group: number): HTMLElement[] {
+  return plates.map(({ tile, state }) => {
+    const plate = textElement('tv-plate', '');
+    Object.assign(plate.dataset, { group: String(group), tile: tileText(tile), state });
+    return plate;
+  });
+}
+
 function doneElements({ heading, title, result, total, again, elves }: DoneView): HTMLElement[] {
   const dots = elves.map((elf) => {
     const dot = textElement('tv-done-dot', '');
@@ -82,6 +91,7 @@ function roomElements(view: RoomView): HTMLElement[] {
   return [
     room,
     ...view.objects.map(objectElement),
+    ...view.plates.flatMap(plateElements),
     ...view.players.flatMap((player) =>
       playerElements(
         player,

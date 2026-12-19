@@ -52,10 +52,14 @@ export function line(a: ScreenPoint, b: ScreenPoint, width: number, fill: number
   return { points, fill };
 }
 
-/** `place` turns the directions from the centre into points, e.g. on a wall. */
-export function round(place: (dx: number, dy: number) => ScreenPoint, fill: number): Shape {
-  const points = Array.from({ length: CIRCLE_CORNERS }, (_, i) => {
-    const angle = (i / CIRCLE_CORNERS) * 2 * Math.PI;
+/** `place` turns the directions from the centre into points, e.g. on a wall. A big one needs more `corners`. */
+export function round(
+  place: (dx: number, dy: number) => ScreenPoint,
+  fill: number,
+  corners = CIRCLE_CORNERS,
+): Shape {
+  const points = Array.from({ length: corners }, (_, i) => {
+    const angle = (i / corners) * 2 * Math.PI;
     return place(Math.cos(angle), Math.sin(angle));
   });
   return { points, fill };

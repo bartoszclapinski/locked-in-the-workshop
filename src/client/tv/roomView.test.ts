@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { DoneView } from './doneView';
 import { factoryView } from './factoryView';
 import { lobbyView } from './lobbyView';
-import { sameFurniture, sameTexts, tvScreen, type RoomView } from './roomView';
+import { sameFurniture, samePlates, sameTexts, tvScreen, type RoomView } from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
@@ -29,6 +30,11 @@ const DONE: DoneView = {
   total: '',
   again: 'Ola',
   elves: [],
+};
+
+const ROOM_VIEW: RoomView = {
+  ...{ scene: 'room', language: 'pl', status: '' },
+  ...{ room, players, objects, plates: [], done: null },
 };
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
@@ -86,6 +92,7 @@ describe('tvScreen', () => {
       room,
       players,
       objects,
+      plates: [],
       done: null,
     });
   });
@@ -98,6 +105,7 @@ describe('tvScreen', () => {
       room,
       players,
       objects,
+      plates: [],
       done: null,
     });
   });
@@ -136,7 +144,7 @@ describe('the end', () => {
 
 describe('sameTexts', () => {
   const [ola, kuba] = players as [TvPlayer, TvPlayer];
-  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects, done: null };
+  const view = ROOM_VIEW;
 
   it('notices a new host at the end', () => {
     const before: RoomView = { ...view, done: DONE };
@@ -173,7 +181,7 @@ describe('sameTexts', () => {
 });
 
 describe('sameFurniture', () => {
-  const view: RoomView = { scene: 'room', language: 'pl', status: '', room, players, objects, done: null };
+  const view = ROOM_VIEW;
   const [crate] = objects as [TvObject];
 
   it('is true when the crate, the elves and the texts change', () => {
@@ -190,5 +198,30 @@ describe('sameFurniture', () => {
     ['a new object', { objects: [crate, { ...crate, id: 'box' }] }],
   ])('is false for %s', (_case, change) => {
     expect(sameFurniture(view, { ...view, ...change })).toBe(false);
+  });
+});
+
+describe('samePlates', () => {
+  const held = (secondsLeft: number): TvPlateGroup => ({
+    plates: [
+      { tile: { x: 1, y: 2 }, state: 'occupied' },
+      { tile: { x: 6, y: 2 }, state: 'occupied' },
+    ],
+    progress: { occupied: 2, needed: 2, sameTime: false, secondsLeft },
+  });
+  const view: RoomView = { ...ROOM_VIEW, plates: [held(3)] };
+
+  it('is true for a moved elf and for another second', () => {
+    const [ola] = players as [TvPlayer];
+    const walked = [{ ...ola, tile: { x: 0, y: 0 } }];
+    expect(samePlates(view, { ...view, players: walked, plates: [held(2)] })).toBe(true);
+  });
+
+  it('is false for another state and another room', () => {
+    const [first, second] = held(3).plates;
+    if (!first || !second) throw new Error('no plates');
+    const released = { plates: [first, { ...second, state: 'shining' as const }], progress: null };
+    expect(samePlates(view, { ...view, plates: [released] })).toBe(false);
+    expect(samePlates(view, { ...view, room: { ...room, id: 'other' } })).toBe(false);
   });
 });
