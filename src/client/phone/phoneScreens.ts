@@ -1,6 +1,6 @@
 import type { Language } from '../../shared/i18n/language';
 import { ELF_IDS, type ElfId } from '../../shared/lobby/elves';
-import type { PhoneView } from '../../shared/lobby/views';
+import type { LobbyPhoneView } from '../../shared/lobby/views';
 import { strings } from './strings';
 
 export interface ElfRow {
@@ -11,7 +11,7 @@ export interface ElfRow {
 }
 
 /** Always all six, in the order of the GDD. */
-export function elfRows(view: PhoneView, language: Language): ElfRow[] {
+export function elfRows(view: LobbyPhoneView, language: Language): ElfRow[] {
   const t = strings[language];
   return ELF_IDS.map((elf) => {
     if (elf === view.elf) return { elf, state: 'mine', owner: t.you };
@@ -21,7 +21,7 @@ export function elfRows(view: PhoneView, language: Language): ElfRow[] {
 }
 
 /** Why the host cannot press Start; empty when they can. */
-export function startBlocker(view: PhoneView, language: Language): string {
+export function startBlocker(view: LobbyPhoneView, language: Language): string {
   if (view.canStart) return '';
   const t = strings[language];
   return view.waitingFor.length > 0 ? t.waitingFor(view.waitingFor.join(', ')) : t.tooFewElves;

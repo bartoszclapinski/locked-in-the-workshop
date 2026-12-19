@@ -25,8 +25,8 @@ export interface TakenElf {
   readonly name: string;
 }
 
-/** Everything one phone shows after joining. */
-export interface PhoneView {
+/** What one phone shows of the lobby. */
+export interface LobbyPhoneView {
   readonly screen: 'chooseElf' | 'lobby' | 'pad';
   readonly elf: ElfId | null;
   /** Elves of the others, in joining order. */
@@ -55,7 +55,7 @@ export function lobbyForTv(state: LobbyState): TvLobby {
 }
 
 /** Throws for a player who is not in the lobby, and when nobody is connected. */
-export function viewForPlayer(state: LobbyState, id: PlayerId): PhoneView {
+export function viewForPlayer(state: LobbyState, id: PlayerId): LobbyPhoneView {
   const player = state.players.find((other) => other.id === id);
   const host = hostOf(state);
   if (!player || !host) throw new Error(`no player ${id} in the lobby`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PhoneView } from '../../shared/lobby/views';
+import type { PhoneView } from '../../shared/game/phoneView';
 import type { ErrorCode, ServerMessage } from '../../shared/protocol';
 import {
   applyMessage,
@@ -43,6 +43,7 @@ const view: PhoneView = {
   hostName: 'Ola',
   canStart: false,
   waitingFor: ['Ola'],
+  toast: null,
 };
 /** The automatic `join` of a phone that had joined. */
 const joinAgain = { v: 0, t: 'join', room: 'MROZ', name: 'Ola', sessionToken: TOKEN };

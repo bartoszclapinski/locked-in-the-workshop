@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
+import { viewForPhone } from '../shared/game/phoneView';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
 import { viewForTv } from '../shared/game/tvView';
 import {
@@ -12,7 +13,7 @@ import {
   type SeatLimits,
 } from '../shared/lobby/lobby';
 import { reduceLobby, type LobbyAction } from '../shared/lobby/reduceLobby';
-import { lobbyForTv, viewForPlayer } from '../shared/lobby/views';
+import { lobbyForTv } from '../shared/lobby/views';
 import {
   PROTOCOL_VERSION,
   parsePhoneMessage,
@@ -180,7 +181,7 @@ export class Hub {
   }
 
   private sendPhoneView(phone: PhonePeer, id: PlayerId): void {
-    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPlayer(this.lobby, id) });
+    phone.send({ v: PROTOCOL_VERSION, t: 'phoneView', ...viewForPhone(this.game, this.lobby, id) });
   }
 
   private sendToTvs(): void {

@@ -341,7 +341,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
 
 ### Server and protocol
 
-- [ ] 5. **The message in `phoneView`** — tests: `phoneView.test.ts`: exactly the fields of the lobby view and the own toast, never that of another player; `null` before Start. `protocol.test.ts`: accepts `null`, a text in both
+- [x] 5. **The message in `phoneView`** — tests: `phoneView.test.ts`: exactly the fields of the lobby view and the own toast, never that of another player; `null` before Start. `protocol.test.ts`: accepts `null`, a text in both
       languages and the code; refuses a missing field, a text with one language, another code, `number` 0 or missing; drops extra fields.
       Code: `phoneView.ts`, the new name in `views.ts`, parser, `sendPhoneView`, types in the phone.
       Commit `feat(008): phone view carries a private message`.

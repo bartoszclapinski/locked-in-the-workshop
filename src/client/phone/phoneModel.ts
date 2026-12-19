@@ -1,10 +1,10 @@
+import type { PhoneView } from '../../shared/game/phoneView';
 import type { GameAction } from '../../shared/game/reduceGame';
 import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
 import { normalizePlayerName } from '../../shared/lobby/playerName';
 import type { LobbyAction } from '../../shared/lobby/reduceLobby';
 import { normalizeRoomCode } from '../../shared/lobby/roomCode';
-import type { PhoneView } from '../../shared/lobby/views';
 import {
   PROTOCOL_VERSION,
   type ErrorCode,

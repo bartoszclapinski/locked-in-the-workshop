@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS } from '../../shared/lobby/elves';
-import type { PhoneView } from '../../shared/lobby/views';
+import type { LobbyPhoneView } from '../../shared/lobby/views';
 import { elfRows, startBlocker } from './phoneScreens';
 
-const view: PhoneView = {
+const view: LobbyPhoneView = {
   screen: 'chooseElf',
   elf: 'keenEar',
   takenElves: [

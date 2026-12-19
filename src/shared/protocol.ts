@@ -1,14 +1,17 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
+import type { Toast } from './game/gameState';
+import type { PhoneView } from './game/phoneView';
 import type { GameAction } from './game/reduceGame';
 import type { TvPlayer, TvRoom, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
+import { localizedTextProblem, type LocalizedText } from './i18n/localizedText';
 import { isElfId } from './lobby/elves';
 import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
-import type { PhoneView, TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
+import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -108,6 +111,16 @@ function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
   return tile !== null && isInside(tile, room) ? { id, name, elf, connected, tile } : null;
 }
 
+/** `undefined` = not a toast; `null` is a valid value: no message. */
+function readToast(value: unknown): Toast | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'object') return undefined;
+  const { number, text } = value as Fields;
+  if (!isPositiveInteger(number)) return undefined;
+  if (text === 'nothingHere') return { number, text };
+  return localizedTextProblem(text) === null ? { number, text: text as LocalizedText } : undefined;
+}
+
 const PHONE_SCREENS: readonly unknown[] = ['chooseElf', 'lobby', 'pad'] satisfies PhoneView['screen'][];
 
 function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMessage> {
@@ -122,6 +135,8 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   if (!Array.isArray(waitingFor) || !waitingFor.every(isNonEmptyString)) {
     return invalidField(m.t, 'waitingFor');
   }
+  const toast = readToast(m.toast);
+  if (toast === undefined) return invalidField(m.t, 'toast');
   return {
     ok: true,
     msg: {
@@ -134,6 +149,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       hostName,
       canStart,
       waitingFor,
+      toast,
     },
   };
 }

@@ -1,6 +1,7 @@
 // Public API of the game logic (pure functions, no I/O).
 export * from './game/floor';
 export * from './game/gameState';
+export * from './game/phoneView';
 export * from './game/reduceGame';
 export * from './game/tvView';
 export * from './grid/direction';

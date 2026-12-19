@@ -17,6 +17,7 @@ const phoneView: ServerMessage = {
   hostName: 'Kuba',
   canStart: false,
   waitingFor: ['Ola', 'Kuba'],
+  toast: null,
 };
 
 const tvView: ServerMessage = {
@@ -138,6 +139,8 @@ describe('parseServerMessage', () => {
       canStart: true,
     },
     { ...phoneView, screen: 'pad' },
+    { ...phoneView, screen: 'pad', toast: { number: 1, text: 'nothingHere' } },
+    { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     tvView,
   ])('accepts %o', (msg) => {
     expect(parseServerMessage(JSON.stringify(msg))).toEqual({ ok: true, msg });
@@ -220,6 +223,29 @@ describe('phoneView', () => {
   it('loses extra fields', () => {
     const takenElves = [{ elf: 'tiny', name: 'Kuba', id: 'p2' }];
     expect(parseChanged(phoneView, { takenElves, secret: 1 })).toEqual({ ok: true, msg: phoneView });
+    const toast = { number: 1, text: 'nothingHere' };
+    expect(parseChanged(phoneView, { toast: { ...toast, object: 'crate' } })).toEqual({
+      ok: true,
+      msg: { ...phoneView, toast },
+    });
+  });
+
+  it.each([
+    undefined,
+    'nothingHere',
+    {},
+    { text: 'nothingHere' },
+    { number: 0, text: 'nothingHere' },
+    { number: '1', text: 'nothingHere' },
+    { number: 1 },
+    { number: 1, text: 'wrongRoom' },
+    { number: 1, text: { pl: 'Zamknięte.' } },
+    { number: 1, text: { pl: 'Zamknięte.', en: '' } },
+  ])('is rejected with the toast %o', (toast) => {
+    expect(parseChanged(phoneView, { toast })).toEqual({
+      ok: false,
+      reason: 'invalid field toast in phoneView',
+    });
   });
 
   it.each([
