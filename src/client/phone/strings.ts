@@ -91,6 +91,8 @@ const pl = {
   nwArrow: 'w lewo w górę',
   action: 'Akcja',
   nothingHere: 'Tu nic nie da się zrobić.',
+  tryMagnifier: 'Tu nic nie da się zrobić. Spróbuj Lupy.',
+  moveCloser: 'Podejdź bliżej czegoś.',
   ...plElves,
   ...plErrors,
 };
@@ -124,6 +126,8 @@ const en: typeof pl = {
   nwArrow: 'up left',
   action: 'Action',
   nothingHere: 'There is nothing to do here.',
+  tryMagnifier: 'There is nothing to do here. Try the Magnifier.',
+  moveCloser: 'Move closer to something.',
   ...enElves,
   ...enErrors,
 };

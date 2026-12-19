@@ -1,7 +1,7 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
-import type { Toast } from './game/gameState';
+import { TOAST_CODES, type Toast, type ToastCode } from './game/gameState';
 import type { PhoneView } from './game/phoneView';
 import type { GameAction } from './game/reduceGame';
 import type { TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
@@ -127,7 +127,7 @@ function readToast(value: unknown): Toast | null | undefined {
   if (typeof value !== 'object') return undefined;
   const { number, text } = value as Fields;
   if (!isPositiveInteger(number)) return undefined;
-  if (text === 'nothingHere') return { number, text };
+  if ((TOAST_CODES as readonly unknown[]).includes(text)) return { number, text: text as ToastCode };
   return localizedTextProblem(text) === null ? { number, text: text as LocalizedText } : undefined;
 }
 

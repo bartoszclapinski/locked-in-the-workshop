@@ -29,6 +29,19 @@ describe('phone strings', () => {
     expect(strings.en.gameStarted).toBe('The elves are already playing. When they finish, try again.');
   });
 
+  it.each([
+    ['nothingHere', 'Tu nic nie da się zrobić.', 'There is nothing to do here.'],
+    [
+      'tryMagnifier',
+      'Tu nic nie da się zrobić. Spróbuj Lupy.',
+      'There is nothing to do here. Try the Magnifier.',
+    ],
+    ['moveCloser', 'Podejdź bliżej czegoś.', 'Move closer to something.'],
+  ] as const)('have the message %s', (code, pl, en) => {
+    expect(strings.pl[code]).toBe(pl);
+    expect(strings.en[code]).toBe(en);
+  });
+
   it('greet the player by name', () => {
     expect(strings.pl.greeting('Ola')).toBe('Cześć, Ola!');
     expect(strings.en.greeting('Ola')).toBe('Hi, Ola!');

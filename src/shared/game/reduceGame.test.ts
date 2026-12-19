@@ -238,6 +238,8 @@ describe('Action', () => {
     blocks: true,
     ...(rules ? { rules } : {}),
   });
+  const text = { pl: 'Coś', en: 'Something' };
+  const lookable = { name: text, closeUps: [{ conditions: [], title: text, lines: [{ text }] }] };
   /** Nothing here is known to the engine: it only reads the rules. */
   const workshop = parseRoom('workshop', {
     cols: room.cols,
@@ -251,6 +253,7 @@ describe('Action', () => {
         when([], says('Zamknięte.', 'Locked.')),
       ]),
       thing('vase', 7, 6),
+      { ...thing('picture', 2, 4), ...lookable },
       thing('bell', 0, 0, [when([], says('Raz.', 'One.'), sets('rung'), says('Dwa.', 'Two.'))]),
       thing('silent', 7, 0, [when([], sets('touched'))]),
       thing('forTiny', 4, 0, [when([{ type: 'skill', elf: 'tiny' }], says('Cześć.', 'Hello.'))]),
@@ -282,6 +285,10 @@ describe('Action', () => {
     ['next to an object with no rule for this elf', { x: 4, y: 1 }],
   ])('%s says that there is nothing to do', (_case, tile) => {
     expect(act(at(tile)).toasts).toEqual({ p1: { number: 1, text: 'nothingHere' } });
+  });
+
+  it('next to an object that only has a close-up sends to the Magnifier', () => {
+    expect(act(at({ x: 2, y: 5 })).toasts).toEqual({ p1: { number: 1, text: 'tryMagnifier' } });
   });
 
   it('applies all effects in order, so the last message stays', () => {

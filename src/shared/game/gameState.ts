@@ -7,12 +7,22 @@ import { nearestFreeTile } from './floor';
 
 type ElfTiles = Partial<Record<ElfId, Tile>>;
 
-/** A short private message after Action. */
+/** Messages that are the same in every room; their texts are on the phone. */
+export const TOAST_CODES = [
+  'nothingHere',
+  /** Action does nothing here, but there is something to look at. */
+  'tryMagnifier',
+  /** There is nothing to look at from here. */
+  'moveCloser',
+] as const;
+export type ToastCode = (typeof TOAST_CODES)[number];
+
+/** A short private message after Action or the Magnifier. */
 export interface Toast {
   /** Counts the messages of this player, so that two identical ones in a row differ. */
   readonly number: number;
-  /** From the room file, or the code of the text that is the same in every room. */
-  readonly text: LocalizedText | 'nothingHere';
+  /** A text from the room file or a code. */
+  readonly text: LocalizedText | ToastCode;
 }
 
 /** What happens in the room. Names are in the lobby, the size of the room in its file. */

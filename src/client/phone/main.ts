@@ -176,7 +176,7 @@ function renderJoined(model: PhoneModel, language: Language): void {
 }
 
 function toastIn({ text }: Toast, language: Language): string {
-  return text === 'nothingHere' ? strings[language][text] : localize(text, language);
+  return typeof text === 'string' ? strings[language][text] : localize(text, language);
 }
 
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));

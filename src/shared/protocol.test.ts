@@ -151,6 +151,8 @@ describe('parseServerMessage', () => {
     },
     { ...phoneView, screen: 'pad' },
     { ...phoneView, screen: 'pad', toast: { number: 1, text: 'nothingHere' } },
+    { ...phoneView, screen: 'pad', toast: { number: 2, text: 'tryMagnifier' } },
+    { ...phoneView, screen: 'pad', toast: { number: 3, text: 'moveCloser' } },
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     tvView,
   ])('accepts %o', (msg) => {
@@ -246,6 +248,7 @@ describe('phoneView', () => {
     'nothingHere',
     {},
     { text: 'nothingHere' },
+    { number: 1, text: 'tryHammer' },
     { number: 0, text: 'nothingHere' },
     { number: '1', text: 'nothingHere' },
     { number: 1 },

@@ -255,7 +255,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `packing-room-v1.test.ts`: for all six elves the title, lines, digit and helper from the table of the spec (9, 11).
       Code: the JSON file.
       Commit `feat(009): close-ups of the packing room`.
-- [ ] 3. **Two more messages** — tests: `reduceGame.test.ts`: Action next to an object with a close-up and no rules → `tryMagnifier`; with nothing near → `nothingHere` (20). `protocol.test.ts`: both new codes are
+- [x] 3. **Two more messages** — tests: `reduceGame.test.ts`: Action next to an object with a close-up and no rules → `tryMagnifier`; with nothing near → `nothingHere` (20). `protocol.test.ts`: both new codes are
       accepted, another one is refused. `strings.test.ts`: the three texts in both languages.
       Code: `ToastCode`, `use`, `readToast`, `strings.ts` of the phone. All in one step, or the phone would refuse the view.
       Commit `feat(009): action sends to the magnifier`.
