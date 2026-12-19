@@ -106,14 +106,14 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
 ## 5. Room 1 – prototype (file 01)
 
 Packing Room, 4 rooms in a series. Solution: the Strongman moves the crate → Tiny crawls into the shaft →
-the Rune Reader reads the runes → the UV Torch shines on the present → a note on the table → safe (4 digits: 4, 7, 1, 9 in the prototype) → door.
+the Rune Reader reads the runes → the UV Torch shines on the present → a note on the table → safe (4 digits on Normal, drawn at every start) → door.
 "Not for you" messages say who can help (in-game: „Runy przeczyta tylko Niebieski” – "Only Blue can read the runes"), but not on Hard.
 
-| Level  | Code  | What is different                                                                                                              |
-| ------ | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Easy   | 719   | the note on the table has no digit; it tells everybody the three places to look at                                             |
-| Normal | 4719  | –                                                                                                                              |
-| Hard   | 47196 | the fifth digit is in the conveyor, for the Handyman; two decoys (numbers in a sentence, never a digit with a place); no names |
+| Level  | Digits | Never drawn | What is different                                                                                                              |
+| ------ | ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Easy   | 3      | –           | the note on the table has no digit; it tells everybody the three places to look at                                             |
+| Normal | 4      | –           | –                                                                                                                              |
+| Hard   | 5      | 2 and 8     | the fifth digit is in the conveyor, for the Handyman; two decoys (numbers in a sentence, never a digit with a place); no names |
 
 ## 6. Room 1 – final version (file 02)
 
@@ -192,7 +192,8 @@ Rules:
 - **Difficulty.** The host chooses Easy, Normal or Hard on their phone before Start, for the whole adventure; the TV and the other phones show it. It starts as Normal, stays for „Zagraj jeszcze raz”, and goes back to Normal when everybody has left. It is one room with one map and
   one idea; only data in the room file changes. Normal is designed first. Easy: more hints, shorter codes, fewer steps. Hard: decoys,
   longer codes, fewer hints, more at the same time. A room without Hard data plays as Normal.
-- **Random codes.** The codes are drawn at every start of a game, so that a second game is not only a race.
+- **Random codes.** The codes of all rooms are drawn when the host presses Start, also after „Zagraj jeszcze raz”, so that a second game is not only a race. They stay the same until the end of the adventure, and every room has its own.
+  All digits of a code are different. The numbers of the decoys are never drawn, and no text describes the value of a digit. The laptop does not show the codes anywhere, because Bartosz plays, too.
 - **Finale.** In Santa's Bedroom everybody wakes him together. All players, 2 to 6, must be needed at the same time.
 - Every room has its own main idea and is not a copy of another one. It uses the blocks of section 4.
 - Every room has a playthrough test on every difficulty, with 2 and with 6 players.

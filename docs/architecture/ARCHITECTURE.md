@@ -18,7 +18,7 @@ Phones scan the QR code on the TV (address `http://<laptop-IP>:3000/phone/?room=
 ## Main rule: authoritative server, logic in pure functions
 
 ```ts
-// src/shared/game (contract sketch; randomness comes with the stories that need it)
+// src/shared/game (contract sketch; randomness comes only from `GameState.seed`)
 reduceGame(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, action: GameAction, room: Room, now: number): GameResult
 viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvRoomView  // what may be shown to everyone
 viewForMap(game: GameState, lobby: LobbyState, adventure: Adventure): TvMapView  // the same during the walk to the next room
@@ -84,11 +84,15 @@ A close-up is what the Magnifier shows; it is chosen by the same conditions. `Ga
 **Keypads** are a part of a close-up. The code is compared in `reduceGame` and is in no view: `viewForPhone` writes only the length and the number of wrong codes, field by field. `src/server/safe.test.ts` reads every frame of a whole game and looks for the code.
 
 **The way to the next room.** `completeRoom` fills `GameState.completed`; from then on no request of the game changes anything. `startWalk` only writes the time into `Completed.walkingSince`: during the walk the game is still the finished room, so lost and returning players and late requests
-are handled as before. The `tick` of the hub asks `openAfterWalk` whether `WALK_MS` has passed, after it has ended the old seats. There is no timer of its own, so nothing has to be cancelled. `openAfterWalk` makes a new game in the next room with the function that Start uses (`gameAfterLobbyChange` without a game) and adds only the time
+are handled as before. The `tick` of the hub asks `openAfterWalk` whether `WALK_MS` has passed, after it has ended the old seats. There is no timer of its own, so nothing has to be cancelled. `openAfterWalk` makes a new game in the next room with the function that Start uses (`gameAfterLobbyChange` without a game) with the same seed, and adds only the time
 of the finished room. So nothing has to be cleared, and an absent player returns to a tile of the new room. The lobby does not change.
 
 **The way back to the lobby.** After the last room `playAgain` gives the lobby with nobody ready (`reopenLobby`), and the hub handles it like every change of the lobby:
 a lobby that has not started has no game, so flags, pushed objects, messages and the time are gone without clearing them one by one.
+
+**Drawn codes.** A room file can say that a code is drawn: how long it is, which digits it never has, and where its digits are (`drawnCodes`, `src/shared/rooms/drawnCodes.ts`). `GameState.seed` is one random number for the whole adventure, given by the hub to `gameAfterLobbyChange` at every Start and passed on by `openAfterWalk`.
+`roomNow` draws the codes from the seed, the id of the room and the name of the code, and puts them into the close-ups and the keypads, so a digit and the safe cannot disagree. A `Room` from the file only names its codes (`CloseUpInFile`), and code that forgets `roomNow` does not compile.
+The seed and the codes are in no message and are never printed, because Bartosz plays, too.
 
 More types (`hasItem`, `playerOnTile`, `giveItem`, `showPrivate`…) come with the stories that need them: a new member of `Condition` (`src/shared/rooms/conditions.ts`,
 with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in `reduceGame`). Otherwise a new room = a new JSON + graphics.
@@ -141,6 +145,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
   Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
 - `ADVENTURE_DIR` starts another adventure than the one in `content/`: a folder with `adventure.json` and `rooms/`. It is meant for tests; `tests/adventures/three-rooms` has three small rooms. The server then prints `Test adventure: …`.
 - `WALK_MS` changes the 6 seconds of the walk to the next room, like `LOBBY_SEAT_MS` and `GAME_SEATS_MS` the waiting seats. All three are meant for tests; the TV does not know it, so with a shorter walk the room opens while the elves are still on their way.
+- `GAME_SEED` (a whole number from 0 to 4294967295) gives every game the same codes. It is meant for tests. The server then prints `Test codes: GAME_SEED is set…`, without the value. Without it every Start takes a new seed (`src/server/seed.ts`).
 - Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering. Their seats wait.
 
 - At every start the server draws a room code from `content/room-codes.json` and chooses the laptop address for the QR
@@ -150,3 +155,4 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 
 After every progress change the server writes `saves/<code>.json` (state without network sessions). After a restart
 the host can resume the game. The save contains nothing personal except the names entered in the lobby.
+The drawn codes come from `GameState.seed`, so the seed is enough to have them again. They stay the same only while the algorithm in `drawnCodes.ts`, the id of the room and its `drawnCodes` do not change; a test with known codes protects the algorithm.

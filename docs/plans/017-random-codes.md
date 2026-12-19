@@ -1,7 +1,7 @@
 # Plan 017. Random codes
 
 - Spec: `docs/specs/017-random-codes.md` (story S-34)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/017-random-codes`)
 
@@ -237,7 +237,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `safe.spec.ts`, "two players find the code…": it already reads the digits from the phones of Ola and Kuba (`close-up-digit` next to „cyfra N z 4”) and types them, so it needs no seed (20). New: the second game is also played to the open safe with the digits found again. It is a fixed seed, so the code is the same there; that it changes is checked in step 6.
   - `card-layout.spec.ts`: the cards of Hard with each of the ten digits, because there every kind of card has a digit; other levels with one (21). _Measured_ with ten digits on all levels: all fit, but 188 views per language take 90 s of the limit of 120 s. Only on Hard there are about 125, so about 60 s (calculated).
   - **Proof, not committed:** the hub always passes the seed 0 → steps 2 and 6 fail; `openAfterWalk` forgets the seed → steps 2, 3 and 6; `roomId` is not in the text of the hash → steps 1, 3 and 6; `viewForPhone` sends the seed → the search of step 6. Write the results in the night log.
-- [ ] 8. **Documents** (45 min). Test: `npm run check`. Commit `docs(017): …`.
+- [x] 8. **Documents** (45 min). Test: `npm run check`. Commit `docs(017): …`.
   - `ARCHITECTURE.md`: "Drawn codes" in "Rooms as data" (seed in `GameState`, digits in `roomNow`), the signature of `gameAfterLobbyChange` where it is mentioned, `GAME_SEED` in "Running", the seed in "Saving state".
   - `GDD.md` section 5: the length of the code and the forbidden digits instead of 4, 7, 1, 9 and the three codes; section 10: drawn at Start, for the whole adventure, not printed anywhere.
   - `content/rooms/README.md`: `drawnCodes`, the drawn digit and keypad, the errors, and for authors: no text may describe the value of a digit, decoys belong to `without`, write `drawnCodes` again on a level with another length.

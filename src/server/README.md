@@ -1,7 +1,7 @@
 # src/server
 
 Node server: HTTP (files from `dist/` in `--prod` mode), WebSocket `/ws`, lobby and room code, player sessions,
-the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-33: static files, `/` redirect, WebSocket roles, heartbeat,
+the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-34: static files, `/` redirect, WebSocket roles, heartbeat,
 lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
 
 The hub knows which connection and which `sessionToken` belong to which player; a token never leaves it except in `welcome`. When a connection ends, the player
@@ -11,6 +11,8 @@ if the loss of that page was not noticed, the TVs get a message too, or the magn
 The hub gives the game a clock that only goes forward (`performance.now()`), so a change of the time on the laptop cannot spoil the result. `playAgain` is handled like a request in the lobby, `nextRoom` like one in the game. The hub has no fixed room: it takes the adventure of the chosen level (`loadAdventures` reads all three at the start) and finds the current room in it by `GameState.roomId`. `safe.test.ts` plays a whole game over real connections and checks
 that the code of the safe is in no message.
 `adventure.test.ts` goes through three rooms and checks that nothing about later rooms is in a message of the first one, and that the walk shows only their names, on the TV. Its `receive` skips the map, `receiveMap` reads it.
+
+The hub asks for a new seed at every Start (`newSeed`, by default `seed.ts`); the codes of the rooms are drawn from it in `src/shared/`. It is never sent and never printed. Test servers have `TEST_SEED`, and `codeIn` (`src/shared/rooms/testCodes.ts`) gives a test the code of a room. `drawnCodes.test.ts` checks that another game has another code, and that nobody's return changes it.
 
 `levels.test.ts` plays on every level and checks that no message has a code, or a text that only another level has.
 
@@ -22,5 +24,7 @@ Remove-Item Env:ADVENTURE_DIR   # afterwards, or the family gets the test rooms
 ```
 
 The server prints `Test adventure: …` when the variable is set.
+
+`GAME_SEED` (0 to 4294967295) gives every game the same codes, for tests. The server then says so, without the value. Remove it afterwards, or the family gets the same codes every time.
 
 `devClientPort.ts` is a file of its own, because the Vite config imports it.

@@ -41,6 +41,7 @@ The server does not start, and prints the file and the problem, when:
 | `tileWidth`  | width of a tile in pixels of the 1280×720 screen; the height is half of it                              |
 | `startTiles` | the tile `{ "x", "y" }` of every elf when the room opens; all six elves, inside the room, all different |
 | `objects`    | list of objects, may be empty; its order is the priority of Action and the Magnifier                    |
+| `drawnCodes` | optional: codes that are different in every game, see "Drawn codes"                                     |
 | `levels`     | optional: what is different on Easy and on Hard, see "Levels"                                           |
 
 `parseRoom` in `src/shared/rooms/room.ts` checks the file. `npm run test` does it for every file in this folder, and the server for
@@ -78,7 +79,7 @@ every room of the adventure: with a wrong file it does not start and prints the 
 
 | Field              | Required | Meaning                                                                                                                                                       |
 | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`               | yes      | not empty, unique in the room                                                                                                                                 |
+| `id`               | yes      | not empty, unique in the room, and not `drawnCodes`                                                                                                           |
 | `look`             | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts`           |
 | `tiles`            | yes      | at least one; the shape is drawn from the first one                                                                                                           |
 | `blocks`           | yes      | whether elves are kept away from `tiles`                                                                                                                      |
@@ -163,7 +164,7 @@ What the **Magnifier** shows, only on the phone of the player who pressed it. An
 | `conditions` | yes      | as in a rule; the first close-up whose conditions are all met is shown. `[]` in the last one, so everybody sees something |
 | `title`      | yes      | a text in both languages                                                                                                  |
 | `lines`      | yes      | at least one; `text` in both languages, optional `crossedOut`                                                             |
-| `digit`      | no       | a digit of a code (`value` from 0 to 9) and its place: `place` from 1 to `of`                                             |
+| `digit`      | no       | a digit of a fixed code (`value` from 0 to 9) and its place: `place` from 1 to `of`; or of a drawn one, see "Drawn codes" |
 | `helper`     | no       | the elf that can help; the phone shows its picture and color                                                              |
 | `keypad`     | no       | the phone shows keys for typing a code, see below; not together with `digit` or `helper`                                  |
 
@@ -182,11 +183,12 @@ What the **Magnifier** shows, only on the phone of the player who pressed it. An
 }
 ```
 
-| Field     | Meaning                                                                                         |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| `code`    | a **text** of 1 to 6 digits; a number would lose the 0 at the start. It never leaves the server |
-| `flag`    | set by the right code                                                                           |
-| `message` | for the player who typed it; at most 70 characters in each language                             |
+| Field       | Meaning                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `code`      | a **text** of 1 to 6 digits; a number would lose the 0 at the start. It never leaves the server |
+| `drawnCode` | instead of `code`: the name of a drawn code, see "Drawn codes"                                  |
+| `flag`      | set by the right code                                                                           |
+| `message`   | for the player who typed it; at most 70 characters in each language                             |
 
 - Put a close-up for the flag before the one with the keypad, or the open safe will still ask for a code.
 - The same object may have more close-ups with a keypad, e.g. one with a hint for one elf. Write the same code in each; a test checks this, and that the digits found in the room are the code.
@@ -197,6 +199,51 @@ every close-up fits on a 360×640 phone.
 
 Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect and no keypad in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
+
+## Drawn codes
+
+A code that is different in every game. The file says only how long it is and where its digits are; nobody writes their values, so a close-up and the safe cannot disagree.
+
+```json
+{
+  "drawnCodes": { "safe": { "length": 4, "without": [2, 8] } }
+}
+```
+
+The key is the name of the code, unique in the room. A digit and a keypad use it like this:
+
+```json
+{ "digit": { "drawnCode": "safe", "place": 1 } }
+```
+
+```json
+{
+  "keypad": { "drawnCode": "safe", "flag": "safeOpen", "message": { "pl": "Klik!", "en": "Click!" } }
+}
+```
+
+| Field     | Required | Meaning                                     |
+| --------- | -------- | ------------------------------------------- |
+| `length`  | yes      | from 1 to 6 digits                          |
+| `without` | no       | digits that are never drawn, each only once |
+
+- The digits of one code are all different, and 0 can be the first one. A room may have several drawn codes, and fixed ones next to them.
+- **No text may describe the value of a digit** („tyle, ile dni ma tydzień”), because it changes. Nothing checks this. The phone shows the digit and „cyfra 2 z 4” by itself.
+- **The numbers of the decoys** belong to `without`, or a decoy could be a real digit.
+- **On a level** `drawnCodes` stands next to the ids of the objects, and it replaces all codes of Normal. Write it when the length is different, and then change the close-ups, too: every place needs one.
+
+| Error                                                                                    | Meaning                                                                |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `drawnCodes.safe.length must be a whole number from 1 to 6`                              | also when it is missing                                                |
+| `drawnCodes.safe.length is 6, but only 5 digits are left to draw`                        | too many digits in `without`                                           |
+| `drawnCodes.safe.without has 2 twice`                                                    | –                                                                      |
+| `objects[2].closeUps[0].digit.drawnCode is not a code of the room: "saef"`               | a typo in the name; the same for a keypad                              |
+| `levels.easy: objects[5].closeUps[0].digit.place is 4, but the code "safe" has length 3` | the code is shorter on this level, and this close-up is as on Normal   |
+| `objects[2].closeUps[0].digit cannot have both drawnCode and value`                      | a digit is either drawn or fixed; the same with `of`, and for a keypad |
+| `drawnCodes.safe: no keypad in the room uses this code`                                  | nobody needs the code                                                  |
+| `drawnCodes.safe: no close-up in the room shows the digit at place 1`                    | nobody could find it out                                               |
+
+In tests `codeIn(room, seed)` from `src/shared/rooms/testCodes.ts` gives the code. A playthrough should read the digits instead, with several seeds, like `packing-room-v1.levels.test.ts`.
 
 ## Levels
 
@@ -214,7 +261,7 @@ The file is the room on **Normal**. The optional `levels` says only what is diff
 (The values are shortened here; a real one is complete.) The key is the `id` of an object. A field in a level **replaces the whole field** of this object, so write all its close-ups or rules, also those that stay the same. A field or an object that is not there is as on Normal, and a level that is not there is the same room as Normal.
 A field cannot be taken away, only replaced.
 
-- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`.
+- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`, and `drawnCodes` of the room.
 - **Always the same:** `id`, `look`, `tiles`, `blocks`, the size, the starting tiles, and the number and order of objects. It is one room with one map.
 
 Every level is checked like a whole room when the server starts, and by all tests in `rooms.test.ts`.
@@ -245,8 +292,8 @@ An error without a level is a mistake of Normal. It is always reported first.
 
 3. Add a playthrough of both levels with 2 and with 6 players (`packing-room-v1.levels.test.ts` is the pattern; `testPackingRoom.ts` has its helpers).
 
-- **A fair decoy** can be told from a real clue by a careful player. A real digit is always a `digit` with its place („cyfra 2 z 5”); a decoy is only a number in a sentence, and it is not a digit of the code.
-- **The digits** need the right `of` on every level, also in objects where nothing else changes.
+- **A fair decoy** can be told from a real clue by a careful player. A real digit is always a `digit` with its place („cyfra 2 z 5”); a decoy is only a number in a sentence, and it is not a digit of the code (put it in `without`).
+- **The digits** of a fixed code need the right `of` on every level, also in objects where nothing else changes. A drawn code knows its length itself.
 - **An object that can be used only on one level** must not take the place of another one. Next to a door give it its own `useFrom` without the tiles of the door, like the conveyor of the Packing Room on Hard.
 - **Copies.** Because a whole field is replaced, e.g. the text of the open safe is in the file three times. Whoever changes such a part on Normal must change it on every level. A test of the Packing Room finds a forgotten copy; write one for a new room, too.
 
