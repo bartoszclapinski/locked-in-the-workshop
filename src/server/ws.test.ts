@@ -80,7 +80,7 @@ describe('bad messages', () => {
 
     phone.socket.send('x'.repeat(5000));
     expect((await phone.closed()).code).toBe(1009);
-    expect(await tv.next()).toMatchObject({ t: 'lobbyInfo', players: [] });
+    expect(await tv.next()).toMatchObject({ t: 'lobbyInfo', players: [{ name: 'Ola', connected: false }] });
   });
 
   it('answers anything a tv sends with badMessage', async () => {

@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { ELF_IDS, type ElfId } from '../../src/shared/lobby/elves';
 import {
+  SEAT_ENDS,
   STRONGMAN_PLACE,
   countPixels,
   expectNoProblems,
@@ -134,7 +135,7 @@ test('start opens the game on the tv, and the lobby comes back when everybody ha
   browser,
 }) => {
   // Many screenshots, and each one is slow without a graphics card.
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   const tv = await openTv(browser);
   const code = await roomCode(tv);
   const picture = async (): Promise<string> => (await tv.locator('canvas').screenshot()).toString('base64');
@@ -158,7 +159,7 @@ test('start opens the game on the tv, and the lobby comes back when everybody ha
       expectNoProblems(phone);
       await phone.context().close();
     }
-    await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6');
+    await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', SEAT_ENDS);
     expect(await roomCode(tv)).toBe(code);
     await expect.poll(picture).toBe(emptyLobby);
   }

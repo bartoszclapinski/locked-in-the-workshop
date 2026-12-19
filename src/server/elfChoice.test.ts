@@ -21,6 +21,8 @@ import {
 import { closeAll, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
 
+const SHORT_LIMITS = { lobbyMs: 300, gameMs: 300 };
+
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
 
@@ -78,8 +80,8 @@ describe('choosing an elf', () => {
     expect(lobby.players[1 - loser]?.elf).toBe('strongman');
   });
 
-  it('frees the elf of a player who leaves, on every phone and the tv', async () => {
-    const server = await startTestServer(running);
+  it('frees the elf of a player who leaves only when their time is over, on every phone and the tv', async () => {
+    const server = await startTestServer(running, { seatLimits: SHORT_LIMITS });
     const ola = await joined(server, 'Ola');
     const others = [await joined(server, 'Kuba'), await joined(server, 'Ala')];
     const tv = await watchingTv(server);
@@ -88,7 +90,9 @@ describe('choosing an elf', () => {
     await receive(tv, 'lobbyInfo', (info) => info.players[0]?.elf === 'strongman');
 
     ola.socket.close();
-    for (const phone of others) await receive(phone, 'phoneView', (view) => view.takenElves.length === 0);
+    const taken = [{ elf: 'strongman', name: 'Ola' }];
+    for (const phone of others) expect(await phone.next()).toMatchObject({ takenElves: taken });
+    for (const phone of others) expect(await phone.next()).toMatchObject({ takenElves: [] });
     const lobby = await receive(tv, 'lobbyInfo', (info) => info.players.length === 2);
     expect(lobby.players.map(({ name }) => name)).toEqual(['Kuba', 'Ala']);
   });
@@ -192,13 +196,16 @@ describe('a started game', () => {
     await tv.silence(SILENCE_MS);
   });
 
-  it('goes back to the lobby with the same code when everybody has left', async () => {
-    const server = await startTestServer(running);
+  it('goes back to the lobby with the same code when everybody has been away for too long', async () => {
+    const server = await startTestServer(running, { seatLimits: SHORT_LIMITS });
     const { ola, kuba } = await startedPair(server);
     const tv = await watchingTv(server);
     ola.socket.close();
-    expect(await receive(tv, 'tvView')).toMatchObject({ players: [{ name: 'Kuba' }] });
+    const olaAway = { name: 'Ola', connected: false, tile: null };
+    expect(await tv.next()).toMatchObject({ t: 'tvView', players: [olaAway, { name: 'Kuba' }] });
     kuba.socket.close();
+    const kubaAway = { name: 'Kuba', connected: false, tile: null };
+    expect(await tv.next()).toMatchObject({ t: 'tvView', players: [olaAway, kubaAway] });
     expect(await tv.next()).toMatchObject({ t: 'lobbyInfo', room: 'MRÓZ', players: [], hostId: null });
 
     const ala = await joined(server, 'Ala');
@@ -218,12 +225,13 @@ describe('a started game', () => {
     kuba.socket.close();
     expect((await receive(tv, 'tvView')).players).toEqual([
       { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: START_TILES.strongman },
+      { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null },
       { id: 'p3', name: 'Ala', elf: 'keenEar', connected: true, tile: START_TILES.keenEar },
     ]);
   });
 
   it('puts the elves of the next game on their starting tiles, whatever the joining order', async () => {
-    const server = await startTestServer(running);
+    const server = await startTestServer(running, { seatLimits: SHORT_LIMITS });
     const { ola, kuba } = await startedPair(server);
     const tv = await watchingTv(server);
     ola.socket.close();

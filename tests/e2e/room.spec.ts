@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
   KEEN_EAR_PLACE,
+  SEAT_ENDS,
   STRONGMAN_PLACE,
   TINY_PLACE,
   countPixels,
@@ -83,7 +84,7 @@ test('elves stay where they walked after a language switch, a player who leaves 
   const skills = tv.getByTestId('tv-skill');
   await expect(room).toBeAttached();
   const { strongman, tiny } = elfColors;
-  await expect.poll(() => countPixels(tv, CANVAS, tiny.css)).toBeGreaterThan(0);
+  await expect.poll(() => countPixels(tv, ROOM, tiny.css)).toBeGreaterThan(0);
 
   await test.step('Ola walks one step', async () => {
     await ola.getByTestId('arrow-ne').tap();
@@ -113,19 +114,21 @@ test('elves stay where they walked after a language switch, a player who leaves 
     expect(await picture(tv, ROOM)).toBe(roomBefore);
   });
 
-  await test.step('the elf of a player who leaves disappears', async () => {
+  await test.step('the elf of a player who leaves disappears from the floor', async () => {
     await kuba.context().close();
-    await expect(players).toHaveText(['Ola']);
-    await expect(players).toHaveAttribute('data-tile', '4,3');
-    await expect.poll(() => countPixels(tv, CANVAS, tiny.css)).toBe(0);
+    await expect(players.nth(1)).toHaveAttribute('data-connected', 'false');
+    await expect(players).toHaveText(['Ola', 'Kuba']);
+    await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3');
+    await expect(players.nth(1)).toHaveAttribute('data-tile', '');
+    await expect.poll(() => countPixels(tv, ROOM, tiny.css)).toBe(0);
     expect(await countPixels(tv, WALKED_PLACE, strongman.css)).toBeGreaterThan(600);
   });
 
   await test.step('a reloaded tv shows the room again', async () => {
     await tv.reload();
     await expect(room).toHaveAttribute('data-room', 'packing-room-v1', WITHIN_A_SECOND);
-    await expect(players).toHaveText(['Ola']);
-    await expect(players).toHaveAttribute('data-tile', '4,3');
+    await expect(players).toHaveText(['Ola', 'Kuba']);
+    await expect(players.nth(0)).toHaveAttribute('data-tile', '4,3');
     await expect.poll(() => countPixels(tv, WALKED_PLACE, strongman.css)).toBeGreaterThan(600);
     expect(await countPixels(tv, STRONGMAN_PLACE, strongman.css)).toBe(0);
   });
@@ -133,7 +136,7 @@ test('elves stay where they walked after a language switch, a player who leaves 
   await test.step('the lobby with the same code comes back after the last player', async () => {
     expectNoProblems(ola);
     await ola.context().close();
-    await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6');
+    await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', SEAT_ENDS);
     await expect(room).toHaveCount(0);
     expect(await roomCode(tv)).toBe(code);
     await expect.poll(() => countPixels(tv, WALKED_PLACE, strongman.css)).toBe(0);

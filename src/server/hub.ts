@@ -6,7 +6,7 @@ import {
   createLobby,
   dropExpiredSeats,
   joinLobby,
-  leaveLobby,
+  markAbsent,
   type LobbyState,
   type PlayerId,
   type SeatLimits,
@@ -66,11 +66,12 @@ export class Hub {
     this.tvs.delete(tv);
   }
 
+  /** The seat of the player waits; `tick` ends it. */
   removePhone(phone: PhonePeer): void {
     const id = this.players.get(phone);
     if (id === undefined) return;
     this.players.delete(phone);
-    this.updateLobby(leaveLobby(this.lobby, id));
+    this.updateLobby(markAbsent(this.lobby, id, performance.now()));
   }
 
   /** Called regularly; ends the seats that have waited too long. */

@@ -1,7 +1,17 @@
 import { expect, test } from '@playwright/test';
 import codes from '../../content/room-codes.json' with { type: 'json' };
 import { normalizeRoomCode } from '../../src/shared/lobby/roomCode';
-import { expectNoProblems, joinAs, joinPath, openPhone, openTv, roomCode, takeElf, tapReady } from './pages';
+import {
+  SEAT_ENDS,
+  expectNoProblems,
+  joinAs,
+  joinPath,
+  openPhone,
+  openTv,
+  roomCode,
+  takeElf,
+  tapReady,
+} from './pages';
 
 const WITHIN_A_SECOND = { timeout: 1000 };
 
@@ -50,7 +60,10 @@ test('two phones join from the QR code and show up on the tv', async ({ browser 
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 
   await ola.context().close();
-  await expect(tv.getByTestId('tv-player')).toHaveText(['Kuba'], WITHIN_A_SECOND);
+  const players = tv.getByTestId('tv-player');
+  await expect(players.first()).toHaveAttribute('data-connected', 'false', WITHIN_A_SECOND);
+  await expect(players).toHaveText(['Ola', 'Kuba']);
+  await expect(players).toHaveText(['Kuba'], SEAT_ENDS);
   await expect(tv.getByTestId('tv-counter')).toHaveText('1 / 6');
 });
 

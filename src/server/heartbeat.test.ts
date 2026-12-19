@@ -13,7 +13,7 @@ function join(phone: TestClient, name: string): void {
 }
 
 describe('heartbeat', () => {
-  it('takes a joined phone that stops answering off the tv and keeps the healthy one', async () => {
+  it('shows a joined phone that stops answering as absent and keeps the healthy one', async () => {
     const server = await startTestServer(running, { heartbeatMs: HEARTBEAT_MS });
     // autoPong: false = the phone keeps the socket open but no longer answers (locked screen, lost Wi-Fi).
     const silent = await connect(server.port, '/ws?role=phone', { autoPong: false });
@@ -25,7 +25,13 @@ describe('heartbeat', () => {
     const tv = await connect(server.port, '/ws?role=tv');
     expect(await tv.next()).toMatchObject({ players: [{ name: 'Ola' }, { name: 'Kuba' }] });
 
-    expect(await tv.next(5 * HEARTBEAT_MS)).toMatchObject({ t: 'lobbyInfo', players: [{ name: 'Kuba' }] });
+    expect(await tv.next(5 * HEARTBEAT_MS)).toMatchObject({
+      t: 'lobbyInfo',
+      players: [
+        { name: 'Ola', connected: false },
+        { name: 'Kuba', connected: true },
+      ],
+    });
     await expect(silent.closed(5 * HEARTBEAT_MS)).resolves.toBeDefined();
     expect(healthy.socket.readyState).toBe(healthy.socket.OPEN);
   });

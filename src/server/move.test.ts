@@ -97,9 +97,9 @@ describe('a player who leaves after some moves', () => {
     move(ola, 'se');
     await receive(tv, 'tvView');
     kuba.socket.close();
-    expect(await nextTiles(tv)).toEqual({ Ola: { x: 5, y: 4 } });
+    expect(await nextTiles(tv)).toEqual({ Ola: { x: 5, y: 4 }, Kuba: null });
     move(ola, 'sw');
-    expect(await nextTiles(tv)).toEqual({ Ola: START_TILES.tiny });
+    expect(await nextTiles(tv)).toEqual({ Ola: START_TILES.tiny, Kuba: null });
   });
 });
 

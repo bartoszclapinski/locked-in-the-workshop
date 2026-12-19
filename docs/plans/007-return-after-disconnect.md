@@ -197,7 +197,7 @@ step too. The phone sends its token (6) before seats outlive connections (8); ot
       Code: `config.ts`, `main.ts`, `seatLimits`, `Hub.tick()`, the timer and its stop in `close()`. `playwright.config.ts`: both limits 4000 ms;
       `openTv` waits up to 10 s for `0 / 6`, because all scenarios share one server. Nobody is absent yet.
       Commit `feat(007): server counts how long a seat waits`.
-- [ ] 8. **Seats outlive connections** — tests: `seats.test.ts`, with limits of about 300 ms where time matters: return in the lobby (1) and to the same
+- [x] 8. **Seats outlive connections** — tests: `seats.test.ts`, with limits of about 300 ms where time matters: return in the lobby (1) and to the same
       tile, from which the next move goes (2); `connected: false` within 1 s, later gone and the elf free (7); in the game `tile: null`, the others
       stay and can enter the tile (8); absent longer than both limits while Kuba is connected, then back (9); the host role goes and returns (10);
       Start with an absent ready player (11); all absent, one returns, then the other (12); all absent too long → empty lobby, same code, the old

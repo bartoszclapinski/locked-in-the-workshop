@@ -25,7 +25,7 @@ export interface GameServerOptions {
   distDir?: string;
   /** Remote address of a request; injectable so tests can pretend to be another device. */
   remoteAddressOf?: (req: IncomingMessage) => string | undefined;
-  /** How often silent clients are detected; a lost phone disappears within 2 × this. */
+  /** How often silent clients are detected; a lost phone counts as absent within 2 × this. */
   heartbeatMs?: number;
   /** How long seats wait for absent players; shorter in tests. */
   seatLimits?: SeatLimits;

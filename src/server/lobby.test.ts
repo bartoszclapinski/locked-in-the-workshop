@@ -6,6 +6,8 @@ import { connect, type TestClient } from './wsTestClient';
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
 
+const SHORT_LIMITS = { lobbyMs: 300, gameMs: 300 };
+
 /** Long enough for a loopback message that should not come. */
 const SILENCE_MS = 150;
 
@@ -157,8 +159,8 @@ describe('joining', () => {
 });
 
 describe('a full lobby', () => {
-  it('refuses the seventh phone until someone leaves', async () => {
-    const server = await startTestServer(running);
+  it('refuses the seventh phone until the seat of someone who left ends', async () => {
+    const server = await startTestServer(running, { seatLimits: SHORT_LIMITS });
     const phones: TestClient[] = [];
     for (const name of ['A', 'B', 'C', 'D', 'E', 'F']) phones.push(await joinedPhone(server, name));
     const tv = await openTv(server);
@@ -169,6 +171,9 @@ describe('a full lobby', () => {
     await tv.silence(SILENCE_MS);
 
     phones[1]?.socket.close();
+    expect(await nextNames(tv)).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+    sendJoin(seventh, 'G');
+    expect(await seventh.next()).toMatchObject({ t: 'error', code: 'roomFull' });
     expect(await nextNames(tv)).toEqual(['A', 'C', 'D', 'E', 'F']);
     sendJoin(seventh, 'G');
     expect(await seventh.next()).toMatchObject({ t: 'welcome', name: 'G' });
@@ -186,12 +191,19 @@ describe('a full lobby', () => {
 });
 
 describe('leaving', () => {
-  it('takes a closed phone off the tv within a second', async () => {
-    const server = await startTestServer(running);
+  it('shows a closed phone as absent within a second, and takes it off the tv when its time is over', async () => {
+    const server = await startTestServer(running, { seatLimits: SHORT_LIMITS });
     const ola = await joinedPhone(server, 'Ola');
     await joinedPhone(server, 'Kuba');
     const tv = await openTv(server);
     ola.socket.close();
+    expect(await tv.next()).toMatchObject({
+      t: 'lobbyInfo',
+      players: [
+        { name: 'Ola', connected: false },
+        { name: 'Kuba', connected: true },
+      ],
+    });
     expect(await nextNames(tv)).toEqual(['Kuba']);
   });
 });
