@@ -43,15 +43,15 @@ export function reduceGame(
   if (game === null || player === undefined || elf === null || tile === undefined) {
     return { ok: false, code: 'notAllowed' };
   }
-  return { ok: true, state: play(game, { id: player.id, elf, tile }, action, room) };
+  return { ok: true, state: play(game, { id: player.id, elf, tile }, action, lobby, room) };
 }
 
-function play(game: GameState, actor: Actor, action: GameAction, room: Room): GameState {
+function play(game: GameState, actor: Actor, action: GameAction, lobby: LobbyState, room: Room): GameState {
   switch (action.t) {
     case 'move':
       return step(game, actor, action.dir, room);
     case 'action':
-      return use(game, actor, room);
+      return use(game, actor, lobby, room);
     case 'inspect':
       return inspect(game, actor, room);
     case 'closePanel':
@@ -75,7 +75,7 @@ function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
 }
 
 /** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
-function use(game: GameState, { id, elf, tile }: Actor, room: Room): GameState {
+function use(game: GameState, { id, elf, tile }: Actor, lobby: LobbyState, room: Room): GameState {
   const { objects } = roomNow(room, game.movedTiles);
   const object = objectInReach(objects, tile);
   const rule = object && firstMet(object.rules, finderOf(game, elf));
@@ -85,7 +85,7 @@ function use(game: GameState, { id, elf, tile }: Actor, room: Room): GameState {
   let state = game;
   for (const effect of rule.effects) {
     if (effect.type === 'push') {
-      const pushed = pushObject(state, tile, object.id, room);
+      const pushed = pushObject(state, tile, object.id, lobby, room);
       // A blocked push ends the rule.
       if (pushed === null) return withToast(state, id, effect.blockedText);
       state = pushed;

@@ -484,6 +484,56 @@ describe('a push', () => {
     expect(tinyFirst.movedTiles).toEqual({ gift: { x: 3, y: 4 } });
   });
 
+  describe('and the open close-ups', () => {
+    it('of the pushed object close, also for the one who pushed', () => {
+      const game = {
+        ...withTiles({ keenEar: { x: 2, y: 3 }, tiny: { x: 3, y: 2 } }),
+        inspecting: { p1: 'gift', p2: 'gift' },
+      };
+      expect(push(game).inspecting).toEqual({});
+    });
+
+    it('of the object that gets covered close', () => {
+      const game = {
+        ...withTiles({ keenEar: { x: 5, y: 3 }, tiny: { x: 2, y: 3 } }),
+        movedTiles: { gift: { x: 4, y: 3 } },
+        inspecting: { p2: 'hole' },
+      };
+      const after = push(game);
+      expect(after.movedTiles).toEqual({ gift: start });
+      expect(after.inspecting).toEqual({});
+    });
+
+    it('of an object that can still be used stay', () => {
+      const game = {
+        ...withTiles({ keenEar: { x: 4, y: 2 }, tiny: { x: 2, y: 3 } }),
+        movedTiles: { gift: { x: 4, y: 3 } },
+        inspecting: Object.freeze({ p2: 'hole' }),
+      };
+      const after = push(game);
+      expect(after.movedTiles).toEqual({ gift: { x: 4, y: 4 } });
+      expect(after.inspecting).toBe(game.inspecting);
+    });
+
+    it('elsewhere stay, when another one closes', () => {
+      const game = {
+        ...withTiles({ keenEar: { x: 2, y: 3 }, tiny: { x: 5, y: 2 } }),
+        inspecting: { p1: 'gift', p2: 'wall' },
+      };
+      expect(push(game).inspecting).toEqual({ p2: 'wall' });
+    });
+
+    it('all stay after a blocked push', () => {
+      const game = {
+        ...withTiles({ keenEar: { x: 2, y: 3 }, tiny: { x: 4, y: 3 } }),
+        inspecting: Object.freeze({ p1: 'gift', p2: 'gift' }),
+      };
+      const after = push(game);
+      expect(after.toasts.p1?.text).toEqual(blocked);
+      expect(after.inspecting).toBe(game.inspecting);
+    });
+  });
+
   it('can be followed by a step onto the old tile and another push', () => {
     const walked = take(push(at({ x: 2, y: 3 })), { t: 'move', dir: 'se' });
     expect(walked.tiles.keenEar).toEqual(start);

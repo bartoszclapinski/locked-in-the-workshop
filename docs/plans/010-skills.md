@@ -247,7 +247,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       after the other in both orders (7); back onto the covered object.
       Code: `rules.ts`, `objects.ts`, `push.ts`, `reduceGame.ts`. One step, because a new effect does not compile without its meaning. No room uses it yet.
       Commit `feat(010): objects can be pushed`.
-- [ ] 4. **A push closes what can no longer be used** — tests, `reduceGame.test.ts`: the close-ups of the pushed object close for two players, also for the one who pushed; the object that gets covered closes; one
+- [x] 4. **A push closes what can no longer be used** — tests, `reduceGame.test.ts`: the close-ups of the pushed object close for two players, also for the one who pushed; the object that gets covered closes; one
       that is uncovered and still in reach stays, and so does one elsewhere (21); a blocked push closes nothing and keeps the same `inspecting`.
       Code: `push.ts`.
       Commit `feat(010): a push closes close-ups out of reach`.

@@ -101,6 +101,15 @@ export function withoutCloseUp(game: GameState, id: PlayerId): GameState {
   return inspecting === game.inspecting ? game : { ...game, inspecting };
 }
 
+/** Closes the close-ups that are not kept. The same object when all are. */
+export function keepCloseUps(
+  game: GameState,
+  isKept: (id: PlayerId, objectId: string) => boolean,
+): GameState {
+  const inspecting = only(game.inspecting, isKept);
+  return inspecting === game.inspecting ? game : { ...game, inspecting };
+}
+
 type OfPlayers<T> = Readonly<Record<PlayerId, T>>;
 
 function withoutPlayer<T>(all: OfPlayers<T>, id: PlayerId): OfPlayers<T> {
@@ -112,9 +121,9 @@ function ofConnected<T>(all: OfPlayers<T>, { players }: LobbyState): OfPlayers<T
 }
 
 /** The same object when nobody is left out. */
-function only<T>(all: OfPlayers<T>, isKept: (id: PlayerId) => boolean): OfPlayers<T> {
+function only<T>(all: OfPlayers<T>, isKept: (id: PlayerId, value: T) => boolean): OfPlayers<T> {
   const entries = Object.entries(all);
-  const kept = entries.filter(([id]) => isKept(id));
+  const kept = entries.filter(([id, value]) => isKept(id, value));
   return kept.length === entries.length ? all : Object.fromEntries(kept);
 }
 
