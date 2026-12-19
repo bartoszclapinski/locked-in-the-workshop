@@ -17,3 +17,4 @@ export * from './lobby/views';
 export * from './protocol';
 export * from './rooms/objects';
 export * from './rooms/room';
+export * from './rooms/rules';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
-import { isBlocked, readObjects } from './objects';
+import { isBlocked, objectInReach, readObjects } from './objects';
 
 const size = { cols: 8, rows: 7 };
 
@@ -58,5 +58,34 @@ describe('isBlocked', () => {
     ['the tile of an object that does not block', { x: 1, y: 1 }, false],
   ])('for %s', (_case, tile, expected) => {
     expect(isBlocked(objects, tile)).toBe(expected);
+  });
+});
+
+describe('objectInReach', () => {
+  const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'used' }] }];
+  const at = (id: string, x: number, y: number, more: object = {}): object => ({
+    id,
+    look: 'crate',
+    tiles: [{ x, y }],
+    blocks: true,
+    ...more,
+  });
+  const objects = readObjects(
+    [at('plain', 1, 1), at('first', 3, 1, { rules }), at('second', 2, 2, { rules })],
+    size,
+  );
+
+  it('skips an object without rules', () => {
+    expect(objectInReach(objects, { x: 1, y: 0 })).toBeNull();
+    expect(objectInReach(objects, { x: 1, y: 2 })?.id).toBe('second');
+  });
+
+  it('takes the first one in the order of the file', () => {
+    expect(objectInReach(objects, { x: 2, y: 1 })?.id).toBe('first');
+    expect(objectInReach([...objects].reverse(), { x: 2, y: 1 })?.id).toBe('second');
+  });
+
+  it('is null away from everything', () => {
+    expect(objectInReach(objects, { x: 7, y: 6 })).toBeNull();
   });
 });

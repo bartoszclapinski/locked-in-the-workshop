@@ -1,6 +1,7 @@
 import { DIRECTIONS, neighbour } from '../grid/direction';
 import { isInside, type GridSize, type Tile } from '../grid/tile';
 import { readFields, readItems, readRoomTile, readText, tileName } from './fields';
+import { readRules, type Rule } from './rules';
 
 /** What the TV can draw. */
 export const OBJECT_LOOKS = [
@@ -26,6 +27,8 @@ export interface RoomObject {
   readonly blocks: boolean;
   /** The tiles from which an elf can use it. */
   readonly useFrom: readonly Tile[];
+  /** What Action does; empty = nothing to use. */
+  readonly rules: readonly Rule[];
 }
 
 export function isObjectLook(value: unknown): value is ObjectLook {
@@ -38,6 +41,7 @@ export function readObjects(value: unknown, size: GridSize): RoomObject[] {
   const objects = value.map((item: unknown, i) => readObject(item, `objects[${i}]`, size));
   refuseSameIds(objects);
   refuseSharedBlockedTiles(objects);
+  refuseFlagsNobodySets(objects);
   return objects;
 }
 
@@ -45,8 +49,13 @@ export function isBlocked(objects: readonly RoomObject[], tile: Tile): boolean {
   return objects.some(({ blocks, tiles }) => blocks && hasTile(tiles, tile));
 }
 
+/** The first object with rules that can be used from the tile. */
+export function objectInReach(objects: readonly RoomObject[], tile: Tile): RoomObject | null {
+  return objects.find(({ rules, useFrom }) => rules.length > 0 && hasTile(useFrom, tile)) ?? null;
+}
+
 function readObject(value: unknown, place: string, size: GridSize): RoomObject {
-  const fields = readFields(value, place, ['id', 'look', 'tiles', 'blocks', 'useFrom']);
+  const fields = readFields(value, place, ['id', 'look', 'tiles', 'blocks', 'useFrom', 'rules']);
   const { look, blocks } = fields;
   const id = readText(fields.id, `${place}.id`);
   if (!isObjectLook(look)) throw new Error(`${place}.look is not a known look: ${JSON.stringify(look)}`);
@@ -56,7 +65,8 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   const tiles = readTiles(fields.tiles, 'tiles');
   const useFrom =
     fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
-  return { id, look, tiles, blocks, useFrom };
+  const rules = fields.rules === undefined ? [] : readRules(fields.rules, `${place}.rules`);
+  return { id, look, tiles, blocks, useFrom, rules };
 }
 
 /** One step away, not diagonally, inside the room. */
@@ -89,4 +99,18 @@ function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
       owners.set(name, i);
     }
   });
+}
+
+function refuseFlagsNobodySets(objects: readonly RoomObject[]): void {
+  const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
+  const set = new Set(effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])));
+  objects.forEach(({ rules }, i) =>
+    rules.forEach(({ conditions }, j) =>
+      conditions.forEach((condition, k) => {
+        if (condition.type !== 'flag' || set.has(condition.flag)) return;
+        const place = `objects[${i}].rules[${j}].conditions[${k}]`;
+        throw new Error(`${place}: no effect in the room sets the flag "${condition.flag}"`);
+      }),
+    ),
+  );
 }

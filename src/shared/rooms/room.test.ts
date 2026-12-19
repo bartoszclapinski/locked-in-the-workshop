@@ -85,7 +85,7 @@ describe('parseRoom', () => {
   it('reads the objects in the order of the file', () => {
     const { objects } = parseRoom('test-room', { ...valid, objects: [shaft, crate, tree] });
     expect(objects.map(({ id }) => id)).toEqual(['shaft', 'crate', 'tree']);
-    expect(objects[0]).toEqual(shaft);
+    expect(objects[0]).toEqual({ ...shaft, rules: [] });
   });
 
   it.each([
@@ -161,5 +161,27 @@ describe('parseRoom', () => {
   it('lets an object that does not block share a tile with another one and with an elf', () => {
     const rug = { ...shaft, id: 'rug', tiles: [startTiles.tiny] };
     expect(parseRoom('test-room', { ...valid, objects: [shaft, crate, rug] }).objects).toHaveLength(3);
+  });
+
+  describe('a condition on a flag', () => {
+    const asksFor = (flag: string): object => ({
+      ...tree,
+      rules: [
+        { conditions: [], effects: [{ type: 'setFlag', flag: 'other' }] },
+        { conditions: [{ type: 'flag', flag }], effects: [{ type: 'setFlag', flag: 'seen' }] },
+      ],
+    });
+    const lever = { ...crate, rules: [{ conditions: [], effects: [{ type: 'setFlag', flag: 'gateOpen' }] }] };
+
+    it('that nothing in the room sets is refused', () => {
+      expect(() => parseRoom('test-room', { ...valid, objects: [crate, asksFor('gateOpen')] })).toThrow(
+        'objects[1].rules[1].conditions[0]: no effect in the room sets the flag "gateOpen"',
+      );
+    });
+
+    it('is fine when another object sets it', () => {
+      const room = parseRoom('test-room', { ...valid, objects: [asksFor('gateOpen'), lever] });
+      expect(room.objects[1]?.rules).toEqual(lever.rules);
+    });
   });
 });

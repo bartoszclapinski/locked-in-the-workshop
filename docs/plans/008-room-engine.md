@@ -318,7 +318,7 @@ Each step: test first (red), then code (green), `npm run check`, tick the box, c
       `roomFile.test.ts`: a mistake in an object gives the file, the place and the problem in one error.
       Code: `fields.ts`, `objects.ts` without rules, `room.ts`; `"objects": []` in the packing room and in the test rooms.
       Commit `feat(008): objects in the room file, unknown fields are errors`.
-- [ ] 2. **Conditions and effects** — tests: `rules.test.ts`: mistakes in a rule, a condition, an effect and a text (missing language, empty, plain string, extra key), an unknown type, an unknown elf,
+- [x] 2. **Conditions and effects** — tests: `rules.test.ts`: mistakes in a rule, a condition, an effect and a text (missing language, empty, plain string, extra key), an unknown type, an unknown elf,
       no effects; `firstRuleMet`: the first of several, all conditions needed, an empty list is always met, none met → `null` (17). `room.test.ts`: a condition on a flag nobody sets; fine when another
       object sets it. `objects.test.ts`: `objectInReach` skips objects without rules and takes the first in the order of the file.
       Code: `rules.ts`, `rules` in `objects.ts`.
