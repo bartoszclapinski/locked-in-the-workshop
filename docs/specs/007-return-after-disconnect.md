@@ -98,7 +98,8 @@ silent (heartbeat from S-01). The times 60 s and 10 min are counted from that mo
 **One seat, one phone**
 
 17. **Given** a joined page, **When** the same browser opens a second one, **Then** the second one takes the seat, and the first shows „Grasz już w innej karcie.”
-    with the button „Graj tutaj”. The first does not take the seat back by itself, only after a tap. _(integration test; E2E)_
+    with the button „Graj tutaj”. The first does not take the seat back by itself, only after a tap, also when it was offline while the second one
+    came. _(integration test; E2E)_
 
 **A dead connection**
 
@@ -113,7 +114,8 @@ silent (heartbeat from S-01). The times 60 s and 10 min are counted from that mo
 20. **Given** any course of the game, **When** we look at all messages to the TV, all messages to other phones and the server log, **Then** no `sessionToken`
     is there. _(integration test; the log: review)_
 21. **Given** a wrong, made-up or malformed token, **When** it is sent in `join`, **Then** nobody's seat is taken. _(integration test)_
-22. **Given** a joined phone, **When** we look at the browser storage, **Then** it holds the language, the token and the room code, but not the name.
+22. **Given** a joined phone, **When** we look at the browser storage, **Then** it holds the language, the token, the room code and a random id of
+    the page that took the seat last, but not the name.
     _(E2E)_
 
 ## What the TV shows
@@ -162,7 +164,7 @@ New texts:
 - **Game state**: a seat knows whether its player is connected; `GameState` keeps the tile of an absent elf. Collisions count only elves that are on
   the floor.
 - **Time**: the rules get the passing of time from the server, so the tests do not wait for minutes; both times are settings of the server for tests.
-- **Phone storage**: `localStorage` with the token and the room code. If it is blocked, everything works as long as the page is not reloaded.
+- **Phone storage**: `localStorage` with the token, the room code and a random id of the page that took the seat last (criterion 17). If it is blocked, everything works as long as the page is not reloaded.
 - **Rooms / content**: none.
 - **New ADR needed?** No. `sessionToken` is already in `ARCHITECTURE.md` and in the protocol draft; no dependency and no module boundary changes.
 

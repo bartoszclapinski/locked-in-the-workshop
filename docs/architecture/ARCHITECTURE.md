@@ -78,6 +78,7 @@ who can interact with it), starting tiles of the elves, conditions (`allOf`, `pl
 - A phone gets a secret `sessionToken`, keeps it in `localStorage` with the room code and returns to the same elf after a disconnect or a page load. On
   the server the tokens are only in the hub, apart from the state that views are made of.
 - The newest connection with a token gets the seat, because the server cannot tell a second tab from a phone whose old connection has silently died.
+  The phone page also writes its random id next to the token, so an older page that was offline does not take the seat back without a tap.
 - The hub has a `tick` every 250 ms, which ends the seats that have waited too long.
 - The phone also listens to the browser (`offline`, `online`, the page visible again) and then replaces its socket at once. The TV does not: it runs on
   the laptop itself.

@@ -93,7 +93,8 @@ test('a phone that typed the code returns too, and its browser does not remember
 
   const saved = await phone.evaluate(() => ({ ...localStorage }) as Record<string, string>);
   expect(Object.keys(saved).sort()).toEqual(['language-phone', 'seat']);
-  expect(JSON.parse(saved.seat ?? '')).toEqual({ token: expect.any(String) as unknown, room: code });
+  const randomText = expect.any(String) as unknown;
+  expect(JSON.parse(saved.seat ?? '')).toEqual({ token: randomText, room: code, page: randomText });
   expect(JSON.stringify(saved)).not.toContain('Maksymiliana');
   for (const page of [tv, phone]) expectNoProblems(page);
 });

@@ -50,9 +50,13 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
   const { seats } = options;
   let model = initialPhoneModel(options.search, seats.read());
 
+  /** From now on the other pages of this browser do not ask for the seat by themselves. */
+  const claimSeat = ({ token, code }: PhoneModel): void => {
+    if (token !== null) seats.save({ token, room: code });
+  };
   const update = (next: PhoneModel): void => {
     if (next.token !== model.token) {
-      if (next.token !== null) seats.save({ token: next.token, room: next.code });
+      if (next.token !== null) claimSeat(next);
       else if (model.token !== null) seats.forget(model.token);
     }
     model = next;
@@ -63,10 +67,12 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     if (step.send !== null) connection.send(step.send);
   };
 
+  // The newest page gets the seat.
+  claimSeat(model);
   const connection = createConnection({
     url: options.url,
     createSocket: options.createSocket,
-    onStatus: (status) => take(applyStatus(model, status)),
+    onStatus: (status) => take(applyStatus(model, status, seats.isWithAnotherPage(model.code))),
     onMessage: (msg) => update(applyMessage(model, msg)),
   });
 
@@ -74,7 +80,11 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     typeName: (name) => update(typeName(model, name)),
     typeCode: (code) => update(typeCode(model, code)),
     submit: () => take(submit(model)),
-    playHere: () => take(playHere(model)),
+    playHere: () => {
+      const step = playHere(model, seats.read());
+      if (step.send !== null) claimSeat(step.model);
+      take(step);
+    },
     chooseElf: (elf) => take(chooseElf(model, elf)),
     setReady: (ready) => take(setReady(model, ready)),
     start: () => take(start(model)),

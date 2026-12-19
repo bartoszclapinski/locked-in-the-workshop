@@ -369,18 +369,42 @@ describe('a page whose seat was taken by a newer one', () => {
     expect(screenOf(back.model)).toBe('replaced');
   });
 
+  it('learns it from the storage when it was offline at that moment, and sends nothing', () => {
+    const opened = initialPhoneModel('?room=MROZ', { token: TOKEN, room: 'MROZ' });
+    for (const model of [onPad(), opened]) {
+      const dropped = applyStatus(model, 'disconnected', true);
+      expect(screenOf(dropped.model)).toBe(screenOf(model));
+      const back = applyStatus(dropped.model, 'connected', true);
+      expect(back.send).toBeNull();
+      expect(back.model).toEqual({ ...replaced(model), status: 'connected' });
+    }
+  });
+
+  it('does not bother a page without a seat', () => {
+    const form = applyStatus(typeName(initialPhoneModel('?room=MROZ', null), 'Ola'), 'connected', true);
+    expect(form.send).toBeNull();
+    expect(screenOf(form.model)).toBe('form');
+  });
+
   it('ignores the answer to a late move', () => {
     const model = replaced();
     expect(applyMessage(model, error('notAllowed'))).toBe(model);
   });
 
   it('takes the seat back after a tap', () => {
-    const { model, send } = playHere(replaced());
+    const { model, send } = playHere(replaced(), null);
     expect(send).toEqual(joinAgain);
     expect(screenOf(model)).toBe('returning');
-    expect(playHere(model)).toEqual({ model, send: null });
+    expect(playHere(model, null)).toEqual({ model, send: null });
     const back = applyMessage(applyMessage(model, welcome('Ola')), phoneView({ screen: 'pad', elf: 'tiny' }));
     expect(screenOf(back)).toBe('pad');
+  });
+
+  it('takes the seat that the newer page has got in the meantime', () => {
+    const newer = playHere(replaced(), { token: 'newer', room: 'mróz' });
+    expect(newer.send).toEqual({ ...joinAgain, sessionToken: 'newer' });
+    expect(newer.model.token).toBe('newer');
+    expect(playHere(replaced(), { token: 'newer', room: 'ZIMA' }).send).toEqual(joinAgain);
   });
 
   it.each([
@@ -388,6 +412,6 @@ describe('a page whose seat was taken by a newer one', () => {
     ['when it has the seat', onPad()],
     ['on the form', ready()],
   ])('"play here" does nothing %s', (_case, model) => {
-    expect(playHere(model)).toEqual({ model, send: null });
+    expect(playHere(model, null)).toEqual({ model, send: null });
   });
 });

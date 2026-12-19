@@ -10,4 +10,4 @@ One press = one step. `dpad.ts` counts `pointerdown`, and a `click` without a po
 
 **Returning.** `seatStorage.ts` remembers the token and the room code in `localStorage` (not the name). A page that finds them shows „Wracamy do gry…” instead of the form
 until the first `phoneView`. All screens are hidden in `index.html`, so the form never flashes. A page whose seat was taken by a newer one shows „Graj tutaj” and never
-takes the seat back without a tap. `networkEvents.ts` tells the session when the network is gone or back, or the page is visible again.
+takes the seat back without a tap. A page that was offline at that moment finds it out from the storage: the page that took the seat last writes its random id there. `networkEvents.ts` tells the session when the network is gone or back, or the page is visible again.

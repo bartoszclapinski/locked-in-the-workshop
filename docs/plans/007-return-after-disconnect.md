@@ -50,7 +50,7 @@ exclude each other).
 | Event                                 | Effect                                                                                      |
 | ------------------------------------- | ------------------------------------------------------------------------------------------- |
 | page opened, seat remembered and fits | `cover: 'returning'`, code from the address or the remembered one; `join` once connected    |
-| connection back                       | `join` if joined or `returning`; never when `replaced`                                      |
+| connection back                       | `join` if joined or `returning`; never when `replaced` or when another page took the seat   |
 | `welcome`                             | new `token`; the cover stays until the first `phoneView`, so the form does not flash        |
 | `phoneView`                           | `cover: null`                                                                               |
 | `join` refused                        | the form, `token: null`; `badName` and `wrongRoom` without an error text if `name` is empty |
@@ -60,7 +60,7 @@ exclude each other).
 - **An empty `name` means an automatic attempt after a page load**, because the form does not send an empty name.
 - **Address and memory** (3, 16): no `?room=` → the remembered code is used; the same code after `normalizeRoomCode` → the token is used;
   another code → the token is not used, and stays in the storage until the next `welcome`.
-- **`seatStorage.ts`**: one key `seat` with `{ token, room }`, the pattern of `languageSetting.ts` (`() => Storage`, errors are ignored, a damaged
+- **`seatStorage.ts`**: one key `seat` with `{ token, room, page }` (`page` added after the review, B1), the pattern of `languageSetting.ts` (`() => Storage`, errors are ignored, a damaged
   value = nothing). The session writes when the token of the model changes. `forget(token)` removes the entry only if it still holds **this**
   token, so an old tab cannot delete the seat of a newer one.
 - **First screen**: in `index.html` every section, also the form, is `hidden`. The first `showScreen` shows its section at once, without the

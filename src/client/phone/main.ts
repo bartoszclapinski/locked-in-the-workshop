@@ -10,7 +10,7 @@ import { watchNetwork } from './networkEvents';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
 import { elfRows, startBlocker } from './phoneScreens';
 import { createPhoneSession } from './phoneSession';
-import { createSeatStorage } from './seatStorage';
+import { createSeatStorage, newPageId } from './seatStorage';
 import { strings } from './strings';
 
 function find<T extends HTMLElement>(selector: string): T {
@@ -176,7 +176,7 @@ const session = createPhoneSession({
   url: wsUrl(location, 'phone'),
   createSocket: (url) => new WebSocket(url),
   search: location.search,
-  seats: createSeatStorage(() => localStorage),
+  seats: createSeatStorage(() => localStorage, newPageId()),
   onChange: (model) => {
     shown = model;
     render(shown, language.current);

@@ -51,9 +51,7 @@ export interface PhoneStep {
  */
 export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel {
   const codeInAddress = new URLSearchParams(search).get('room')?.trim() ?? '';
-  const fits =
-    seat !== null &&
-    (codeInAddress === '' || normalizeRoomCode(codeInAddress) === normalizeRoomCode(seat.room));
+  const fits = seat !== null && (codeInAddress === '' || isIn(codeInAddress, seat));
   return {
     status: 'connecting',
     name: '',
@@ -68,11 +66,24 @@ export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel
   };
 }
 
-/** A phone that has a seat asks for it by itself when the connection comes, but not from a newer page. */
-export function applyStatus(model: PhoneModel, status: ConnectionStatus): PhoneStep {
+function isIn(room: string, seat: Seat): boolean {
+  return normalizeRoomCode(room) === normalizeRoomCode(seat.room);
+}
+
+/**
+ * A phone that has a seat asks for it by itself when the connection comes, but not from a newer page. A page that was
+ * offline when that page came has not got `replaced`, so it must be told: `withAnotherPage`.
+ */
+export function applyStatus(model: PhoneModel, status: ConnectionStatus, withAnotherPage = false): PhoneStep {
   const next = { ...model, status, joining: false };
   const hasSeat = model.joinedName !== null || model.cover === 'returning';
-  return status === 'connected' && hasSeat ? join(next) : { model: next, send: null };
+  if (status !== 'connected' || !hasSeat) return { model: next, send: null };
+  return withAnotherPage ? { model: stepBack(next), send: null } : join(next);
+}
+
+/** A newer page has the seat. The token stays for "play here". */
+function stepBack(model: PhoneModel): PhoneModel {
+  return { ...model, joining: false, cover: 'replaced', joinedName: null, view: null, error: null };
 }
 
 export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel {
@@ -82,10 +93,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
     case 'phoneView':
       return { ...model, joining: false, cover: null, view: msg };
     case 'error': {
-      // The token stays for "play here".
-      if (msg.code === 'replaced') {
-        return { ...model, joining: false, cover: 'replaced', joinedName: null, view: null, error: null };
-      }
+      if (msg.code === 'replaced') return stepBack(model);
       if (!model.joining) {
         // The other codes answer a tap that came too late; the next `phoneView` explains the situation.
         return msg.code === 'elfTaken' ? { ...model, error: msg.code } : model;
@@ -134,10 +142,14 @@ export function submit(model: PhoneModel): PhoneStep {
   return canSubmit(model) ? join({ ...model, error: null }) : { model, send: null };
 }
 
-/** An older page takes the seat back from the newer one; never without a tap. */
-export function playHere(model: PhoneModel): PhoneStep {
+/**
+ * An older page takes the seat back from the newer one; never without a tap. `seat` is what the browser remembers now:
+ * the newer page may have got another seat after the old one ended.
+ */
+export function playHere(model: PhoneModel, seat: Seat | null): PhoneStep {
   if (model.cover !== 'replaced' || model.status !== 'connected') return { model, send: null };
-  return join({ ...model, cover: 'returning' });
+  const token = seat !== null && isIn(model.code, seat) ? seat.token : model.token;
+  return join({ ...model, token, cover: 'returning' });
 }
 
 export type PhoneScreen = 'form' | 'returning' | 'replaced' | PhoneView['screen'];

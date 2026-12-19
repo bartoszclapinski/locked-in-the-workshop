@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
-import type { PhoneModel } from '../../src/client/phone/phoneModel';
-import { createPhoneSession } from '../../src/client/phone/phoneSession';
+import { canAct, screenOf, type PhoneModel } from '../../src/client/phone/phoneModel';
+import { createPhoneSession, type PhoneSession } from '../../src/client/phone/phoneSession';
+import { createSeatStorage } from '../../src/client/phone/seatStorage';
 import { createGameServer, type GameServer } from '../../src/server/gameServer';
 import { FIRST_ROOM, loadRoom } from '../../src/server/roomFile';
 import { connect, type TestClient } from '../../src/server/wsTestClient';
@@ -9,12 +10,20 @@ import { SEAT_LIMITS } from '../../src/shared/lobby/lobby';
 import { waitFor } from './waitFor';
 
 let server: GameServer | undefined;
-let session: ReturnType<typeof createPhoneSession> | undefined;
+let session: PhoneSession | undefined;
 /** The current socket of `session`. */
 let socket: WebSocket | undefined;
+/** The storage of the browser, shared by all its pages. */
+const saved = new Map<string, string>();
+const storage = {
+  getItem: (key: string) => saved.get(key) ?? null,
+  setItem: (key: string, value: string) => void saved.set(key, value),
+  removeItem: (key: string) => void saved.delete(key),
+};
 
 afterEach(async () => {
   session?.close();
+  saved.clear();
   await server?.close();
 });
 
@@ -39,7 +48,7 @@ async function joinAsOla(port: number): Promise<() => PhoneModel> {
     url: `ws://127.0.0.1:${port}/ws?role=phone`,
     createSocket: (url) => (socket = new WebSocket(url)),
     search: '?room=MROZ',
-    seats: { read: () => null, save: () => {}, forget: () => {} },
+    seats: createSeatStorage(() => storage, 'page of Ola'),
     onChange: (next) => (model = next),
   });
   await waitFor(() => current().status === 'connected', 2000);
@@ -79,6 +88,7 @@ describe('a joined phone when the server comes back', () => {
     await waitFor(() => model().error === 'wrongRoom', 5000);
 
     expect(model()).toMatchObject({ joinedName: null, askCode: true, code: '', name: 'Ola' });
+    expect([...saved]).toEqual([]);
   }, 15_000);
 });
 
@@ -132,5 +142,112 @@ describe('a phone that lost its connection after start', () => {
       view: { screen: 'chooseElf', elf: null, isHost: true },
     });
     expect(model().token).not.toBe(oldToken);
+  }, 15_000);
+});
+
+/** A page of the one browser; its network can be switched off. */
+class BrowserPage {
+  readonly models: PhoneModel[] = [];
+  readonly session: PhoneSession;
+  private online = true;
+  private socket: WebSocket | undefined;
+
+  constructor(port: number, id: string) {
+    this.session = createPhoneSession({
+      url: `ws://127.0.0.1:${port}/ws?role=phone`,
+      createSocket: (url) => {
+        // Nothing listens on port 1.
+        this.socket = new WebSocket(this.online ? url : 'ws://127.0.0.1:1');
+        this.socket.on('error', () => {});
+        return this.socket;
+      },
+      search: '?room=MROZ',
+      seats: createSeatStorage(() => storage, id),
+      onChange: (model) => this.models.push(model),
+    });
+    pages.push(this);
+  }
+
+  get model(): PhoneModel {
+    const model = this.models.at(-1);
+    if (!model) throw new Error('no model yet');
+    return model;
+  }
+
+  async plays(): Promise<void> {
+    await waitFor(() => screenOf(this.model) === 'chooseElf' && canAct(this.model), 2000);
+  }
+
+  async join(name: string): Promise<void> {
+    await waitFor(() => this.model.status === 'connected', 2000);
+    this.session.typeName(name);
+    this.session.submit();
+    await this.plays();
+  }
+
+  async goOffline(): Promise<void> {
+    this.online = false;
+    this.socket?.terminate();
+    await waitFor(() => this.model.status === 'disconnected', 1000);
+  }
+
+  /** Waits for the connection; returns the models from that moment on. */
+  async goOnline(): Promise<PhoneModel[]> {
+    const before = this.models.length;
+    this.online = true;
+    this.session.networkBack();
+    await waitFor(() => this.model.status === 'connected', 2000);
+    return this.models.slice(before);
+  }
+}
+
+const pages: BrowserPage[] = [];
+
+describe('two pages of one browser', () => {
+  afterEach(() => {
+    for (const page of pages.splice(0)) page.session.close();
+  });
+
+  it('a page that was offline when a newer one took the seat takes it back only after a tap', async () => {
+    server = await startServer(0, 'MRÓZ');
+    const first = new BrowserPage(server.port, 'first');
+    await first.join('Ola');
+    await first.goOffline();
+    const second = new BrowserPage(server.port, 'second');
+    await second.plays();
+
+    const models = await first.goOnline();
+    expect(models.filter(({ joining }) => joining)).toEqual([]);
+    expect(screenOf(first.model)).toBe('replaced');
+    expect(canAct(second.model)).toBe(true);
+
+    first.session.playHere();
+    await first.plays();
+    await waitFor(() => screenOf(second.model) === 'replaced', 1000);
+    // Now the first one is the newest, also after another loss.
+    await first.goOffline();
+    await first.goOnline();
+    await first.plays();
+    expect(first.model.joinedName).toBe('Ola');
+  }, 15_000);
+
+  it('a page whose seat ended while a newer one joined again makes no second player', async () => {
+    server = await startServer(0, 'MRÓZ', { lobbyMs: 50, gameMs: 50 });
+    const first = new BrowserPage(server.port, 'first');
+    await first.join('Ola');
+    await first.goOffline();
+    const tv = await connect(server.port, '/ws?role=tv');
+    await tv.until((msg) => msg.t === 'lobbyInfo' && msg.players.length === 0);
+    const second = new BrowserPage(server.port, 'second');
+    await waitFor(() => screenOf(second.model) === 'form', 2000);
+    await second.join('Ola');
+
+    await first.goOnline();
+    expect(screenOf(first.model)).toBe('replaced');
+    first.session.playHere();
+    await first.plays();
+    expect(first.model).toMatchObject({ joinedName: 'Ola', token: second.model.token });
+    await waitFor(() => screenOf(second.model) === 'replaced', 1000);
+    tv.socket.close();
   }, 15_000);
 });
