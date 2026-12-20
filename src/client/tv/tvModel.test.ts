@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import type { TvItem } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { ServerMessage } from '../../shared/protocol';
@@ -40,7 +41,7 @@ describe('tv model', () => {
       v: 0,
       t: 'tvView',
       scene: 'room',
-      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
+      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
       players: [
         { id: 'p1', name: 'Ola', elf: 'tiny', connected: true, tile: { x: 5, y: 5 }, looking: false },
       ],
@@ -72,7 +73,7 @@ describe('tv model', () => {
       objects: [],
       plates: [],
       items: [],
-      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
+      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
     } as const;
     const walking = applyMessage(applyMessage(initialTvModel, room, NOW), map, NOW);
     expect(walking.game).toEqual(map);
@@ -92,7 +93,7 @@ describe('the feedings of the tv model', () => {
   });
   const stable = (...items: TvItem[]): ServerMessage => ({
     ...{ v: 0, t: 'tvView', scene: 'room', players: [], plates: [], items },
-    room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72 },
+    room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72, ...TEST_PLACE },
     objects: [{ id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 4, y: 0 }], open: false }],
   });
   const [hay, apples] = [bucket('hayBucket', 0), bucket('appleBucket', 1)];
@@ -115,7 +116,10 @@ describe('the feedings of the tv model', () => {
 
   it('end with the lobby, the map and another room', () => {
     const map: ServerMessage = { v: 0, t: 'tvView', scene: 'map', next: 1, floors: [], players: [] };
-    const other = { ...stable(hay), room: { id: 'depot', cols: 8, rows: 7, tileWidth: 96 } } as ServerMessage;
+    const other = {
+      ...stable(hay),
+      room: { id: 'depot', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
+    } as ServerMessage;
     for (const msg of [lobby([ola]), map, other]) expect(applyMessage(fed, msg, NOW).feedings).toEqual([]);
   });
 

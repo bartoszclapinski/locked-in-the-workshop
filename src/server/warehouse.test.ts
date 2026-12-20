@@ -51,7 +51,10 @@ describe('the adventure up to the Parcel Warehouse', () => {
       const frames = family.frames();
       const room = loadRoom('parcel-warehouse', ROOMS_DIR, level);
       const opened = await family.nextRoom();
-      expect(opened.room).toEqual({ id: 'parcel-warehouse', cols: 14, rows: 10, tileWidth: 72 });
+      expect(opened.room).toEqual({
+        ...{ id: 'parcel-warehouse', cols: 14, rows: 10, tileWidth: 72 },
+        ...{ number: 2, name: { pl: 'Magazyn paczek', en: 'Parcel Warehouse' } },
+      });
       const { players } = opened;
       expect(players.map(({ name, elf, tile }) => [name, elf, tile])).toEqual(
         ELF_IDS.map((elf) => [elf, elf, room.startTiles[elf]]),

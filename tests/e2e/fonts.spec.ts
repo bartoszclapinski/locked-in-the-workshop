@@ -8,6 +8,7 @@ import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { packingRoomOnly } from '../../src/server/testServer';
 import type { PhoneView } from '../../src/shared/game/phoneView';
 import { Play } from '../../src/shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv, type TvRoomView, type TvView } from '../../src/shared/game/tvView';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
 import {
@@ -109,7 +110,7 @@ const lobbyWith = (names: readonly string[], withElves = true): ServerToTvMessag
 const stable = loadRoom('reindeer-stable', ROOMS_DIR);
 const inStable = (): TvRoomView => {
   const { game, lobby } = new Play(stable, 6);
-  return viewForTv(game, lobby, stable);
+  return viewForTv(game, lobby, stable, TEST_ROOM_INFO);
 };
 const doneWith = (title: string): TvRoomView & { scene: 'roomDone' } => {
   const room = inStable();

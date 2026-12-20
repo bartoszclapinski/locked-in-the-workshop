@@ -47,7 +47,14 @@ const tvView: ServerMessage = {
   v: 0,
   t: 'tvView',
   scene: 'room',
-  room: { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 },
+  room: {
+    id: 'packing-room-v1',
+    cols: 8,
+    rows: 7,
+    tileWidth: 96,
+    number: 1,
+    name: { pl: 'Pakowalnia', en: 'Packing Room' },
+  },
   players: [
     { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 0 }, looking: false },
     { id: 'p2', name: 'Kuba', elf: 'tiny', connected: false, tile: null, looking: false },
@@ -597,7 +604,14 @@ describe('the saved game in the lobby', () => {
 });
 
 describe('tvView', () => {
-  const room = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
+  const room = {
+    id: 'packing-room-v1',
+    cols: 8,
+    rows: 7,
+    tileWidth: 96,
+    number: 1,
+    name: { pl: 'Pakowalnia', en: 'Packing Room' },
+  };
   const player = {
     id: 'p1',
     name: 'Ola',
@@ -683,6 +697,14 @@ describe('tvView', () => {
     { ...room, rows: -7 },
     { ...room, tileWidth: '96' },
     { ...room, tileWidth: 0 },
+    { ...room, number: 0 },
+    { ...room, number: 1.5 },
+    { ...room, number: '1' },
+    { ...room, number: undefined },
+    { ...room, name: undefined },
+    { ...room, name: { pl: 'Pakowalnia' } },
+    { ...room, name: { pl: 'Pakowalnia', en: '' } },
+    { ...room, name: 'Pakowalnia' },
   ])('is rejected with the room %o', (changed) => {
     expect(parseChanged(tvView, { room: changed })).toEqual({
       ok: false,

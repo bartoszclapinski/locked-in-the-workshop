@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import type { TvItem, TvObject, TvRoomView, TvView } from '../../shared/game/tvView';
 import type { BucketLook } from '../../shared/rooms/items';
 import { currentFeedings, feedingsAfter, nextEnd, type Feeding } from './feedings';
@@ -20,7 +21,7 @@ const bucket = (look: BucketLook, at: TvItem['at']): TvItem => ({ look, color: n
 const eaten = (look: BucketLook, object: string, nth = 0): TvItem => bucket(look, { object, nth });
 
 const parts = (items: readonly TvItem[]) => ({
-  room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72 },
+  room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72, ...TEST_PLACE },
   ...{ players: [], objects, plates: [], items },
 });
 const room = (...items: TvItem[]): TvRoomView => ({ scene: 'room', ...parts(items) });

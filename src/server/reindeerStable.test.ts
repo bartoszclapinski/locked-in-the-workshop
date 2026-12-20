@@ -67,7 +67,10 @@ describe('the Reindeer Stable after the Packing Room', () => {
       send(family.host, { t: 'nextRoom' });
       await receiveMap(family.tv);
       const opened = await family.nextRoom();
-      expect(opened.room).toEqual({ id: 'reindeer-stable', cols: 14, rows: 10, tileWidth: 72 });
+      expect(opened.room).toEqual({
+        ...{ id: 'reindeer-stable', cols: 14, rows: 10, tileWidth: 72 },
+        ...{ number: 2, name: { pl: 'Stajnia reniferów', en: 'Reindeer Stable' } },
+      });
       expect(opened.items).toHaveLength({ easy: 4, normal: 6, hard: 7 }[level]);
       expect(opened.objects.flatMap(({ sign }) => sign ?? [])).toEqual(['star', 'moon', 'bell', 'nose']);
 

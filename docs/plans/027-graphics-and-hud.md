@@ -207,7 +207,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `src/server/familyAdventure.test.ts`: in the rooms of the family only the conveyor and the table of the Packing Room have `decor` (15).
   - `tvView.test.ts`, `protocol.test.ts`: the field is in the view only when it is set; a wrong one is refused.
   - Nothing is drawn yet.
-- [ ] 2. **The number and the name** (45 min). Commit `feat(027): the tv knows the number and the name of the room`.
+- [x] 2. **The number and the name** (45 min). Commit `feat(027): the tv knows the number and the name of the room`.
   - `adventure.test.ts`: `placeOf` for every room, also on the second floor; an unknown id throws. `familyAdventure.test.ts`: every room of `content/adventure.json` gives its number and both names (1).
   - `tvView.test.ts`: both fields in `room` and `roomDone`, and nothing about other rooms. `protocol.test.ts`: 0, 1.5, a missing language are refused. `savedGame.test.ts` (shared): a game played on has the number of its room.
   - Code: `TvRoomInfo` still without `now`, which comes in step 3; the hub.

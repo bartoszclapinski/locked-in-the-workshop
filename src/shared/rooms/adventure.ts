@@ -91,6 +91,15 @@ export function roomOf({ rooms }: Adventure, id: string | null): Room {
   return room;
 }
 
+/** The place of a room on the list, from 1, and its name for the TV. Throws for a room that is not in the adventure. */
+export function placeOf({ floors }: Adventure, id: string): { number: number; name: LocalizedText } {
+  const rooms = floors.flatMap((floor) => floor.rooms);
+  const i = rooms.findIndex((room) => room.id === id);
+  const room = rooms[i];
+  if (room === undefined) throw new Error(`no room "${id}" in the adventure`);
+  return { number: i + 1, name: room.name };
+}
+
 /** `null` = it is the last one. Throws for a room that is not in the adventure. */
 export function roomAfter(adventure: Adventure, id: string): Room | null {
   const { rooms } = adventure;

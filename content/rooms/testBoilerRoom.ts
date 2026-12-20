@@ -3,6 +3,7 @@ import { isWithin, type Light } from '../../src/shared/game/light';
 import { viewForPhone, type PhoneView } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';
 import type { Play } from '../../src/shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv, type TvRoomView } from '../../src/shared/game/tvView';
 import type { Tile } from '../../src/shared/grid/tile';
 import type { LocalizedText } from '../../src/shared/i18n/localizedText';
@@ -124,7 +125,7 @@ export class Solver {
 
   get tv(): TvRoomView {
     const { game, lobby, room } = this.play;
-    return viewForTv(game, lobby, room);
+    return viewForTv(game, lobby, room, TEST_ROOM_INFO);
   }
 
   get isDark(): boolean {

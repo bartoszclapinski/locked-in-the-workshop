@@ -8,6 +8,7 @@ import { viewForPhone, type PhoneView } from './phoneView';
 import { AT, LANTERN_TILE, darkRoom } from './testDarkRoom';
 import { both } from './testItemRoom';
 import { Play } from './testPlay';
+import { TEST_ROOM_INFO } from './testTvInfo';
 import { viewForTv } from './tvView';
 
 /** Drawn by hand: `#` is lit, `o` is the lantern. */
@@ -259,7 +260,9 @@ describe('the end of the dark', () => {
       play.walk('tiny', tile);
       expect(viewOf(play)).toEqual(viewForPhone(play.game, play.lobby, 'tiny', plain));
       expect(viewOf(play)).not.toHaveProperty('inDark');
-      expect(viewForTv(play.game, play.lobby, play.room)).toEqual(viewForTv(play.game, play.lobby, plain));
+      expect(viewForTv(play.game, play.lobby, play.room, TEST_ROOM_INFO)).toEqual(
+        viewForTv(play.game, play.lobby, plain, TEST_ROOM_INFO),
+      );
     }
     play.walk('tiny', AT.bell);
     pressAction(play);

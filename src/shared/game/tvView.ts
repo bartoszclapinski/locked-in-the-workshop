@@ -29,6 +29,23 @@ export interface TvRoom extends GridSize {
   readonly tileWidth: number;
 }
 
+/** The room of the view. `TvRoom` stays for the shapes, which also draw a parsed `Room`. */
+export interface TvOpenRoom extends TvRoom {
+  /** The place on the list of the adventure, from 1. */
+  readonly number: number;
+  readonly name: LocalizedText;
+}
+
+/** What the view needs from outside the game: only of the open room, so that the TV learns nothing of later ones. */
+export interface TvRoomInfo {
+  readonly number: number;
+  readonly name: LocalizedText;
+  /** Left out = this room is the last one. */
+  readonly hasNextRoom?: boolean;
+  /** The end of this room is in the saved game; left out = it is not. */
+  readonly saved?: boolean;
+}
+
 /** The public part of an object; its rules stay on the server. */
 export interface TvObject {
   readonly id: string;
@@ -54,7 +71,7 @@ export interface TvItem {
 }
 
 interface TvRoomParts {
-  readonly room: TvRoom;
+  readonly room: TvOpenRoom;
   /** In joining order. */
   readonly players: readonly TvPlayer[];
   readonly objects: readonly TvObject[];
@@ -89,21 +106,13 @@ export type TvRoomView =
 /** Everything the TV shows after Start. */
 export type TvView = TvRoomView | TvMapView;
 
-/**
- * Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. Without
- * `hasNextRoom` this room is the last one. `saved` = the end of this room is in the saved game.
- */
-export function viewForTv(
-  game: GameState,
-  lobby: LobbyState,
-  room: Room,
-  hasNextRoom = false,
-  saved = false,
-): TvRoomView {
+/** Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. */
+export function viewForTv(game: GameState, lobby: LobbyState, room: Room, info: TvRoomInfo): TvRoomView {
   const { id, cols, rows, tileWidth } = room;
+  const { number, name, hasNextRoom = false, saved = false } = info;
   const dark = isDark(game, room);
   const parts: TvRoomParts = {
-    room: { id, cols, rows, tileWidth },
+    room: { id, cols, rows, tileWidth, number, name },
     players: lobby.players.flatMap(({ id, name, elf, absentSince }): TvPlayer[] => {
       if (elf === null) return [];
       const tile = game.tiles[elf] ?? null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canBeCompleted, readFloors, roomAfter, roomOf } from './adventure';
+import { canBeCompleted, placeOf, readFloors, roomAfter, roomOf, type Adventure } from './adventure';
 import type { RoomObject } from './objects';
 import type { Room } from './room';
 import type { Effect } from './rules';
@@ -151,5 +151,26 @@ describe('the rooms of an adventure', () => {
     expect(roomAfter(adventure, 'c')).toBeNull();
     expect(roomAfter(onOneFloor(first), 'a')).toBeNull();
     expect(() => roomAfter(adventure, 'd')).toThrow('no room "d" in the adventure');
+  });
+
+  it('have their place on the list from 1 and their names, also on a higher floor', () => {
+    const name = (id: string) => ({ pl: `Pokój ${id}`, en: `Room ${id}` });
+    const twoFloors: Adventure = {
+      rooms: [first, second, third],
+      floors: [
+        {
+          name: { pl: 'Parter', en: 'Ground floor' },
+          rooms: [
+            { id: 'a', name: name('a') },
+            { id: 'b', name: name('b') },
+          ],
+        },
+        { name: { pl: 'Strych', en: 'Attic' }, rooms: [{ id: 'c', name: name('c') }] },
+      ],
+    };
+    expect(placeOf(twoFloors, 'a')).toEqual({ number: 1, name: name('a') });
+    expect(placeOf(twoFloors, 'b')).toEqual({ number: 2, name: name('b') });
+    expect(placeOf(twoFloors, 'c')).toEqual({ number: 3, name: name('c') });
+    expect(() => placeOf(twoFloors, 'd')).toThrow('no room "d" in the adventure');
   });
 });

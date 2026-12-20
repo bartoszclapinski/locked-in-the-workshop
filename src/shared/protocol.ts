@@ -14,7 +14,7 @@ import {
 } from './game/plates';
 import type { GameAction } from './game/reduceGame';
 import type { TvMapView } from './game/tvMap';
-import type { TvItem, TvObject, TvPlayer, TvRoom, TvRoomView, TvView } from './game/tvView';
+import type { TvItem, TvObject, TvOpenRoom, TvPlayer, TvRoom, TvRoomView, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { localizedTextProblem, type LocalizedText } from './i18n/localizedText';
@@ -115,12 +115,13 @@ function readTakenElf({ elf, name }: Fields): TakenElf | null {
   return isElfId(elf) && isNonEmptyString(name) ? { elf, name } : null;
 }
 
-function readTvRoom(value: unknown): TvRoom | null {
+function readTvRoom(value: unknown): TvOpenRoom | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { id, cols, rows, tileWidth } = value as Fields;
+  const { id, cols, rows, tileWidth, number, name } = value as Fields;
   if (!isNonEmptyString(id)) return null;
   if (!isPositiveInteger(cols) || !isPositiveInteger(rows) || !isPositiveInteger(tileWidth)) return null;
-  return { id, cols, rows, tileWidth };
+  if (!isPositiveInteger(number) || localizedTextProblem(name) !== null) return null;
+  return { id, cols, rows, tileWidth, number, name: name as LocalizedText };
 }
 
 function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {

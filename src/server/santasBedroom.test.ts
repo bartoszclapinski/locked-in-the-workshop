@@ -59,7 +59,10 @@ describe("the adventure up to Santa's Bedroom", () => {
       expect((await receiveMap(tv)).floors.map(({ name }) => name.en)).toEqual(['Ground floor', 'Attic']);
       const room = loadRoom('santas-bedroom', ROOMS_DIR, level);
       const opened = await family.nextRoom();
-      expect(opened.room).toEqual({ id: 'santas-bedroom', cols: 12, rows: 10, tileWidth: 72 });
+      expect(opened.room).toEqual({
+        ...{ id: 'santas-bedroom', cols: 12, rows: 10, tileWidth: 72 },
+        ...{ number: 2, name: { pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" } },
+      });
       expect(opened.items).toHaveLength(level === 'easy' ? 4 : 5);
 
       const play = new RecordedPlay(room, ELF_IDS, TEST_SEED);

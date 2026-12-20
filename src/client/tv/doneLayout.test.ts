@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import data from '../../../content/rooms/packing-room-v1.json';
 import type { TvPlayer } from '../../shared/game/tvView';
 import { ELF_IDS } from '../../shared/lobby/elves';
@@ -39,7 +40,7 @@ function view(count: number, language: 'pl' | 'en', hostId: string | null = 'p1'
     tile: null,
     looking: false,
   }));
-  const room = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
+  const room = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE };
   const parts = {
     room,
     players,

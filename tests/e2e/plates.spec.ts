@@ -1,4 +1,5 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
+import { TEST_PLACE } from '../../src/shared/game/testTvInfo';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { canvasFont } from '../../src/client/tv/fonts';
 import { plateLines } from '../../src/client/tv/plateLines';
@@ -150,7 +151,7 @@ const players: TvPlayer[] = ELF_IDS.map((elf, x) => ({
 }));
 const bigRoom = (plates: TvPlateGroup[]): TvView => ({
   scene: 'room',
-  room: { id: 'big', cols: 16, rows: 12, tileWidth: 72 },
+  room: { id: 'big', cols: 16, rows: 12, tileWidth: 72, ...TEST_PLACE },
   ...{ players, objects: [], plates, items: [] },
 });
 

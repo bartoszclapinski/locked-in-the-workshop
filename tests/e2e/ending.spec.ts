@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { FLIGHT_MS } from '../../src/client/tv/endingFlight';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { Play } from '../../src/shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv } from '../../src/shared/game/tvView';
 import { PROTOCOL_VERSION, type ServerToTvMessage } from '../../src/shared/protocol';
 import { CANVAS, changedPixels, drawn, expectNoProblems, openTvPage, picture, type Part } from './pages';
@@ -22,7 +23,7 @@ async function openEnding(browser: Parameters<typeof openTvPage>[0]): Promise<Pa
     tiles: { ...play.game.tiles, strongman: { x: 5, y: 5 } },
   };
   play.act('strongman', { t: 'action' });
-  const view = viewForTv(play.game, play.lobby, room);
+  const view = viewForTv(play.game, play.lobby, room, TEST_ROOM_INFO);
   const tv = await openTvPage(browser, {}, async (page) => {
     await page.routeWebSocket(/\/ws/, (route) => {
       const msg: ServerToTvMessage = { v: PROTOCOL_VERSION, t: 'tvView', ...view };

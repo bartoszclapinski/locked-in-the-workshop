@@ -8,6 +8,7 @@ import { ITEMS_ADVENTURE_DIR } from '../../src/server/testServer';
 import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import { nameOf } from '../../src/shared/game/testFloor';
 import { Play } from '../../src/shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv } from '../../src/shared/game/tvView';
 import type { Tile } from '../../src/shared/grid/tile';
 import { tileCentre } from '../../src/shared/iso/iso';
@@ -199,7 +200,7 @@ test('parcels behind the furniture of the Parcel Warehouse can be seen on the TV
   ];
   const { game, lobby } = new Play(room, 2);
   const moved = Object.fromEntries(hidden.map((tile, i) => [room.items[i]?.id ?? '', { tile }]));
-  const view = viewForTv({ ...game, items: { ...game.items, ...moved } }, lobby, room);
+  const view = viewForTv({ ...game, items: { ...game.items, ...moved } }, lobby, room, TEST_ROOM_INFO);
   const tv = await openTvPage(browser, {}, async (page) => {
     await page.routeWebSocket(/\/ws/, (route) => {
       const msg: ServerToTvMessage = { v: PROTOCOL_VERSION, t: 'tvView', ...view };

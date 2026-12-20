@@ -3,6 +3,7 @@ import { ELF_IDS } from '../lobby/elves';
 import { markAbsent, type LobbyState } from '../lobby/lobby';
 import { MAX_SEED } from '../rooms/drawnCodes';
 import type { Room } from '../rooms/room';
+import { placeOf } from '../rooms/adventure';
 import { onOneFloor } from '../rooms/testAdventure';
 import { codeIn } from '../rooms/testCodes';
 import { gameAfterLobbyChange, type GameState } from './gameState';
@@ -10,6 +11,7 @@ import { openAfterWalk, startWalk } from './nextRoom';
 import { offerOf, playOn, readSavedGame, savedAfter, type SavedGame } from './savedGame';
 import { finished, playing, room, text } from './testKeypadRoom';
 import { viewForMap } from './tvMap';
+import { TEST_ROOM_INFO } from './testTvInfo';
 import { viewForTv } from './tvView';
 
 /** Its code is different in every game. Only the length matters here, so no close-up shows the digits. */
@@ -98,10 +100,21 @@ describe('playing on', () => {
     expect(finished(game, pair, second, 180_000, codeIn(second, SEED)).completed).not.toBeNull();
   });
 
+  it('is in the room with the next number', () => {
+    const game = playOn(saved(over), pair, adventure, 5000);
+    expect(placeOf(adventure, game.roomId)).toEqual({
+      number: 2,
+      name: { pl: 'Pokój second', en: 'Room second' },
+    });
+  });
+
   it('adds up the rounded times of before and after the break', () => {
     const game = playOn(saved(over), pair, adventure, 5000);
     const end = finished(game, pair, second, 5000 + 200_999, codeIn(second, SEED));
-    expect(viewForTv(end, pair, second, true)).toMatchObject({ seconds: 200, totalSeconds: 361 });
+    expect(viewForTv(end, pair, second, { ...TEST_ROOM_INFO, hasNextRoom: true })).toMatchObject({
+      seconds: 200,
+      totalSeconds: 361,
+    });
     expect(saved(end)).toEqual({ ...SAVED, lastRoomId: 'second', seconds: [161, 200] });
   });
 

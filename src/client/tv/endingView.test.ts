@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import type { TvPlayer, TvRoomView } from '../../shared/game/tvView';
 import { ELF_IDS } from '../../shared/lobby/elves';
 import { endingView, sameEnding, type EndingView } from './endingView';
@@ -15,7 +16,11 @@ const ending = [
   { pl: 'Dobranoc!', en: 'Good night!' },
 ];
 const finished = (changes: Partial<Finished> = {}): Finished => ({
-  ...{ scene: 'roomDone', room: { id: 'attic', cols: 8, rows: 7, tileWidth: 96 }, players: players(2) },
+  ...{
+    scene: 'roomDone',
+    room: { id: 'attic', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
+    players: players(2),
+  },
   ...{ objects: [], plates: [], items: [], title: { pl: 'Gotowe!', en: 'Ready!' }, seconds: 320 },
   ...{ hostId: 'p1', hasNextRoom: false, totalSeconds: 2710, ending },
   ...changes,

@@ -14,7 +14,10 @@ export const SILENCE_MS = 150;
 type Message<T extends ServerMessage['t']> = Exclude<Extract<ServerMessage, { t: T }>, { scene: 'map' }>;
 type MapMessage = Extract<ServerMessage, { scene: 'map' }>;
 
-export const ROOM = { id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 };
+export const ROOM = {
+  ...{ id: 'packing-room-v1', cols: 8, rows: 7, tileWidth: 96 },
+  ...{ number: 1, name: { pl: 'Pakowalnia', en: 'Packing Room' } },
+};
 export const START_TILES: Record<ElfId, Tile> = {
   strongman: { x: 4, y: 4 },
   handyman: { x: 6, y: 4 },

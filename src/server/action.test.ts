@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameServer } from './gameServer';
 import {
+  ROOM,
   SILENCE_MS,
   START_TILES,
   openPhone,
@@ -96,7 +97,10 @@ describe('the tv', () => {
     await receive(kuba, 'phoneView');
     move(ola, 'ne');
     await receive(tv, 'tvView', ({ players }) => players[0]?.tile?.y === 3);
-    const all = frames.join('\n');
+    // The name of the room is public, so it is the only text that may be there, and exactly this one.
+    const name = JSON.stringify({ name: ROOM.name }).slice(1, -1);
+    expect(frames.every((frame) => !frame.includes('"t":"tvView"') || frame.includes(name))).toBe(true);
+    const all = frames.map((frame) => frame.replaceAll(name, '')).join('\n');
     expect(all).toContain('"look":"crate"');
     const secrets = ['rules', 'conditions', 'effects', 'useFrom', 'blocks', 'flags', 'toast', 'pl', 'en'];
     for (const field of secrets) expect(all).not.toContain(`"${field}"`);

@@ -29,7 +29,7 @@ import {
   type ServerToPhoneMessage,
   type ServerToTvMessage,
 } from '../shared/protocol';
-import { roomAfter, roomOf, type Adventure, type Adventures } from '../shared/rooms/adventure';
+import { placeOf, roomAfter, roomOf, type Adventure, type Adventures } from '../shared/rooms/adventure';
 import type { Room } from '../shared/rooms/room';
 import type { Saves } from './saves';
 
@@ -307,7 +307,10 @@ export class Hub {
     if (this.game !== null) {
       const view = isWalking(this.game)
         ? viewForMap(this.game, this.lobby, this.adventure)
-        : viewForTv(this.game, this.lobby, this.room, this.hasNextRoom, this.isRoomSaved);
+        : viewForTv(this.game, this.lobby, this.room, {
+            ...placeOf(this.adventure, this.room.id),
+            ...{ hasNextRoom: this.hasNextRoom, saved: this.isRoomSaved },
+          });
       return { v: PROTOCOL_VERSION, t: 'tvView', ...view };
     }
     return { v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: this.joinUrl, ...lobbyForTv(this.lobby) };

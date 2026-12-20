@@ -9,6 +9,7 @@ import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { familyRooms } from '../../src/server/testServer';
 import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import { Play, RecordedPlay } from '../../src/shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv, type TvItem } from '../../src/shared/game/tvView';
 import type { Tile } from '../../src/shared/grid/tile';
 import { project } from '../../src/shared/iso/iso';
@@ -165,7 +166,7 @@ function floorEndsAt(y: number): number {
 for (const language of ['pl', 'en'] as const) {
   test(`three sentences cover neither the floor nor the strip: ${language}`, async ({ browser }) => {
     const { game, lobby } = new Play(room, 6);
-    const view = viewForTv(game, lobby, room);
+    const view = viewForTv(game, lobby, room, TEST_ROOM_INFO);
     let socket: WebSocketRoute | undefined;
     const show = (items: TvItem[]): void => {
       const msg: ServerToTvMessage = { v: PROTOCOL_VERSION, t: 'tvView', ...view, items };

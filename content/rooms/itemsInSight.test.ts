@@ -6,6 +6,7 @@ import type { GameState } from '../../src/shared/game/gameState';
 import { canLieOn, type ItemSpot } from '../../src/shared/game/items';
 import { nameOf } from '../../src/shared/game/testFloor';
 import { Play } from '../../src/shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv } from '../../src/shared/game/tvView';
 import type { Tile } from '../../src/shared/grid/tile';
 import type { ScreenPoint } from '../../src/shared/iso/iso';
@@ -91,7 +92,7 @@ describe.each(ROOMS)('an item in $name', ({ room }) => {
   function viewWith(index: number, tile: Tile, others: GameState['items']) {
     const id = room.items[index]?.id ?? '';
     const game = { ...start.game, items: { ...others, [id]: { tile } } };
-    return viewForTv(game, start.lobby, room);
+    return viewForTv(game, start.lobby, room, TEST_ROOM_INFO);
   }
 
   it.each(['where they were', 'in their places'])(

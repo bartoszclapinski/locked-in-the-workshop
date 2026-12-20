@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import type { TvPlateGroup } from '../../shared/game/plates';
-import type { TvItem, TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvItem, TvObject, TvOpenRoom, TvPlayer } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { DoneView } from './doneView';
 import { endingView } from './endingView';
@@ -21,7 +22,7 @@ import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 /** Of every message. */
 const NOW = 0;
 
-const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
+const room: TvOpenRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE };
 const players: TvPlayer[] = [
   { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 }, looking: false },
   { id: 'p2', name: 'Kuba', elf: 'tiny', connected: true, tile: { x: 5, y: 5 }, looking: false },

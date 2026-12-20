@@ -4,9 +4,11 @@ import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehou
 import { Solver as StableSolver } from '../../content/rooms/testReindeerStable';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { Play, RecordedPlay } from '../shared/game/testPlay';
+import { TEST_ROOM_INFO } from '../shared/game/testTvInfo';
 import { viewForTv } from '../shared/game/tvView';
 import { ELF_IDS } from '../shared/lobby/elves';
 import { LEVELS, type Level } from '../shared/lobby/level';
+import { placeOf } from '../shared/rooms/adventure';
 import { TEST_SEED } from '../shared/rooms/testCodes';
 import { loadAdventures } from './adventureFile';
 import type { GameServer } from './gameServer';
@@ -42,7 +44,7 @@ const ROOMS = [
 /** The items that the TV shows when the room opens. */
 function itemsAtStart(id: string, level: Level) {
   const { room, game, lobby } = new Play(loadRoom(id, ROOMS_DIR, level), ELF_IDS);
-  return viewForTv(game, lobby, room).items;
+  return viewForTv(game, lobby, room, TEST_ROOM_INFO).items;
 }
 
 describe('the adventure of the family', () => {
@@ -95,5 +97,13 @@ describe('the decorations of the family', () => {
       ['packing-room-v1', 'conveyor', 'presents'],
       ['packing-room-v1', 'table', 'noteAndCandle'],
     ]);
+  });
+});
+
+describe('the places of the rooms of the family', () => {
+  it.each(LEVELS)('give every room its number and both names, on %s', (level) => {
+    const adventure = loadAdventures()[level];
+    const places = adventure.rooms.map(({ id }) => placeOf(adventure, id));
+    expect(places).toEqual(FLOORS.flatMap(({ rooms }) => rooms).map((name, i) => ({ number: i + 1, name })));
   });
 });

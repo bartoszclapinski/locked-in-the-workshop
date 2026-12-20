@@ -4,7 +4,7 @@ import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { AT, LANTERN_TILE, darkRoom } from './testDarkRoom';
 import { gameWith, itemRoom, playing } from './testItemRoom';
-import { viewForTv } from './tvView';
+import { viewForTv, type TvRoomInfo } from './tvView';
 
 const room: Room = {
   id: 'test-room',
@@ -50,11 +50,14 @@ const game: GameState = {
   inspecting: {},
 };
 
+/** The place of the room on the list of the adventure. */
+const info: TvRoomInfo = { number: 3, name: { pl: 'Pokój testowy', en: 'Test room' } };
+
 describe('viewForTv', () => {
   it('has the size of the room and the players on their current tiles in joining order, and nothing else', () => {
-    expect(viewForTv(game, lobby, room)).toEqual({
+    expect(viewForTv(game, lobby, room, info)).toEqual({
       scene: 'room',
-      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
+      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...info },
       players: [
         { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 }, looking: false },
         { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
@@ -95,7 +98,7 @@ describe('viewForTv', () => {
       ],
     });
     const played: GameState = { ...game, flags: ['read'], toasts: { p2: { number: 1, text } } };
-    const view = viewForTv(played, lobby, furnished);
+    const view = viewForTv(played, lobby, furnished, info);
     expect(view.objects).toEqual([
       { id: 'shaft', look: 'shaft', tiles: [{ x: 2, y: 2 }], open: false },
       {
@@ -109,7 +112,10 @@ describe('viewForTv', () => {
       },
     ]);
     expect(Object.keys(view).sort()).toEqual(['items', 'objects', 'plates', 'players', 'room', 'scene']);
-    const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, true);
+    const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, {
+      ...info,
+      hasNextRoom: true,
+    });
     expect(before).toEqual(view);
   });
 
@@ -118,7 +124,7 @@ describe('viewForTv', () => {
     const at = (id: string, x: number): object => ({ id, look: 'crate', tiles: [{ x, y: 3 }], blocks: true });
     const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects: [at('crate', 2), at('other', 5)] });
     const moved = { ...game, movedTiles: { crate: { x: 2, y: 4 } } };
-    expect(viewForTv(moved, lobby, furnished).objects).toEqual([
+    expect(viewForTv(moved, lobby, furnished, info).objects).toEqual([
       { id: 'crate', look: 'crate', tiles: [{ x: 2, y: 4 }], open: false },
       { id: 'other', look: 'crate', tiles: [{ x: 5, y: 3 }], open: false },
     ]);
@@ -131,7 +137,12 @@ describe('viewForTv', () => {
       ...more,
     });
     const objects = [stall('first', 2, { sign: 'moon' }), stall('second', 5)];
-    const { objects: seen } = viewForTv(game, lobby, parseRoom(id, { ...file, drawnCodes: {}, objects }));
+    const { objects: seen } = viewForTv(
+      game,
+      lobby,
+      parseRoom(id, { ...file, drawnCodes: {}, objects }),
+      info,
+    );
     expect(seen[0]).toEqual({
       ...{ id: 'first', look: 'reindeer', tiles: [{ x: 2, y: 3 }] },
       ...{ open: false, sign: 'moon' },
@@ -146,7 +157,12 @@ describe('viewForTv', () => {
       ...more,
     });
     const objects = [belt('first', 2, { decor: 'presents' }), belt('second', 5)];
-    const { objects: seen } = viewForTv(game, lobby, parseRoom(id, { ...file, drawnCodes: {}, objects }));
+    const { objects: seen } = viewForTv(
+      game,
+      lobby,
+      parseRoom(id, { ...file, drawnCodes: {}, objects }),
+      info,
+    );
     expect(seen[0]).toEqual({
       ...{ id: 'first', look: 'conveyor', tiles: [{ x: 2, y: 3 }] },
       ...{ open: false, decor: 'presents' },
@@ -172,7 +188,7 @@ describe('viewForTv', () => {
       ],
     });
     const objectsWith = (more: Partial<GameState>) =>
-      viewForTv({ ...game, wrongCodes: { p2: 3 }, ...more }, lobby, furnished).objects;
+      viewForTv({ ...game, wrongCodes: { p2: 3 }, ...more }, lobby, furnished, info).objects;
     const safe = { id: 'safe', look: 'safe', tiles: [{ x: 2, y: 3 }] };
     const other = { id: 'other', look: 'safe', tiles: [{ x: 5, y: 3 }], open: false };
     expect(objectsWith({})).toEqual([{ ...safe, open: false }, other]);
@@ -180,8 +196,8 @@ describe('viewForTv', () => {
   });
 
   it('says only that a player is looking at something', () => {
-    const before = viewForTv(game, lobby, room);
-    const view = viewForTv({ ...game, inspecting: { p3: 'table' } }, lobby, room);
+    const before = viewForTv(game, lobby, room, info);
+    const view = viewForTv({ ...game, inspecting: { p3: 'table' } }, lobby, room, info);
     const [kuba, ola] = before.players;
     expect(view).toEqual({ ...before, players: [kuba, { ...ola, looking: true }] });
   });
@@ -190,10 +206,35 @@ describe('viewForTv', () => {
     const without = markAbsent(lobby, 'p2', 5000);
     const left = gameAfterLobbyChange({ ...game, inspecting: { p2: 'table' } }, without, room, 0, 0);
     if (left === null) throw new Error('the game has ended');
-    expect(viewForTv(left, without, room).players).toEqual([
+    expect(viewForTv(left, without, room, info).players).toEqual([
       { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: false, tile: null, looking: false },
       { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
     ]);
+  });
+
+  it('has the number and the name of the room while it is played and after its end, and of no other room', () => {
+    const second = { number: 2, name: { pl: 'Drugi', en: 'Second' } };
+    const playing = viewForTv(game, lobby, room, second);
+    const done = viewForTv(
+      { ...game, completed: { durationMs: 1, title: info.name, walkingSince: null } },
+      lobby,
+      room,
+      {
+        ...second,
+        hasNextRoom: true,
+      },
+    );
+    for (const view of [playing, done]) {
+      expect(view.room).toEqual({
+        id: 'test-room',
+        cols: 8,
+        rows: 7,
+        tileWidth: 96,
+        number: 2,
+        name: second.name,
+      });
+    }
+    expect(JSON.stringify(playing).match(/"pl"/g)).toHaveLength(1);
   });
 
   describe('of a completed room', () => {
@@ -204,8 +245,8 @@ describe('viewForTv', () => {
     });
 
     it('is the room with the title, the time and the host', () => {
-      expect(viewForTv(overAfter(161_999), lobby, room)).toEqual({
-        ...viewForTv(game, lobby, room),
+      expect(viewForTv(overAfter(161_999), lobby, room, info)).toEqual({
+        ...viewForTv(game, lobby, room, info),
         ...{ scene: 'roomDone', title, seconds: 161, hostId: 'p2' },
         ...{ hasNextRoom: false, totalSeconds: null, ending: null },
       });
@@ -216,8 +257,8 @@ describe('viewForTv', () => {
       const over = overAfter(1000);
       if (over.completed === null) throw new Error('the room is not completed');
       const end = { ...over, completed: { ...over.completed, ending } };
-      expect(viewForTv(end, lobby, room)).toMatchObject({ scene: 'roomDone', ending });
-      const notLast = viewForTv(end, lobby, room, true);
+      expect(viewForTv(end, lobby, room, info)).toMatchObject({ scene: 'roomDone', ending });
+      const notLast = viewForTv(end, lobby, room, { ...info, hasNextRoom: true });
       expect(notLast).toMatchObject({ scene: 'roomDone', ending: null });
       expect(JSON.stringify(notLast)).not.toContain('Sanie');
     });
@@ -228,22 +269,32 @@ describe('viewForTv', () => {
       const bell = { id: 'bell', look: 'present', tiles: [{ x: 3, y: 3 }], blocks: true, rules: [way] };
       const { cols, rows, tileWidth, startTiles } = room;
       const last = parseRoom('last', { cols, rows, tileWidth, startTiles, objects: [bell] });
-      const view = viewForTv(game, lobby, last);
+      const view = viewForTv(game, lobby, last, info);
       expect(view).not.toHaveProperty('ending');
       expect(JSON.stringify(view)).not.toContain('Sanie');
     });
 
     it('says whether there is a next room', () => {
-      expect(viewForTv(overAfter(1000), lobby, room, true)).toMatchObject({ hasNextRoom: true });
-      expect(viewForTv(overAfter(1000), lobby, room, false)).toMatchObject({ hasNextRoom: false });
+      expect(viewForTv(overAfter(1000), lobby, room, { ...info, hasNextRoom: true })).toMatchObject({
+        hasNextRoom: true,
+      });
+      expect(viewForTv(overAfter(1000), lobby, room, { ...info, hasNextRoom: false })).toMatchObject({
+        hasNextRoom: false,
+      });
     });
 
     it('says that the game is saved only when it is and there is a next room', () => {
       const over = overAfter(1000);
-      expect(viewForTv(over, lobby, room, true, true)).toMatchObject({ saved: true });
-      expect(viewForTv(over, lobby, room, true)).not.toHaveProperty('saved');
-      expect(viewForTv(over, lobby, room, false, true)).not.toHaveProperty('saved');
-      expect(viewForTv(game, lobby, room, true, true)).not.toHaveProperty('saved');
+      expect(viewForTv(over, lobby, room, { ...info, hasNextRoom: true, saved: true })).toMatchObject({
+        saved: true,
+      });
+      expect(viewForTv(over, lobby, room, { ...info, hasNextRoom: true })).not.toHaveProperty('saved');
+      expect(viewForTv(over, lobby, room, { ...info, hasNextRoom: false, saved: true })).not.toHaveProperty(
+        'saved',
+      );
+      expect(viewForTv(game, lobby, room, { ...info, hasNextRoom: true, saved: true })).not.toHaveProperty(
+        'saved',
+      );
     });
 
     it.each([
@@ -252,7 +303,7 @@ describe('viewForTv', () => {
       ['after two', [161, 200], 999, 361],
       ['after a room of 0 seconds', [0], 0, 0],
     ])('has the sum of the rounded times %s', (_case, earlierSeconds, durationMs, totalSeconds) => {
-      const view = viewForTv({ ...overAfter(durationMs), earlierSeconds }, lobby, room);
+      const view = viewForTv({ ...overAfter(durationMs), earlierSeconds }, lobby, room, info);
       expect(view).toMatchObject({ totalSeconds });
     });
 
@@ -262,21 +313,21 @@ describe('viewForTv', () => {
       [1000, 1],
       [4_530_000, 4530],
     ])('after %i ms has %i seconds', (durationMs, seconds) => {
-      expect(viewForTv(overAfter(durationMs), lobby, room)).toMatchObject({ seconds });
+      expect(viewForTv(overAfter(durationMs), lobby, room, info)).toMatchObject({ seconds });
     });
 
     it('keeps the players who are napping, and has no host when all are', () => {
       const first = markAbsent(lobby, 'p2', 0);
       const left = gameAfterLobbyChange(overAfter(1000), first, room, 0, 0);
       if (left === null) throw new Error('the game has ended');
-      const view = viewForTv(left, first, room);
+      const view = viewForTv(left, first, room, info);
       expect(view).toMatchObject({ scene: 'roomDone', hostId: 'p3' });
       expect(view.players.map(({ name, connected }) => [name, connected])).toEqual([
         ['Kuba', false],
         ['Ola', true],
       ]);
       const nobody = markAbsent(first, 'p3', 0);
-      expect(viewForTv(left, nobody, room)).toMatchObject({ hostId: null });
+      expect(viewForTv(left, nobody, room, info)).toMatchObject({ hostId: null });
     });
   });
 });
@@ -298,19 +349,19 @@ describe('items on the tv', () => {
   ];
 
   it('are where they are, in the order of the file', () => {
-    expect(viewForTv(carried, players, itemRoom).items).toEqual(expected);
+    expect(viewForTv(carried, players, itemRoom, info).items).toEqual(expected);
   });
 
   it('stay there after the end', () => {
     const completed = { durationMs: 0, title: { pl: 'Koniec', en: 'The end' }, walkingSince: null };
-    expect(viewForTv({ ...carried, completed }, players, itemRoom)).toMatchObject({
+    expect(viewForTv({ ...carried, completed }, players, itemRoom, info)).toMatchObject({
       scene: 'roomDone',
       items: expected,
     });
   });
 
   it('have no id, name or label, and nothing about the places', () => {
-    const sent = JSON.stringify(viewForTv(carried, players, itemRoom));
+    const sent = JSON.stringify(viewForTv(carried, players, itemRoom, info));
     for (const secret of ['parcelA', 'presentRed', 'decoy', 'Parcel', 'To the table', 'waitsFor', 'Full']) {
       expect(sent).not.toContain(secret);
     }
@@ -327,24 +378,29 @@ describe('viewForTv of a dark room', () => {
     ['hard', 2],
   ] as const)('says that it is dark, and how far the lantern lights on %s', (level, radius) => {
     const cellar = darkRoom(level);
-    const lying = viewForTv(gameWith(players, {}, cellar), players, cellar);
+    const lying = viewForTv(gameWith(players, {}, cellar), players, cellar, info);
     expect(lying).toHaveProperty('dark', true);
     const lantern = { look: 'lantern', color: null, hasLabel: true, radius };
     expect(lying.items[0]).toEqual({ ...lantern, at: { tile: LANTERN_TILE } });
     expect(lying.items[1]).not.toHaveProperty('radius');
-    const carried = viewForTv(gameWith(players, inTheHands, cellar), players, cellar);
+    const carried = viewForTv(gameWith(players, inTheHands, cellar), players, cellar, info);
     expect(carried.items[0]).toEqual({ ...lantern, at: { elf: 'tiny' } });
   });
 
   it('says nothing about the dark when the flag is set', () => {
     const cellar = darkRoom();
-    const view = viewForTv(gameWith(players, { ...inTheHands, flags: ['lampsOn'] }, cellar), players, cellar);
+    const view = viewForTv(
+      gameWith(players, { ...inTheHands, flags: ['lampsOn'] }, cellar),
+      players,
+      cellar,
+      info,
+    );
     expect(view).not.toHaveProperty('dark');
     expect(view.items[0]).toEqual({ look: 'lantern', color: null, hasLabel: true, at: { elf: 'tiny' } });
   });
 
   it('never has these fields in another room', () => {
-    const view = viewForTv(gameWith(players), players, itemRoom);
+    const view = viewForTv(gameWith(players), players, itemRoom, info);
     expect(view).not.toHaveProperty('dark');
     expect(JSON.stringify(view)).not.toContain('radius');
   });

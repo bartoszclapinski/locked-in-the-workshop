@@ -3,6 +3,7 @@ import { ELF_IDS } from '../lobby/elves';
 import { parseRoom } from '../rooms/room';
 import { viewForPhone } from './phoneView';
 import { Play } from './testPlay';
+import { TEST_ROOM_INFO } from './testTvInfo';
 import { viewForTv } from './tvView';
 
 const both = (text: string) => ({ pl: `${text} (pl)`, en: `${text} (en)` });
@@ -44,7 +45,7 @@ const room = parseRoom('yard', {
 const at = (x: number) => ({ x, y: 1 });
 const newPlay = () => new Play(room, ['tiny', 'strongman']);
 const isOpenOnTv = ({ game, lobby }: Play): boolean | undefined =>
-  viewForTv(game, lobby, room).objects[0]?.open;
+  viewForTv(game, lobby, room, TEST_ROOM_INFO).objects[0]?.open;
 
 describe('the effect clearFlag', () => {
   it('takes the flag back, so the object is closed again and can be opened again', () => {
