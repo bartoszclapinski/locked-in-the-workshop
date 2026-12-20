@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import type { Level } from '../shared/lobby/level';
 import type { Adventure, Adventures } from '../shared/rooms/adventure';
+import { parseRoom, type Room } from '../shared/rooms/room';
 import { onOneFloor } from '../shared/rooms/testAdventure';
 import { TEST_SEED } from '../shared/rooms/testCodes';
 import { loadAdventures } from './adventureFile';
@@ -45,6 +46,32 @@ export function familyRooms(...ids: string[]): Adventures {
     };
   };
   return { easy: only(all.easy), normal: only(all.normal), hard: only(all.hard) };
+}
+
+/**
+ * The adventure of the family with all its floors and names, for tests that play only its end: every room before this
+ * one is an empty floor of the same size, which one Action completes from every tile.
+ */
+export function familyFrom(id: string): Adventures {
+  const all = loadAdventures();
+  const from = ({ rooms, floors }: Adventure): Adventure => {
+    const start = rooms.findIndex((room) => room.id === id);
+    if (start === -1) throw new Error(`no room ${id} in the adventure`);
+    const [first, ...others] = rooms;
+    const quickBefore = (room: Room, i: number): Room => (i < start ? quickRoom(room) : room);
+    return { rooms: [quickBefore(first, 0), ...others.map((room, i) => quickBefore(room, i + 1))], floors };
+  };
+  return { easy: from(all.easy), normal: from(all.normal), hard: from(all.hard) };
+}
+
+function quickRoom({ id, cols, rows, tileWidth, startTiles }: Room): Room {
+  const title = { pl: 'Dalej!', en: 'Go on!' };
+  const everyTile = Array.from({ length: cols * rows }, (_, i) => ({ x: i % cols, y: Math.floor(i / cols) }));
+  const door = {
+    ...{ id: 'door', look: 'door', tiles: [{ x: 1, y: 0 }], blocks: false, useFrom: everyTile },
+    rules: [{ conditions: [], effects: [{ type: 'completeRoom', title }] }],
+  };
+  return parseRoom(id, { cols, rows, tileWidth, startTiles, objects: [door] });
 }
 
 /** Starts a game server on a free loopback port and remembers it for cleanup. */

@@ -4,10 +4,15 @@ import { viewForPhone } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';
 import type { PlayedStep, RecordedPlay } from '../../src/shared/game/testPlay';
 import type { ElfId } from '../../src/shared/lobby/elves';
+import { roomNow } from '../../src/shared/rooms/placedRoom';
 import { NO_HURRY, takesTaps, tapKeys, walk } from './pages';
 
 /** Does on the real phones what the players of this game did, and compares what they see. */
-export async function replay(play: RecordedPlay, tv: Page, phones: ReadonlyMap<ElfId, Page>): Promise<void> {
+export async function replay(
+  play: Pick<RecordedPlay, 'room' | 'lobby' | 'steps'>,
+  tv: Page,
+  phones: ReadonlyMap<ElfId, Page>,
+): Promise<void> {
   const usedAt = new Map<ElfId, number>();
   /** The TV shows where this elf should be, so the other phone can go on. */
   const arrived = (elf: ElfId, { game }: PlayedStep): Promise<void> => {
@@ -58,6 +63,10 @@ export async function replay(play: RecordedPlay, tv: Page, phones: ReadonlyMap<E
           await expect(phone.getByTestId('item-name')).toHaveText(view.carrying.name.pl);
           await expect(phone.getByTestId('item-label')).toHaveText(view.carrying.label?.pl ?? '');
         } else await expect(phone.getByTestId('item-label')).toBeHidden();
+        // Before another phone uses something that depends on it.
+        await expect(tv.locator('[data-testid="tv-object"][data-open="true"]')).toHaveCount(
+          roomNow(play.room, step.game).objects.filter(({ isOpen }) => isOpen).length,
+        );
         break;
       }
       case 'keypad':
