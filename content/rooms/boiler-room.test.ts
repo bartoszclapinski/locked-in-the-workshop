@@ -12,6 +12,7 @@ import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
+import { Solver } from './testBoilerRoom';
 
 // The Boiler Room on every level, see the tables of spec 023. They are written by hand, so that a mistake in the room
 // file cannot get into them.
@@ -745,5 +746,102 @@ describe('Hard', () => {
     const codes = (level: Level) => Array.from({ length: 200 }, (_, seed) => codeIn(ROOMS[level], seed));
     expect(codes('hard').filter((code) => code.includes('3'))).toEqual([]);
     expect(codes('normal').some((code) => code.includes('3'))).toBe(true);
+  });
+});
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+
+describe.each(LEVELS)('the whole boiler room on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title, message).toEqual({
+      pl: 'Para bucha, kotłownia działa!',
+      en: 'Full steam, the boiler is running!',
+    });
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i, and everybody has carried the lantern',
+    (count, seed) => {
+      const solver = started(count, seed);
+      solver.solve();
+      expectCompleted(solver);
+      expect(solver.carriers.size).toBe(count);
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+    }
+  });
+
+  it('cannot be completed without moving the lantern', () => {
+    const lit = { easy: ['heart', 'sun'], normal: ['heart', 'sun'], hard: ['sun'] }[level];
+    const usable = room.objects.filter(({ useFrom }) =>
+      useFrom.some((tile) => {
+        const play = new Play(room, TWO);
+        if (!isFree({}, roomNow(room, play.game), tile)) return false;
+        play.game = { ...play.game, tiles: { ...play.game.tiles, tiny: tile } };
+        play.act('tiny', { t: 'inspect' });
+        const { closeUp, toast } = viewOf(play, 'tiny');
+        expect(closeUp === null, nameOf(tile)).toBe(toast?.text === 'tooDark');
+        return closeUp !== null;
+      }),
+    );
+    expect(usable.map(({ id }) => id)).toEqual(lit);
+  });
+
+  it('can be completed after a wrong setting', () => {
+    const solver = started(3);
+    solver.readClues();
+    solver.setValves(VALVES);
+    expect(solver.pullLever()).toBe(false);
+    expect(solver.isDark).toBe(true);
+    solver.setValves(solver.setting);
+    expect(solver.pullLever()).toBe(true);
+    solver.finish();
+    expectCompleted(solver);
+  });
+
+  it('leaves a clue on the phone when the lantern goes away, until the next step', () => {
+    const solver = started(['tiny', 'handyman']);
+    const { play } = solver;
+    solver.takeLantern('tiny');
+    solver.goAndSee('handyman', 'star');
+    play.act('handyman', { t: 'inspect' });
+    const { closeUp } = solver.view('handyman');
+    expect(closeUp).not.toBeNull();
+    solver.goTo('tiny', [{ x: 10, y: 5 }]);
+    expect(solver.view('handyman')).toMatchObject({ closeUp, inDark: true, nearby: null });
+    play.walk('handyman', { x: 5, y: 3 });
+    expect(solver.view('handyman').closeUp).toBeNull();
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('is completed although %s had the lantern in the dark', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.takeLantern(elf);
+      const far = { x: 10, y: 4 };
+      solver.goTo(elf, [far]);
+      play.lose(elf);
+      expect(play.game.items.lamp).toEqual({ tile: far });
+      expect(solver.tv).toMatchObject({ dark: true, items: [{ at: { tile: far } }] });
+      if (isBack) play.comeBack(elf);
+      solver.solve();
+      expectCompleted(solver);
+    });
   });
 });
