@@ -11,6 +11,7 @@ import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { neededPlates } from '../../src/shared/rooms/plates';
 import type { Room } from '../../src/shared/rooms/room';
 import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
+import { Solver } from './testParcelWarehouse';
 
 // The Parcel Warehouse on every level, see the tables of spec 020. They are written by hand, so that a mistake in the
 // room file cannot get into them.
@@ -451,5 +452,97 @@ describe.each(LEVELS)('the door on %s', (level) => {
     play.act('tiny', { t: 'closePanel' });
     play.act('tiny', { t: 'action' });
     expect(play.game.completed?.title).toEqual({ pl: 'Magazyn otwarty!', en: 'The warehouse is open!' });
+  });
+});
+
+const SEEDS = [1, 2, 3, 4, 5];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (all, elf) => all.flatMap((some) => [some, [...some, elf]]),
+  [[]],
+).filter(({ length }) => length >= 2);
+
+describe.each(LEVELS)('the whole warehouse on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title, message).toEqual({
+      pl: 'Magazyn otwarty!',
+      en: 'The warehouse is open!',
+    });
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i',
+    (count, seed) => {
+      const solver = started(count, seed);
+      solver.solve();
+      expectCompleted(solver);
+      const { items } = solver.play.game;
+      const onFloor = Object.keys(items).filter((id) => 'tile' in (items[id] ?? {}));
+      expect(onFloor.sort()).toEqual(RETURNS[level]);
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+    }
+  });
+
+  it.each([
+    [['parcels', 'crate', 'power']],
+    [['parcels', 'power', 'crate']],
+    [['crate', 'parcels', 'power']],
+    [['crate', 'power', 'parcels']],
+    [['power', 'parcels', 'crate']],
+    [['power', 'crate', 'parcels']],
+  ] as const)('is completed in the order %j', (order) => {
+    for (const count of [2, 6]) {
+      const solver = started(count);
+      solver.solve(order);
+      expectCompleted(solver);
+    }
+  });
+
+  it.each(ELF_IDS)('is completed by the others when %s disappears with a parcel', (elf) => {
+    const solver = started(ELF_IDS);
+    solver.pickUp(elf, { x: 5, y: 2 });
+    expect(solver.play.game.items.parcel5).toEqual({ elf });
+    solver.play.lose(elf);
+    expect(solver.play.game.items.parcel5).toEqual({ tile: { x: 5, y: 2 } });
+    solver.solve();
+    expectCompleted(solver);
+  });
+
+  it('is completed by the others when a player disappears on a plate', () => {
+    const solver = started(['strongman', 'tiny', 'uvTorch', 'keenEar']);
+    const { play } = solver;
+    play.walk('tiny', { x: 2, y: 7 });
+    expect(play.game.plates.power?.steps.filter((step) => step !== null)).toHaveLength(1);
+    play.lose('tiny');
+    expect(play.game.plates).toEqual({});
+    solver.solve();
+    expectCompleted(solver);
+  });
+
+  it('is completed by the others when a player disappears at the keypad', () => {
+    const solver = started(['strongman', 'handyman', 'runeReader']);
+    const { play } = solver;
+    solver.do('power');
+    play.walk('handyman', NEXT_TO.door);
+    play.wait(DOUBLE_TAP_MS);
+    play.act('handyman', { t: 'action' });
+    expect(solver.view('handyman').closeUp?.keypad).not.toBeNull();
+    play.lose('handyman');
+    solver.do('crate');
+    solver.do('parcels');
+    solver.leave();
+    expectCompleted(solver);
   });
 });
