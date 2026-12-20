@@ -35,8 +35,8 @@ export function reindeer(
   i: number,
   count: number,
   fed: boolean,
-  sign?: ObjectSign,
-  eaten: readonly BucketLook[] = [],
+  sign: ObjectSign | undefined,
+  eaten: readonly BucketLook[],
 ): Shape[] {
   const isLast = i === count - 1;
   const posts = (y: number, height: number): Shape[] =>
