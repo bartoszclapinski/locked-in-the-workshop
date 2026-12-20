@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
 import { strings as commonStrings } from '../../src/client/common/strings';
 import { strings } from '../../src/client/phone/strings';
+import { loadAdventure } from '../../src/server/adventureFile';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { ACTION_NAMES } from '../../src/shared/game/deeds';
 import { TOAST_CODES } from '../../src/shared/game/gameState';
@@ -524,22 +525,126 @@ test('on a small phone the screen of the walk fits, and has no button', async ({
   expectNoProblems(phone);
 });
 
+/** The longest name the server gives: a repeated one gets a number. */
+const longName = (number: number): string => `${'W'.repeat(MAX_NAME_LENGTH)} ${number}`;
+const FIVE_LONGEST = [1, 2, 3, 4, 5].map(longName);
+const FAMILY = ['Maksymiliana', 'Władysława', 'Bartłomiej', 'Babcia Hania', 'Aleksandra'];
+
+/** Whether exactly the chosen button is marked, not only by its color, and how small the buttons are. */
+async function expectMarked(
+  phone: Page,
+  buttons: readonly [string, boolean][],
+  where: string,
+): Promise<void> {
+  for (const [testId, isChosen] of buttons) {
+    const button = phone.getByTestId(testId);
+    await expect(button, where).toHaveAttribute('aria-pressed', String(isChosen));
+    const sign = await button.evaluate((el) => getComputedStyle(el, '::before').content);
+    expect(sign.includes('✓'), `${testId}, ${where}`).toBe(isChosen);
+    const box = await button.boundingBox();
+    expect(Math.min(box?.height ?? 0, box?.width ?? 0), where).toBeGreaterThanOrEqual(MIN_KEY);
+  }
+}
+
+async function expectLobbyFits(phone: Page, size: typeof SMALL_PHONE, where: string): Promise<void> {
+  const seen = await measure(phone);
+  expect(seen.page, where).toEqual(size);
+  expect(seen.overlaps, where).toEqual([]);
+  expect(seen.outside, where).toEqual([]);
+  for (const { name, font } of seen.fonts) {
+    expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
+  }
+}
+
+for (const size of [SMALL_PHONE, { width: 360, height: 720 }]) {
+  test(`on a phone of 360×${size.height} the host chooses between the saved game and a new one`, async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const rooms = loadAdventure().floors.flatMap((floor) => floor.rooms.map(({ name }) => name));
+    for (const name of [longName(6), 'Ola']) {
+      const { phone, show } = await openPad(browser, name);
+      await phone.setViewportSize(size);
+      const inLobby: PhoneView = { ...onPad, screen: 'lobby', hostName: name };
+      const views = [FIVE_LONGEST, FAMILY, []].flatMap((waitingFor): PhoneView[] => [
+        ...rooms.map((nextRoom): PhoneView => ({
+          ...{ ...inLobby, waitingFor, canStart: waitingFor.length === 0 },
+          savedGame: { nextRoom, playOn: true },
+        })),
+        ...LEVELS.flatMap((level) =>
+          rooms.slice(-1).flatMap((nextRoom): PhoneView[] => [
+            { ...inLobby, level, waitingFor, savedGame: { nextRoom, playOn: true } },
+            { ...inLobby, level, waitingFor, savedGame: { nextRoom, playOn: false } },
+            { ...inLobby, level, isHost: false, savedGame: { nextRoom, playOn: true } },
+            { ...inLobby, level, isHost: false, savedGame: { nextRoom, playOn: false } },
+          ]),
+        ),
+      ]);
+      for (const language of ['pl', 'en'] as const) {
+        if (language === 'en') await phone.getByTestId('language-button').tap();
+        await expect(phone.locator('html')).toHaveAttribute('lang', language);
+        const [t, names] = [strings[language], commonStrings[language]];
+        for (const view of withoutRepeated(views, (shown) => shown)) {
+          const { isHost, level, savedGame, waitingFor } = view;
+          if (!savedGame) throw new Error('no saved game');
+          const { playOn, nextRoom } = savedGame;
+          const where = `${JSON.stringify({ isHost, level, playOn, nextRoom, waitingFor })}, ${language}`;
+          show(view);
+          const line = phone.getByTestId('level');
+          const lineText = playOn
+            ? names.nextIs(nextRoom[language], names[level])
+            : names.levelIs(names[level]);
+          await expect(line, where).toHaveText(lineText);
+          await expect(phone.getByTestId('start-button'), where).toBeVisible({ visible: isHost });
+          await expect(line, where).toBeVisible({ visible: playOn || !isHost });
+          await expect(phone.getByTestId('games'), where).toBeVisible({ visible: isHost });
+          await expect(phone.getByTestId('levels'), where).toBeVisible({ visible: isHost && !playOn });
+          if (isHost) {
+            await expect(phone.getByTestId('games'), where).toContainText(t.gameHeading);
+            await expect(phone.getByTestId('play-on'), where).toHaveText(t.playOn);
+            await expect(phone.getByTestId('from-start'), where).toHaveText(t.fromStart);
+            await expectMarked(
+              phone,
+              [
+                ['play-on', playOn],
+                ['from-start', !playOn],
+              ],
+              where,
+            );
+            if (!playOn) {
+              await expectMarked(
+                phone,
+                LEVELS.map((one) => [`level-${one}`, one === level]),
+                where,
+              );
+            }
+            const blocker = waitingFor.length === 0 && !view.canStart ? t.tooFewElves : null;
+            if (waitingFor.length > 0)
+              await expect(phone.getByTestId('start-blocker'), where).toHaveText(
+                t.waitingFor(waitingFor.join(', ')),
+              );
+            else if (blocker !== null)
+              await expect(phone.getByTestId('start-blocker'), where).toHaveText(blocker);
+          }
+          await expectLobbyFits(phone, size, where);
+        }
+      }
+      expectNoProblems(phone);
+      await phone.context().close();
+    }
+  });
+}
+
 test('on a small phone the lobby fits, and only the host has the buttons of the levels', async ({
   browser,
 }) => {
   test.setTimeout(60_000);
-  // The longest name the server gives: a repeated one gets a number.
-  const longName = (number: number): string => `${'W'.repeat(MAX_NAME_LENGTH)} ${number}`;
   const { phone, show } = await openPad(browser, longName(6));
   const inLobby: PhoneView = { ...onPad, screen: 'lobby', hostName: longName(6) };
-  const [longest, family] = [
-    [1, 2, 3, 4, 5].map(longName),
-    ['Maksymiliana', 'Władysława', 'Bartłomiej', 'Babcia Hania', 'Aleksandra'],
-  ];
   const views: PhoneView[] = [
-    ...ELF_IDS.map((elf): PhoneView => ({ ...inLobby, elf, waitingFor: longest })),
+    ...ELF_IDS.map((elf): PhoneView => ({ ...inLobby, elf, waitingFor: FIVE_LONGEST })),
     ...LEVELS.flatMap((level) => [
-      ...[longest, family, ['Ola']].map((waitingFor): PhoneView => ({ ...inLobby, level, waitingFor })),
+      ...[FIVE_LONGEST, FAMILY, ['Ola']].map((waitingFor): PhoneView => ({ ...inLobby, level, waitingFor })),
       { ...inLobby, level, canStart: true },
       { ...inLobby, level },
       { ...inLobby, level, isHost: false },
@@ -553,6 +658,9 @@ test('on a small phone the lobby fits, and only the host has the buttons of the 
       const where = `${elf}, ${level}, ${isHost ? `waiting for ${waitingFor.join()}` : 'not the host'}, ${language}`;
       show(view);
       await expect(phone.getByTestId('waiting-elf'), where).toContainText(names[elf ?? 'tiny']);
+      // Without a saved game everything is as it always was.
+      await expect(phone.getByTestId('games'), where).toBeHidden();
+      await expect(phone.locator('#waiting-skill'), where).toBeVisible();
       const blocker = phone.getByTestId('start-blocker');
       if (isHost && waitingFor.length > 0)
         await expect(blocker, where).toHaveText(t.waitingFor(waitingFor.join(', ')));
@@ -563,28 +671,20 @@ test('on a small phone the lobby fits, and only the host has the buttons of the 
         await expect(phone.getByTestId('levels'), where).toContainText(t.levelHeading);
         await expect(phone.getByTestId('level'), where).toBeHidden();
         for (const other of LEVELS) {
-          const button = phone.getByTestId(`level-${other}`);
-          await expect(button, where).toHaveText(names[other]);
-          await expect(button, where).toHaveAttribute('aria-pressed', String(other === level));
-          const sign = await button.evaluate((el) => getComputedStyle(el, '::before').content);
-          expect(sign.includes('✓'), `${other}, ${where}`).toBe(other === level);
-          const box = await button.boundingBox();
-          expect(Math.min(box?.height ?? 0, box?.width ?? 0), where).toBeGreaterThanOrEqual(MIN_KEY);
+          await expect(phone.getByTestId(`level-${other}`), where).toHaveText(names[other]);
         }
+        await expectMarked(
+          phone,
+          LEVELS.map((other) => [`level-${other}`, other === level]),
+          where,
+        );
         const start = await phone.getByTestId('start-button').boundingBox();
         expect(start?.height, where).toBeGreaterThanOrEqual(MIN_KEY);
       } else {
         await expect(phone.getByTestId('levels'), where).toBeHidden();
         await expect(phone.getByTestId('level'), where).toHaveText(names.levelIs(names[level]));
       }
-
-      const seen = await measure(phone);
-      expect(seen.page, where).toEqual(SMALL_PHONE);
-      expect(seen.overlaps, where).toEqual([]);
-      expect(seen.outside, where).toEqual([]);
-      for (const { name, font } of seen.fonts) {
-        expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
-      }
+      await expectLobbyFits(phone, SMALL_PHONE, where);
     }
   }
   expectNoProblems(phone);

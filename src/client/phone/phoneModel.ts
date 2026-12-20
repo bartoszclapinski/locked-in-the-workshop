@@ -221,6 +221,11 @@ export function chooseLevel(model: PhoneModel, level: Level): PhoneStep {
   return act(model, { t: 'chooseLevel', level });
 }
 
+/** Only for the host, when there is a saved game. Sent also for the marked one, as with the level. */
+export function chooseGame(model: PhoneModel, playOn: boolean): PhoneStep {
+  return act(model, { t: 'chooseGame', playOn });
+}
+
 export function start(model: PhoneModel): PhoneStep {
   return act(model, { t: 'start' });
 }

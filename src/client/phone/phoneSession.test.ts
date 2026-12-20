@@ -233,3 +233,19 @@ describe('the keypad', () => {
     expect(codes()).toEqual([]);
   });
 });
+
+describe('the choice of a game', () => {
+  it('is sent at every tap, and not at all without a connection, also not later', () => {
+    const choices = (): unknown[] => sockets.flatMap(({ sent }) => sent).filter(isChoice);
+    const isChoice = (msg: unknown): boolean => (msg as { t: string }).t === 'chooseGame';
+    session.chooseGame(false);
+    session.chooseGame(false);
+    expect(choices()).toEqual(Array(2).fill({ v: 0, t: 'chooseGame', playOn: false }));
+    last().close();
+    session.chooseGame(true);
+    vi.advanceTimersByTime(10_000);
+    last().open();
+    expect(sockets.length).toBeGreaterThan(1);
+    expect(choices()).toHaveLength(2);
+  });
+});

@@ -9,6 +9,7 @@ import {
   canAct,
   canSubmit,
   chooseElf,
+  chooseGame,
   chooseLevel,
   closeCloseUp,
   hideToast,
@@ -228,6 +229,28 @@ describe('the level', () => {
     expect(send).toBeNull();
     expect(applyStatus(model, 'connected').send).toEqual(joinAgain);
     expect(chooseLevel(rejoining(host()), 'hard').send).toBeNull();
+  });
+});
+
+describe('the saved game', () => {
+  const nextRoom = { pl: 'Kotłownia', en: 'Boiler Room' };
+  const host = (): PhoneModel =>
+    applyMessage(
+      joined(),
+      phoneView({ screen: 'lobby', elf: 'tiny', savedGame: { nextRoom, playOn: true } }),
+    );
+
+  it.each([true, false])('is played on or not (%j): it is sent, also when it is marked already', (playOn) => {
+    expect(chooseGame(host(), playOn)).toEqual({
+      ...{ model: host(), send: { v: 0, t: 'chooseGame', playOn } },
+    });
+  });
+
+  it('chosen without a connection is not sent, also not later', () => {
+    const { model, send } = chooseGame(applyStatus(host(), 'disconnected').model, false);
+    expect(send).toBeNull();
+    expect(applyStatus(model, 'connected').send).toEqual(joinAgain);
+    expect(chooseGame(rejoining(host()), false).send).toBeNull();
   });
 });
 

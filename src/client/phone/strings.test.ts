@@ -55,6 +55,16 @@ describe('phone strings', () => {
     expect([strings.pl.levelHeading, strings.en.levelHeading]).toEqual(['Poziom trudności', 'Difficulty']);
   });
 
+  it('name the two games and say which room comes next', () => {
+    const textsIn = ({ gameHeading, playOn, fromStart }: (typeof strings)['pl']): string[] => [
+      ...[gameHeading, playOn, fromStart],
+    ];
+    expect(textsIn(strings.pl)).toEqual(['Zapisana gra', 'Gramy dalej', 'Od początku']);
+    expect(textsIn(strings.en)).toEqual(['Saved game', 'Play on', 'From the start']);
+    expect(common.pl.nextIs('Kotłownia', common.pl.normal)).toBe('Dalej: Kotłownia · Normalny');
+    expect(common.en.nextIs('Boiler Room', common.en.normal)).toBe('Next: Boiler Room · Normal');
+  });
+
   it('tell the player in the dark what to do', () => {
     const textsIn = ({ darkTitle, darkText }: (typeof strings)['pl']): string[] => [darkTitle, darkText];
     expect(textsIn(strings.pl)).toEqual(['Ciemno tu!', 'Trzymaj się blisko lampy.']);

@@ -386,6 +386,11 @@ body {
   gap: 8px;
 }
 
+/* Of the saved game: to play on or to start anew. */
+.game-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .level-button {
   height: 56px;
   padding: 0;
@@ -451,6 +456,17 @@ body {
 
   .waiting .bottom .text {
     font-size: 16px;
+  }
+}
+
+/* The choice of a game takes the place of the skill, which the choice of an elf has just shown, and of a part of the picture. */
+@media (max-height: 800px) {
+  .waiting[data-saved] #waiting-skill {
+    display: none;
+  }
+
+  .waiting[data-saved] .title {
+    font-size: 22px;
   }
 }
 

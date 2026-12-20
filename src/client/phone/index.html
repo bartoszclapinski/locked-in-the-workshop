@@ -88,6 +88,13 @@
         <p class="text" id="waiting-skill"></p>
         <button class="small-button" type="button" data-testid="change-button"></button>
         <div class="bottom">
+          <div data-testid="games" role="group" aria-labelledby="games-title" hidden>
+            <p class="levels-title" id="games-title"></p>
+            <div class="level-buttons game-buttons">
+              <button class="level-button" type="button" data-testid="play-on" disabled></button>
+              <button class="level-button" type="button" data-testid="from-start" disabled></button>
+            </div>
+          </div>
           <div class="levels" data-testid="levels" role="group" aria-labelledby="levels-title">
             <p class="levels-title" id="levels-title"></p>
             <div class="level-buttons">
@@ -96,9 +103,9 @@
               <button class="level-button" type="button" data-testid="level-hard" disabled></button>
             </div>
           </div>
+          <p class="text" data-testid="level"></p>
           <p class="text" data-testid="start-blocker" role="status"></p>
           <button class="main-button" type="button" data-testid="start-button" disabled></button>
-          <p class="text" data-testid="level"></p>
           <p class="text" data-testid="host-hint"></p>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import type { Toast } from '../../shared/game/gameState';
+import type { PhoneView } from '../../shared/game/phoneView';
 import type { Language } from '../../shared/i18n/language';
 import { localize } from '../../shared/i18n/localizedText';
 import { LEVELS } from '../../shared/lobby/level';
@@ -54,6 +55,14 @@ const waitingName = find('[data-testid="waiting-name"]');
 const waitingElf = find('[data-testid="waiting-elf"]');
 const waitingSkill = find('#waiting-skill');
 const changeButton = find<HTMLButtonElement>('[data-testid="change-button"]');
+const games = find('[data-testid="games"]');
+const gamesTitle = find('#games-title');
+const playOnButton = find<HTMLButtonElement>('[data-testid="play-on"]');
+const fromStartButton = find<HTMLButtonElement>('[data-testid="from-start"]');
+const gameButtons = [
+  [true, playOnButton],
+  [false, fromStartButton],
+] as const;
 const levels = find('[data-testid="levels"]');
 const levelsTitle = find('#levels-title');
 const levelButtons = LEVELS.map(
@@ -170,15 +179,18 @@ function renderJoined(model: PhoneModel, language: Language): void {
   waitingName.textContent = t.greeting(joinedName);
   changeButton.textContent = t.changeElf;
   changeButton.disabled = !enabled;
-  levels.hidden = !view.isHost;
+  updateGames(view, t, enabled);
+  // A saved game is played on only on its own level.
+  const isPlayedOn = view.savedGame?.playOn === true;
+  levels.hidden = !view.isHost || isPlayedOn;
   levelsTitle.textContent = t.levelHeading;
   for (const [level, button] of levelButtons) {
     button.textContent = commonStrings[language][level];
     button.setAttribute('aria-pressed', String(level === view.level));
     button.disabled = !enabled;
   }
-  levelText.textContent = commonStrings[language].levelIs(commonStrings[language][view.level]);
-  levelText.hidden = view.isHost;
+  levelText.textContent = levelLine(view, language);
+  levelText.hidden = view.isHost && !isPlayedOn;
   const blocker = view.isHost ? startBlocker(view, language) : '';
   startBlockerText.textContent = blocker;
   startBlockerText.hidden = blocker === '';
@@ -220,6 +232,30 @@ function renderJoined(model: PhoneModel, language: Language): void {
   main.style.setProperty('--elf', elfColors[elf].css);
   waitingElf.textContent = `${t[`${elf}Color`]} · ${commonStrings[language][elf]}`;
   waitingSkill.textContent = t[`${elf}Skill`];
+}
+
+/** The choice between the saved game and a new one; only the host has it, and only when there is a saved game. */
+function updateGames(
+  { isHost, savedGame }: PhoneView,
+  t: (typeof strings)[Language],
+  enabled: boolean,
+): void {
+  const isShown = isHost && savedGame !== undefined;
+  games.hidden = !isShown;
+  waiting.toggleAttribute('data-saved', isShown);
+  gamesTitle.textContent = t.gameHeading;
+  playOnButton.textContent = t.playOn;
+  fromStartButton.textContent = t.fromStart;
+  for (const [playOn, button] of gameButtons) {
+    button.setAttribute('aria-pressed', String(playOn === savedGame?.playOn));
+    button.disabled = !enabled;
+  }
+}
+
+/** The room and the level of the saved game while it is played on, otherwise only the level. */
+function levelLine({ level, savedGame }: PhoneView, language: Language): string {
+  const { levelIs, nextIs, [level]: name } = commonStrings[language];
+  return savedGame?.playOn ? nextIs(localize(savedGame.nextRoom, language), name) : levelIs(name);
 }
 
 function toastIn({ text }: Toast, language: Language): string {
@@ -264,6 +300,9 @@ readyButton.addEventListener('click', () => session.setReady(true));
 changeButton.addEventListener('click', () => session.setReady(false));
 for (const [level, button] of levelButtons) {
   button.addEventListener('click', () => session.chooseLevel(level));
+}
+for (const [playOn, button] of gameButtons) {
+  button.addEventListener('click', () => session.chooseGame(playOn));
 }
 startButton.addEventListener('click', () => session.start());
 nextRoomButton.addEventListener('click', () => session.nextRoom());

@@ -7,6 +7,7 @@ import {
   applyMessage,
   applyStatus,
   chooseElf,
+  chooseGame,
   chooseLevel,
   closeCloseUp,
   hideToast,
@@ -51,6 +52,8 @@ export interface PhoneSession {
   setReady(ready: boolean): void;
   /** The host, before Start. */
   chooseLevel(level: Level): void;
+  /** The host, before Start: `true` = the saved game, `false` = a new one. */
+  chooseGame(playOn: boolean): void;
   start(): void;
   /** The host, after a room that is not the last one. */
   nextRoom(): void;
@@ -117,6 +120,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     chooseElf: (elf) => take(chooseElf(model, elf)),
     setReady: (ready) => take(setReady(model, ready)),
     chooseLevel: (level) => take(chooseLevel(model, level)),
+    chooseGame: (playOn) => take(chooseGame(model, playOn)),
     start: () => take(start(model)),
     nextRoom: () => take(nextRoom(model)),
     playAgain: () => take(playAgain(model)),

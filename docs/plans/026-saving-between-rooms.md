@@ -346,7 +346,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - refusals of `chooseGame`, then silence on the TV; a new TV and a returning phone in the lobby have the choice (19, 21);
     - **secrets** (26): the Packing Room and the room after it, with a seed of ten digits and `lanAddress: null`. In all frames and printed lines from before and after the restart we look for the seed and the codes of both rooms; `savedGame` has only its two fields. The file has no name, elf, player id or token (2).
   - Code: `hub.ts`, `gameServer.ts`.
-- [ ] 6. **The phone** (60 min). Commit `feat(026): the choice on the phone of the host`.
+- [x] 6. **The phone** (60 min). Commit `feat(026): the choice on the phone of the host`.
   - `phoneModel.test.ts`, `phoneSession.test.ts`: `chooseGame` sends the message, also for the marked one; without a connection nothing is sent, also not later. `strings.test.ts`: the texts in both languages.
   - `card-layout.spec.ts`, the test of the lobby: the cases of the table above, both choices, both languages, with every name of `content/adventure.json`, at 360×640 and once at 360×720. Page size, overlaps, 56 px, 16 px (27); ✓ and `aria-pressed` only on the chosen one (28); no levels with „Gramy dalej”, and the others have the line and no choice (15). Without a save: the skill is there, and no choice (18). Run this file, and look at the pictures.
 - [ ] 7. **The TV** (45 min). Commit `feat(026): the tv says what comes next and that the game is saved`.
