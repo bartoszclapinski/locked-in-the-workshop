@@ -21,6 +21,8 @@ export interface RoomView {
   readonly objects: readonly TvObject[];
   readonly plates: readonly TvPlateGroup[];
   readonly items: readonly TvItem[];
+  /** Only what the lantern lights may be seen; left out = everything. */
+  readonly dark?: true;
   /** Above the strip, while plates are held. */
   readonly plateLines: readonly PlateLine[];
   /** The card over the room; `null` before the end. */
@@ -46,6 +48,7 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     objects: game.objects,
     plates: game.plates,
     items: game.items,
+    ...(game.dark === undefined ? {} : { dark: game.dark }),
     plateLines: plateLines(game.plates, language),
     done: doneView(game, language),
   };

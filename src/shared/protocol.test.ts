@@ -804,6 +804,48 @@ describe('items in the messages', () => {
   });
 });
 
+describe('tvView of a dark room', () => {
+  const [parcel] = tvItems;
+  const lantern = { look: 'lantern', color: null, hasLabel: true, at: { tile: { x: 3, y: 4 } } };
+  const shining = { ...lantern, radius: 2.5 };
+
+  it.each([1, 2.5, 6])('has a lantern with the radius %j', (radius) => {
+    const dark = { dark: true, items: [parcel, { ...lantern, radius }] };
+    expect(parseChanged(tvView, dark)).toEqual({ ok: true, msg: { ...tvView, ...dark } });
+    expect(parseChanged(roomDone, dark)).toEqual({ ok: true, msg: { ...roomDone, ...dark } });
+  });
+
+  it('is the only one with these fields', () => {
+    const read = JSON.stringify(parseChanged(tvView, { items: [lantern] }));
+    expect(read).not.toContain('dark');
+    expect(read).not.toContain('radius');
+  });
+
+  it.each([false, null, 1, 'yes'])('is rejected with dark %j', (dark) => {
+    expect(parseChanged(tvView, { dark, items: [shining] })).toEqual({
+      ok: false,
+      reason: 'invalid field dark in tvView',
+    });
+  });
+
+  it.each([
+    ['no lantern', true, [parcel]],
+    ['two lanterns', true, [shining, shining]],
+    ['two lanterns, one without a radius', true, [shining, lantern]],
+    ['a lantern without a radius', true, [lantern]],
+    ['a radius without the dark', undefined, [shining]],
+    ['a radius of a parcel', true, [shining, { ...parcel, radius: 2 }]],
+    ['a radius of nothing', true, [{ ...lantern, radius: 0 }]],
+    ['a radius that is too big', true, [{ ...lantern, radius: 7 }]],
+    ['a radius that is a text', true, [{ ...lantern, radius: '2' }]],
+  ])('is rejected with %s', (_case, dark, items) => {
+    expect(parseChanged(tvView, { dark, items })).toEqual({
+      ok: false,
+      reason: 'invalid field items in tvView',
+    });
+  });
+});
+
 describe('tvView of a completed room', () => {
   it('loses extra fields, and the room still has none of the end', () => {
     expect(parseChanged(roomDone, { durationMs: 161_999 })).toEqual({ ok: true, msg: roomDone });

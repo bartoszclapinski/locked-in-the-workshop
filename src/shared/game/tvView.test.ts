@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
+import { AT, LANTERN_TILE, darkRoom } from './testDarkRoom';
 import { gameWith, itemRoom, playing } from './testItemRoom';
 import { viewForTv } from './tvView';
 
@@ -290,5 +291,38 @@ describe('items on the tv', () => {
     for (const secret of ['parcelA', 'presentRed', 'decoy', 'Parcel', 'To the table', 'waitsFor', 'Full']) {
       expect(sent).not.toContain(secret);
     }
+  });
+});
+
+describe('viewForTv of a dark room', () => {
+  const players = playing('tiny', 'strongman');
+  const inTheHands = { tiles: { tiny: AT.lever }, items: { lamp: { elf: 'tiny' } } } as const;
+
+  it.each([
+    ['easy', 3],
+    ['normal', 2.5],
+    ['hard', 2],
+  ] as const)('says that it is dark, and how far the lantern lights on %s', (level, radius) => {
+    const cellar = darkRoom(level);
+    const lying = viewForTv(gameWith(players, {}, cellar), players, cellar);
+    expect(lying).toHaveProperty('dark', true);
+    const lantern = { look: 'lantern', color: null, hasLabel: true, radius };
+    expect(lying.items[0]).toEqual({ ...lantern, at: { tile: LANTERN_TILE } });
+    expect(lying.items[1]).not.toHaveProperty('radius');
+    const carried = viewForTv(gameWith(players, inTheHands, cellar), players, cellar);
+    expect(carried.items[0]).toEqual({ ...lantern, at: { elf: 'tiny' } });
+  });
+
+  it('says nothing about the dark when the flag is set', () => {
+    const cellar = darkRoom();
+    const view = viewForTv(gameWith(players, { ...inTheHands, flags: ['lampsOn'] }, cellar), players, cellar);
+    expect(view).not.toHaveProperty('dark');
+    expect(view.items[0]).toEqual({ look: 'lantern', color: null, hasLabel: true, at: { elf: 'tiny' } });
+  });
+
+  it('never has these fields in another room', () => {
+    const view = viewForTv(gameWith(players), players, itemRoom);
+    expect(view).not.toHaveProperty('dark');
+    expect(JSON.stringify(view)).not.toContain('radius');
   });
 });

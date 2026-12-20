@@ -14,7 +14,7 @@ import {
 } from './game/plates';
 import type { GameAction } from './game/reduceGame';
 import type { TvMapView } from './game/tvMap';
-import type { TvItem, TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
+import type { TvItem, TvObject, TvPlayer, TvRoom, TvRoomView, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { localizedTextProblem, type LocalizedText } from './i18n/localizedText';
@@ -25,7 +25,7 @@ import type { LobbyAction } from './lobby/reduceLobby';
 import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
-import { isItemColor, isItemLook } from './rooms/items';
+import { isItemColor, isItemLook, isRadius } from './rooms/items';
 import { MAX_ITEMS_IN_PLACE, isObjectLook, isReindeerSign } from './rooms/objects';
 import { MAX_HOLD_SECONDS, MAX_PLATES } from './rooms/plates';
 import { MAX_ENDING_SENTENCES } from './rooms/rules';
@@ -193,12 +193,21 @@ function readItemSpot(value: unknown, { room, players, objects }: PlayersAndObje
   return nth < MAX_ITEMS_IN_PLACE ? { object, nth } : null;
 }
 
-function readTvItem({ look, color, hasLabel, at }: Fields, view: PlayersAndObjects): TvItem | null {
+function readTvItem({ look, color, hasLabel, at, radius }: Fields, view: PlayersAndObjects): TvItem | null {
   if (!isItemLook(look) || typeof hasLabel !== 'boolean') return null;
+  if (radius !== undefined && (look !== 'lantern' || !isRadius(radius))) return null;
   const spot = readItemSpot(at, view);
   if (spot === null) return null;
   if (look === 'present') return isItemColor(color) ? { look, color, hasLabel, at: spot } : null;
-  return color === null ? { look, color, hasLabel, at: spot } : null;
+  if (color !== null) return null;
+  return { look, color, hasLabel, at: spot, ...(radius === undefined ? {} : { radius }) };
+}
+
+/** A dark room has exactly one lantern, with its radius; otherwise nothing has one. */
+function fitsTheDark(items: readonly TvItem[], dark: boolean): boolean {
+  const lanterns = items.filter(({ look }) => look === 'lantern');
+  const shining = lanterns.filter(({ radius }) => radius !== undefined);
+  return dark ? lanterns.length === 1 && shining.length === 1 : shining.length === 0;
 }
 
 /** `undefined` = not an item; `null` is a valid value: empty hands. */
@@ -381,8 +390,11 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   const plates = readList(m.plates, (group) => readTvPlateGroup(group, room));
   if (plates === null) return invalidField(m.t, 'plates');
   const items = readList(m.items, (item) => readTvItem(item, { room, players, objects }));
-  if (items === null) return invalidField(m.t, 'items');
-  const view = { v: PROTOCOL_VERSION, t: 'tvView', room, players, objects, plates, items } as const;
+  if (m.dark !== undefined && m.dark !== true) return invalidField(m.t, 'dark');
+  const dark: Pick<TvRoomView, 'dark'> = m.dark === undefined ? {} : { dark: m.dark };
+  if (items === null || !fitsTheDark(items, m.dark === true)) return invalidField(m.t, 'items');
+  const parts = { room, players, objects, plates, items, ...dark };
+  const view = { v: PROTOCOL_VERSION, t: 'tvView', ...parts } as const;
   if (scene === 'room') return { ok: true, msg: { ...view, scene } };
   if (localizedTextProblem(title) !== null) return invalidField(m.t, 'title');
   if (seconds !== 0 && !isPositiveInteger(seconds)) return invalidField(m.t, 'seconds');

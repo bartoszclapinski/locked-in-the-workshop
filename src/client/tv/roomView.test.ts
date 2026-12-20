@@ -73,6 +73,16 @@ describe('tvScreen', () => {
     expect(tvScreen(initialTvModel, 'en')).toEqual(lobbyView(initialTvModel, 'en'));
   });
 
+  it('says that the room is dark only while it is', () => {
+    const lantern: TvItem = { look: 'lantern', color: null, hasLabel: true, at: { tile: { x: 1, y: 1 } } };
+    const dark = applyMessage(inLobby, {
+      ...{ v: 0, t: 'tvView', scene: 'room', room, players, objects, plates: [] },
+      ...{ dark: true, items: [{ ...lantern, radius: 2 }] },
+    });
+    expect(tvScreen(dark, 'pl')).toHaveProperty('dark', true);
+    expect(tvScreen(playing, 'pl')).not.toHaveProperty('dark');
+  });
+
   it('is the map between two rooms, with the status', () => {
     const map = {
       scene: 'map',

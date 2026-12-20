@@ -8,6 +8,7 @@ import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { secondsOf, type GameState } from './gameState';
 import type { ItemSpot } from './items';
+import { isDark } from './light';
 import { platesForTv, type TvPlateGroup } from './plates';
 import type { TvMapView } from './tvMap';
 
@@ -46,6 +47,8 @@ export interface TvItem {
   readonly color: ItemColor | null;
   readonly hasLabel: boolean;
   readonly at: ItemSpot;
+  /** How far the lantern lights the room, in tiles; only while the room is dark. */
+  readonly radius?: number;
 }
 
 interface TvRoomParts {
@@ -57,6 +60,8 @@ interface TvRoomParts {
   readonly plates: readonly TvPlateGroup[];
   /** In the order of the room file, so that the TV knows an item by its number. */
   readonly items: readonly TvItem[];
+  /** Only what the lantern lights may be seen; left out = everything. */
+  readonly dark?: true;
 }
 
 /** The room, and after the end the room with the result. */
@@ -86,6 +91,7 @@ export type TvView = TvRoomView | TvMapView;
  */
 export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvRoomView {
   const { id, cols, rows, tileWidth } = room;
+  const dark = isDark(game, room);
   const parts: TvRoomParts = {
     room: { id, cols, rows, tileWidth },
     players: lobby.players.flatMap(({ id, name, elf, absentSince }): TvPlayer[] => {
@@ -96,7 +102,8 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNex
     }),
     objects: roomNow(room, game).objects.map(tvObject),
     plates: platesForTv(game, room),
-    items: room.items.flatMap((item) => tvItem(item, game.items[item.id])),
+    items: room.items.flatMap((item) => tvItem(item, game.items[item.id], dark)),
+    ...(dark ? { dark } : {}),
   };
   if (game.completed === null) return { scene: 'room', ...parts };
   const { title } = game.completed;
@@ -113,6 +120,7 @@ function tvObject({ id, look, sign, tiles, isOpen }: PlacedObject): TvObject {
   return { id, look, ...(sign === undefined ? {} : { sign }), tiles, open: isOpen };
 }
 
-function tvItem({ look, color, label }: RoomItem, at: ItemSpot | undefined): TvItem[] {
-  return at === undefined ? [] : [{ look, color, hasLabel: label !== null, at }];
+function tvItem({ look, color, label, radius }: RoomItem, at: ItemSpot | undefined, dark: boolean): TvItem[] {
+  if (at === undefined) return [];
+  return [{ look, color, hasLabel: label !== null, at, ...(dark && radius !== undefined ? { radius } : {}) }];
 }

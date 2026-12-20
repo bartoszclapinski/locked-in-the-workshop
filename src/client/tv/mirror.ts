@@ -97,6 +97,7 @@ function doneElements({ heading, title, result, total, again, elves }: DoneView)
 function roomElements(view: RoomView): HTMLElement[] {
   const room = textElement('tv-room', '');
   room.dataset.room = view.room.id;
+  if (view.dark) room.dataset.dark = 'true';
   return [
     room,
     ...view.objects.map(objectElement),
