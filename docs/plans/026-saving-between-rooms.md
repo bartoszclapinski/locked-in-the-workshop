@@ -312,7 +312,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 1. **The seed is required** (30 min). Commit `refactor(026): a game cannot open without a seed`.
   - Test: `gameState.test.ts` – a room opens with the given seed, and a running game keeps its own whatever is passed. `npm run typecheck` is the list of the calls to change.
   - Code: `gameState.ts`, the calls in tests; the hub gets `gameIn` (without the saved game yet). `drawnCodes.test.ts` (server) still proves that `newSeed` is asked once at every Start.
-- [ ] 2. **The saved game as data** (60 min). Commit `feat(026): a finished room as a saved game`.
+- [x] 2. **The saved game as data** (60 min). Commit `feat(026): a finished room as a saved game`.
   - `src/shared/game/savedGame.test.ts`, every save goes through `JSON.stringify` and `JSON.parse` first:
     - 161 999 ms and then, after playing on, 200 999 ms: `viewForTv` gives 200 and 361 seconds (7); the same tiles, seed and codes as a game that went through `openAfterWalk` (6);
     - `null` before the end of a room, after the last one, and in an adventure of one room (4); the exact list of keys, and no name, elf or player id (2);

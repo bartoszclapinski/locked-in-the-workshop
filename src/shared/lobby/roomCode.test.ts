@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeRoomCode, parseRoomCodes, pickRoomCode, sameRoomCode } from './roomCode';
+import { chooseRoomCode, normalizeRoomCode, parseRoomCodes, pickRoomCode, sameRoomCode } from './roomCode';
 
 describe('sameRoomCode', () => {
   it.each([
@@ -59,4 +59,19 @@ describe('pickRoomCode', () => {
   it('refuses an empty list', () => {
     expect(() => pickRoomCode([], () => 0)).toThrow(/room code/i);
   });
+});
+
+describe('chooseRoomCode', () => {
+  const codes = ['MRÓZ', 'ZIMA', 'ELFY'];
+
+  it('keeps the code of the saved game', () => {
+    expect(chooseRoomCode(codes, 'ZIMA', () => 0)).toBe('ZIMA');
+  });
+
+  it.each([null, 'IGŁA', 'MROZ', ''])(
+    'draws one when the saved one is %j, which is not on the list',
+    (saved) => {
+      expect(chooseRoomCode(codes, saved, () => 0.999)).toBe('ELFY');
+    },
+  );
 });

@@ -41,3 +41,8 @@ export function pickRoomCode(codes: readonly string[], rng: Rng): string {
   if (code === undefined) throw new Error('No room code to pick from.');
   return code;
 }
+
+/** The code of the saved game while it is on the list, otherwise a drawn one. */
+export function chooseRoomCode(codes: readonly string[], saved: string | null, rng: Rng): string {
+  return saved !== null && codes.includes(saved) ? saved : pickRoomCode(codes, rng);
+}

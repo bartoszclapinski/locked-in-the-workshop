@@ -12,6 +12,7 @@ export * from './game/plates';
 export * from './game/playAgain';
 export * from './game/push';
 export * from './game/reduceGame';
+export * from './game/savedGame';
 export * from './game/tvMap';
 export * from './game/tvView';
 export * from './grid/direction';

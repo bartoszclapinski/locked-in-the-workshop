@@ -39,7 +39,26 @@ export function openAfterWalk(
   const completed = game?.completed ?? null;
   if (game === null || completed === null || completed.walkingSince === null) return game;
   if (now - completed.walkingSince < walkMs) return game;
-  const room = roomAfter(adventure, game.roomId);
-  const next = room && gameAfterLobbyChange(null, lobby, room, now, game.seed);
-  return next && { ...next, earlierSeconds: [...game.earlierSeconds, secondsOf(completed)] };
+  const seconds = [...game.earlierSeconds, secondsOf(completed)];
+  return openRoomAfter({ lastRoomId: game.roomId, seed: game.seed, seconds }, lobby, adventure, now);
+}
+
+/** All that a room leaves for the next one. */
+interface Finished {
+  readonly lastRoomId: string;
+  readonly seed: number;
+  /** Of every finished room, in the order of play. */
+  readonly seconds: readonly number[];
+}
+
+/** `null` after the last room. */
+export function openRoomAfter(
+  { lastRoomId, seed, seconds }: Finished,
+  lobby: LobbyState,
+  adventure: Adventure,
+  now: number,
+): GameState | null {
+  const room = roomAfter(adventure, lastRoomId);
+  const next = room && gameAfterLobbyChange(null, lobby, room, now, seed);
+  return next && { ...next, earlierSeconds: seconds };
 }
