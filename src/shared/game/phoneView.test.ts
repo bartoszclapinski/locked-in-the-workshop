@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import { viewForPlayer } from '../lobby/views';
+import { roomNow } from '../rooms/placedRoom';
 import { parseRoom } from '../rooms/room';
+import { ACTION_NAMES, actionNameOf, deedAt } from './deeds';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { viewForPhone } from './phoneView';
+import { freeTiles } from './testFloor';
 import { PLATES, both, gameWith, itemRoom, playing, type Changes } from './testItemRoom';
 
 const lobby: LobbyState = {
@@ -385,6 +388,26 @@ describe('items on the phone', () => {
     expect(viewAt(1, 3, { items: { decoy: held } }).action).toBe('putDown');
     expect(viewAt(PLATES[0].x, PLATES[0].y, { items: { decoy: held } }).action).toBe('putDown');
     expect(viewAt(0, 5, { items: { decoy: held } }).action).toBe('use');
+  });
+
+  it('name the button after what it will do, on every tile and with every item in the hands', () => {
+    // The door is also a place: with its key Action gives the key instead of reading the sign.
+    expect(viewAt(5, 1, { items: { key: held } }).action).toBe('putDown');
+    expect(viewAt(5, 1, { items: { parcelA: held } }).action).toBe('putDown');
+    expect(viewAt(5, 1, { items: { key: held }, flags: ['doorFull'] }).action).toBe('putDown');
+    const names = new Set<string>();
+    const now = roomNow(itemRoom, { movedTiles: {}, flags: [], seed: 0 });
+    for (const items of [{}, ...itemRoom.items.map(({ id }) => ({ [id]: held }))]) {
+      for (const tile of freeTiles(now)) {
+        const game = gameWith(players, { items, tiles: { tiny: tile } });
+        const { action } = viewForPhone(game, players, 'p1', itemRoom);
+        expect(action, JSON.stringify([items, tile])).toBe(
+          actionNameOf(deedAt(game, itemRoom, 'tiny', tile)),
+        );
+        names.add(action);
+      }
+    }
+    expect([...names].sort()).toEqual([...ACTION_NAMES].sort());
   });
 
   it('are not there after the end, on the way and before Start', () => {
