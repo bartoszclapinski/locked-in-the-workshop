@@ -1,7 +1,7 @@
 # Plan 024. Clearer Reindeer Stable
 
 - Spec: `docs/specs/024-clearer-reindeer-stable.md` (story S-48)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/024-clearer-reindeer-stable`)
 
@@ -73,7 +73,7 @@ export function nextEnd(feedings: readonly Feeding[]): number | null; // the ear
 
 ## The sentence
 
-- **Texts** (`src/client/tv/strings.ts`): two new tables in each language, `ate: Record<ReindeerSign, string>` („Dzwonek zjadł”) and `feed: Record<BucketLook, string>` („siano”). The sentence is both with a space. The verb is with the reindeer, because in Polish it depends on it. `tsc` refuses a missing sign or bucket.
+- **Texts** (`src/client/tv/strings.ts`): flat keys in each language, `bellAte` („Dzwonek zjadł”) for every sign and `hayBucket` („siano”) for every bucket. _(Changed during the implementation: two nested tables were planned, but `translations.test.ts` allows only flat texts.)_ The sentence is both with a space. The verb is with the reindeer, because in Polish it depends on it. `tsc` refuses a missing sign or bucket.
   `ReindeerSign` is a new type next to `REINDEER_SIGNS` in `src/shared/rooms/objects.ts`, one line.
 - **New file `src/client/tv/feedLines.ts`**: `feedLines(feedings, language): PlateLine[]`, each `{ label, value: '', isNumber: false }`. This is the existing type of a pill with only a label, so no new layout is needed.
 - `RoomView` gets `feedLines: readonly PlateLine[]`, and `sameLines` compares both lists. `mirror.ts` writes each as `tv-feed-line`.
@@ -123,7 +123,7 @@ With the 3 widest, the widest at the top, where the floor comes nearest: the pil
 | `content/rooms/reindeer-stable.test.ts`, `content/rooms/testReindeerStable.ts`                                                              | the new texts; the solver knows the new clue and, for Hard, the old one |
 | `src/shared/rooms/objects.ts`                                                                                                               | new type `ReindeerSign`                                                 |
 | `src/client/tv/eaten.ts`, `feedings.ts`, `feedLines.ts`, each with a `.test.ts`                                                             | **new**                                                                 |
-| `src/client/tv/strings.ts`                                                                                                                  | `ate` and `feed` in both languages                                      |
+| `src/client/tv/strings.ts`                                                                                                                  | the texts in both languages                                             |
 | `src/client/tv/tvModel.ts`, `roomView.ts`, `mirror.ts`, `main.ts`                                                                           | `feedings`, `now`, `feedLines`, `tv-feed-line`, the timer               |
 | `src/client/tv/tvModel.test.ts`, `roomView.test.ts`, `lobbyView.test.ts`                                                                    | new cases; the new argument and field in the old ones                   |
 | `src/client/tv/bucketShapes.ts`, `reindeerShapes.ts`, `objectShapes.ts`                                                                     | `feedHeap`; the feed in the trough                                      |
@@ -170,7 +170,7 @@ Each step: test first, then code, `npm run check`, commit.
   - Second test, a fake server behind the real TV page as in `plates.spec.ts`, in both languages: three sentences at once from one view; the strip does not change (`changedPixels`), the gold pills begin and end where `plateLineBoxes` puts them (`edgesOf`) and right of the floor. These are the real widths behind the table of step 4.
   - `card-layout.spec.ts` measures the two new texts on 360×640 without a change. Run the whole E2E suite once.
   - Commit: `test(024): feeding on a real TV page and two phones`
-- [ ] 7. **Documents.**
+- [x] 7. **Documents.**
   - `src/client/tv/README.md`: the new files, `lines`, when the room is drawn again. `content/rooms/README.md`: the trough of a `reindeer` shows what it has eaten, one kind for each of its two tiles, so it should wait for at most two. `tests/e2e/README.md`: the new file and port 3109.
   - `docs/specs/022-reindeer-stable.md`: a note at the top, that the two texts of `star` and the look of the trough were changed in spec 024. Its tables stay as they were.
   - The backlog: S-48 to `Review`, with the link to this plan.
@@ -199,7 +199,7 @@ Each step: test first, then code, `npm run check`, commit.
 
 ## Breakages
 
-Each is made by hand once, must turn a test red, and is taken back. None was tried yet.
+Each is made by hand once, must turn a test red, and is taken back. All were tried on 2026-12-20, and each one was noticed by the test named here.
 
 | Breakage                                       | Must be noticed by                    |
 | ---------------------------------------------- | ------------------------------------- |

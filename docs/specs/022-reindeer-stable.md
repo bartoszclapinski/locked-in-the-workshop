@@ -8,6 +8,8 @@
 
 > **Spoilers.** Bartosz plays this room, too. "The room (spoilers)", "Acceptance criteria", "Texts (spoilers)" and "Edge cases" give the solution away. The other sections, "Open questions" and the night log do not.
 
+> **Changed later.** [Spec 024](024-clearer-reindeer-stable.md) changed the two texts of the hungry `star` on Easy and Normal, and the look of the trough, which now shows what was really eaten. The tables here stay as they were.
+
 ## Goal (from the player's perspective)
 
 As a **child** I want to feed Santa's reindeer and see that they are happy, so that I have helped animals and not only opened a lock.
