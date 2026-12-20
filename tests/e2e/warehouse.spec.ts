@@ -7,15 +7,14 @@ import type { ElfId } from '../../src/shared/lobby/elves';
 import { TEST_SEED } from '../../src/shared/rooms/testCodes';
 import { playOnOwnServer } from './ownServer';
 import {
-  NO_HURRY,
   chooseLevel,
   codeOn,
   expectNoProblems,
   finish,
   openTv,
+  playAgain,
   startedPlayers,
   takesTaps,
-  tapReady,
   walkOlaToTheSafe,
   type Player,
 } from './pages';
@@ -90,17 +89,7 @@ test('two players go from the Packing Room to the warehouse, complete it, and st
   });
 
   await test.step('the host starts again, and it is the Packing Room', async () => {
-    await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
-    await ola.getByTestId('play-again-button').tap();
-    for (const phone of [ola, kuba]) {
-      await expect(phone.getByTestId('choose')).toBeVisible();
-      await expect(phone.getByTestId('choose')).not.toHaveAttribute('inert');
-      await tapReady(phone);
-    }
-    await expect(ola.getByTestId('start-button')).toBeEnabled();
-    await expect(ola.getByTestId('waiting')).not.toHaveAttribute('inert');
-    await ola.getByTestId('start-button').tap();
-    for (const phone of [ola, kuba]) await takesTaps(phone, 'pad', NO_HURRY);
+    await playAgain([ola, kuba]);
     await expect(tv.getByTestId('tv-room')).toHaveAttribute('data-room', 'packing-room-v1');
   });
   for (const page of [tv, ola, kuba]) expectNoProblems(page);

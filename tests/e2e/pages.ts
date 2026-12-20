@@ -338,6 +338,23 @@ export async function countAllPixels(tv: Page, wanted: { part: Part; color: stri
   );
 }
 
+/** After the last room: the host, who is first, starts the adventure again, and everybody keeps the elf. */
+export async function playAgain(phones: readonly Page[]): Promise<void> {
+  const [host] = phones;
+  if (!host) throw new Error('no players');
+  await expect(host.getByTestId('done')).not.toHaveAttribute('inert');
+  await host.getByTestId('play-again-button').tap();
+  for (const phone of phones) {
+    await expect(phone.getByTestId('choose')).toBeVisible();
+    await expect(phone.getByTestId('choose')).not.toHaveAttribute('inert');
+    await tapReady(phone);
+  }
+  await expect(host.getByTestId('start-button')).toBeEnabled();
+  await expect(host.getByTestId('waiting')).not.toHaveAttribute('inert');
+  await host.getByTestId('start-button').tap();
+  for (const phone of phones) await takesTaps(phone, 'pad', NO_HURRY);
+}
+
 /** A part of the canvas, for `changedPixels`. Only in a window of 1280×720. */
 export async function picture(tv: Page, part: Part): Promise<string> {
   // The viewport of the TV is as big as the canvas, so the coordinates are the same.
