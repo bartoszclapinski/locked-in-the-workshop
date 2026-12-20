@@ -784,3 +784,104 @@ describe('Hard', () => {
     expect(codes('normal').some((code) => code.includes('7'))).toBe(true);
   });
 });
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+
+describe.each(LEVELS)('the whole letter sorting room on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  /** Every message that any phone has shown during the game. */
+  function watched(solver: Solver): LocalizedText[] {
+    const seen: LocalizedText[] = [];
+    const { play } = solver;
+    const act = play.act.bind(play);
+    play.act = (elf, action) => {
+      act(elf, action);
+      for (const toast of Object.values(play.game.toasts)) {
+        if (toast && typeof toast.text === 'object') seen.push(toast.text);
+      }
+    };
+    return seen;
+  }
+  const wrongIn = (messages: readonly LocalizedText[]): LocalizedText[] =>
+    messages.filter(({ pl }) => pl === WRONG[level].pl || pl === ALREADY_FOUND.pl);
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title, message).toEqual({
+      pl: 'Listy posortowane, Mikołaj je przeczyta!',
+      en: 'Letters sorted, Santa will read them!',
+    });
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i, and no phone says that a drawer is wrong',
+    (count, seed) => {
+      const solver = started(count, seed);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+      expect(messages).toContainEqual(FOUND_NOW);
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+      expect(wrongIn(messages), elves.join()).toEqual([]);
+    }
+  });
+
+  it.each([[['letter', 'machine']], [['machine', 'letter']]] as const)(
+    'is completed with the letter and the machine in the order %j',
+    (strands) => {
+      const solver = started(4);
+      solver.solve(strands);
+      expectCompleted(solver);
+    },
+  );
+
+  it('cannot point at one drawer before the clues are read, and needs all three on Normal and Hard', () => {
+    const solver = started(6);
+    expect(solver.candidates).toHaveLength(8);
+    solver.look('runeReader', 'runes');
+    expect(solver.candidates.length === 1).toBe(level === 'easy');
+    solver.look('keenEar', 'tree');
+    solver.look('uvTorch', 'table');
+    expect(solver.candidates).toEqual(['snowflake']);
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('is completed although %s disappeared on a pedal', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      play.walk(elf, { x: 8, y: 3 });
+      play.lose(elf);
+      if (isBack) play.comeBack(elf);
+      solver.solve(['machine', 'letter']);
+      expectCompleted(solver);
+    });
+
+    it.each(ELF_IDS)('is completed although %s disappeared while reading the letter', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.readClues();
+      solver.openDrawer(elf, 'snowflake');
+      play.act(elf, { t: 'inspect' });
+      play.lose(elf);
+      if (isBack) play.comeBack(elf);
+      solver.solve(['letter', 'machine']);
+      expectCompleted(solver);
+    });
+  });
+});
