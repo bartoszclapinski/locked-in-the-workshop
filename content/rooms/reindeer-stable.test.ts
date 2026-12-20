@@ -13,6 +13,7 @@ import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
+import { Solver } from './testReindeerStable';
 
 // The Reindeer Stable on every level, see the tables of spec 022. They are written by hand, so that a mistake in the
 // room file cannot get into them.
@@ -717,5 +718,113 @@ describe('Hard', () => {
     const codes = (level: Level) => Array.from({ length: 200 }, (_, seed) => codeIn(ROOMS[level], seed));
     expect(codes('hard').filter((code) => code.includes('6'))).toEqual([]);
     expect(codes('normal').some((code) => code.includes('6'))).toBe(true);
+  });
+});
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+/** Every order of the four. */
+const ATTEMPTS = ORDERS.flatMap((order) =>
+  [0, 1, 2, 3].map((i): Reindeer[] => [...order.slice(0, i), 'rudolf', ...order.slice(i)]),
+);
+
+describe.each(LEVELS)('the whole stable on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title, message).toEqual({
+      pl: 'Renifery najedzone!',
+      en: 'The reindeer are full!',
+    });
+  };
+  const notEaten = ({ play }: Solver): string[] =>
+    Object.entries(play.game.items).flatMap(([id, spot]) => ('object' in spot ? [] : [id]));
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i',
+    (count, seed) => {
+      const solver = started(count, seed);
+      solver.solve();
+      expectCompleted(solver);
+      expect(notEaten(solver)).toEqual(DECOYS[level]);
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+    }
+  });
+
+  it('can be fed only in one of the 24 orders, and no attempt makes it impossible', () => {
+    expect(new Set(ATTEMPTS.map((order) => order.join())).size).toBe(24);
+    for (const attempt of ATTEMPTS) {
+      const solver = started(2);
+      solver.readClues();
+      const fed = attempt.filter((id) => {
+        if (id === 'rudolf') {
+          solver.readDigits();
+          // Without all the digits the gate stays closed.
+          solver.tryGate();
+        }
+        return solver.feed(id);
+      });
+      const name = attempt.join();
+      expect(fed.length === 4, name).toBe(name === 'bell,star,moon,rudolf');
+      // A reindeer eats only after those that come before it in the right order.
+      expect(fed, name).toEqual(REINDEER.slice(0, fed.length));
+      if (fed.length < 4) {
+        for (const id of REINDEER.slice(fed.length, 3)) expect(solver.feed(id), `${name}: ${id}`).toBe(true);
+        solver.finish();
+      } else solver.leave();
+      expectCompleted(solver, name);
+    }
+  });
+
+  it('can be completed when the code is guessed and Rudolph eats first', () => {
+    const solver = started(3);
+    expect(solver.tryGate(codeIn(room))).toBe(true);
+    solver.readClues();
+    expect(solver.feed('rudolf')).toBe(true);
+    solver.feedTheThree();
+    expect(solver.play.game.completed).toBeNull();
+    solver.leave();
+    expectCompleted(solver);
+    expect(notEaten(solver)).toEqual(DECOYS[level]);
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('is completed although %s had a bucket in the hands', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.pickUp(elf, 'mossBucket');
+      expect(play.game.items.moss).toEqual({ elf });
+      play.lose(elf);
+      expect(play.game.items.moss).toEqual({ tile: { x: 13, y: 5 } });
+      if (isBack) play.comeBack(elf);
+      solver.solve();
+      expectCompleted(solver);
+    });
+
+    it('is completed although this one was at the keypad', () => {
+      const solver = started(['strongman', 'handyman', 'runeReader']);
+      const { play } = solver;
+      solver.readClues();
+      solver.feedTheThree();
+      expect(solver.openKeypad('handyman')).toBe(codeIn(room).length);
+      play.lose('handyman');
+      if (isBack) play.comeBack('handyman');
+      solver.finish();
+      expectCompleted(solver);
+    });
   });
 });
