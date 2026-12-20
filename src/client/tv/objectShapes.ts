@@ -1,9 +1,10 @@
 import type { TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import { project, type Projection } from '../../shared/iso/iso';
-import type { ObjectLook } from '../../shared/rooms/objects';
+import type { ObjectLook, ReindeerSign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
-import { box, circle, line, round, type At, type Box, type BoxColors } from './isoBox';
+import { box, circle, cut, line, round, sized, type At } from './isoBox';
+import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
@@ -74,11 +75,12 @@ export function flatShapes(objects: readonly TvObject[], projection: Projection)
 
 /** Everything that can cover an elf, one piece for every tile. */
 export function standingPieces(objects: readonly TvObject[], projection: Projection): ObjectPiece[] {
-  return objects.flatMap(({ id, look, tiles, open }) => {
+  return objects.flatMap(({ id, look, sign, tiles, open }) => {
     const [origin] = tiles;
     if (isFlat(look) || origin === undefined) return [];
     const at = atFirst(tiles, projection);
-    return tiles.map((tile, i) => ({ id, origin, tile, shapes: STANDING[look](at, i, tiles.length, open) }));
+    const shapes = (i: number): Shape[] => STANDING[look](at, i, tiles.length, open, sign);
+    return tiles.map((tile, i) => ({ id, origin, tile, shapes: shapes(i) }));
   });
 }
 
@@ -99,7 +101,10 @@ function atFirst(tiles: readonly Tile[], projection: Projection): At {
 const FLAT: Record<FlatLook, (at: At, open: boolean) => Shape[]> = { runeBoard, shaft, door };
 
 /** The piece number `i` of `count`; the tiles go along `x`. */
-const STANDING: Record<StandingLook, (at: At, i: number, count: number, open: boolean) => Shape[]> = {
+const STANDING: Record<
+  StandingLook,
+  (at: At, i: number, count: number, open: boolean, sign?: ReindeerSign) => Shape[]
+> = {
   tree,
   conveyor,
   table,
@@ -109,18 +114,8 @@ const STANDING: Record<StandingLook, (at: At, i: number, count: number, open: bo
   crate,
   bed,
   clock,
+  reindeer,
 };
-
-function sized(x: number, y: number, width: number, depth: number, height: number, from: number): Box {
-  return { x, y, width, depth, height, from };
-}
-
-/** The part of a long box that is on the tile number `i`. Only the last part shows the face on its end. */
-function cut(at: At, whole: Box, i: number, count: number, colors: BoxColors): Shape[] {
-  const x = Math.max(whole.x, i);
-  const faces = box(at, { ...whole, x, width: Math.min(whole.x + whole.width, i + 1) - x }, colors);
-  return i === count - 1 ? faces : faces.filter(({ fill }) => fill !== colors.right);
-}
 
 function tree(at: At): Shape[] {
   return [

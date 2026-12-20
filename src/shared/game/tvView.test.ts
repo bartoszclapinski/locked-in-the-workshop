@@ -123,6 +123,21 @@ describe('viewForTv', () => {
     ]);
   });
 
+  it('has the sign of a reindeer, and no field for it on the others', () => {
+    const { id, ...file } = room;
+    const stall = (id: string, x: number, more: object = {}): object => ({
+      ...{ id, look: 'reindeer', tiles: [{ x, y: 3 }], blocks: true },
+      ...more,
+    });
+    const objects = [stall('first', 2, { sign: 'moon' }), stall('second', 5)];
+    const { objects: seen } = viewForTv(game, lobby, parseRoom(id, { ...file, drawnCodes: {}, objects }));
+    expect(seen[0]).toEqual({
+      ...{ id: 'first', look: 'reindeer', tiles: [{ x: 2, y: 3 }] },
+      ...{ open: false, sign: 'moon' },
+    });
+    expect(seen[1]).not.toHaveProperty('sign');
+  });
+
   it('says which objects are open, and nothing about a keypad', () => {
     const { id, ...file } = room;
     const name = { pl: 'Sejf', en: 'Safe' };

@@ -38,6 +38,17 @@ export function box(at: At, { x, y, width, depth, height, from }: Box, colors: B
   ];
 }
 
+export function sized(x: number, y: number, width: number, depth: number, height: number, from: number): Box {
+  return { x, y, width, depth, height, from };
+}
+
+/** The part of a long box that is on the tile number `i`. Only the last part shows the face on its end. */
+export function cut(at: At, whole: Box, i: number, count: number, colors: BoxColors): Shape[] {
+  const x = Math.max(whole.x, i);
+  const faces = box(at, { ...whole, x, width: Math.min(whole.x + whole.width, i + 1) - x }, colors);
+  return i === count - 1 ? faces : faces.filter(({ fill }) => fill !== colors.right);
+}
+
 /** A straight line as a thin polygon. */
 export function line(a: ScreenPoint, b: ScreenPoint, width: number, fill: number): Shape {
   const length = Math.hypot(b.x - a.x, b.y - a.y);

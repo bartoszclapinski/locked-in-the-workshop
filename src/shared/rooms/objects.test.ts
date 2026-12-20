@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
-import { readObjects } from './objects';
+import { OBJECT_LOOKS, REINDEER_SIGNS, readObjects } from './objects';
 
 const size = { cols: 8, rows: 7 };
 
@@ -32,5 +32,30 @@ describe('an object without useFrom', () => {
     ],
   ])('%s is used from the tiles next to it', (_case, tiles, expected) => {
     expect(useFromOf(tiles)).toEqual(expected);
+  });
+});
+
+describe('the sign of a reindeer', () => {
+  const stall = { id: 'stall', look: 'reindeer', tiles: [{ x: 0, y: 0 }], blocks: true };
+  const read = (change: object) => readObjects([{ ...stall, ...change }], size)[0];
+
+  it.each(REINDEER_SIGNS)('is read as it is written: %s', (sign) => {
+    expect(read({ sign })?.sign).toBe(sign);
+  });
+
+  it('may be left out, and then there is no such field', () => {
+    expect(read({})).not.toHaveProperty('sign');
+  });
+
+  it.each(['sun', 'toString', '', null, 1, true])('is refused when it is %o', (sign) => {
+    expect(() => read({ sign })).toThrow(
+      new Error(`objects[0].sign is not a known sign: ${JSON.stringify(sign)}`),
+    );
+  });
+
+  it.each(OBJECT_LOOKS.filter((look) => look !== 'reindeer'))('is refused on another look: %s', (look) => {
+    expect(() => read({ look, sign: 'star' })).toThrow(
+      new Error('objects[0].sign is only for the look reindeer'),
+    );
   });
 });

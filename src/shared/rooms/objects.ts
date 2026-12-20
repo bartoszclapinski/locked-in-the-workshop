@@ -28,11 +28,16 @@ export const OBJECT_LOOKS = [
   'crate',
   'bed',
   'clock',
+  'reindeer',
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
-/** Those that the TV can also draw open; an open bed is one in which Santa is awake. */
-export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door', 'bed'];
+/** What can hang above a reindeer, instead of its name: two languages may be used at one table. */
+export const REINDEER_SIGNS = ['star', 'moon', 'bell', 'nose'] as const;
+export type ReindeerSign = (typeof REINDEER_SIGNS)[number];
+
+/** Those that the TV can also draw open: in an open bed Santa is awake, and an open reindeer is fed. */
+export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door', 'bed', 'reindeer'];
 
 /** In one place. */
 export const MAX_ITEMS_IN_PLACE = 6;
@@ -59,6 +64,8 @@ export interface RoomObject {
   /** Unique in the room. */
   readonly id: string;
   readonly look: ObjectLook;
+  /** Only of a reindeer; left out = none. */
+  readonly sign?: ReindeerSign;
   /** At Start. At least one; for something on a wall the floor in front of it. The shape is drawn from the first one. */
   readonly tiles: readonly Tile[];
   /** Whether it keeps the elves away from its `tiles`. */
@@ -81,6 +88,10 @@ export interface RoomObject {
 
 export function isObjectLook(value: unknown): value is ObjectLook {
   return (OBJECT_LOOKS as readonly unknown[]).includes(value);
+}
+
+export function isReindeerSign(value: unknown): value is ReindeerSign {
+  return (REINDEER_SIGNS as readonly unknown[]).includes(value);
 }
 
 /** In the changes of a level these stand next to the ids. */
@@ -107,6 +118,7 @@ const WAITING_FIELDS = ['takesWhen', 'tooEarlyMessage'] as const;
 const FIELDS = [
   'id',
   'look',
+  'sign',
   'tiles',
   'blocks',
   'useFrom',
@@ -141,7 +153,17 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
     throw new Error(`${place}.openWhen is only for the looks ${OPENING_LOOKS.join(', ')}`);
   }
   const lastWhen = readOptionalFlag(fields, 'lastWhen', place);
-  return { id, look, tiles, blocks, useFrom, rules, ...lookingAt, openWhen, lastWhen, place: itemPlace };
+  return {
+    ...{ id, look, ...readSign(fields.sign, look, `${place}.sign`), tiles, blocks, useFrom, rules },
+    ...{ ...lookingAt, openWhen, lastWhen, place: itemPlace },
+  };
+}
+
+function readSign(value: unknown, look: ObjectLook, place: string): Pick<RoomObject, 'sign'> {
+  if (value === undefined) return {};
+  if (look !== 'reindeer') throw new Error(`${place} is only for the look reindeer`);
+  if (!isReindeerSign(value)) throw new Error(`${place} is not a known sign: ${JSON.stringify(value)}`);
+  return { sign: value };
 }
 
 function readOptionalFlag(fields: Fields, name: 'openWhen' | 'lastWhen', place: string): string | null {

@@ -555,9 +555,19 @@ describe('tvView', () => {
     expect(parseChanged(tvView, looking)).toEqual({ ok: true, msg: { ...tvView, ...looking } });
   });
 
-  it.each(['shelf', 'bed', 'clock'])('can have this look: %s', (look) => {
+  it.each(['shelf', 'bed', 'clock', 'reindeer'])('can have this look: %s', (look) => {
     const objects = [{ ...table, look }];
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
+  it.each(['star', 'moon', 'bell', 'nose'])('can have a reindeer with this sign: %s', (sign) => {
+    const objects = [{ ...table, look: 'reindeer', sign }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
+  it('has no field for a sign that is not there', () => {
+    const read = parseChanged(tvView, { objects: [{ ...table, look: 'reindeer' }] });
+    expect(JSON.stringify(read)).not.toContain('sign');
   });
 
   it('loses extra fields, also in the room, the tile and the object', () => {
@@ -619,6 +629,10 @@ describe('tvView', () => {
     [{ ...table, id: undefined }],
     [{ ...table, look: 'box' }],
     [{ ...table, look: 'toString' }],
+    [{ ...table, look: 'reindeer', sign: 'sun' }],
+    [{ ...table, look: 'reindeer', sign: 'toString' }],
+    [{ ...table, look: 'reindeer', sign: null }],
+    [{ ...table, look: 'crate', sign: 'star' }],
     [{ ...table, open: undefined }],
     [{ ...table, open: 'yes' }],
     [{ ...table, tiles: undefined }],

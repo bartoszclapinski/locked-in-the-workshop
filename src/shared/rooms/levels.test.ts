@@ -153,6 +153,7 @@ describe('a mistake in the levels', () => {
     ['starting tiles', { easy: { startTiles } }, 'levels.easy.startTiles is not an object of the room'],
     ['another id', { hard: { lamp: { id: 'sun' } } }, `levels.hard.lamp.id ${same}`],
     ['another look', { hard: { lamp: { look: 'safe' } } }, `levels.hard.lamp.look ${same}`],
+    ['a sign', { hard: { lamp: { sign: 'star' } } }, `levels.hard.lamp.sign ${same}`],
     ['other tiles', { hard: { lamp: { tiles: [] } } }, `levels.hard.lamp.tiles ${same}`],
     ['other blocks', { easy: { lamp: { blocks: true } } }, `levels.easy.lamp.blocks ${same}`],
     ['an unknown field', { easy: { lamp: { nmae: 1 } } }, 'levels.easy.lamp.nmae is not a known field'],

@@ -243,7 +243,7 @@ Steps 14–15 additionally require a green `npm run test:e2e`.
       in code, covered by the test). Code: `tvModel.ts`, `index.html` (body margin 0, full-window container, hidden
       `aria-live` mirror with `data-testid="tv-status" | "tv-phones" | "tv-notice"`), `ConnectionTestScene.ts`
       (title, status, counter, gold notice), `main.ts` (`width: 1280, height: 720, scale: { mode: Phaser.Scale.FIT,
-autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
+  autoCenter: Phaser.Scale.CENTER_BOTH }`, background from palette). Manual: `npm run dev`, TV and phone at
       `localhost:5173` both show connected, ping works (criterion 1); `npm run start` and `http://localhost:3000/`
       lands on `/tv/` (criterion 3, browser side).
       Commit `feat(001): tv connection-test scene in phaser 4`.

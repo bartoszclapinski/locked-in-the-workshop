@@ -347,7 +347,7 @@ async function expectCardsFit(browser: Browser, allCases: readonly Case[]): Prom
       expect(seen.digit !== null, where).toBe((view.closeUp?.digit ?? null) !== null);
       if (seen.digit) expect(seen.digit.font, where).toBeGreaterThanOrEqual(MIN_DIGIT);
       // On these cards the usual red could not be read.
-      if (seen.digit && ['crate', 'shelf', 'bed', 'tree'].includes(view.closeUp?.look ?? '')) {
+      if (seen.digit && ['crate', 'shelf', 'bed', 'tree', 'reindeer'].includes(view.closeUp?.look ?? '')) {
         await expect(phone.getByTestId('close-up-digit'), where).toHaveCSS('color', GOLD);
       }
       expect(seen.close !== null, where).toBe(view.closeUp !== null);

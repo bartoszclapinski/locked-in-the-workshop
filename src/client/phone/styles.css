@@ -669,6 +669,12 @@ body {
   background: #0f4a26;
 }
 
+/* The wood of the stall, darker. */
+.card[data-look='reindeer'] {
+  --digit: var(--gold);
+  background: #4a3322;
+}
+
 .runes {
   margin: 0;
   font-size: 24px;

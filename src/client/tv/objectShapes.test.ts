@@ -8,7 +8,7 @@ import type { TvObject } from '../../shared/game/tvView';
 import { DIRECTIONS, neighbour } from '../../shared/grid/direction';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
-import { OBJECT_LOOKS, OPENING_LOOKS } from '../../shared/rooms/objects';
+import { OBJECT_LOOKS, OPENING_LOOKS, REINDEER_SIGNS, type ReindeerSign } from '../../shared/rooms/objects';
 import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom, type Room } from '../../shared/rooms/room';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
@@ -316,6 +316,102 @@ describe('the alarm clock', () => {
 
   it('never changes', () => {
     expect(clock(true)).toEqual(clock(false));
+  });
+});
+
+describe('a reindeer in its stall', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const stall = (nth: number, open: boolean, sign?: ReindeerSign): ObjectPiece[] => {
+    const tiles = [2 * nth, 2 * nth + 1].map((x) => ({ x, y: 0 }));
+    const object = { id: `stall${nth}`, look: 'reindeer', tiles, open } as const;
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big);
+  };
+  const shapesOf = (pieces: readonly ObjectPiece[]): Shape[] => pieces.flatMap(({ shapes }) => shapes);
+  /** Only what is there because of the sign, above the reindeer. */
+  function signShapes(nth: number, sign: ReindeerSign, open = false): Shape[] {
+    const without = shapesOf(stall(nth, open)).map((shape) => JSON.stringify(shape));
+    const lowest = project(big, 2 * nth + 1, 0, 70).y;
+    return shapesOf(stall(nth, open, sign)).filter(
+      (shape) => !without.includes(JSON.stringify(shape)) && bounds([shape]).bottom < lowest,
+    );
+  }
+  const withoutColors = (shapes: readonly Shape[]): string =>
+    JSON.stringify(shapes.map(({ points }) => points));
+
+  it('has one piece above each of its tiles and in its columns, with every sign, hungry and fed', () => {
+    for (const sign of [undefined, ...REINDEER_SIGNS]) {
+      for (const open of [false, true]) {
+        const pieces = stall(1, open, sign);
+        expect(pieces.map(({ tile }) => tile.x)).toEqual([2, 3]);
+        for (const { tile, shapes } of pieces) {
+          const { left, right, bottom } = bounds(shapes);
+          expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+          expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+          expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+        }
+      }
+    }
+  });
+
+  it('looks different when it is fed, also without colors', () => {
+    for (const sign of REINDEER_SIGNS) {
+      expect(withoutColors(shapesOf(stall(0, true, sign)))).not.toBe(
+        withoutColors(shapesOf(stall(0, false, sign))),
+      );
+    }
+  });
+
+  it('has a sign of its own shape, the same for a hungry and a fed one', () => {
+    const signs = REINDEER_SIGNS.map((sign) => withoutColors(signShapes(0, sign)));
+    expect(new Set(signs).size).toBe(4);
+    for (const sign of REINDEER_SIGNS) {
+      expect(signShapes(0, sign).length).toBeGreaterThan(1);
+      expect(signShapes(0, sign, true)).toEqual(signShapes(0, sign));
+    }
+  });
+
+  it('has a nose that shines only with the sign of the nose and only when it is fed', () => {
+    const isLight = ({ alpha }: Shape): boolean => alpha !== undefined;
+    for (const sign of [undefined, ...REINDEER_SIGNS]) {
+      for (const open of [false, true]) {
+        const shines = shapesOf(stall(0, open, sign)).some(isLight);
+        expect(shines, `${sign}, ${open}`).toBe(sign === 'nose' && open);
+      }
+    }
+  });
+
+  it('next to others never covers a sign, because the later pieces are lower', () => {
+    const all = REINDEER_SIGNS.map((sign, nth) => stall(nth, true, sign));
+    REINDEER_SIGNS.forEach((sign, nth) => {
+      const shapes = signShapes(nth, sign);
+      const later = shapesOf(all.slice(nth + 1).flat());
+      const corners = shapes.flatMap(({ points }) => points);
+      expect(corners.filter(({ x, y }) => later.some((shape) => isInside(x, y, shape)))).toEqual([]);
+      const others = later.flatMap(({ points }) => points);
+      expect(others.filter(({ x, y }) => shapes.some((shape) => isInside(x, y, shape)))).toEqual([]);
+    });
+  });
+
+  it('has a head that the next stall does not cover', () => {
+    const [first, second] = [stall(0, false, 'nose'), stall(1, false, 'star')];
+    const hungry = shapesOf(first).map((shape) => JSON.stringify(shape));
+    /** The eyes, the mouth and the nose. */
+    const face = shapesOf(stall(0, true, 'nose')).filter(
+      (shape) => !hungry.includes(JSON.stringify(shape)) && shape.alpha === undefined,
+    );
+    const high = face.filter((shape) => bounds([shape]).bottom < project(big, 1.2, 0.5, 20).y);
+    expect(high.length).toBeGreaterThan(2);
+    const corners = high.flatMap(({ points }) => points);
+    const covered = corners.filter(({ x, y }) => shapesOf(second).some((shape) => isInside(x, y, shape)));
+    expect(covered).toEqual([]);
+  });
+
+  it('leaves the signs free when an elf stands in front of it', () => {
+    for (const sign of REINDEER_SIGNS) {
+      for (const x of [0, 1, 2]) {
+        expect(overlap(elfBox({ x, y: 1 }, big), bounds(signShapes(0, sign)))).toBe(false);
+      }
+    }
   });
 });
 
