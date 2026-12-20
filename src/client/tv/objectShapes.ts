@@ -7,6 +7,7 @@ import { palette } from '../common/palette';
 import { boiler, valve } from './boilerShapes';
 import { eatenBy } from './eaten';
 import { box, circle, cut, line, round, sized, type At } from './isoBox';
+import { decorShapes } from './objectDecor';
 import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
 
@@ -82,12 +83,15 @@ export function standingPieces(
   projection: Projection,
   items: readonly TvItem[] = [],
 ): ObjectPiece[] {
-  return objects.flatMap(({ id, look, sign, tiles, open }) => {
+  return objects.flatMap(({ id, look, sign, decor, tiles, open }) => {
     const [origin] = tiles;
     if (isFlat(look) || origin === undefined) return [];
     const at = atFirst(tiles, projection);
     const eaten = eatenBy({ id, look }, items);
-    const shapes = (i: number): Shape[] => STANDING[look](at, i, tiles.length, open, sign, eaten);
+    const shapes = (i: number): Shape[] => [
+      ...STANDING[look](at, i, tiles.length, open, sign, eaten),
+      ...decorShapes(look, decor, at, i, tiles.length),
+    ];
     return tiles.map((tile, i) => ({ id, origin, tile, shapes: shapes(i) }));
   });
 }
@@ -340,6 +344,11 @@ function shaft(at: At): Shape[] {
   ];
 }
 
+/** Of the rune board, along the left wall from its first tile, and in pixels above the floor. */
+export const RUNE_BOARD_FRAME = { from: -0.35, to: 1.35, bottom: 46, top: 122 } as const;
+/** Above the door, along the right wall from its first tile. */
+export const DOOR_LAMP = { along: 1, height: 130, radius: 6.75 } as const;
+
 /** On the left wall, half a tile to the side of the first tile from which it is used. */
 function runeBoard(at: At): Shape[] {
   const on = (y: number, z: number) => at(0, y, z);
@@ -354,7 +363,13 @@ function runeBoard(at: At): Shape[] {
   const oval = (width: number, height: number, fill: number): Shape =>
     round((dx, dy) => on(0.5 + dx * width, 98 + dy * height), fill);
   return [
-    part(-0.35, 1.35, 46, 122, RUNE_BOARD.frame),
+    part(
+      RUNE_BOARD_FRAME.from,
+      RUNE_BOARD_FRAME.to,
+      RUNE_BOARD_FRAME.bottom,
+      RUNE_BOARD_FRAME.top,
+      RUNE_BOARD.frame,
+    ),
     part(-0.28, 1.28, 52, 116, RUNE_BOARD.board),
     rune([0, 108], [0.12, 98], [0, 88], [-0.12, 98]),
     oval(0.13, 10.5, GOLD),
@@ -375,8 +390,8 @@ function door(at: At, open: boolean): Shape[] {
     fill,
   });
   const lamp = (fill: number): Shape[] => [
-    circle(on(1, 130), 6.75, DOOR.lampEdge),
-    circle(on(1, 130), 5.25, fill),
+    circle(on(DOOR_LAMP.along, DOOR_LAMP.height), DOOR_LAMP.radius, DOOR.lampEdge),
+    circle(on(DOOR_LAMP.along, DOOR_LAMP.height), DOOR_LAMP.radius - 1.5, fill),
   ];
   const frame = part(0.05, 1.95, 0, 120, DOOR.frame);
   if (open) {

@@ -233,7 +233,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - First the three E2E comparisons with `changedOutside`; run them on the old code, where they must pass.
   - `fonts.spec.ts` pattern (`recordTexts`): the real browser measures the names, and they are as wide as in the table of step 5 (±1 px), so the table cannot become old.
   - Code: `RoomScene.ts`, `sceneParts.ts`, `mirror.ts`, `strings.ts`, `main.ts`. Run the E2E files of the table above, and look at the pictures of all rooms.
-- [ ] 7. **Decorations on objects** (45 min). Commit `feat(027): baubles, presents, a note and a candle`.
+- [x] 7. **Decorations on objects** (45 min). Commit `feat(027): baubles, presents, a note and a candle`.
   - `objectDecor.test.ts`: four presents on a conveyor of four tiles, each in the piece of its tile; note and candle on a table of two tiles and of one; nothing without `decor`; five baubles on every tree; everything lies above the top of its object and inside its tiles.
   - The same file: every color of `decorColors.ts` against every elf color (14).
   - `objectShapes.test.ts`, `roomPictures.test.ts` keep their expectations.
