@@ -3,6 +3,7 @@ import { elfColors } from '../../src/client/common/palette';
 import {
   CANVAS,
   changedOutside,
+  colorsAt,
   changedPixels,
   countPixels,
   elfPlace,
@@ -75,6 +76,20 @@ test('start opens the room with every elf on its starting tile', async ({ browse
   // Both elves are here, and the hat of Tiny, who is closer, covers the Strongman.
   expect(await countPixels(tv, { x: 614, y: 447, width: 4, height: 4 }, tiny.css)).toBe(16);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the shadow of an elf in a room is wider than in the lobby', async ({ browser }) => {
+  const tv = await openTv(browser);
+  await startedPair(browser, tv);
+  await expect.poll(() => countPixels(tv, TINY_PLACE, elfColors.tiny.css)).toBeGreaterThan(600);
+  // Under the feet of Tiny, lower than the shadow of the lobby reaches, and the bare floor beside it.
+  const [shadow, floor] = await colorsAt(tv, CANVAS, [
+    { x: 616, y: 506 },
+    { x: 640, y: 506 },
+  ]);
+  const brightness = (color = ''): number =>
+    [1, 3, 5].reduce((sum, i) => sum + Number.parseInt(color.slice(i, i + 2), 16), 0);
+  expect(brightness(shadow)).toBeLessThan(brightness(floor) - 20);
 });
 
 test('the furniture stands among the elves, and Action changes nothing on the tv', async ({ browser }) => {

@@ -244,7 +244,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - no board, and a board too near to the end of the wall: no window;
     - corner points of all decorations, also of step 7: at most 1200 (19).
   - Code: `wallDecor.ts`, `isoBox.ts`, `RoomScene.ts` (only in `drawRoom`).
-- [ ] 9. **The shadow** (15 min). Commit `feat(027): a wider shadow in a room`.
+- [x] 9. **The shadow** (15 min). Commit `feat(027): a wider shadow in a room`.
   - `room.spec.ts`: a point that only the wider shadow reaches is darker than the floor. The lobby test of `elf-choice.spec.ts` stays as it is.
 - [ ] 10. **E2E** (60 min). Commit `test(027): the hud and the decorations with a tv and two phones`. Run the file, then the whole suite.
   - `hud.spec.ts`, port 3112, 1 TV and 2 phones, the family adventure:

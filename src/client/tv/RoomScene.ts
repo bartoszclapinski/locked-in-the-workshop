@@ -17,7 +17,7 @@ import {
 } from './darkness';
 import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
 import { timeText, type DoneView } from './doneView';
-import { drawElf, drawMagnifier } from './drawElf';
+import { ROOM_SHADOW, drawElf, drawMagnifier } from './drawElf';
 import { TimerDrawing, drawHud } from './hudDrawing';
 import { LABEL, hudLayout, timerLayout } from './hudLayout';
 import { clockSeconds } from './hudView';
@@ -323,7 +323,7 @@ export class RoomScene extends Phaser.Scene {
       if (inDark) {
         this.fillShapes(graphics, elfInDarkShapes(elfColors[elf].hex));
       } else {
-        drawElf(graphics, 0, 0, elfColors[elf].hex);
+        drawElf(graphics, 0, 0, elfColors[elf].hex, ROOM_SHADOW);
         if (item !== null) this.drawCarried(graphics, item, tileWidth);
         const middle = ELF.feetX + magnifierShift(item, tileWidth) / ELF.scale;
         if (looking) drawMagnifier(graphics, middle, ELF.feetY, 1 / ELF.scale);
