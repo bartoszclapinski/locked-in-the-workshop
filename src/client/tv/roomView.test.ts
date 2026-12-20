@@ -18,6 +18,9 @@ import {
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
+/** Of every message. */
+const NOW = 0;
+
 const room: TvRoom = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
 const players: TvPlayer[] = [
   { id: 'p1', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 4, y: 4 }, looking: false },
@@ -43,29 +46,37 @@ const DONE: DoneView = {
 
 const ROOM_VIEW: RoomView = {
   ...{ scene: 'room', language: 'pl', status: '' },
-  ...{ room, players, objects, plates: [], items: [], plateLines: [], done: null },
+  ...{ room, players, objects, plates: [], items: [], feedLines: [], plateLines: [], done: null },
 };
 
-const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
-  v: 0,
-  t: 'lobbyInfo',
-  room: 'MRÓZ',
-  joinUrl: null,
-  players: lobbyPlayers,
-  hostId: 'p1',
-  canStart: true,
-  level: 'normal',
-});
-const playing = applyMessage(inLobby, {
-  v: 0,
-  t: 'tvView',
-  scene: 'room',
-  room,
-  players,
-  objects,
-  plates: [],
-  items: [],
-});
+const inLobby = applyMessage(
+  applyStatus(initialTvModel, 'connected'),
+  {
+    v: 0,
+    t: 'lobbyInfo',
+    room: 'MRÓZ',
+    joinUrl: null,
+    players: lobbyPlayers,
+    hostId: 'p1',
+    canStart: true,
+    level: 'normal',
+  },
+  NOW,
+);
+const playing = applyMessage(
+  inLobby,
+  {
+    v: 0,
+    t: 'tvView',
+    scene: 'room',
+    room,
+    players,
+    objects,
+    plates: [],
+    items: [],
+  },
+  NOW,
+);
 
 describe('tvScreen', () => {
   it('is the lobby before start and before the first message', () => {
@@ -75,10 +86,14 @@ describe('tvScreen', () => {
 
   it('says that the room is dark only while it is', () => {
     const lantern: TvItem = { look: 'lantern', color: null, hasLabel: true, at: { tile: { x: 1, y: 1 } } };
-    const dark = applyMessage(inLobby, {
-      ...{ v: 0, t: 'tvView', scene: 'room', room, players, objects, plates: [] },
-      ...{ dark: true, items: [{ ...lantern, radius: 2 }] },
-    });
+    const dark = applyMessage(
+      inLobby,
+      {
+        ...{ v: 0, t: 'tvView', scene: 'room', room, players, objects, plates: [] },
+        ...{ dark: true, items: [{ ...lantern, radius: 2 }] },
+      },
+      NOW,
+    );
     expect(tvScreen(dark, 'pl')).toHaveProperty('dark', true);
     expect(tvScreen(playing, 'pl')).not.toHaveProperty('dark');
   });
@@ -98,7 +113,7 @@ describe('tvScreen', () => {
         },
       ],
     } as const;
-    const walking = applyMessage(playing, { v: 0, t: 'tvView', ...map });
+    const walking = applyMessage(playing, { v: 0, t: 'tvView', ...map }, NOW);
     expect(tvScreen(walking, 'en')).toEqual(factoryView(map, 'en', ''));
     const lost = applyStatus(walking, 'disconnected');
     expect(tvScreen(lost, 'pl')).toEqual(factoryView(map, 'pl', strings.pl.disconnected));
@@ -114,6 +129,7 @@ describe('tvScreen', () => {
       objects,
       plates: [],
       items: [],
+      feedLines: [],
       plateLines: [],
       done: null,
     });
@@ -136,6 +152,7 @@ describe('tvScreen', () => {
       objects,
       plates: [],
       items: [],
+      feedLines: [],
       plateLines: [],
       done: null,
     });
@@ -147,17 +164,21 @@ describe('the end', () => {
     ...{ title: { pl: 'Otwarte!', en: 'Open!' }, seconds: 61, hostId: 'p2' },
     ...{ hasNextRoom: false, totalSeconds: null, ending: null },
   };
-  const completed = applyMessage(playing, {
-    v: 0,
-    t: 'tvView',
-    scene: 'roomDone',
-    room,
-    players,
-    objects,
-    plates: [],
-    items: [],
-    ...end,
-  });
+  const completed = applyMessage(
+    playing,
+    {
+      v: 0,
+      t: 'tvView',
+      scene: 'roomDone',
+      room,
+      players,
+      objects,
+      plates: [],
+      items: [],
+      ...end,
+    },
+    NOW,
+  );
 
   it('is the room with a card over it', () => {
     expect(tvScreen(completed, 'pl')).toEqual({
@@ -184,7 +205,7 @@ describe('the ending of the story', () => {
   } as const;
 
   it('is a screen of its own, with the status', () => {
-    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending });
+    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending }, NOW);
     expect(tvScreen(end, 'en')).toEqual(endingView({ ...over, ending }, 'en', ''));
     expect(tvScreen(end, 'pl').scene).toBe('ending');
     const lost = applyStatus(end, 'disconnected');
@@ -192,8 +213,40 @@ describe('the ending of the story', () => {
   });
 
   it('is the card of today over the room when there are no sentences', () => {
-    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending: null });
+    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending: null }, NOW);
     expect(tvScreen(end, 'pl')).toMatchObject({ scene: 'room', done: { heading: 'Koniec przygody' } });
+  });
+});
+
+describe('the sentences about feedings', () => {
+  const bell: TvObject = { id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 2, y: 0 }], open: false };
+  const hay: TvItem = { look: 'hayBucket', color: null, hasLabel: false, at: { object: 'bell', nth: 0 } };
+  const parts = { room, players, objects: [bell], plates: [] } as const;
+  const hungry = applyMessage(inLobby, { v: 0, t: 'tvView', scene: 'room', ...parts, items: [] }, NOW);
+  const fed = applyMessage(hungry, { v: 0, t: 'tvView', scene: 'room', ...parts, items: [hay] }, NOW);
+
+  it('are in the language of the TV, also when it is switched', () => {
+    const line = { value: '', isNumber: false };
+    expect(tvScreen(fed, 'pl')).toMatchObject({ feedLines: [{ ...line, label: 'Dzwonek zjadł siano' }] });
+    expect(tvScreen(fed, 'en')).toMatchObject({ feedLines: [{ ...line, label: 'The Bell ate hay' }] });
+    expect(tvScreen(hungry, 'pl')).toMatchObject({ feedLines: [] });
+  });
+
+  it.each([
+    ['the card', null],
+    ['the ending', [{ pl: 'Sanie lecą.', en: 'The sleigh flies.' }]],
+  ])('are gone with %s', (_case, ending) => {
+    const end = applyMessage(
+      fed,
+      {
+        ...{ v: 0, t: 'tvView', scene: 'roomDone', ...parts, items: [hay] },
+        ...{ title: { pl: 'Koniec', en: 'The end' }, seconds: 61, hostId: 'p2', hasNextRoom: false },
+        ...{ totalSeconds: 100, ending },
+      },
+      NOW,
+    );
+    expect(JSON.stringify(tvScreen(end, 'pl'))).not.toContain('zjadł');
+    expect(end.feedings).toEqual([]);
   });
 });
 
@@ -315,5 +368,13 @@ describe('sameLines', () => {
     }
     expect(sameLines(view, { ...view, plateLines: [number, { ...hold, value: '2 s' }] })).toBe(false);
     expect(sameLines(view, { ...view, plateLines: [{ ...number, label: 'Plates' }, hold] })).toBe(false);
+  });
+
+  it('compares the sentences about feedings, too', () => {
+    const ate = { label: 'Dzwonek zjadł siano', value: '', isNumber: false };
+    const fed = { ...view, feedLines: [ate] };
+    expect(sameLines(fed, { ...fed, items: [], feedLines: [{ ...ate }] })).toBe(true);
+    expect(sameLines(fed, view)).toBe(false);
+    expect(sameLines(fed, { ...fed, feedLines: [{ ...ate, label: 'The Bell ate hay' }] })).toBe(false);
   });
 });

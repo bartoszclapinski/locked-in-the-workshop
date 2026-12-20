@@ -7,12 +7,13 @@ import { EndingScene } from './EndingScene';
 import { FactoryScene } from './FactoryScene';
 import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
+import { nextEnd } from './feedings';
 import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
 import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
 import { tvScreen } from './roomView';
 import { strings } from './strings';
-import { applyMessage, applyStatus, initialTvModel } from './tvModel';
+import { applyMessage, applyStatus, initialTvModel, withoutOldFeedings } from './tvModel';
 
 const mirror = document.createElement('div');
 mirror.className = 'mirror';
@@ -28,6 +29,20 @@ function refresh(): void {
   renderMirror(mirror, view);
   document.documentElement.lang = view.language;
   document.title = strings[view.language].title;
+}
+
+let feedingTimer: number | undefined;
+
+/** Waits for the end of the first sentence about a feeding; every sentence has its own, which does not move. */
+function waitForFeedings(): void {
+  window.clearTimeout(feedingTimer);
+  const end = nextEnd(model.feedings);
+  if (end === null) return;
+  feedingTimer = window.setTimeout(() => {
+    model = withoutOldFeedings(model, performance.now());
+    refresh();
+    waitForFeedings();
+  }, end - performance.now());
 }
 
 function switchLanguage(): void {
@@ -50,8 +65,9 @@ createConnection({
     refresh();
   },
   onMessage: (msg) => {
-    model = applyMessage(model, msg);
+    model = applyMessage(model, msg, performance.now());
     refresh();
+    waitForFeedings();
   },
 });
 

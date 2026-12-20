@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { TvItem } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
-import { applyMessage, applyStatus, initialTvModel, type LobbyInfo } from './tvModel';
+import type { ServerMessage } from '../../shared/protocol';
+import { applyMessage, applyStatus, initialTvModel, withoutOldFeedings, type LobbyInfo } from './tvModel';
+
+const NOW = 1000;
 
 const lobby = (players: TvLobbyPlayer[]): LobbyInfo => ({
   v: 0,
@@ -17,17 +21,17 @@ const ola: TvLobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false, con
 
 describe('tv model', () => {
   it('starts connecting without a lobby', () => {
-    expect(initialTvModel).toEqual({ status: 'connecting', lobby: null, game: null });
+    expect(initialTvModel).toEqual({ status: 'connecting', lobby: null, game: null, feedings: [] });
   });
 
   it('replaces the lobby with the latest one', () => {
-    const first = applyMessage(initialTvModel, lobby([ola]));
+    const first = applyMessage(initialTvModel, lobby([ola]), NOW);
     expect(first.lobby?.players).toHaveLength(1);
-    expect(applyMessage(first, lobby([])).lobby?.players).toEqual([]);
+    expect(applyMessage(first, lobby([]), NOW).lobby?.players).toEqual([]);
   });
 
   it('keeps the last lobby while disconnected', () => {
-    const model = applyMessage(applyStatus(initialTvModel, 'connected'), lobby([ola]));
+    const model = applyMessage(applyStatus(initialTvModel, 'connected'), lobby([ola]), NOW);
     expect(applyStatus(model, 'disconnected')).toEqual({ ...model, status: 'disconnected' });
   });
 
@@ -44,10 +48,10 @@ describe('tv model', () => {
       plates: [],
       items: [],
     } as const;
-    const playing = applyMessage(applyMessage(initialTvModel, lobby([ola])), tvView);
+    const playing = applyMessage(applyMessage(initialTvModel, lobby([ola]), NOW), tvView, NOW);
     expect(playing.game?.players).toEqual(tvView.players);
     expect(applyStatus(playing, 'disconnected').game).toBe(playing.game);
-    expect(applyMessage(playing, lobby([]))).toMatchObject({ game: null, lobby: { players: [] } });
+    expect(applyMessage(playing, lobby([]), NOW)).toMatchObject({ game: null, lobby: { players: [] } });
   });
 
   it('shows the map instead of the room, also while disconnected, until the next room', () => {
@@ -70,14 +74,54 @@ describe('tv model', () => {
       items: [],
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 },
     } as const;
-    const walking = applyMessage(applyMessage(initialTvModel, room), map);
+    const walking = applyMessage(applyMessage(initialTvModel, room, NOW), map, NOW);
     expect(walking.game).toEqual(map);
     expect(applyStatus(walking, 'disconnected').game).toBe(walking.game);
-    expect(applyMessage(walking, room).game).toEqual(room);
+    expect(applyMessage(walking, room, NOW).game).toEqual(room);
   });
 
   it('ignores other messages', () => {
     const error = { v: 0, t: 'error', code: 'badMessage', message: 'x' } as const;
-    expect(applyMessage(initialTvModel, error)).toBe(initialTvModel);
+    expect(applyMessage(initialTvModel, error, NOW)).toBe(initialTvModel);
+  });
+});
+
+describe('the feedings of the tv model', () => {
+  const bucket = (look: 'hayBucket' | 'appleBucket', nth: number): TvItem => ({
+    ...{ look, color: null, hasLabel: false, at: { object: 'bell', nth } },
+  });
+  const stable = (...items: TvItem[]): ServerMessage => ({
+    ...{ v: 0, t: 'tvView', scene: 'room', players: [], plates: [], items },
+    room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72 },
+    objects: [{ id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 4, y: 0 }], open: false }],
+  });
+  const [hay, apples] = [bucket('hayBucket', 0), bucket('appleBucket', 1)];
+  const hungry = applyMessage(applyStatus(initialTvModel, 'connected'), stable(), NOW);
+  const fed = applyMessage(hungry, stable(hay), NOW);
+  const ate = { sign: 'bell', look: 'hayBucket', until: NOW + 8000 };
+
+  it('come with a message, but not with the first one', () => {
+    expect(hungry.feedings).toEqual([]);
+    expect(fed.feedings).toEqual([ate]);
+    expect(applyMessage(initialTvModel, stable(hay), NOW).feedings).toEqual([]);
+  });
+
+  it('also come for what was eaten while the TV was disconnected', () => {
+    const lost = applyStatus(fed, 'disconnected');
+    expect(lost.feedings).toEqual([ate]);
+    const back = applyMessage(applyStatus(lost, 'connected'), stable(hay, apples), NOW + 20_000);
+    expect(back.feedings).toEqual([{ sign: 'bell', look: 'appleBucket', until: NOW + 28_000 }]);
+  });
+
+  it('end with the lobby, the map and another room', () => {
+    const map: ServerMessage = { v: 0, t: 'tvView', scene: 'map', next: 1, floors: [], players: [] };
+    const other = { ...stable(hay), room: { id: 'depot', cols: 8, rows: 7, tileWidth: 96 } } as ServerMessage;
+    for (const msg of [lobby([ola]), map, other]) expect(applyMessage(fed, msg, NOW).feedings).toEqual([]);
+  });
+
+  it('are left out when their time has passed, and nothing else changes', () => {
+    expect(withoutOldFeedings(fed, NOW + 7999)).toBe(fed);
+    expect(withoutOldFeedings(fed, NOW + 8000)).toEqual({ ...fed, feedings: [] });
+    expect(withoutOldFeedings(hungry, NOW)).toBe(hungry);
   });
 });

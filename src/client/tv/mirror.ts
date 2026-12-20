@@ -110,6 +110,7 @@ function roomElements(view: RoomView): HTMLElement[] {
         view,
       ),
     ),
+    ...view.feedLines.map(({ label }) => textElement('tv-feed-line', label)),
     ...view.plateLines.map(({ label, value }) => textElement('tv-plates-line', `${label} ${value}`.trim())),
     ...(view.done === null ? [] : doneElements(view.done)),
   ];

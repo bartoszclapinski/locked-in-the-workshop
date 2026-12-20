@@ -6,17 +6,24 @@ import { applyMessage, applyStatus, initialTvModel, type TvModel } from './tvMod
 
 const JOIN_URL = 'http://192.168.1.20:3000/phone/?room=MROZ';
 
+/** Of every message. */
+const NOW = 0;
+
 function tvWith(players: TvLobbyPlayer[], canStart: boolean, joinUrl: string | null = JOIN_URL): TvModel {
-  return applyMessage(applyStatus(initialTvModel, 'connected'), {
-    v: 0,
-    t: 'lobbyInfo',
-    room: 'MRÓZ',
-    joinUrl,
-    players,
-    hostId: players[0]?.id ?? null,
-    canStart,
-    level: 'normal',
-  });
+  return applyMessage(
+    applyStatus(initialTvModel, 'connected'),
+    {
+      v: 0,
+      t: 'lobbyInfo',
+      room: 'MRÓZ',
+      joinUrl,
+      players,
+      hostId: players[0]?.id ?? null,
+      canStart,
+      level: 'normal',
+    },
+    NOW,
+  );
 }
 
 /** Players who have only joined. */

@@ -148,7 +148,7 @@ Each step: test first, then code, `npm run check`, commit.
   - Test `feedings.test.ts`: one and two buckets; picked up, put down, dropped and refused; another elf or object that changes; all rows of the table in "Who was fed"; two feedings in one view; gone at exactly 8000 ms and there at 7999; a later view does not move `until`; a fourth replaces the oldest; `nextEnd`.
   - Test `feedLines.test.ts`: all 28 pairs in both languages, written out as whole sentences from the spec, and the order.
   - Commit: `feat(024): the TV knows who has just been fed`
-- [ ] 3. **The sentence in the view.** `tvModel.ts`, `roomView.ts`, `mirror.ts`, the timer in `main.ts`.
+- [x] 3. **The sentence in the view.** `tvModel.ts`, `roomView.ts`, `mirror.ts`, the timer in `main.ts`.
   - Test `tvModel.test.ts`: a message with a feeding adds it; after `disconnected`, `connected` and a view with one more bucket there is a sentence; the lobby, the map and another room empty the list; `withoutOldFeedings` gives the same object when nothing has ended.
   - Test `roomView.test.ts`: `tvScreen` has the sentences, in the other language with the same model; none with `roomDone`, with the card and with the ending; `sameLines` is false for another sentence, and true when only something else changes.
   - The only changes in old cases are the argument `now` and the empty list.

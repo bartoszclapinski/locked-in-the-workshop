@@ -4,6 +4,7 @@ import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
 import { endingView, type EndingView } from './endingView';
 import { factoryView, type FactoryView } from './factoryView';
+import { feedLines } from './feedLines';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { plateLines, type PlateLine } from './plateLines';
 import { strings } from './strings';
@@ -23,6 +24,8 @@ export interface RoomView {
   readonly items: readonly TvItem[];
   /** Only what the lantern lights may be seen; left out = everything. */
   readonly dark?: true;
+  /** Who has just been fed with what; above the lines about the plates. */
+  readonly feedLines: readonly PlateLine[];
   /** Above the strip, while plates are held. */
   readonly plateLines: readonly PlateLine[];
   /** The card over the room; `null` before the end. */
@@ -49,6 +52,7 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     plates: game.plates,
     items: game.items,
     ...(game.dark === undefined ? {} : { dark: game.dark }),
+    feedLines: feedLines(model.feedings, language),
     plateLines: plateLines(game.plates, language),
     done: doneView(game, language),
   };
@@ -79,11 +83,12 @@ export function sameItems(a: RoomView, b: RoomView): boolean {
   return places(a) === places(b);
 }
 
-/** Whether the lines about the plates say the same. */
-export function sameLines({ plateLines: a }: RoomView, { plateLines: b }: RoomView): boolean {
-  return (
-    a.length === b.length && a.every(({ label, value }, i) => label === b[i]?.label && value === b[i].value)
-  );
+/** Whether the lines about the feedings and the plates say the same. */
+export function sameLines(a: RoomView, b: RoomView): boolean {
+  const isSame = (one: readonly PlateLine[], other: readonly PlateLine[]): boolean =>
+    one.length === other.length &&
+    one.every(({ label, value }, i) => label === other[i]?.label && value === other[i].value);
+  return isSame(a.feedLines, b.feedLines) && isSame(a.plateLines, b.plateLines);
 }
 
 /** Whether the strip, the card at the end, the language label and the status look the same; the tiles, the objects, the plates and the items do not matter. */
