@@ -48,22 +48,22 @@ It differs from the Parcel Warehouse: there the carrier knows the label and othe
 
 ```
       x 0 1 2 3 4 5 6 7 8 9 10 11
-y 0     T . . N . . W W . . C  .
+y 0     T . . N . . W W . . .  C
 y 1     . . . . . . . . . . .  .
 y 2     . . . . 5 . 6 . . . .  .
 y 3     . . . . . . . . . . .  .
 y 4     R . 4 . B B B . 3 . g  .
 y 5     R . . . . . . . . . .  .
 y 6     . . . . 1 . 2 . p . r  .
-y 7     . . b . . . . . . . .  .
+y 7     . . b . s s s . . . .  .
 y 8     . K . . s s s . . V .  .
-y 9     . . . . s s s . . . .  o
+y 9     . . . . . . . . . . .  o
 ```
 
 | Object                | Look         | Tiles                            | Used from                         |
 | --------------------- | ------------ | -------------------------------- | --------------------------------- |
 | `bed`                 | `bed`, new   | B (4, 4) to (6, 4)               | the tiles next to it              |
-| `clock`               | `clock`, new | C (10, 0)                        | the tiles next to it              |
+| `clock`               | `clock`, new | C (11, 0)                        | the tiles next to it              |
 | `nightstand`, a place | `table`      | N (3, 0)                         | the tiles next to it              |
 | `wardrobe`, a place   | `shelf`      | W (6, 0), (7, 0)                 | the tiles next to it              |
 | `tree`, a place       | `tree`       | T (0, 0)                         | the tiles next to it              |
@@ -71,11 +71,12 @@ y 9     . . . . s s s . . . .  o
 | `chest`               | `crate`      | K (1, 8)                         | the tiles next to it              |
 | `vent`                | `shaft`      | V (9, 8), does not block         | its tile and the tiles next to it |
 
-- Starting tiles: Strongman (4, 8), Handyman (5, 8), Tiny (6, 8), UV Torch (4, 9), Rune Reader (5, 9), Keen Ear (6, 9).
+- Starting tiles: Strongman (4, 7), Handyman (5, 7), Tiny (6, 7), UV Torch (4, 8), Rune Reader (5, 8), Keen Ear (6, 8).
 - `tileWidth` is 72. The room is smaller than the Parcel Warehouse in both directions, so it fits the screen.
 - Presents: `r` red (10, 6), `b` blue (2, 7), `g` green (10, 4), `p` purple (8, 6), `o` gold (11, 9).
 - Nothing can be pushed. The plates are two steps from the bed, so the card about the plate is seen and not „Obok ciebie”.
 - There is no door to open: the room ends at the bed.
+- Corrected by the plan on 2026-12-20: the clock was at (10, 0) and the starting tiles were one row lower. Reasons: open questions 1 and 2 of the [plan](../plans/021-santas-bedroom.md).
 
 ### The way to the end
 
