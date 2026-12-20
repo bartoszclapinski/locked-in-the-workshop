@@ -68,7 +68,7 @@ export interface GameState {
   readonly absentTiles: Readonly<ElfTiles>;
   /** Current tiles of the objects that were moved; the others are where the room file puts them. */
   readonly movedTiles: MovedTiles;
-  /** Set by the rules of the objects; they stay until the next room opens. */
+  /** What has happened in the room; only a rule with `clearFlag` takes one back before the next room opens. */
   readonly flags: readonly string[];
   /** Plates that elves stand on, by the id of the group; what is done is in `flags`. */
   readonly plates: Readonly<Record<string, PlatesInUse>>;

@@ -5,7 +5,7 @@ import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { objectToInspect, roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import type { Effect, Rule } from '../rooms/rules';
-import { withFlag, withToast } from './changes';
+import { withFlag, withoutFlag, withToast } from './changes';
 import { actionNameOf, deedAt } from './deeds';
 import { isFree } from './floor';
 import { withCloseUp, withoutCloseUp, type GameState } from './gameState';
@@ -180,6 +180,8 @@ function applyEffect(game: GameState, id: PlayerId, objectId: string, effect: Si
       return withToast(game, id, effect.text);
     case 'setFlag':
       return withFlag(game, effect.flag);
+    case 'clearFlag':
+      return withoutFlag(game, effect.flag);
     case 'showCloseUp':
       return game.inspecting[id] === objectId ? game : withCloseUp(game, id, objectId);
   }

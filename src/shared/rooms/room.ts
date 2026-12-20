@@ -1,6 +1,7 @@
 import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import type { Level } from '../lobby/level';
+import { refuseWrongClearFlags } from './clearedFlags';
 import { readDrawnCodes, refuseWrongUses, type DrawnCode } from './drawnCodes';
 import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
 import {
@@ -70,6 +71,7 @@ function readRoom(id: string, data: Fields): Room {
   const items = readRoomItems(data.items, size);
   refuseBlockedStart(startTiles, objects);
   refuseEndlessWaiting(plates, objects);
+  refuseWrongClearFlags(objects, plates);
   refuseCoveredPlates(plates, objects, startTiles);
   refuseCoveredItems(items, objects, plates, startTiles);
   refuseWrongPlaces(objects, items);

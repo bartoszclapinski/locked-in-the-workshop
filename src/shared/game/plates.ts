@@ -60,7 +60,7 @@ export interface PlateView extends PlateCount {
 export function settlePlates(game: GameState, lobby: LobbyState, room: Room, now: number): GameState {
   if (game.completed !== null) return game;
   const settled = room.plates.reduce((state, group) => settleGroup(state, lobby, group, now), game);
-  // A group that is done now can be what an earlier one in the file waits for. Flags only come, so this ends.
+  // A group that is done now can be what an earlier one in the file waits for. Plates never clear a flag, so this ends.
   return settled.flags === game.flags ? settled : settlePlates(settled, lobby, room, now);
 }
 

@@ -6,6 +6,8 @@ export type Effect =
   /** Only for the player who pressed Action. */
   | { readonly type: 'message'; readonly text: LocalizedText }
   | { readonly type: 'setFlag'; readonly flag: string }
+  /** Takes back what `setFlag` of another rule did; see `clearedFlags.ts` for the flags that must stay set. */
+  | { readonly type: 'clearFlag'; readonly flag: string }
   /**
    * Moves the object of the rule one tile away from the elf. When the way is blocked, the player gets `blockedText` and
    * the effects after this one are not applied.
@@ -52,7 +54,8 @@ function readEffect(value: unknown, place: string): Effect {
       const { text } = readFields(value, place, ['type', 'text']);
       return { type, text: readLocalized(text, `${place}.text`) };
     }
-    case 'setFlag': {
+    case 'setFlag':
+    case 'clearFlag': {
       const { flag } = readFields(value, place, ['type', 'flag']);
       return { type, flag: readText(flag, `${place}.flag`) };
     }
