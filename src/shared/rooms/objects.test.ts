@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
-import { OBJECT_LOOKS, REINDEER_SIGNS, readObjects } from './objects';
+import { OBJECT_LOOKS, REINDEER_SIGNS, VALVE_SIGNS, readObjects } from './objects';
 
 const size = { cols: 8, rows: 7 };
 
@@ -53,9 +53,27 @@ describe('the sign of a reindeer', () => {
     );
   });
 
-  it.each(OBJECT_LOOKS.filter((look) => look !== 'reindeer'))('is refused on another look: %s', (look) => {
-    expect(() => read({ look, sign: 'star' })).toThrow(
-      new Error('objects[0].sign is only for the look reindeer'),
+  it.each(OBJECT_LOOKS.filter((look) => look !== 'reindeer' && look !== 'valve'))(
+    'is refused on another look: %s',
+    (look) => {
+      expect(() => read({ look, sign: 'star' })).toThrow(
+        new Error('objects[0].sign is only for the looks reindeer, valve'),
+      );
+    },
+  );
+});
+
+describe('the sign of a valve', () => {
+  const valve = { id: 'valve', look: 'valve', tiles: [{ x: 0, y: 0 }], blocks: true };
+  const read = (change: object) => readObjects([{ ...valve, ...change }], size)[0];
+
+  it.each(VALVE_SIGNS)('is read as it is written: %s', (sign) => {
+    expect(read({ sign })?.sign).toBe(sign);
+  });
+
+  it.each(['nose', 'bell', 'fish', null])('is refused when it is %o', (sign) => {
+    expect(() => read({ sign })).toThrow(
+      new Error(`objects[0].sign is not a known sign: ${JSON.stringify(sign)}`),
     );
   });
 });

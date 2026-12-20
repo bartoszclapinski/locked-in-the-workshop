@@ -1,8 +1,9 @@
 import type { TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import { project, type Projection } from '../../shared/iso/iso';
-import type { ObjectLook, ReindeerSign } from '../../shared/rooms/objects';
+import type { ObjectLook, ObjectSign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
+import { boiler, valve } from './boilerShapes';
 import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
@@ -103,7 +104,7 @@ const FLAT: Record<FlatLook, (at: At, open: boolean) => Shape[]> = { runeBoard, 
 /** The piece number `i` of `count`; the tiles go along `x`. */
 const STANDING: Record<
   StandingLook,
-  (at: At, i: number, count: number, open: boolean, sign?: ReindeerSign) => Shape[]
+  (at: At, i: number, count: number, open: boolean, sign?: ObjectSign) => Shape[]
 > = {
   tree,
   conveyor,
@@ -115,6 +116,8 @@ const STANDING: Record<
   bed,
   clock,
   reindeer,
+  boiler,
+  valve,
 };
 
 function tree(at: At): Shape[] {

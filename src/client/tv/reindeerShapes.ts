@@ -1,8 +1,8 @@
 import type { ScreenPoint } from '../../shared/iso/iso';
-import type { ReindeerSign } from '../../shared/rooms/objects';
-import { palette } from '../common/palette';
+import type { ObjectSign } from '../../shared/rooms/objects';
 import { circle, cut, line, round, sized, type At } from './isoBox';
 import type { Shape } from './roomShapes';
+import { SIGN_RADIUS, signPlate } from './signShapes';
 
 // The stable of file 03, bigger and seen from the front. Colors converted once from oklch.
 
@@ -17,14 +17,13 @@ const FACE = {
 };
 /** Of Rudolph: dull until he is fed. */
 const RED_NOSE = { dull: 0x8c3a35, shining: 0xf0363a, light: 0xff7a5c, spark: 0xffd9cf };
-const SIGN = { rim: 0x3c2111, plate: 0x1c2440, chain: 0x8b6b4c, red: 0xe64343 };
+const CHAIN = 0x8b6b4c;
 
 /** Higher than the posts of the next stall, which is drawn later. */
 const SIGN_HEIGHT = 104;
-const SIGN_RADIUS = 22;
 
 /** Two tiles long: the head and the sign are whole in the second piece. A `fed` one has a full trough. */
-export function reindeer(at: At, i: number, count: number, fed: boolean, sign?: ReindeerSign): Shape[] {
+export function reindeer(at: At, i: number, count: number, fed: boolean, sign?: ObjectSign): Shape[] {
   const isLast = i === count - 1;
   const posts = (y: number, height: number): Shape[] =>
     [0.02, count - 0.1].flatMap((x) =>
@@ -98,60 +97,14 @@ function nose(centre: ScreenPoint, fed: boolean, isRudolph: boolean): Shape[] {
   ];
 }
 
-function hangingSign(at: At, sign: ReindeerSign): Shape[] {
+function hangingSign(at: At, sign: ObjectSign): Shape[] {
   const centre = at(1, 0, SIGN_HEIGHT);
   const onWall = (side: -1 | 1): Shape =>
     line(
       { x: centre.x + side * 12, y: centre.y - 14 },
       { x: centre.x + side * 5, y: centre.y - SIGN_RADIUS - 8 },
       2,
-      SIGN.chain,
+      CHAIN,
     );
-  const disc = (radius: number, fill: number): Shape =>
-    round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill, 28);
-  return [
-    ...[onWall(-1), onWall(1)],
-    disc(SIGN_RADIUS, SIGN.rim),
-    disc(SIGN_RADIUS - 2.5, SIGN.plate),
-    ...SIGNS[sign](centre),
-  ];
+  return [onWall(-1), onWall(1), ...signPlate(centre, sign)];
 }
-
-const SIGNS: Record<ReindeerSign, (centre: ScreenPoint) => Shape[]> = {
-  star: ({ x, y }) => {
-    const points = Array.from({ length: 10 }, (_, k) => {
-      const radius = k % 2 === 0 ? 16 : 6.8;
-      const angle = (k / 10) * 2 * Math.PI - Math.PI / 2;
-      return { x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
-    });
-    return [{ points, fill: palette.gold.hex }];
-  },
-  // A crescent: along the outer edge, and back along the inner one.
-  moon: ({ x, y }) => {
-    const arc = (dx: number, radius: number, from: number, to: number): ScreenPoint[] =>
-      Array.from({ length: 13 }, (_, k) => {
-        const angle = from + ((to - from) * k) / 12;
-        return { x: x + dx + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
-      });
-    const [outer, inner] = [arc(1, 15, 0.9, 2 * Math.PI - 0.9), arc(7.2, 12.2, 2 * Math.PI - 1.3, 1.3)];
-    return [{ points: [...outer, ...inner], fill: palette.cream.hex }];
-  },
-  bell: ({ x, y }) => {
-    const half = [
-      [3, -12],
-      [7, -8],
-      [8.5, 2],
-      [13, 8],
-    ] as const;
-    const points = [
-      ...half.map(([dx, dy]) => ({ x: x + dx, y: y + dy })),
-      ...[...half].reverse().map(([dx, dy]) => ({ x: x - dx, y: y + dy })),
-    ];
-    return [
-      circle({ x, y: y - 12.5 }, 3, palette.gold.hex),
-      { points, fill: palette.gold.hex },
-      circle({ x, y: y + 11 }, 3.8, palette.gold.hex),
-    ];
-  },
-  nose: ({ x, y }) => [circle({ x, y }, 12, SIGN.red), circle({ x: x - 4, y: y - 4.5 }, 3, RED_NOSE.spark)],
-};

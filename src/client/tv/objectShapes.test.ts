@@ -9,7 +9,13 @@ import type { TvObject } from '../../shared/game/tvView';
 import { DIRECTIONS, neighbour } from '../../shared/grid/direction';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
-import { OBJECT_LOOKS, OPENING_LOOKS, REINDEER_SIGNS, type ReindeerSign } from '../../shared/rooms/objects';
+import {
+  OBJECT_LOOKS,
+  OPENING_LOOKS,
+  REINDEER_SIGNS,
+  VALVE_SIGNS,
+  type ObjectSign,
+} from '../../shared/rooms/objects';
 import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom, type Room } from '../../shared/rooms/room';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
@@ -323,14 +329,14 @@ describe('the alarm clock', () => {
 
 describe('a reindeer in its stall', () => {
   const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
-  const stall = (nth: number, open: boolean, sign?: ReindeerSign): ObjectPiece[] => {
+  const stall = (nth: number, open: boolean, sign?: ObjectSign): ObjectPiece[] => {
     const tiles = [2 * nth, 2 * nth + 1].map((x) => ({ x, y: 0 }));
     const object = { id: `stall${nth}`, look: 'reindeer', tiles, open } as const;
     return standingPieces([sign === undefined ? object : { ...object, sign }], big);
   };
   const shapesOf = (pieces: readonly ObjectPiece[]): Shape[] => pieces.flatMap(({ shapes }) => shapes);
   /** Only what is there because of the sign, above the reindeer. */
-  function signShapes(nth: number, sign: ReindeerSign, open = false): Shape[] {
+  function signShapes(nth: number, sign: ObjectSign, open = false): Shape[] {
     const without = shapesOf(stall(nth, open)).map((shape) => JSON.stringify(shape));
     const lowest = project(big, 2 * nth + 1, 0, 70).y;
     return shapesOf(stall(nth, open, sign)).filter(
@@ -414,6 +420,94 @@ describe('a reindeer in its stall', () => {
         expect(overlap(elfBox({ x, y: 1 }, big), bounds(signShapes(0, sign)))).toBe(false);
       }
     }
+  });
+});
+
+describe('a valve', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tile = { x: 7, y: 4 };
+  const valve = (open: boolean, sign?: ObjectSign): Shape[] => {
+    const object = { id: 'valve', look: 'valve', tiles: [tile], open } as const;
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big).flatMap(
+      ({ shapes }) => shapes,
+    );
+  };
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+  /** The plate with the sign, without the post under it. */
+  const signShapes = (open: boolean, sign: ObjectSign): Shape[] => {
+    const without = valve(open).map((shape) => JSON.stringify(shape));
+    return valve(open, sign).filter(
+      (shape) =>
+        !without.includes(JSON.stringify(shape)) && bounds([shape]).bottom < tileCentre(big, tile).y - 30,
+    );
+  };
+
+  it('stays in the columns of its tile and is at most 100 px high', () => {
+    for (const sign of [undefined, ...VALVE_SIGNS]) {
+      for (const open of [false, true]) {
+        const { left, right, top, bottom } = bounds(valve(open, sign));
+        expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+        expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+        expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+        expect(top).toBeGreaterThanOrEqual(tileCentre(big, tile).y - 100);
+      }
+    }
+  });
+
+  it('looks different when it is open, also without colors', () => {
+    expect(points(valve(true))).not.toBe(points(valve(false)));
+    const fills = (open: boolean) => new Set(valve(open).map(({ fill }) => fill));
+    expect(fills(true)).toContain(0xebbd57);
+    expect(fills(false)).not.toContain(0xebbd57);
+  });
+
+  it('has five signs of different shapes, the same on an open and a closed one', () => {
+    expect(new Set(VALVE_SIGNS.map((sign) => points(signShapes(false, sign)))).size).toBe(5);
+    for (const sign of VALVE_SIGNS) {
+      expect(signShapes(false, sign).length).toBeGreaterThan(2);
+      expect(signShapes(true, sign)).toEqual(signShapes(false, sign));
+    }
+  });
+
+  it('has a sign that no elf in front of it covers', () => {
+    for (const sign of VALVE_SIGNS) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [0, 1],
+        [1, 1],
+      ] as const) {
+        const elf = elfBox({ x: tile.x + dx, y: tile.y + dy }, big);
+        expect(overlap(elf, bounds(signShapes(false, sign))), `${sign} ${dx},${dy}`).toBe(false);
+      }
+    }
+  });
+});
+
+describe.each([1, 2])('a boiler on %i tiles', (count) => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tiles = [5, 6].slice(0, count).map((x) => ({ x, y: 0 }));
+  const boiler = (open: boolean): ObjectPiece[] =>
+    standingPieces([{ id: 'boiler', look: 'boiler', tiles, open }], big);
+
+  it.each([false, true])('has one piece in the columns of each of its tiles, hot: %s', (open) => {
+    expect(boiler(open).map(({ tile }) => tile)).toEqual(tiles);
+    for (const { tile, shapes } of boiler(open)) {
+      const { left, right, top, bottom } = bounds(shapes);
+      expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+      expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+      expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+      expect(top).toBeGreaterThanOrEqual(tileCentre(big, tile).y - 140);
+    }
+  });
+
+  it('has two clouds of steam and another lever when it is hot', () => {
+    const steam = (open: boolean): Shape[] =>
+      boiler(open).flatMap(({ shapes }) => shapes.filter(({ alpha }) => alpha !== undefined));
+    expect(steam(false)).toEqual([]);
+    expect(steam(true)).toHaveLength(6);
+    const points = (open: boolean) =>
+      JSON.stringify(boiler(open).map(({ shapes }) => shapes.map((s) => s.points)));
+    expect(points(true)).not.toBe(points(false));
   });
 });
 

@@ -675,6 +675,17 @@ body {
   background: #4a3322;
 }
 
+/* The copper of the boiler and the iron of the valves, darker. */
+.card[data-look='boiler'] {
+  --digit: var(--gold);
+  background: #5a3222;
+}
+
+.card[data-look='valve'] {
+  --digit: var(--gold);
+  background: #2b3a44;
+}
+
 .runes {
   margin: 0;
   font-size: 24px;

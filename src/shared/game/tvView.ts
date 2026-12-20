@@ -3,7 +3,7 @@ import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import { hostOf, type LobbyState, type PlayerId } from '../lobby/lobby';
 import type { ItemColor, ItemLook, RoomItem } from '../rooms/items';
-import type { ObjectLook, ReindeerSign } from '../rooms/objects';
+import type { ObjectLook, ObjectSign } from '../rooms/objects';
 import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { secondsOf, type GameState } from './gameState';
@@ -33,8 +33,8 @@ export interface TvRoom extends GridSize {
 export interface TvObject {
   readonly id: string;
   readonly look: ObjectLook;
-  /** Above a reindeer; left out = none. */
-  readonly sign?: ReindeerSign;
+  /** Of a reindeer or a valve; left out = none. */
+  readonly sign?: ObjectSign;
   /** Where it stands now. */
   readonly tiles: readonly Tile[];
   readonly open: boolean;

@@ -568,13 +568,18 @@ describe('tvView', () => {
     expect(parseChanged(tvView, looking)).toEqual({ ok: true, msg: { ...tvView, ...looking } });
   });
 
-  it.each(['shelf', 'bed', 'clock', 'reindeer'])('can have this look: %s', (look) => {
+  it.each(['shelf', 'bed', 'clock', 'reindeer', 'boiler', 'valve'])('can have this look: %s', (look) => {
     const objects = [{ ...table, look }];
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 
   it.each(['star', 'moon', 'bell', 'nose'])('can have a reindeer with this sign: %s', (sign) => {
     const objects = [{ ...table, look: 'reindeer', sign }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
+  it.each(['star', 'moon', 'heart', 'sun', 'drop'])('can have a valve with this sign: %s', (sign) => {
+    const objects = [{ ...table, look: 'valve', sign }];
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 
@@ -646,6 +651,8 @@ describe('tvView', () => {
     [{ ...table, look: 'reindeer', sign: 'toString' }],
     [{ ...table, look: 'reindeer', sign: null }],
     [{ ...table, look: 'crate', sign: 'star' }],
+    [{ ...table, look: 'valve', sign: 'nose' }],
+    [{ ...table, look: 'boiler', sign: 'star' }],
     [{ ...table, open: undefined }],
     [{ ...table, open: 'yes' }],
     [{ ...table, tiles: undefined }],
