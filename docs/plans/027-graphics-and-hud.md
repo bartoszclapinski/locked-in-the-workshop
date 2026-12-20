@@ -223,7 +223,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `tvModel.test.ts`, with a given clock: every row of the table "never back"; views that are 0, 300 and 2000 ms late, in any order, never lower the seconds (5); a lost connection changes nothing; a fresh page with 65 000 ms shows `01:05` (4).
   - `hudView.test.ts`: the texts in both languages, every room of the family; safe locked, open, none (7); `clockSeconds` after 5 s (3), after an hour, and standing still for a finished room with the same text as the card (6).
   - `roomView.test.ts`: the new fields.
-- [ ] 5. **The layout of the HUD** (45 min). Commit `feat(027): places for the hud`.
+- [x] 5. **The layout of the HUD** (45 min). Commit `feat(027): places for the hud`.
   - `hudLayout.test.ts`, with the measured widths of all 20 names and all texts as a table in the test:
     - every room of the family, every name of the GDD in both languages, safe locked and open, `00:00`, `59:59` and `100:00`: no part touches another, the polygons of the walls, the furniture or the label (8). Polygons come from `roomShapes` and `objectShapes`;
     - all ten names keep 36 px; a longer one gets smaller, but not below 24 px;
