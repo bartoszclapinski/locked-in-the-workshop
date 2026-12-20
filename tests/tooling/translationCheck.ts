@@ -22,21 +22,21 @@ export interface CheckResult {
 type Table = Readonly<Record<string, unknown>>;
 type TextFunction = (...values: string[]) => unknown;
 
-function isTable(value: unknown): value is Table {
+export function isTable(value: unknown): value is Table {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isTextFunction(value: unknown): value is TextFunction {
+export function isTextFunction(value: unknown): value is TextFunction {
   return typeof value === 'function';
 }
 
 /** A different value for every argument, so a lost one is noticed. */
-function samples(count: number): string[] {
+export function samples(count: number): string[] {
   return Array.from({ length: count }, (_, i) => String(7001 + i));
 }
 
 /** The text shown for an entry, or the reason why there is none. */
-function shownText(entry: unknown, values: string[]): { text: string } | { problem: string } {
+export function shownText(entry: unknown, values: string[]): { text: string } | { problem: string } {
   let text = entry;
   if (isTextFunction(entry)) {
     if (entry.length === 0) return { problem: 'is a function with no value, write it as a text' };
@@ -109,7 +109,7 @@ export function contentProblems(file: string, data: unknown, sameInBoth: readonl
   return problems;
 }
 
-function findFiles(root: string, matches: (name: string) => boolean): string[] {
+export function findFiles(root: string, matches: (name: string) => boolean): string[] {
   return readdirSync(root, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && matches(entry.name))
     .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'))

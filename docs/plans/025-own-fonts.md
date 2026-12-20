@@ -223,7 +223,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   - Test `tests/tooling/fontFiles.test.ts`: both files begin with `wOF2`; all `.woff2` files together, which is what one page loads, have at most 300 KB; next to each font is its license with the copyright line and "SIL OPEN FONT LICENSE Version 1.1".
   - Compare the SHA-256 with the table once, by hand.
   - Commit: `feat(025): Fredoka and Rubik as files of the game`
-- [ ] 2. **The letters of the game.** `gameLetters.ts` has `CHECKED_LETTERS` (the 18 Polish letters, `„ ” “ – … ·` and the digits) and `DEVICE_SIGNS` (◆ ○ ▲ ▼ ✓).
+- [x] 2. **The letters of the game.** `gameLetters.ts` has `CHECKED_LETTERS` (the 18 Polish letters, `„ ” “ – … ·` and the digits) and `DEVICE_SIGNS` (◆ ○ ▲ ▼ ✓).
   - Test `gameLetters.test.ts`: every character in all values of `strings.ts` files (functions with the samples of `translationCheck.ts`), in all texts of `content/**/*.json` with the room codes, and in the sources of `src/client` without comments and tests, is in one of the two lists or between U+0020 and U+007E. `DEVICE_SIGNS` are allowed only in the sources, not in texts. A made-up text with „é” gives a problem with the name of the file. _Measured_: today exactly the characters of the spec are used, so the test is green at once.
   - Commit: `test(025): every character of the game is in a checked list`
 - [ ] 3. **One place for the font of the TV**, without any visible change. `fonts.ts` with `textFont` and `canvasFont`, which still give `system-ui`; `addText`, `measureText`, `feeding.spec.ts` and `plates.spec.ts` use them.
