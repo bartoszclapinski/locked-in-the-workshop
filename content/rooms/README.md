@@ -373,6 +373,8 @@ Write all four or none. Messages have at most 70 characters, and in a room with 
 - **No item where a usable door or safe is in reach.** Two quick taps there pick the item up and go through the door.
 - **A gold present looks a little like a parcel** from the sofa. Do not make a puzzle of this difference.
 - **Two places may set the same flag**, but then it is set when the first of them is complete. For a door that waits for both give them different flags, and the door a rule that needs both and sets a third one for `openWhen`, as in `tests/adventures/carried-items`.
+- **Never give a place the flag of a group of pressure plates.** A full place would finish the plates, and finished plates would open the door without the items.
+- **A door that is a place itself** opens with its last item, and a quick second tap then already goes through it. Nobody would read its `completeMessage`, so write nothing important there.
 - **A decoy** is an item that no place waits for. Its label must let a careful player find that out.
 - An item cannot lie on a pressure plate or on another item, and nothing can be pushed onto it. Check that a crate has enough other tiles.
 - The item of a player who disappears falls where the elf stood, or on the nearest free tile. Behind a crate it may wait until the crate is moved.

@@ -54,7 +54,7 @@ a word on the TV; use a symbol, a digit or a color instead.
 | Santa's Bedroom                | Sypialnia Mikołaja        |
 | pressure plate                 | płyta naciskowa           |
 | Pick up / Put down (button)    | Podnieś / Połóż           |
-| carried item                   | niesiony przedmiot        |
+| carried item                   | przenoszony przedmiot     |
 | the right place (of an item)   | właściwe miejsce          |
 
 ## 1. Game loop

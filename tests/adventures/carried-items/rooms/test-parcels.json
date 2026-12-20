@@ -325,6 +325,12 @@
       }
     },
     "hard": {
+      "table": {
+        "wrongMessage": {
+          "pl": "To nie na stół.",
+          "en": "This does not go on the table."
+        }
+      },
       "conveyor": {
         "wrongMessage": {
           "pl": "Taśma tego nie bierze.",
