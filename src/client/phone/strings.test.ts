@@ -38,6 +38,8 @@ describe('phone strings', () => {
       'There is nothing to do here. Try the Magnifier.',
     ],
     ['moveCloser', 'Podejdź bliżej czegoś.', 'Move closer to something.'],
+    ['itFits', 'Pasuje!', 'It fits!'],
+    ['cannotLieHere', 'Tu tego nie położysz. Zrób krok dalej.', 'You cannot put it here. Take a step.'],
   ] as const)('have the message %s', (code, pl, en) => {
     expect(strings.pl[code]).toBe(pl);
     expect(strings.en[code]).toBe(en);

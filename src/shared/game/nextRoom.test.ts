@@ -121,7 +121,16 @@ describe('going on to the next room', () => {
     expect(opened(end, pair, 9000)).toEqual({
       ...{ roomId: 'second', startedAt: 9000, completed: null, earlierSeconds: [5] },
       tiles: { strongman: { x: 1, y: 3 }, tiny: { x: 6, y: 3 } },
-      ...{ absentTiles: {}, movedTiles: {}, flags: [], plates: {}, toasts: {}, inspecting: {} },
+      ...{
+        absentTiles: {},
+        movedTiles: {},
+        flags: [],
+        plates: {},
+        items: {},
+        handsUsedAt: {},
+        toasts: {},
+        inspecting: {},
+      },
       ...{ wrongCodes: {}, seed: 0 },
     });
   });

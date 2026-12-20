@@ -31,6 +31,8 @@ const over: GameState = {
   movedTiles: { crate: { x: 1, y: 1 } },
   wrongCodes: { p1: 2 },
   plates: { bell: { steps: [4000, null], secondsLeft: null } },
+  items: {},
+  handsUsedAt: {},
   completed: { durationMs: 5000, title: { pl: 'Otwarte!', en: 'It is open!' }, walkingSince: null },
 };
 const adventure = onOneFloor(room);

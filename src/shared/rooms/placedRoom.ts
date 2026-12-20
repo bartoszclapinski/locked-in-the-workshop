@@ -1,7 +1,7 @@
 import type { Tile } from '../grid/tile';
 import { withDigits, type CloseUp } from './closeUps';
 import { drawCodes } from './drawnCodes';
-import { hasTile, tilesNextTo, type RoomObject } from './objects';
+import { hasTile, tilesNextTo, type ItemPlace, type RoomObject } from './objects';
 import type { Room } from './room';
 
 /** Current tiles of the objects that were moved, by the id of the object. */
@@ -65,22 +65,25 @@ export function canUse({ isCovered, useFrom }: PlacedObject, tile: Tile): boolea
   return !isCovered && hasTile(useFrom, tile);
 }
 
-/** The first one in reach that fits; those that are last only when there is no other. */
-function firstInReach(
-  objects: readonly PlacedObject[],
-  tile: Tile,
-  fits: (object: PlacedObject) => boolean,
-): PlacedObject | null {
-  const inReach = objects.filter((object) => fits(object) && canUse(object, tile));
-  return inReach.find(({ isLast }) => !isLast) ?? inReach[0] ?? null;
+/** In the order in which they are used: that of the file, with those that are last after the others. */
+function inReach(objects: readonly PlacedObject[], tile: Tile): PlacedObject[] {
+  const usable = objects.filter((object) => canUse(object, tile));
+  return [...usable.filter(({ isLast }) => !isLast), ...usable.filter(({ isLast }) => isLast)];
 }
 
 /** The first object with rules that can be used from the tile. */
 export function objectInReach(objects: readonly PlacedObject[], tile: Tile): PlacedObject | null {
-  return firstInReach(objects, tile, ({ rules }) => rules.length > 0);
+  return inReach(objects, tile).find(({ rules }) => rules.length > 0) ?? null;
 }
 
 /** The first object with close-ups that can be used from the tile. */
 export function objectToInspect(objects: readonly PlacedObject[], tile: Tile): PlacedObject | null {
-  return firstInReach(objects, tile, ({ closeUps }) => closeUps.length > 0);
+  return inReach(objects, tile).find(({ closeUps }) => closeUps.length > 0) ?? null;
+}
+
+export type PlacedPlace = PlacedObject & { readonly place: ItemPlace };
+
+/** All places for items that can be used from the tile. */
+export function placesInReach(objects: readonly PlacedObject[], tile: Tile): PlacedPlace[] {
+  return inReach(objects, tile).filter((object): object is PlacedPlace => object.place !== null);
 }

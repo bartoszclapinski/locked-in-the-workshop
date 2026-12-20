@@ -3,14 +3,14 @@ import type { Tile } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
-import { firstMet } from '../rooms/conditions';
-import { objectInReach, objectToInspect, roomNow } from '../rooms/placedRoom';
+import { objectToInspect, roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
-import type { Effect } from '../rooms/rules';
+import type { Effect, Rule } from '../rooms/rules';
 import { withFlag, withToast } from './changes';
-import { finderOf } from './finder';
+import { actionNameOf, deedAt } from './deeds';
 import { isFree } from './floor';
 import { withCloseUp, withoutCloseUp, type GameState } from './gameState';
+import { isDoubleTap, withItemMoved } from './items';
 import { openCloseUp } from './openCloseUp';
 import { settlePlates } from './plates';
 import { pushObject } from './push';
@@ -106,14 +106,43 @@ function typeCode(game: GameState, { id, elf }: Actor, digits: string, room: Roo
   return withToast(withFlag(game, keypad.flag), id, keypad.message);
 }
 
-/** Applies the first rule that fits of the first object in reach; it does not go on to the next object. */
-function use(game: GameState, { id, elf, tile }: Actor, { lobby, room, now }: Surroundings): GameState {
-  const { objects } = roomNow(room, game);
-  const object = objectInReach(objects, tile);
-  const rule = object && firstMet(object.rules, finderOf(game, elf));
-  if (!rule) {
-    return withToast(game, id, objectToInspect(objects, tile) === null ? 'nothingHere' : 'tryMagnifier');
+/** Does what `deedAt` says. The second tap of a double tap does nothing, unless it uses an object. */
+function use(game: GameState, actor: Actor, around: Surroundings): GameState {
+  const { id, elf, tile } = actor;
+  const { room, now } = around;
+  const deed = deedAt(game, room, elf, tile);
+  if (actionNameOf(deed) !== 'use' && isDoubleTap(game, id, now)) return game;
+  switch (deed.does) {
+    case 'pickUp':
+      return withItemMoved(game, id, deed.item, { elf }, now);
+    case 'putDown':
+      return withItemMoved(game, id, deed.item, { tile }, now);
+    case 'putIn': {
+      const { item, objectId: object, nth, place } = deed;
+      const state = withItemMoved(game, id, item, { object, nth }, now);
+      return deed.completes
+        ? withToast(withFlag(state, place.flag), id, place.message)
+        : withToast(state, id, 'itFits');
+    }
+    case 'refuse':
+      return withToast(game, id, deed.place.wrongMessage);
+    case 'cannotLieHere':
+      return withToast(game, id, 'cannotLieHere');
+    case 'use':
+      return applyRule(game, actor, deed, around);
+    case 'nothing': {
+      const canLook = objectToInspect(roomNow(room, game).objects, tile) !== null;
+      return withToast(game, id, canLook ? 'tryMagnifier' : 'nothingHere');
+    }
   }
+}
+
+function applyRule(
+  game: GameState,
+  { id, tile }: Actor,
+  { object, rule }: { readonly object: PlacedObject; readonly rule: Rule },
+  { lobby, room, now }: Surroundings,
+): GameState {
   let state = game;
   for (const effect of rule.effects) {
     if (effect.type === 'completeRoom') return complete(state, effect.title, now);

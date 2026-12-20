@@ -5,6 +5,7 @@ import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { roomNow, type MovedTiles } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { nearestFreeTile } from './floor';
+import { itemsAtStart, type ItemSpot } from './items';
 import { settlePlates, type PlatesInUse } from './plates';
 
 type ElfTiles = Partial<Record<ElfId, Tile>>;
@@ -16,6 +17,10 @@ export const TOAST_CODES = [
   'tryMagnifier',
   /** There is nothing to look at from here. */
   'moveCloser',
+  /** The item is in its place, and the place waits for more. */
+  'itFits',
+  /** On a plate or on another item. */
+  'cannotLieHere',
 ] as const;
 export type ToastCode = (typeof TOAST_CODES)[number];
 
@@ -65,6 +70,10 @@ export interface GameState {
   readonly flags: readonly string[];
   /** Plates that elves stand on, by the id of the group; what is done is in `flags`. */
   readonly plates: Readonly<Record<string, PlatesInUse>>;
+  /** Where every item of the room is, by its id. */
+  readonly items: Readonly<Record<string, ItemSpot>>;
+  /** When the player last picked up or put down, on the clock of the server. */
+  readonly handsUsedAt: Readonly<Record<PlayerId, number>>;
   /** The last message of every connected player who has got one. */
   readonly toasts: Readonly<Record<PlayerId, Toast>>;
   /** The id of the object whose close-up the player has open. */
@@ -112,6 +121,7 @@ export function gameAfterLobbyChange(
     return {
       ...{ roomId: room.id, startedAt: now, earlierSeconds: [], completed: null },
       ...{ tiles, absentTiles, movedTiles, flags, plates: {}, toasts: {}, inspecting: {}, wrongCodes: {} },
+      ...{ items: itemsAtStart(room), handsUsedAt: {} },
       seed,
     };
   const toasts = ofConnected(game.toasts, lobby);
