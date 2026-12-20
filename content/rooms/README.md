@@ -203,7 +203,7 @@ What the **Magnifier** shows, only on the phone of the player who pressed it. An
 The Magnifier takes the first object of the list that has close-ups and can be used from the tile of the elf, whether it has rules or not. A flag that changes while a close-up is open changes what it
 shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks for every choice of 2–6 elves that a player is sent only to another elf who plays, and `npm run test:e2e` that
 every close-up fits on a 360×640 phone.
-A look whose close-up has a `digit` needs a color for it that can be read on its card: `--digit` in `styles.css`, as `crate` and `shelf` have.
+A look whose close-up has a `digit` needs a color for it that can be read on its card: `--digit` in `styles.css`, as the brown cards have.
 
 Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect, no keypad, no group of plates and no place for items in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
