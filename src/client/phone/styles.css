@@ -722,6 +722,14 @@ body {
   background: #2b3a44;
 }
 
+/* The paper of the letter, as the table; gold could not be read on it, so the digit is ink blue. */
+.card[data-look='drawers'] {
+  --line: #1b2130;
+  --digit: #1f4e8c;
+  background: #f5eedc;
+  color: #1b2130;
+}
+
 .runes {
   margin: 0;
   font-size: 24px;

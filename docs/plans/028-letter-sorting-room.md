@@ -186,7 +186,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Commit: `test(028): the Letter Sorting Room can be completed by every group`
 - [x] 4. **Over real connections, not yet on the list** (45) — criterion 17. **The server and the protocol do not change**; this is the integration test that a room needs. New `src/server/letterSortingRoom.test.ts`, like `boilerRoom.test.ts`, with an adventure of `onOneFloor(packing room, letter sorting room)` on each level (`familyRooms` takes rooms only from the list). The recorded steps of the solver over real connections; every frame of the TV searched for the clues, the texts of the drawers, digits, the code and the names of the flags; before `letterFound` the eight drawers of the TV differ only in id, sign and tiles, and none is open; each phone gets a clue or a digit **only inside an open `closeUp`**, and only those of its elf or of elves that are not on the floor.
   - Commit: `test(028): the Letter Sorting Room tells no secrets`
-- [ ] 5. **The room on the TV and the letter on the phone** (60) — criteria 15, 16.
+- [x] 5. **The room on the TV and the letter on the phone** (60) — criteria 15, 16.
   - `roomPictures.test.ts`, `objectShapes.test.ts`, `hudLayout.test.ts` get the room (walls, furniture, plate lines, the HUD; see the table above).
   - `wallDecor.test.ts`: the room with the number of bulbs kept as measured in this step; `wallSigns` covers the whole plate of every cabinet at both walls; no bulb or wire touches one; no window in this room, and the window of every other room of the family stays (Question 3).
   - `card-layout.spec.ts`: `drawers` has the digit `rgb(31, 78, 140)`.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
@@ -23,6 +24,7 @@ const ROOMS = [
   ['parcel-warehouse', warehouse],
   ['reindeer-stable', stable],
   ['boiler-room', boilerRoom],
+  ['letter-sorting-room', letterSortingRoom],
   ['santas-bedroom', bedroom],
 ] as const;
 const ROOMS_WITH_PLATES = ROOMS.filter(([id, data]) => parseRoom(id, data).plates.length > 0);
@@ -169,7 +171,11 @@ describe('the sentences about feedings in the stable', () => {
 });
 
 it('only these rooms have plates', () => {
-  expect(ROOMS_WITH_PLATES.map(([id]) => id)).toEqual(['parcel-warehouse', 'santas-bedroom']);
+  expect(ROOMS_WITH_PLATES.map(([id]) => id)).toEqual([
+    'parcel-warehouse',
+    'letter-sorting-room',
+    'santas-bedroom',
+  ]);
 });
 
 describe.each(ROOMS_WITH_PLATES)('the lines about the plates of %s', (id, data) => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
@@ -14,13 +15,17 @@ import { roomProjection, type Shape } from './roomShapes';
 import { distance, type Polygon } from './screenGeometry';
 import { KEEP_AWAY, wallDecorShapes, wallSigns } from './wallDecor';
 
-/** With the bulbs that are left after those at a lamp, a board or a sign, so that a garland cannot vanish unnoticed. */
-const ROOMS: readonly [Room, number][] = [
-  [parseRoom('packing-room-v1', packingRoom), 28],
-  [parseRoom('parcel-warehouse', warehouse), 51],
-  [parseRoom('reindeer-stable', stable), 36],
-  [parseRoom('boiler-room', boilerRoom), 51],
-  [parseRoom('santas-bedroom', bedroom), 46],
+/**
+ * With the bulbs that are left after those at a lamp, a board or a sign, so that a garland cannot vanish unnoticed, and
+ * whether the room has a window.
+ */
+const ROOMS: readonly [Room, number, boolean][] = [
+  [parseRoom('packing-room-v1', packingRoom), 28, true],
+  [parseRoom('parcel-warehouse', warehouse), 51, true],
+  [parseRoom('reindeer-stable', stable), 36, true],
+  [parseRoom('boiler-room', boilerRoom), 51, true],
+  [parseRoom('letter-sorting-room', letterSortingRoom), 51, false],
+  [parseRoom('santas-bedroom', bedroom), 46, true],
 ];
 const WALL_HEIGHT = 150;
 const WINDOW_COLORS: readonly number[] = Object.values(WINDOW);
@@ -34,9 +39,9 @@ const kindOf = ({ fill }: Shape): 'wire' | 'window' | 'bulb' =>
 /** Its corner, or 1 px from it: what is drawn on the edge of a polygon is still on it. */
 const isOn = (point: ScreenPoint, polygon: Polygon): boolean => distance([point], polygon) <= 1;
 
-describe.each(ROOMS.map(([room, bulbs]) => [room.id, room, bulbs] as const))(
+describe.each(ROOMS.map(([room, bulbs, hasWindow]) => [room.id, room, bulbs, hasWindow] as const))(
   'the decorations of the walls of %s',
-  (_id, room, bulbs) => {
+  (_id, room, bulbs, hasWindow) => {
     const projection = roomProjection(room);
     const at = (x: number, y: number, z = 0): ScreenPoint => project(projection, x, y, z);
 
@@ -67,10 +72,10 @@ describe.each(ROOMS.map(([room, bulbs]) => [room.id, room, bulbs] as const))(
       }
     });
 
-    it(`have ${bulbs} bulbs and a window of two tiles`, () => {
+    it(`have ${bulbs} bulbs and ${hasWindow ? 'a window of two tiles' : 'no window'}`, () => {
       const shapes = wallDecorShapes(room, furnitureOf(room));
       expect(shapes.filter((shape) => kindOf(shape) === 'bulb')).toHaveLength(bulbs);
-      expect(shapes.filter((shape) => kindOf(shape) === 'window')).toHaveLength(13);
+      expect(shapes.filter((shape) => kindOf(shape) === 'window')).toHaveLength(hasWindow ? 13 : 0);
     });
 
     it('have at most 1200 corners together with the decorations of the furniture', () => {
@@ -89,7 +94,8 @@ describe('the signs on the walls', () => {
   const [packing] = ROOMS[0] ?? [];
   const [stableRoom] = ROOMS[2] ?? [];
   const [boiler] = ROOMS[3] ?? [];
-  if (!packing || !stableRoom || !boiler) throw new Error('a room is missing');
+  const [letters] = ROOMS[4] ?? [];
+  if (!packing || !stableRoom || !boiler || !letters) throw new Error('a room is missing');
 
   it('cover the whole lamp of every door, closed and open, and the whole rune board', () => {
     const projection = roomProjection(packing);
@@ -117,6 +123,7 @@ describe('the signs on the walls', () => {
   it.each([
     ['reindeer', stableRoom],
     ['valve', boiler],
+    ['drawers', letters],
   ] as const)('cover the whole sign of a %s, with its chains', (look, room) => {
     const projection = roomProjection(room);
     // A reindeer with the sign "nose" also has a red nose on its head, which is not a part of the sign.
@@ -124,6 +131,8 @@ describe('the signs on the walls', () => {
       ({ look: other, sign }) => other === look && sign !== undefined && sign !== 'nose',
     );
     expect(objects.length).toBeGreaterThan(0);
+    if (look === 'drawers')
+      expect(new Set(objects.map(({ tiles: [first] }) => first?.x === 0))).toEqual(new Set([true, false]));
     for (const object of objects) {
       const [area] = wallSigns([object], projection);
       if (area === undefined) throw new Error(`no area of ${object.id}`);
@@ -157,6 +166,31 @@ describe('the window', () => {
   it('is not there without a rune board', () => {
     const objects = furnitureOf(packing).filter(({ look }) => look !== 'runeBoard');
     expect(windowOf(packing, objects)).toEqual([]);
+  });
+
+  it('is not there when something standing stands in front of it, but is there behind something flat', () => {
+    const board = furnitureOf(packing).find(({ look }) => look === 'runeBoard')?.tiles[0];
+    if (board === undefined) throw new Error('no rune board');
+    for (const [y, look, hasWindow] of [
+      [board.y + 2, 'crate', false],
+      [board.y + 3, 'drawers', false],
+      [board.y + 4, 'crate', true],
+      [board.y + 2, 'shaft', true],
+    ] as const) {
+      const thing: TvObject = { id: 'thing', look, tiles: [{ x: 0, y }], open: false };
+      const objects = [
+        ...furnitureOf(packing),
+        look === 'drawers' ? { ...thing, sign: 'star' as const } : thing,
+      ];
+      expect(windowOf(packing, objects), `${look} at ${y}`).toHaveLength(hasWindow ? 13 : 0);
+    }
+    const inTheRoom: TvObject = {
+      id: 'thing',
+      look: 'crate',
+      tiles: [{ x: 1, y: board.y + 2 }],
+      open: false,
+    };
+    expect(windowOf(packing, [...furnitureOf(packing), inTheRoom])).toHaveLength(13);
   });
 
   it('is not there when the board is too near the end of the wall', () => {

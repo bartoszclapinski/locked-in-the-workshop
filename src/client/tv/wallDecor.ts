@@ -2,8 +2,9 @@ import type { TvObject, TvRoom } from '../../shared/game/tvView';
 import { project, type Projection, type ScreenPoint } from '../../shared/iso/iso';
 import { VALVE_SIGN_HEIGHT } from './boilerShapes';
 import { BULBS, WINDOW, WIRE } from './decorColors';
+import { drawersPlate } from './drawersShapes';
 import { circle, line } from './isoBox';
-import { DOOR_LAMP, RUNE_BOARD_FRAME } from './objectShapes';
+import { DOOR_LAMP, RUNE_BOARD_FRAME, isFlat } from './objectShapes';
 import { REINDEER_SIGN } from './reindeerShapes';
 import { roomProjection, type Shape } from './roomShapes';
 import { distance, type Polygon } from './screenGeometry';
@@ -39,6 +40,10 @@ export function wallSigns(objects: readonly TvObject[], projection: Projection):
         return sign === undefined ? [] : [hangingSignArea(at(REINDEER_SIGN.along, 0, REINDEER_SIGN.height))];
       case 'valve':
         return sign === undefined ? [] : [circleArea(at(0.5, 0.5, VALVE_SIGN_HEIGHT), SIGN_RADIUS)];
+      case 'drawers': {
+        const { centre, radius } = drawersPlate(projection, first);
+        return sign === undefined ? [] : [circleArea(centre, radius)];
+      }
       default:
         return [];
     }
@@ -104,11 +109,18 @@ export function garland(on: OnWall, length: number, signs: readonly Polygon[]): 
   return [...wire, ...bulbs];
 }
 
-/** Beside the rune board, on the side away from the corner; only when the wall is long enough. */
+/**
+ * Beside the rune board, on the side away from the corner; only when the wall is long enough and nothing standing hides
+ * it, such as a cabinet with a sign that the snowflakes on the glass could be taken for.
+ */
 function windowShapes(room: TvRoom, objects: readonly TvObject[], projection: Projection): Shape[] {
   const board = objects.find(({ look }) => look === 'runeBoard')?.tiles[0];
   if (board === undefined || board.y + 4 > room.rows) return [];
   const b = board.y;
+  const isHidden = objects.some(
+    ({ look, tiles }) => !isFlat(look) && tiles.some(({ x, y }) => x === 0 && y >= b + 2 && y <= b + 3),
+  );
+  if (isHidden) return [];
   const at = (x: number, along: number, z: number): ScreenPoint => project(projection, x, b + along, z);
   const part = (from: number, to: number, bottom: number, top: number, fill: number): Shape => ({
     points: [at(0, from, bottom), at(0, to, bottom), at(0, to, top), at(0, from, top)],
