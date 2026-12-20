@@ -1,8 +1,10 @@
 // Network messages between the server, the TV and the phones (see docs/architecture/PROTOCOL.md).
 // Every message is JSON `{ v, t, ...fields }`; `v` is the protocol version.
 
+import { ACTION_NAMES, type ActionName } from './game/deeds';
 import { TOAST_CODES, type Toast, type ToastCode } from './game/gameState';
-import type { CloseUpView, KeypadView, PhoneView } from './game/phoneView';
+import type { ItemSpot } from './game/items';
+import type { CarriedItem, CloseUpView, KeypadView, PhoneView } from './game/phoneView';
 import {
   PLATE_STATES,
   type PlateProgress,
@@ -12,7 +14,7 @@ import {
 } from './game/plates';
 import type { GameAction } from './game/reduceGame';
 import type { TvMapView } from './game/tvMap';
-import type { TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
+import type { TvItem, TvObject, TvPlayer, TvRoom, TvView } from './game/tvView';
 import { isDirection } from './grid/direction';
 import { isInside, isPositiveInteger, readTile } from './grid/tile';
 import { localizedTextProblem, type LocalizedText } from './i18n/localizedText';
@@ -23,7 +25,8 @@ import type { LobbyAction } from './lobby/reduceLobby';
 import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
-import { isObjectLook } from './rooms/objects';
+import { isItemColor, isItemLook } from './rooms/items';
+import { MAX_ITEMS_IN_PLACE, isObjectLook } from './rooms/objects';
 import { MAX_HOLD_SECONDS, MAX_PLATES } from './rooms/plates';
 
 export const PROTOCOL_VERSION = 0;
@@ -168,6 +171,42 @@ function readTvPlateGroup(fields: Fields, room: TvRoom): TvPlateGroup | null {
   return plates === null || plates.length === 0 || progress === undefined ? null : { plates, progress };
 }
 
+type PlayersAndObjects = Pick<TvView & { scene: 'room' }, 'room' | 'players' | 'objects'>;
+
+/** The elf must be on the floor, and the object one of this view. */
+function readItemSpot(value: unknown, { room, players, objects }: PlayersAndObjects): ItemSpot | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { elf, object, nth, ...rest } = value as Fields;
+  if (rest.tile !== undefined) {
+    const tile = readTile(rest.tile);
+    return tile !== null && isInside(tile, room) ? { tile } : null;
+  }
+  if (elf !== undefined) {
+    const isThere = isElfId(elf) && players.some((player) => player.elf === elf && player.tile !== null);
+    return isThere ? { elf } : null;
+  }
+  if (!isNonEmptyString(object) || !objects.some(({ id }) => id === object)) return null;
+  if (nth !== 0 && !isPositiveInteger(nth)) return null;
+  return nth < MAX_ITEMS_IN_PLACE ? { object, nth } : null;
+}
+
+function readTvItem({ look, color, hasLabel, at }: Fields, view: PlayersAndObjects): TvItem | null {
+  if (!isItemLook(look) || typeof hasLabel !== 'boolean') return null;
+  const spot = readItemSpot(at, view);
+  if (spot === null) return null;
+  if (look === 'present') return isItemColor(color) ? { look, color, hasLabel, at: spot } : null;
+  return color === null ? { look, color, hasLabel, at: spot } : null;
+}
+
+/** `undefined` = not an item; `null` is a valid value: empty hands. */
+function readCarriedItem(value: unknown): CarriedItem | null | undefined {
+  if (value === null) return null;
+  if (typeof value !== 'object') return undefined;
+  const { name, label } = value as Fields;
+  const read = { name: readOptionalText(name), label: readOptionalText(label) };
+  return read.name && read.label !== undefined ? { name: read.name, label: read.label } : undefined;
+}
+
 /** `undefined` = not a plate; `null` is a valid value: none. */
 function readPlateView(value: unknown): PlateView | null | undefined {
   if (value === null) return null;
@@ -260,6 +299,11 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   if (closeUp === undefined) return invalidField(m.t, 'closeUp');
   const plate = readPlateView(m.plate);
   if (plate === undefined) return invalidField(m.t, 'plate');
+  const carrying = readCarriedItem(m.carrying);
+  if (carrying === undefined) return invalidField(m.t, 'carrying');
+  const itemHere = readOptionalText(m.itemHere);
+  if (itemHere === undefined) return invalidField(m.t, 'itemHere');
+  if (!(ACTION_NAMES as readonly unknown[]).includes(m.action)) return invalidField(m.t, 'action');
   if (typeof m.hasNextRoom !== 'boolean') return invalidField(m.t, 'hasNextRoom');
   return {
     ok: true,
@@ -278,6 +322,9 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       nearby,
       closeUp,
       plate,
+      carrying,
+      itemHere,
+      action: m.action as ActionName,
       hasNextRoom: m.hasNextRoom,
     },
   };
@@ -318,7 +365,9 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   if (objects === null) return invalidField(m.t, 'objects');
   const plates = readList(m.plates, (group) => readTvPlateGroup(group, room));
   if (plates === null) return invalidField(m.t, 'plates');
-  const view = { v: PROTOCOL_VERSION, t: 'tvView', room, players, objects, plates } as const;
+  const items = readList(m.items, (item) => readTvItem(item, { room, players, objects }));
+  if (items === null) return invalidField(m.t, 'items');
+  const view = { v: PROTOCOL_VERSION, t: 'tvView', room, players, objects, plates, items } as const;
   if (scene === 'room') return { ok: true, msg: { ...view, scene } };
   if (localizedTextProblem(title) !== null) return invalidField(m.t, 'title');
   if (seconds !== 0 && !isPositiveInteger(seconds)) return invalidField(m.t, 'seconds');

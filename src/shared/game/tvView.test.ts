@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
+import { gameWith, itemRoom, playing } from './testItemRoom';
 import { viewForTv } from './tvView';
 
 const room: Room = {
@@ -59,6 +60,7 @@ describe('viewForTv', () => {
       ],
       objects: [],
       plates: [],
+      items: [],
     });
   });
 
@@ -105,7 +107,7 @@ describe('viewForTv', () => {
         open: false,
       },
     ]);
-    expect(Object.keys(view).sort()).toEqual(['objects', 'plates', 'players', 'room', 'scene']);
+    expect(Object.keys(view).sort()).toEqual(['items', 'objects', 'plates', 'players', 'room', 'scene']);
     const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, true);
     expect(before).toEqual(view);
   });
@@ -215,5 +217,41 @@ describe('viewForTv', () => {
       const nobody = markAbsent(first, 'p3', 0);
       expect(viewForTv(left, nobody, room)).toMatchObject({ hostId: null });
     });
+  });
+});
+
+describe('items on the tv', () => {
+  const players = playing('tiny', 'strongman');
+  const items = {
+    parcelA: { object: 'table', nth: 1 },
+    presentRed: { elf: 'tiny' },
+    decoy: { tile: { x: 7, y: 6 } },
+  } as const;
+  const carried = gameWith(players, { items });
+  const expected = [
+    { look: 'parcel', color: null, hasLabel: false, at: { tile: { x: 3, y: 4 } } },
+    { look: 'parcel', color: null, hasLabel: true, at: items.parcelA },
+    { look: 'present', color: 'red', hasLabel: false, at: items.presentRed },
+    { look: 'present', color: 'blue', hasLabel: false, at: { tile: { x: 5, y: 4 } } },
+    { look: 'parcel', color: null, hasLabel: false, at: items.decoy },
+  ];
+
+  it('are where they are, in the order of the file', () => {
+    expect(viewForTv(carried, players, itemRoom).items).toEqual(expected);
+  });
+
+  it('stay there after the end', () => {
+    const completed = { durationMs: 0, title: { pl: 'Koniec', en: 'The end' }, walkingSince: null };
+    expect(viewForTv({ ...carried, completed }, players, itemRoom)).toMatchObject({
+      scene: 'roomDone',
+      items: expected,
+    });
+  });
+
+  it('have no id, name or label, and nothing about the places', () => {
+    const sent = JSON.stringify(viewForTv(carried, players, itemRoom));
+    for (const secret of ['parcelA', 'presentRed', 'decoy', 'Parcel', 'To the table', 'waitsFor', 'Full']) {
+      expect(sent).not.toContain(secret);
+    }
   });
 });

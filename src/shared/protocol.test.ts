@@ -22,6 +22,9 @@ const phoneView: ServerMessage = {
   nearby: null,
   closeUp: null,
   plate: null,
+  carrying: null,
+  itemHere: null,
+  action: 'use',
   hasNextRoom: false,
 };
 
@@ -61,6 +64,7 @@ const tvView: ServerMessage = {
     },
   ],
   plates: [],
+  items: [],
 };
 
 const tvPlates = {
@@ -71,6 +75,16 @@ const tvPlates = {
   ],
   progress: { occupied: 2, needed: 2, sameTime: false, secondsLeft: 3 },
 } as const;
+const tvItems = [
+  { look: 'parcel', color: null, hasLabel: true, at: { tile: { x: 3, y: 4 } } },
+  { look: 'present', color: 'red', hasLabel: false, at: { elf: 'strongman' } },
+  { look: 'present', color: 'purple', hasLabel: false, at: { object: 'table', nth: 5 } },
+  { look: 'parcel', color: null, hasLabel: false, at: { object: 'table', nth: 0 } },
+] as const;
+const carrying = {
+  name: { pl: 'Paczka', en: 'Parcel' },
+  label: { pl: 'Na stół', en: 'To the table' },
+};
 const phonePlate = { occupied: 1, needed: 2, goneOut: false };
 
 const roomDone = {
@@ -257,6 +271,11 @@ describe('parseServerMessage', () => {
     { ...phoneView, screen: 'pad', toast: { number: 12, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
     { ...phoneView, screen: 'pad', plate: phonePlate },
     { ...phoneView, screen: 'pad', plate: { occupied: 0, needed: 6, goneOut: true } },
+    { ...phoneView, screen: 'pad', carrying, action: 'putDown' },
+    { ...phoneView, screen: 'pad', carrying: { ...carrying, label: null }, itemHere: carrying.name },
+    { ...phoneView, screen: 'pad', itemHere: carrying.name, action: 'pickUp' },
+    { ...phoneView, screen: 'pad', toast: { number: 1, text: 'itFits' } },
+    { ...phoneView, screen: 'pad', toast: { number: 1, text: 'cannotLieHere' } },
     { ...phoneView, screen: 'done' },
     { ...phoneView, screen: 'done', hasNextRoom: true },
     { ...phoneView, screen: 'onTheWay' },
@@ -274,6 +293,8 @@ describe('parseServerMessage', () => {
         },
       ],
     },
+    { ...tvView, items: tvItems },
+    { ...roomDone, items: tvItems },
     roomDone,
     { ...roomDone, seconds: 0, hostId: null },
     { ...roomDone, hasNextRoom: true, totalSeconds: 361 },
@@ -658,6 +679,76 @@ describe('tvView', () => {
     { players: [{ ...absent, connected: true }] },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(tvView, changed).ok).toBe(false);
+  });
+});
+
+describe('items in the messages', () => {
+  const [parcel, present] = tvItems;
+  it.each([
+    undefined,
+    null,
+    [null],
+    [{ ...parcel, look: 'box' }],
+    [{ ...parcel, look: undefined }],
+    [{ ...parcel, color: undefined }],
+    [{ ...parcel, color: 'red' }],
+    [{ ...present, color: null }],
+    [{ ...present, color: 'teal' }],
+    [{ ...parcel, hasLabel: undefined }],
+    [{ ...parcel, hasLabel: 'Na stół' }],
+    [{ ...parcel, at: undefined }],
+    [{ ...parcel, at: null }],
+    [{ ...parcel, at: {} }],
+    [{ ...parcel, at: { tile: { x: 8, y: 0 } } }],
+    [{ ...parcel, at: { tile: { x: 0.5, y: 0 } } }],
+    [{ ...parcel, at: { tile: null } }],
+    [{ ...parcel, at: { elf: 'santa' } }],
+    // Not a player, and a player who is away.
+    [{ ...parcel, at: { elf: 'keenEar' } }],
+    [{ ...parcel, at: { elf: 'tiny' } }],
+    [{ ...parcel, at: { object: 'chest', nth: 0 } }],
+    [{ ...parcel, at: { object: 'table' } }],
+    [{ ...parcel, at: { object: 'table', nth: -1 } }],
+    [{ ...parcel, at: { object: 'table', nth: 6 } }],
+    [{ ...parcel, at: { object: 'table', nth: 0.5 } }],
+  ])('tvView is rejected with the items %o', (items) => {
+    expect(parseChanged(tvView, { items })).toEqual({ ok: false, reason: 'invalid field items in tvView' });
+  });
+
+  it('tvView loses the id, the name and the label of an item', () => {
+    const careless = { ...parcel, id: 'decoy', name: 'x', label: 'x', at: { ...parcel.at, elf: undefined } };
+    expect(parseChanged(tvView, { items: [careless] })).toEqual({
+      ok: true,
+      msg: { ...tvView, items: [parcel] },
+    });
+  });
+
+  it.each([
+    ['carrying', undefined],
+    ['carrying', 'Paczka'],
+    ['carrying', {}],
+    ['carrying', { ...carrying, name: null }],
+    ['carrying', { ...carrying, name: { pl: 'Paczka' } }],
+    ['carrying', { name: carrying.name }],
+    ['carrying', { ...carrying, label: { en: 'To the table' } }],
+    ['itemHere', undefined],
+    ['itemHere', 'Paczka'],
+    ['itemHere', { pl: 'Paczka' }],
+    ['action', undefined],
+    ['action', null],
+    ['action', 'throw'],
+  ])('phoneView is rejected with the %s %o', (field, value) => {
+    expect(parseChanged(phoneView, { [field]: value })).toEqual({
+      ok: false,
+      reason: `invalid field ${field} in phoneView`,
+    });
+  });
+
+  it('phoneView loses the id of the item', () => {
+    expect(parseChanged(phoneView, { carrying: { ...carrying, id: 'decoy' } })).toEqual({
+      ok: true,
+      msg: { ...phoneView, carrying },
+    });
   });
 });
 

@@ -55,6 +55,7 @@ const playing = applyMessage(inLobby, {
   players,
   objects,
   plates: [],
+  items: [],
 });
 
 describe('tvScreen', () => {
@@ -126,6 +127,7 @@ describe('the end', () => {
     players,
     objects,
     plates: [],
+    items: [],
     ...end,
   });
 

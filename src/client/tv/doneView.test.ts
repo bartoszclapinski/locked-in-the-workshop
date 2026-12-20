@@ -26,6 +26,7 @@ const finished = (count: number, changes: Changes = {}): TvRoomView => ({
   players: players(count),
   objects: [],
   plates: [],
+  items: [],
   title: { pl: 'Pakowalnia otwarta!', en: 'The Packing Room is open!' },
   seconds: 161,
   hostId: 'p1',
@@ -122,8 +123,8 @@ describe('the card at the end', () => {
   });
 
   it('is not there before the end', () => {
-    const { room, objects, plates } = finished(2);
-    expect(doneView({ scene: 'room', room, objects, plates, players: players(2) }, 'pl')).toBeNull();
+    const { room, objects, plates, items } = finished(2);
+    expect(doneView({ scene: 'room', room, objects, plates, items, players: players(2) }, 'pl')).toBeNull();
   });
 });
 

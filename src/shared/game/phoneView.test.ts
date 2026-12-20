@@ -4,6 +4,7 @@ import { viewForPlayer } from '../lobby/views';
 import { parseRoom } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { viewForPhone } from './phoneView';
+import { PLATES, both, gameWith, itemRoom, playing, type Changes } from './testItemRoom';
 
 const lobby: LobbyState = {
   ...createLobby('MRÓZ'),
@@ -82,7 +83,10 @@ const game: GameState = {
   toasts: { p1: toast },
   inspecting: {},
 };
-const NOTHING = { toast: null, nearby: null, closeUp: null, plate: null, hasNextRoom: false };
+const NOTHING = {
+  ...{ toast: null, nearby: null, closeUp: null, plate: null },
+  ...{ carrying: null, itemHere: null, action: 'use', hasNextRoom: false },
+};
 
 describe('viewForPhone', () => {
   it('says only after the end that there is a next room', () => {
@@ -329,5 +333,67 @@ describe('a close-up with a keypad', () => {
         }
       }
     }
+  });
+});
+
+describe('items on the phone', () => {
+  // p1 is Tiny, p2 the Strongman.
+  const players = playing('tiny', 'strongman');
+  const held = { elf: 'tiny' } as const;
+  const viewAt = (x: number, y: number, changes: Changes = {}, id = 'p1') =>
+    viewForPhone(gameWith(players, { ...changes, tiles: { tiny: { x, y } } }), players, id, itemRoom);
+  const empty = { carrying: null, itemHere: null, action: 'use' };
+
+  it('are nothing away from them', () => {
+    expect(viewAt(8, 3)).toMatchObject(empty);
+  });
+
+  it('have only a name on the floor', () => {
+    const view = viewAt(2, 4);
+    expect(view).toMatchObject({ ...empty, itemHere: both('Parcel'), action: 'pickUp' });
+    expect(JSON.stringify(view)).not.toContain('To the table');
+  });
+
+  it('have a name and a label in the hands, only for this player', () => {
+    const carrying = { name: both('Parcel'), label: both('To the table') };
+    expect(viewAt(8, 3, { items: { parcelA: held } })).toMatchObject({
+      ...empty,
+      ...{ carrying, action: 'putDown' },
+    });
+    expect(viewAt(8, 3, { items: { decoy: held } }).carrying).toEqual({
+      name: both('Other parcel'),
+      label: null,
+    });
+    const other = JSON.stringify(viewAt(8, 3, { items: { parcelA: held } }, 'p2'));
+    expect(other).not.toContain('Parcel');
+    expect(other).not.toContain('To the table');
+  });
+
+  it('do not hide what is next to the elf', () => {
+    expect(viewAt(8, 1, { items: { parcelA: held } })).toMatchObject({
+      carrying: { name: both('Parcel') },
+      nearby: both('Safe'),
+    });
+    expect(viewAt(8, 1, { items: { parcelA: { tile: { x: 8, y: 1 } } } })).toMatchObject({
+      itemHere: both('Parcel'),
+      nearby: both('Safe'),
+    });
+  });
+
+  it('are called the same at the right and at a wrong place', () => {
+    expect(viewAt(1, 3, { items: { parcelA: held } }).action).toBe('putDown');
+    expect(viewAt(1, 3, { items: { decoy: held } }).action).toBe('putDown');
+    expect(viewAt(PLATES[0].x, PLATES[0].y, { items: { decoy: held } }).action).toBe('putDown');
+    expect(viewAt(0, 5, { items: { decoy: held } }).action).toBe('use');
+  });
+
+  it('are not there after the end, on the way and before Start', () => {
+    const completed = { durationMs: 0, title: tableName, walkingSince: null };
+    const carrying = gameWith(players, { items: { parcelA: held } });
+    for (const walkingSince of [null, 9000]) {
+      const over = { ...carrying, completed: { ...completed, walkingSince } };
+      expect(viewForPhone(over, players, 'p1', itemRoom)).toMatchObject(empty);
+    }
+    expect(viewForPhone(null, players, 'p1', itemRoom)).toMatchObject(empty);
   });
 });

@@ -76,6 +76,9 @@ const onPad: PhoneView = {
   nearby: null,
   closeUp: null,
   plate: null,
+  carrying: null,
+  itemHere: null,
+  action: 'use',
   hasNextRoom: false,
 };
 

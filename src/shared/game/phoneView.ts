@@ -5,7 +5,9 @@ import type { CloseUpContent } from '../rooms/closeUps';
 import type { ObjectLook } from '../rooms/objects';
 import { objectToInspect, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
+import { actionNameOf, deedAt, type ActionName } from './deeds';
 import { isWalking, type GameState, type Toast } from './gameState';
+import { itemOf, itemOn } from './items';
 import { openCloseUp, type OpenCloseUp } from './openCloseUp';
 import { plateUnder, type PlateView } from './plates';
 
@@ -25,6 +27,12 @@ export interface CloseUpView extends CloseUpContent {
   readonly keypad: KeypadView | null;
 }
 
+/** The item in the hands; only for the player who carries it. */
+export interface CarriedItem {
+  readonly name: LocalizedText;
+  readonly label: LocalizedText | null;
+}
+
 /** Everything one phone shows after joining. */
 export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
   /** `done` = the room is completed, `onTheWay` = everybody walks to the next one. */
@@ -37,6 +45,11 @@ export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
   readonly closeUp: CloseUpView | null;
   /** The shining plate that the elf stands on. */
   readonly plate: PlateView | null;
+  readonly carrying: CarriedItem | null;
+  /** The name of the item that lies under the elf. */
+  readonly itemHere: LocalizedText | null;
+  /** What the big button will do. */
+  readonly action: ActionName;
   /** Only on `done`: whether the host can go on; otherwise the host can play again. */
   readonly hasNextRoom: boolean;
 }
@@ -54,12 +67,17 @@ export function viewForPhone(
 ): PhoneView {
   const view = viewForPlayer(lobby, id);
   const { elf } = view;
-  const nothing = { toast: null, nearby: null, closeUp: null, plate: null, hasNextRoom: false };
+  const nothing = {
+    ...{ toast: null, nearby: null, closeUp: null, plate: null, carrying: null, itemHere: null },
+    action: 'use',
+    hasNextRoom: false,
+  } as const;
   if (game === null || elf === null) return { ...view, ...nothing };
   if (isWalking(game)) return { ...view, screen: 'onTheWay', ...nothing };
   if (game.completed !== null) return { ...view, screen: 'done', ...nothing, hasNextRoom };
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);
+  const carried = itemOf(game, room, elf);
   const open = openCloseUp(game, { id, elf }, objects);
   return {
     ...view,
@@ -67,6 +85,9 @@ export function viewForPhone(
     nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
     closeUp: open === null ? null : viewOf(open, game.wrongCodes[id] ?? 0),
     plate: tile === undefined ? null : plateUnder(game, room, tile),
+    carrying: carried && { name: carried.name, label: carried.label },
+    itemHere: tile === undefined ? null : (itemOn(game, room, tile)?.name ?? null),
+    action: tile === undefined ? 'use' : actionNameOf(deedAt(game, room, elf, tile)),
     hasNextRoom: false,
   };
 }

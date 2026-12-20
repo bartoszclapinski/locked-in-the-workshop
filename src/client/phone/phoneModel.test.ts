@@ -58,6 +58,9 @@ const view: PhoneView = {
   nearby: null,
   closeUp: null,
   plate: null,
+  carrying: null,
+  itemHere: null,
+  action: 'use',
   hasNextRoom: false,
 };
 /** The automatic `join` of a phone that had joined. */

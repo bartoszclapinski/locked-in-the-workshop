@@ -272,7 +272,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `game/items.test.ts`: a lost player and another one who takes the item, the returning player with empty hands and without the time (11); on a plate and on an item (12); behind furniture the near tile across a wall is not taken; several players at once; the fallback with the crate; a seat that ends; the crate next to an item, in all four directions, with `blockedText` (13); the state survives `JSON.parse(JSON.stringify())`.
   - `gameState.test.ts`: nothing changed = the same object, also with an item in the hands; `withoutPrivate` alone. `nextRoom.test.ts`, `playAgain.test.ts`: nothing is left (14).
   - Code: `game/items.ts`, `gameState.ts`, `push.ts`, `hub.ts`.
-- [ ] 4. **Views, the protocol and real connections** (60 min). Commit `feat(019): the tv and the phones are told about items`.
+- [x] 4. **Views, the protocol and real connections** (60 min). Commit `feat(019): the tv and the phones are told about items`.
   - `tvView.test.ts`, `phoneView.test.ts`: the fields in every situation, also `done` and `onTheWay`; the card data of 21–23. `protocol.test.ts`: both messages go through unchanged; every wrong value of "What is sent" is refused.
   - `src/server/items.test.ts`: the connection is lost and the player returns (11); a loss that was not noticed, with another elf on the tile where the item lands: its phone gets the new button, a third one nothing; a reloaded TV shows the same items (26). A whole game on every level, all frames: a label only to the phone that carried it at that moment, no id, no `waitsFor`, no flag, no „decoy” anywhere; the same search finds the label where it should be (25).
   - Code: `tvView.ts`, `phoneView.ts`, `protocol.ts`.

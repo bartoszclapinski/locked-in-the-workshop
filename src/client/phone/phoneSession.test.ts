@@ -54,6 +54,9 @@ const receiveView = (
     nearby: null,
     closeUp,
     plate: null,
+    carrying: null,
+    itemHere: null,
+    action: 'use',
     hasNextRoom: screen === 'done',
     toast,
   });

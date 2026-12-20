@@ -2,10 +2,12 @@ import type { GridSize, Tile } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import { hostOf, type LobbyState, type PlayerId } from '../lobby/lobby';
+import type { ItemColor, ItemLook, RoomItem } from '../rooms/items';
 import type { ObjectLook } from '../rooms/objects';
 import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { secondsOf, type GameState } from './gameState';
+import type { ItemSpot } from './items';
 import { platesForTv, type TvPlateGroup } from './plates';
 import type { TvMapView } from './tvMap';
 
@@ -35,6 +37,15 @@ export interface TvObject {
   readonly open: boolean;
 }
 
+/** The public part of an item. Its name and label are only for the phones, and its id may give a decoy away. */
+export interface TvItem {
+  readonly look: ItemLook;
+  /** `null` exactly for a parcel. */
+  readonly color: ItemColor | null;
+  readonly hasLabel: boolean;
+  readonly at: ItemSpot;
+}
+
 interface TvRoomParts {
   readonly room: TvRoom;
   /** In joining order. */
@@ -42,6 +53,8 @@ interface TvRoomParts {
   readonly objects: readonly TvObject[];
   /** Groups of pressure plates. */
   readonly plates: readonly TvPlateGroup[];
+  /** In the order of the room file, so that the TV knows an item by its number. */
+  readonly items: readonly TvItem[];
 }
 
 /** The room, and after the end the room with the result. */
@@ -79,6 +92,7 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNex
     }),
     objects: roomNow(room, game).objects.map(tvObject),
     plates: platesForTv(game, room),
+    items: room.items.flatMap((item) => tvItem(item, game.items[item.id])),
   };
   if (game.completed === null) return { scene: 'room', ...parts };
   const { title } = game.completed;
@@ -92,4 +106,8 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNex
 
 function tvObject({ id, look, tiles, isOpen }: PlacedObject): TvObject {
   return { id, look, tiles, open: isOpen };
+}
+
+function tvItem({ look, color, label }: RoomItem, at: ItemSpot | undefined): TvItem[] {
+  return at === undefined ? [] : [{ look, color, hasLabel: label !== null, at }];
 }

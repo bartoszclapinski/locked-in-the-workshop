@@ -44,7 +44,15 @@ function view(
     looking: false,
   }));
   const room = { id: 'test-room', cols: 8, rows: 7, tileWidth: 96 };
-  const parts = { room, players, objects: [], plates: [], title: title ?? { pl: '', en: '' }, seconds: 5999 };
+  const parts = {
+    room,
+    players,
+    objects: [],
+    plates: [],
+    items: [],
+    title: title ?? { pl: '', en: '' },
+    seconds: 5999,
+  };
   const done = doneView({ scene: 'roomDone', ...parts, hostId, hasNextRoom, totalSeconds }, language);
   if (!done) throw new Error('no card');
   return done;
