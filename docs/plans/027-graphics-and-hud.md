@@ -256,7 +256,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - `recordTexts` over 3 s: only single digits are drawn, and `changedOutside` is 0, also for the edge of the pill (10, 20);
     - a dark room: the pixels of the window and the garland are those of the dark, the HUD has the same pixels as in the light; after the light they are there (11, 17).
   - **Proof, not committed:** the two views of `changeGame` with two clocks → step 3 fails; `Math.min` taken away → step 4; `setText` for all cells and one text for the whole time → step 10; a bulb at the lamp kept → step 8. Write the results in the night log.
-- [ ] 11. **The pictures** (30 min). Test: `npm run check` and all E2E files that count pixels.
+- [x] 11. **The pictures** (30 min). Test: `npm run check` and all E2E files that count pixels.
   - Screenshots of all five rooms in both languages, and the Packing Room next to file 01 of the design (12). Corrections only of places and colors, inside the tests of steps 5, 7 and 8. Commit `fix(027): …` only if something changes.
 - [ ] 12. **Documents** (45 min). Test: `npm run check`. Commit `docs(027): …`.
   - `PROTOCOL.md`: the fields; the sentence "at least once per second while a timer is running" under "Rules" is wrong from now on: the TV counts by itself. `ARCHITECTURE.md`: the signature of `viewForTv`, the two clocks, why both views of a comparison have one `now`.
