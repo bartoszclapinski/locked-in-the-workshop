@@ -1,0 +1,8 @@
+{
+  "floors": [
+    {
+      "name": { "pl": "Paczki", "en": "Parcels" },
+      "rooms": [{ "id": "test-parcels", "name": { "pl": "Testowa sortownia", "en": "Test sorting room" } }]
+    }
+  ]
+}

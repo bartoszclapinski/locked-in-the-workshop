@@ -14,6 +14,11 @@ export const PLATES_ADVENTURE_DIR = fileURLToPath(
   new URL('../../tests/adventures/pressure-plates', import.meta.url),
 );
 
+/** A room whose items have to be carried to their places. Not a part of the game. */
+export const ITEMS_ADVENTURE_DIR = fileURLToPath(
+  new URL('../../tests/adventures/carried-items', import.meta.url),
+);
+
 /** Starts a game server on a free loopback port and remembers it for cleanup. */
 export async function startTestServer(
   running: GameServer[],

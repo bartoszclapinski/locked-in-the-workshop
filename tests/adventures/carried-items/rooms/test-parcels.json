@@ -1,0 +1,344 @@
+{
+  "cols": 10,
+  "rows": 8,
+  "tileWidth": 88,
+  "startTiles": {
+    "strongman": {
+      "x": 3,
+      "y": 6
+    },
+    "handyman": {
+      "x": 4,
+      "y": 6
+    },
+    "tiny": {
+      "x": 5,
+      "y": 6
+    },
+    "uvTorch": {
+      "x": 6,
+      "y": 6
+    },
+    "runeReader": {
+      "x": 4,
+      "y": 7
+    },
+    "keenEar": {
+      "x": 5,
+      "y": 7
+    }
+  },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "doorOpen"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Sortownia otwarta!",
+                "en": "The sorting room is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "tableFull"
+            },
+            {
+              "type": "flag",
+              "flag": "beltFull"
+            }
+          ],
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "doorOpen"
+            },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi się otwierają. Wychodzimy!",
+                "en": "The door is opening. Let us go!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Najpierw wszystkie rzeczy na swoje miejsca.",
+                "en": "First put everything in its place."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 2
+        }
+      ],
+      "blocks": true,
+      "waitsFor": ["parcelA", "presentRed", "presentBlue"],
+      "completeFlag": "tableFull",
+      "completeMessage": {
+        "pl": "Na stole jest już wszystko.",
+        "en": "Everything is on the table now."
+      },
+      "wrongMessage": {
+        "pl": "To nie na stół. Przeczytaj nalepkę.",
+        "en": "This does not go on the table. Read the label."
+      },
+      "name": {
+        "pl": "Stół z kartką",
+        "en": "Table with a note"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Kartka od pakowacza",
+            "en": "A note from the packer"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na stół idzie to, co ma nalepkę „na stół”.",
+                "en": "Things with the label “to the table” go here."
+              }
+            },
+            {
+              "text": {
+                "pl": "Zielone prezenty zawsze jadą na taśmę.",
+                "en": "Green presents always go on the conveyor."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conveyor",
+      "look": "conveyor",
+      "tiles": [
+        {
+          "x": 7,
+          "y": 2
+        },
+        {
+          "x": 8,
+          "y": 2
+        }
+      ],
+      "blocks": true,
+      "waitsFor": ["parcelB", "parcelC", "presentGreen"],
+      "completeFlag": "beltFull",
+      "completeMessage": {
+        "pl": "Taśma ma już wszystko.",
+        "en": "The conveyor has everything now."
+      },
+      "wrongMessage": {
+        "pl": "To nie na taśmę. Przeczytaj nalepkę.",
+        "en": "This does not go on the conveyor. Read the label."
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "parcelA",
+      "look": "parcel",
+      "tile": {
+        "x": 8,
+        "y": 5
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: na stół",
+        "en": "Label: to the table"
+      }
+    },
+    {
+      "id": "parcelB",
+      "look": "parcel",
+      "tile": {
+        "x": 1,
+        "y": 5
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: na taśmę",
+        "en": "Label: to the conveyor"
+      }
+    },
+    {
+      "id": "parcelC",
+      "look": "parcel",
+      "tile": {
+        "x": 4,
+        "y": 3
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: na taśmę",
+        "en": "Label: to the conveyor"
+      }
+    },
+    {
+      "id": "presentRed",
+      "look": "present",
+      "color": "red",
+      "tile": {
+        "x": 6,
+        "y": 4
+      },
+      "name": {
+        "pl": "Czerwony prezent",
+        "en": "Red present"
+      },
+      "label": {
+        "pl": "Nalepka: na stół",
+        "en": "Label: to the table"
+      }
+    },
+    {
+      "id": "presentBlue",
+      "look": "present",
+      "color": "blue",
+      "tile": {
+        "x": 8,
+        "y": 7
+      },
+      "name": {
+        "pl": "Niebieski prezent",
+        "en": "Blue present"
+      },
+      "label": {
+        "pl": "Nalepka: na stół",
+        "en": "Label: to the table"
+      }
+    },
+    {
+      "id": "presentGreen",
+      "look": "present",
+      "color": "green",
+      "tile": {
+        "x": 1,
+        "y": 7
+      },
+      "name": {
+        "pl": "Zielony prezent",
+        "en": "Green present"
+      },
+      "label": {
+        "pl": "Nalepka: na taśmę",
+        "en": "Label: to the conveyor"
+      }
+    },
+    {
+      "id": "decoy",
+      "look": "parcel",
+      "tile": {
+        "x": 3,
+        "y": 4
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: pusta, donikąd",
+        "en": "Label: empty, to nowhere"
+      },
+      "inRoom": false
+    }
+  ],
+  "levels": {
+    "easy": {
+      "table": {
+        "waitsFor": ["parcelA", "presentRed"]
+      },
+      "conveyor": {
+        "waitsFor": ["parcelB", "presentGreen"]
+      },
+      "items": {
+        "parcelC": {
+          "inRoom": false
+        },
+        "presentBlue": {
+          "inRoom": false
+        }
+      }
+    },
+    "hard": {
+      "conveyor": {
+        "wrongMessage": {
+          "pl": "Taśma tego nie bierze.",
+          "en": "The conveyor does not take this."
+        }
+      },
+      "items": {
+        "decoy": {
+          "inRoom": true
+        },
+        "presentGreen": {
+          "label": null
+        }
+      }
+    }
+  }
+}

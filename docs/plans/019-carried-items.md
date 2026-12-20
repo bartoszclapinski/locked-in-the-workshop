@@ -286,7 +286,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Code: `card.ts`, `phoneScreens.ts`, `main.ts`, `strings.ts`, `styles.css`.
 - [x] 7. **The helper and the limits for all rooms** (30 min). Commit `test(019): every elf can walk to every item and place`.
   - `testFloor.ts`, used by `rooms.test.ts` for every room and level; 24, 40 and 70 characters. `src/shared/game/testFloor.test.ts`: a walled-in item and place are found.
-- [ ] 8. **The test adventure** (45 min). Commit `test(019): a test adventure with parcels`.
+- [x] 8. **The test adventure** (45 min). Commit `test(019): a test adventure with parcels`.
   - `src/server/itemRooms.test.ts`: completed on every level with 2 to 6 players by real steps of `reduceGame`, which also checks before each press that the button says the right name (28); items, labels and places per level (18); the decoy fits nowhere; helpers and limits; `content/adventure.test.ts` (existing, unchanged) (29).
   - Start the server once with the command of the playtest.
 - [ ] 9. **E2E** (60 min). Commit `test(019): two players carry the parcels and leave`. Run the file, then the whole suite.

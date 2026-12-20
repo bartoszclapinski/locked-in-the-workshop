@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { isFree } from '../shared/game/floor';
-import { gameAfterLobbyChange, type GameState } from '../shared/game/gameState';
-import { settlePlates } from '../shared/game/plates';
-import { reduceGame, type GameAction } from '../shared/game/reduceGame';
+import type { GameState } from '../shared/game/gameState';
+import { reduceGame } from '../shared/game/reduceGame';
 import { freeTiles, nameOf, platesOutOfReach, reachable, tilesCutOff } from '../shared/game/testFloor';
-import { DIRECTIONS, neighbour, type Direction } from '../shared/grid/direction';
-import type { Tile } from '../shared/grid/tile';
-import { ELF_IDS } from '../shared/lobby/elves';
+import { Play } from '../shared/game/testPlay';
+import { DIRECTIONS, neighbour } from '../shared/grid/direction';
+import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
 import { LEVELS } from '../shared/lobby/level';
-import { createLobby, type LobbyState } from '../shared/lobby/lobby';
 import { objectToInspect, roomNow } from '../shared/rooms/placedRoom';
 import { neededPlates, type PlateGroup, type PlateWay } from '../shared/rooms/plates';
 import { parseRoom, type Room } from '../shared/rooms/room';
@@ -33,63 +31,11 @@ const groupOf = (room: Room): PlateGroup => {
   return group;
 };
 
-/** Players with the ids of their elves. */
-function playing(count: number): LobbyState {
-  const players = ELF_IDS.slice(0, count).map((elf) => ({
-    ...{ id: elf, name: elf, elf, ready: true, absentSince: null },
-  }));
-  return { ...createLobby('MRÓZ'), players, started: true };
-}
-
-/** A game in which the players can only do what the phones can. */
-class Play {
-  now = 0;
-  readonly lobby: LobbyState;
-  game: GameState;
-
-  constructor(
-    readonly room: Room,
-    count: number,
-  ) {
-    this.lobby = playing(count);
-    const game = gameAfterLobbyChange(null, this.lobby, room, 0);
-    if (game === null) throw new Error('the game has not started');
-    this.game = game;
-  }
-
-  act(elf: string, action: GameAction): void {
-    const result = reduceGame(this.game, this.lobby, elf, action, this.room, this.now);
-    if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
-    this.game = result.state;
-  }
-
-  wait(ms: number): void {
-    this.now += ms;
-    this.game = settlePlates(this.game, this.lobby, this.room, this.now);
-  }
-
-  /** Takes the shortest way past the others, but leaves out the last `without` steps and gives them back. */
-  walk(i: number, to: Tile, without = 0): Direction[] {
-    const elf = ELF_IDS[i];
-    const from = elf && this.game.tiles[elf];
-    if (!elf || !from) throw new Error('no such elf');
-    const ways = new Map<string, Direction[]>([[nameOf(from), []]]);
-    const queue = [from];
-    for (const tile of queue) {
-      for (const dir of DIRECTIONS) {
-        const next = neighbour(tile, dir);
-        if (ways.has(nameOf(next)) || !isFree(this.game.tiles, roomNow(this.room, this.game), next)) continue;
-        ways.set(nameOf(next), [...(ways.get(nameOf(tile)) ?? []), dir]);
-        queue.push(next);
-      }
-    }
-    const way = ways.get(nameOf(to));
-    if (!way) throw new Error(`no way for ${elf} to ${nameOf(to)}`);
-    const steps = way.slice(0, way.length - without);
-    for (const dir of steps) this.act(elf, { t: 'move', dir });
-    return way.slice(steps.length);
-  }
-}
+const elfOf = (i: number): ElfId => {
+  const elf = ELF_IDS[i];
+  if (!elf) throw new Error('no such elf');
+  return elf;
+};
 
 describe.each(ROOMS)('the test room $id on $level', ({ room }) => {
   it.each([2, 3, 4, 5, 6])('is completed by %i players', (count) => {
@@ -97,16 +43,16 @@ describe.each(ROOMS)('the test room $id on $level', ({ room }) => {
     const shining = tiles.slice(0, neededPlates(groupOf(room), count));
     const play = new Play(room, count);
     if ('holdSeconds' in way) {
-      shining.forEach((tile, i) => play.walk(i, tile));
+      shining.forEach((tile, i) => play.walk(elfOf(i), tile));
       play.wait(way.holdSeconds * 1000 - 1);
       expect(play.game.flags).toEqual([]);
       play.wait(1);
     } else {
       // Everybody waits one step away, and then all step on.
-      const last = shining.map((tile, i) => play.walk(i, tile, 1));
+      const last = shining.map((tile, i) => play.walk(elfOf(i), tile, 1));
       expect(play.game.plates).toEqual({});
       last.forEach((steps, i) => {
-        for (const dir of steps) play.act(ELF_IDS[i] ?? '', { t: 'move', dir });
+        for (const dir of steps) play.act(elfOf(i), { t: 'move', dir });
         play.wait(100);
       });
     }
@@ -117,7 +63,7 @@ describe.each(ROOMS)('the test room $id on $level', ({ room }) => {
 
     const door = room.objects.find(({ id }) => id === 'door');
     if (!door?.tiles[0]) throw new Error('no door');
-    play.walk(0, door.tiles[0]);
+    play.walk(ELF_IDS[0], door.tiles[0]);
     play.act(ELF_IDS[0], { t: 'action' });
     expect(play.game.completed).not.toBeNull();
   });
