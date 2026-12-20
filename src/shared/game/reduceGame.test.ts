@@ -778,6 +778,14 @@ describe('completing the room', () => {
     });
   });
 
+  it('remembers the ending of the story, when the rule has one', () => {
+    const ending = [name, title];
+    const rules = [{ conditions: [], effects: [{ type: 'completeRoom', title, ending }] }];
+    const last = parseRoom(id, { ...file, drawnCodes: {}, objects: [{ ...bell, rules }] });
+    const end = reduceGame(playingNow, pair, 'p1', { t: 'action' }, last, 2000);
+    expect(end.ok && end.state?.completed).toEqual({ durationMs: 1000, title, walkingSince: null, ending });
+  });
+
   it.each<GameAction>([
     { t: 'move', dir: 'ne' },
     { t: 'action' },

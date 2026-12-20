@@ -32,6 +32,7 @@ const finished = (count: number, changes: Changes = {}): TvRoomView => ({
   hostId: 'p1',
   hasNextRoom: false,
   totalSeconds: null,
+  ending: null,
   ...changes,
 });
 

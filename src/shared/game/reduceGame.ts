@@ -1,6 +1,5 @@
 import { neighbour, type Direction } from '../grid/direction';
 import type { Tile } from '../grid/tile';
-import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { objectToInspect, roomNow, type PlacedObject } from '../rooms/placedRoom';
@@ -145,7 +144,7 @@ function applyRule(
 ): GameState {
   let state = game;
   for (const effect of rule.effects) {
-    if (effect.type === 'completeRoom') return complete(state, effect.title, now);
+    if (effect.type === 'completeRoom') return complete(state, effect, now);
     if (effect.type === 'push') {
       const pushed = pushObject(state, tile, object.id, lobby, room);
       // A blocked push ends the rule.
@@ -159,8 +158,15 @@ function applyRule(
 }
 
 /** The end for everybody. Nothing private stays open. */
-function complete(game: GameState, title: LocalizedText, now: number): GameState {
-  const completed = { durationMs: now - game.startedAt, title, walkingSince: null };
+function complete(
+  game: GameState,
+  { title, ending }: Extract<Effect, { type: 'completeRoom' }>,
+  now: number,
+): GameState {
+  const completed = {
+    ...{ durationMs: now - game.startedAt, title, walkingSince: null },
+    ...(ending === undefined ? {} : { ending }),
+  };
   return { ...game, toasts: {}, inspecting: {}, completed };
 }
 

@@ -37,6 +37,8 @@ export interface Completed {
   readonly durationMs: number;
   /** For the end screen. */
   readonly title: LocalizedText;
+  /** The sentences with which the story ends, if the room has any; only for the last room. */
+  readonly ending?: readonly LocalizedText[];
   /** When everybody set off for the next room, on the clock of the server; `null` = the result is still on the TV. */
   readonly walkingSince: number | null;
 }

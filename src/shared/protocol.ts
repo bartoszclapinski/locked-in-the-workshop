@@ -28,6 +28,7 @@ import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
 import { isItemColor, isItemLook } from './rooms/items';
 import { MAX_ITEMS_IN_PLACE, isObjectLook } from './rooms/objects';
 import { MAX_HOLD_SECONDS, MAX_PLATES } from './rooms/plates';
+import { MAX_ENDING_SENTENCES } from './rooms/rules';
 
 export const PROTOCOL_VERSION = 0;
 type Version = typeof PROTOCOL_VERSION;
@@ -353,6 +354,16 @@ function readTvMap(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'tvView', scene: 'map', floors, next, players } };
 }
 
+/** `undefined` = not valid. */
+function readEnding(value: unknown): LocalizedText[] | null | undefined {
+  if (value === null) return null;
+  const sentences = readList(value, (text) =>
+    localizedTextProblem(text) === null ? (text as unknown as LocalizedText) : null,
+  );
+  const isValid = sentences !== null && sentences.length > 0 && sentences.length <= MAX_ENDING_SENTENCES;
+  return isValid ? sentences : undefined;
+}
+
 function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   const { scene, title, seconds, hostId, hasNextRoom, totalSeconds } = m;
   if (scene === 'map') return readTvMap(m);
@@ -376,7 +387,9 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   if (totalSeconds !== null && totalSeconds !== 0 && !isPositiveInteger(totalSeconds)) {
     return invalidField(m.t, 'totalSeconds');
   }
-  const end = { title: title as LocalizedText, seconds, hostId, hasNextRoom, totalSeconds };
+  const ending = readEnding(m.ending);
+  if (ending === undefined) return invalidField(m.t, 'ending');
+  const end = { title: title as LocalizedText, seconds, hostId, hasNextRoom, totalSeconds, ending };
   return { ok: true, msg: { ...view, scene, ...end } };
 }
 

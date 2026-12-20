@@ -26,6 +26,38 @@ describe('readRules', () => {
     expect(readRules(rules, 'rules')).toEqual(rules);
   });
 
+  const completes = (ending: unknown): unknown[] => [
+    { conditions: [], effects: [{ type: 'completeRoom', title: text, ending }] },
+  ];
+  const long = 'x'.repeat(60);
+  it.each([
+    ['one sentence', [text]],
+    ['three, with 60 characters', [text, { pl: long, en: long }, text]],
+  ])('reads an ending of the story: %s', (_case, ending) => {
+    expect(readRules(completes(ending), 'rules')).toEqual(completes(ending));
+  });
+
+  const ending = 'rules[0].effects[0].ending';
+  it.each([
+    ['no sentence', [], `${ending} must be a list that is not empty`],
+    ['not a list', text, `${ending} must be a list that is not empty`],
+    ['null', null, `${ending} must be a list that is not empty`],
+    ['four', [text, text, text, text], `${ending} has 4 sentences, and the most is 3`],
+    ['one language', [text, { pl: 'Koniec!' }], `${ending}[1]: "en" is missing`],
+    [
+      'a long one in Polish',
+      [text, { pl: `${long}x`, en: 'x' }],
+      `${ending}[1].pl has 61 characters, and the most is 60`,
+    ],
+    [
+      'a long one in English',
+      [{ pl: 'x', en: `${long}x` }],
+      `${ending}[0].en has 61 characters, and the most is 60`,
+    ],
+  ])('refuses an ending: %s', (_case, value, problem) => {
+    expect(() => readRules(completes(value), 'rules')).toThrow(new Error(problem));
+  });
+
   const condition = (value: unknown): unknown[] => [rule, { ...rule, conditions: [value] }];
   const effect = (value: unknown): unknown[] => [{ ...rule, effects: [message, value] }];
 

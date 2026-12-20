@@ -95,6 +95,7 @@ const roomDone = {
   hostId: 'p1',
   hasNextRoom: false,
   totalSeconds: null,
+  ending: null,
 } as const;
 
 describe('parsePhoneMessage', () => {
@@ -299,6 +300,8 @@ describe('parseServerMessage', () => {
     { ...roomDone, seconds: 0, hostId: null },
     { ...roomDone, hasNextRoom: true, totalSeconds: 361 },
     { ...roomDone, totalSeconds: 0 },
+    { ...roomDone, ending: [roomDone.title] },
+    { ...roomDone, ending: [roomDone.title, roomDone.title, roomDone.title] },
     tvMap,
     { ...tvMap, next: 2 },
   ])('accepts %o', (msg) => {
@@ -780,6 +783,12 @@ describe('tvView of a completed room', () => {
     ['totalSeconds', -1],
     ['totalSeconds', 1.5],
     ['totalSeconds', '361'],
+    ['ending', undefined],
+    ['ending', []],
+    ['ending', 'Koniec'],
+    ['ending', ['Koniec']],
+    ['ending', [{ pl: 'Koniec' }]],
+    ['ending', Array.from({ length: 4 }, () => roomDone.title)],
     ['players', undefined],
     ['objects', undefined],
   ])('is rejected with the %s %o', (field, value) => {

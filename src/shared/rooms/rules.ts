@@ -13,8 +13,19 @@ export type Effect =
   | { readonly type: 'push'; readonly blockedText: LocalizedText }
   /** Does what the Magnifier does at the object of the rule. */
   | { readonly type: 'showCloseUp' }
-  /** Ends the game for everybody, so the effects after this one are not applied; `title` is for the end screen. */
-  | { readonly type: 'completeRoom'; readonly title: LocalizedText };
+  /**
+   * Ends the game for everybody, so the effects after this one are not applied; `title` is for the end screen. `ending`
+   * are the sentences with which the story ends when this is the last room; left out = there are none.
+   */
+  | {
+      readonly type: 'completeRoom';
+      readonly title: LocalizedText;
+      readonly ending?: readonly LocalizedText[];
+    };
+
+/** The TV has place for this many sentences of an ending, and for so many characters in one. */
+export const MAX_ENDING_SENTENCES = 3;
+export const MAX_ENDING_CHARACTERS = 60;
 
 export interface Rule {
   /** All must be met; an empty list always is. */
@@ -53,10 +64,29 @@ function readEffect(value: unknown, place: string): Effect {
       readFields(value, place, ['type']);
       return { type };
     case 'completeRoom': {
-      const { title } = readFields(value, place, ['type', 'title']);
-      return { type, title: readLocalized(title, `${place}.title`) };
+      const { title, ending } = readFields(value, place, ['type', 'title', 'ending']);
+      return {
+        ...{ type, title: readLocalized(title, `${place}.title`) },
+        ...(ending === undefined ? {} : { ending: readEnding(ending, `${place}.ending`) }),
+      };
     }
     default:
       throw new Error(`${place}.type is not a known effect: ${JSON.stringify(type)}`);
   }
+}
+
+function readEnding(value: unknown, place: string): LocalizedText[] {
+  const sentences = readItems(value, place, readLocalized);
+  if (sentences.length > MAX_ENDING_SENTENCES) {
+    throw new Error(`${place} has ${sentences.length} sentences, and the most is ${MAX_ENDING_SENTENCES}`);
+  }
+  sentences.forEach((sentence, i) => {
+    for (const language of ['pl', 'en'] as const) {
+      const { length } = sentence[language];
+      if (length <= MAX_ENDING_CHARACTERS) continue;
+      const name = `${place}[${i}].${language}`;
+      throw new Error(`${name} has ${length} characters, and the most is ${MAX_ENDING_CHARACTERS}`);
+    }
+  });
+  return sentences;
 }

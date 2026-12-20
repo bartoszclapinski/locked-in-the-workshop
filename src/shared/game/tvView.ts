@@ -71,6 +71,8 @@ export type TvRoomView =
       readonly hasNextRoom: boolean;
       /** Of this room and all before it; `null` in the first one, where it would be the same number. */
       readonly totalSeconds: number | null;
+      /** The sentences with which the story ends; `null` = only the result, also whenever there is a next room. */
+      readonly ending: readonly LocalizedText[] | null;
     } & TvRoomParts);
 
 /** Everything the TV shows after Start. */
@@ -96,12 +98,13 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNex
   };
   if (game.completed === null) return { scene: 'room', ...parts };
   const { title } = game.completed;
+  const ending = hasNextRoom ? null : (game.completed.ending ?? null);
   const seconds = secondsOf(game.completed);
   const { earlierSeconds } = game;
   const totalSeconds =
     earlierSeconds.length === 0 ? null : earlierSeconds.reduce((sum, one) => sum + one, seconds);
   const hostId = hostOf(lobby)?.id ?? null;
-  return { scene: 'roomDone', ...parts, title, seconds, hostId, hasNextRoom, totalSeconds };
+  return { scene: 'roomDone', ...parts, title, seconds, hostId, hasNextRoom, totalSeconds, ending };
 }
 
 function tvObject({ id, look, tiles, isOpen }: PlacedObject): TvObject {

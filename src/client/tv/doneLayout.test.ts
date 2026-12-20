@@ -53,7 +53,10 @@ function view(
     title: title ?? { pl: '', en: '' },
     seconds: 5999,
   };
-  const done = doneView({ scene: 'roomDone', ...parts, hostId, hasNextRoom, totalSeconds }, language);
+  const done = doneView(
+    { scene: 'roomDone', ...parts, hostId, hasNextRoom, totalSeconds, ending: null },
+    language,
+  );
   if (!done) throw new Error('no card');
   return done;
 }

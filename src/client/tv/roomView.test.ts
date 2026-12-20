@@ -134,7 +134,7 @@ describe('tvScreen', () => {
 describe('the end', () => {
   const end = {
     ...{ title: { pl: 'Otwarte!', en: 'Open!' }, seconds: 61, hostId: 'p2' },
-    ...{ hasNextRoom: false, totalSeconds: null },
+    ...{ hasNextRoom: false, totalSeconds: null, ending: null },
   };
   const completed = applyMessage(playing, {
     v: 0,

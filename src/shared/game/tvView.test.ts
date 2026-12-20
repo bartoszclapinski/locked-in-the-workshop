@@ -176,8 +176,30 @@ describe('viewForTv', () => {
       expect(viewForTv(overAfter(161_999), lobby, room)).toEqual({
         ...viewForTv(game, lobby, room),
         ...{ scene: 'roomDone', title, seconds: 161, hostId: 'p2' },
-        ...{ hasNextRoom: false, totalSeconds: null },
+        ...{ hasNextRoom: false, totalSeconds: null, ending: null },
       });
+    });
+
+    it('has the ending of the story only in the last room', () => {
+      const ending = [{ pl: 'Sanie lecą.', en: 'The sleigh flies.' }];
+      const over = overAfter(1000);
+      if (over.completed === null) throw new Error('the room is not completed');
+      const end = { ...over, completed: { ...over.completed, ending } };
+      expect(viewForTv(end, lobby, room)).toMatchObject({ scene: 'roomDone', ending });
+      const notLast = viewForTv(end, lobby, room, true);
+      expect(notLast).toMatchObject({ scene: 'roomDone', ending: null });
+      expect(JSON.stringify(notLast)).not.toContain('Sanie');
+    });
+
+    it('has nothing of an ending before the end', () => {
+      const ending = [{ pl: 'Sanie lecą.', en: 'The sleigh flies.' }];
+      const way = { conditions: [], effects: [{ type: 'completeRoom', title, ending }] };
+      const bell = { id: 'bell', look: 'present', tiles: [{ x: 3, y: 3 }], blocks: true, rules: [way] };
+      const { cols, rows, tileWidth, startTiles } = room;
+      const last = parseRoom('last', { cols, rows, tileWidth, startTiles, objects: [bell] });
+      const view = viewForTv(game, lobby, last);
+      expect(view).not.toHaveProperty('ending');
+      expect(JSON.stringify(view)).not.toContain('Sanie');
     });
 
     it('says whether there is a next room', () => {

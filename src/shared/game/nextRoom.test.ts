@@ -105,6 +105,12 @@ function opened(game: GameState, lobby: LobbyState, now: number, id = 'p1'): Gam
 const over = finished(started(pair), pair, first, 5000);
 
 describe('going on to the next room', () => {
+  it('leaves nothing of an ending of the story', () => {
+    if (over.completed === null) throw new Error('the room is not completed');
+    const withEnding = { ...over, completed: { ...over.completed, ending: [text] } };
+    expect(opened(withEnding, pair, 9000)).toEqual(opened(over, pair, 9000));
+  });
+
   it('leaves nothing of the finished room, although the ids of objects and flags are the same', () => {
     let game = started(pair);
     game = act(game, pair, 'p2', { t: 'action' }, first);
