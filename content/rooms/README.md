@@ -97,6 +97,7 @@ every room of the adventure: with a wrong file it does not start and prints the 
 | `id`                                                          | yes      | not empty, unique in the room, and none of `drawnCodes`, `plates` and `items`                                                                                                                                                     |
 | `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`, `crate`, `shelf`, `bed`, `clock`, `reindeer`, `boiler` or `valve`; a new one needs a shape in `src/client/tv/objectShapes.ts`                       |
 | `sign`                                                        | no       | for a `reindeer`: `star`, `moon`, `bell` or `nose`, on a plate above its stall; with `nose` its own nose is red, too, and shines when it is fed. For a `valve`: `star`, `moon`, `heart`, `sun` or `drop`. The same on every level |
+| `decor`                                                       | no       | a decoration that means nothing for the game: `presents` only on a `conveyor`, `noteAndCandle` only on a `table`; never on an object that is a place for items. Every `tree` has baubles without it. The same on every level      |
 | `tiles`                                                       | yes      | at least one; the shape is drawn from the first one                                                                                                                                                                               |
 | `blocks`                                                      | yes      | whether elves are kept away from `tiles`                                                                                                                                                                                          |
 | `useFrom`                                                     | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                                                                                            |
@@ -513,7 +514,7 @@ The file is the room on **Normal**. The optional `levels` says only what is diff
 A field cannot be taken away, only replaced.
 
 - **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`, `waitsFor`, `completeMessage`, `wrongMessage`, `tooEarlyMessage`, and `drawnCodes`, `plates` and `items` of the room (of a group only `needed`, `way` and `message`, of an item only `name`, `label` and `inRoom`, of a lantern only `radius`).
-- **Always the same:** `id`, `look`, `sign`, `tiles`, `blocks`, `completeFlag`, `takesWhen`, `darkUntil`, the size, the starting tiles, and the number and order of objects. It is one room with one map.
+- **Always the same:** `id`, `look`, `sign`, `decor`, `tiles`, `blocks`, `completeFlag`, `takesWhen`, `darkUntil`, the size, the starting tiles, and the number and order of objects. It is one room with one map.
 
 Every level is checked like a whole room when the server starts, and by all tests in `rooms.test.ts`.
 

@@ -1,7 +1,7 @@
 # Plan 027. Graphics and HUD
 
 - Spec: `docs/specs/027-graphics-and-hud.md` (story S-11)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/027-graphics-and-hud`)
 
@@ -258,7 +258,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - **Proof, not committed:** the two views of `changeGame` with two clocks → step 3 fails; `Math.min` taken away → step 4; `setText` for all cells and one text for the whole time → step 10; a bulb at the lamp kept → step 8. Write the results in the night log.
 - [x] 11. **The pictures** (30 min). Test: `npm run check` and all E2E files that count pixels.
   - Screenshots of all five rooms in both languages, and the Packing Room next to file 01 of the design (12). Corrections only of places and colors, inside the tests of steps 5, 7 and 8. Commit `fix(027): …` only if something changes.
-- [ ] 12. **Documents** (45 min). Test: `npm run check`. Commit `docs(027): …`.
+- [x] 12. **Documents** (45 min). Test: `npm run check`. Commit `docs(027): …`.
   - `PROTOCOL.md`: the fields; the sentence "at least once per second while a timer is running" under "Rules" is wrong from now on: the TV counts by itself. `ARCHITECTURE.md`: the signature of `viewForTv`, the two clocks, why both views of a comparison have one `now`.
   - `GDD.md` section 8, `content/rooms/README.md` (`decor`), `src/client/tv/README.md` (layers, HUD; it says today that the TV counts nothing), `tests/e2e/README.md` (port 3112, `changedOutside`), `BACKLOG.md` (S-11).
 

@@ -194,8 +194,7 @@ you can take a break for pierogi); a "time to midnight" counter.
 
 ## 8. TV screens
 
-Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level or, with a saved game, the next room and its level, start from the host's phone), room with HUD (room name,
-timer, safe state/progress), "Room complete" screen (it also says that the game is saved), map of the factory between rooms (a cross-section with floors and names of all rooms:
+Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level or, with a saved game, the next room and its level, start from the host's phone), room with HUD (top left „Pokój 2” and the room name; top right the timer `mm:ss` on a cream pill and, in a room with a safe, „Sejf zamknięty” or „Sejf otwarty” with a red or green dot; the status of a lost connection hides all but the timer; the walls have a garland of bulbs, and the left one a winter window beside the rune board; trees have baubles, the conveyor presents and the table a note and a candle), "Room complete" screen (it also says that the game is saved), map of the factory between rooms (a cross-section with floors and names of all rooms:
 finished ones lit with a ✓, the next one in a golden frame, later ones dark; a golden arrow above the walking elves), the ending: after the last room the sleigh with Santa flies over the snowy roofs to the moon for 8 seconds and then stands still.
 Under it are „Koniec przygody”, a few sentences of the story, the time of the room, the total, a dot for every elf, and who can play again.
 

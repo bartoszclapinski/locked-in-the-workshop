@@ -20,7 +20,7 @@ Phones scan the QR code on the TV (address `http://<laptop-IP>:3000/phone/?room=
 ```ts
 // src/shared/game (contract sketch; randomness comes only from `GameState.seed`)
 reduceGame(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, action: GameAction, room: Room, now: number): GameResult
-viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false, saved = false): TvRoomView  // what may be shown to everyone
+viewForTv(game: GameState, lobby: LobbyState, room: Room, info: TvRoomInfo): TvRoomView  // what may be shown to everyone; info = {number, name, now, hasNextRoom?, saved?}
 viewForMap(game: GameState, lobby: LobbyState, adventure: Adventure): TvMapView  // the same during the walk to the next room
 viewForPhone(game: GameState | null, lobby: LobbyState, id: PlayerId, room: Room, hasNextRoom = false): PhoneView  // private: own messages, "Next to you", the open close-up; later hints
 startWalk(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, adventure: Adventure, now: number)  // everybody on the way to the next room, or a refusal
@@ -37,6 +37,7 @@ playOn(saved: SavedGame, lobby: LobbyState, adventure: Adventure, now: number): 
 - The client never computes game rules. This keeps private information from leaking (a phone gets only its own view).
 - `now` is a clock in milliseconds that only goes forward (`performance.now()` in the hub). `GameState.startedAt` is the moment when the room opened, its time is fixed in `GameState.completed` at the end, and `GameState.earlierSeconds` has the times of the rooms before it.
   `startedAt` means nothing after a restart of the server, so a save has only the whole seconds of finished rooms. If a save ever keeps an unfinished room (S-25), it must store the time that has passed.
+- Two clocks: the server's `now` decides the rules, and the TV has its own `performance.now()` only to draw the timer. `viewForTv` sends `elapsedMs` = `now − startedAt`, and the TV keeps `openedAt` = its own clock − `elapsedMs`, never later than before in the same room, so the timer never goes back. The hub reads `now` once for a change and uses it for both views it compares; with two readings every step would differ in `elapsedMs` and the TV would get a message for nothing.
 - Time (the walk, plates held for 3 seconds, later hints) is looked at in the `tick` of the server, every 250 ms. It calls pure functions with `now`, e.g. `settlePlates(game, lobby, room, now)`, which return the same object when nothing has changed; then nothing is sent.
 
 ## Modules
