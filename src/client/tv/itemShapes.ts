@@ -6,6 +6,7 @@ import { ITEMS_ON_TILE, type ObjectLook } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
 import { BUCKET_HEIGHT, bucket } from './bucketShapes';
 import { box, circle, line, type At, type Box, type BoxColors } from './isoBox';
+import { lantern } from './lanternShapes';
 import type { Shape } from './roomShapes';
 
 // Carried items: the small boxes of file 02. Colors converted once from oklch.
@@ -23,7 +24,7 @@ const RIBBON = { left: 0xebbd57, right: 0xd0a43a, top: 0xffdb76 };
 
 /** Height of a box as a part of its width. */
 const BOX_HEIGHT = { parcel: 0.4, present: 0.5 };
-const heightOf = (look: ItemLook): number =>
+const heightOf = (look: Exclude<ItemLook, 'lantern'>): number =>
   look === 'parcel' || look === 'present' ? BOX_HEIGHT[look] : BUCKET_HEIGHT;
 
 /** Widths on the screen: on the floor half a tile, but never too small to be seen from the sofa. */
@@ -80,7 +81,8 @@ export function carriedShapes(item: TvItem, tileWidth: number): Shape[] {
   const width = carriedWidth(tileWidth);
   const middle = { x: 0, y: -CARRIED_ABOVE_FEET - width / 4 };
   const shapes = itemPicture(item, middle, width);
-  if (!item.hasLabel) return shapes;
+  // Nobody has to ask about the label of a lantern.
+  if (!item.hasLabel || item.look === 'lantern') return shapes;
   return [...shapes, ...questionMark({ x: 0, y: middle.y - (heightOf(item.look) * width) / 2 }, width)];
 }
 
@@ -111,6 +113,7 @@ function carriedWidth(tileWidth: number): number {
 
 /** `middle` is the middle of its bottom. */
 function itemPicture({ look, color }: TvItem, middle: ScreenPoint, width: number): Shape[] {
+  if (look === 'lantern') return lantern(middle, width);
   if (look !== 'parcel' && look !== 'present') return bucket(look, middle, width);
   // One tile of its own small floor.
   const floor = { origin: { x: middle.x, y: middle.y - width / 4 }, tileWidth: width };

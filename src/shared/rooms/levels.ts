@@ -39,6 +39,11 @@ const ITEM: FieldsOnLevels = {
   same: ['id', 'look', 'color', 'tile'],
   changeable: ['name', 'label', 'inRoom'],
 };
+/** It is in the room on every level, so the room can always be lit. */
+const LANTERN: FieldsOnLevels = {
+  same: [...ITEM.same, ...ITEM.changeable],
+  changeable: ['radius'],
+};
 
 /** Everything in the room that a level can change by its id. */
 interface IdsOfRoom {
@@ -46,6 +51,8 @@ interface IdsOfRoom {
   readonly plates: readonly string[];
   /** Also of the items that are not in the room on Normal. */
   readonly items: readonly string[];
+  /** Also one of `items`; `undefined` = the room has none. */
+  readonly lantern: string | undefined;
 }
 
 /**
@@ -73,7 +80,7 @@ function readLevel(value: unknown, place: string, ids: IdsOfRoom): ChangesOfLeve
     }),
     items: readById(readAnyFields(items, `${place}.items`), `${place}.items`, (id, idPlace) => {
       if (!ids.items.includes(id)) throw new Error(`${idPlace} is not an item of the room`);
-      return ITEM;
+      return id === ids.lantern ? LANTERN : ITEM;
     }),
   };
 }

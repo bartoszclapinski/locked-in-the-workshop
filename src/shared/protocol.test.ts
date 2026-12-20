@@ -749,6 +749,11 @@ describe('items in the messages', () => {
     });
   });
 
+  it('tvView can have a lantern in a room that is not dark', () => {
+    const items = [{ ...parcel, look: 'lantern' }];
+    expect(parseChanged(tvView, { items })).toEqual({ ok: true, msg: { ...tvView, items } });
+  });
+
   it('tvView loses the id, the name and the label of an item', () => {
     const careless = { ...parcel, id: 'decoy', name: 'x', label: 'x', at: { ...parcel.at, elf: undefined } };
     expect(parseChanged(tvView, { items: [careless] })).toEqual({

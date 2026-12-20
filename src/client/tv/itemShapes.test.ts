@@ -28,6 +28,7 @@ const objects: TvObject[] = [
 const tile = { x: 3, y: 4 };
 const parcel: TvItem = { look: 'parcel', color: null, hasLabel: false, at: { tile } };
 const present: TvItem = { look: 'present', color: 'red', hasLabel: false, at: { tile } };
+const lantern: TvItem = { ...parcel, look: 'lantern' };
 const buckets = BUCKET_LOOKS.map((look): TvItem => ({ ...parcel, look }));
 const inObject = (object: string, nth: number): TvItem => ({ ...parcel, at: { object, nth } });
 
@@ -52,7 +53,7 @@ const widthOf = (shapes: readonly Shape[]): number => bounds(shapes).right - bou
 
 describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) => {
   it('lies in the middle of its tile and does not reach over its sides', () => {
-    for (const item of [parcel, present, ...buckets]) {
+    for (const item of [parcel, present, lantern, ...buckets]) {
       const { left, right, bottom } = bounds(shapesOf(item, tileWidth));
       const centre = tileCentre(projectionFor(tileWidth), tile);
       expect((left + right) / 2).toBeCloseTo(centre.x, 5);
@@ -65,7 +66,7 @@ describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) 
   });
 
   it('is smaller in the hands, above the head', () => {
-    for (const item of [parcel, present, ...buckets]) {
+    for (const item of [parcel, present, lantern, ...buckets]) {
       const carried = carriedShapes({ ...item, hasLabel: true }, tileWidth);
       expect(widthOf(carried)).toBeLessThan(widthOf(shapesOf(item, tileWidth)));
       const { left, right, bottom } = bounds(carried);
@@ -76,7 +77,7 @@ describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) 
   });
 
   it('leaves room for the magnifier of the same elf', () => {
-    for (const item of [parcel, present, ...buckets]) {
+    for (const item of [parcel, present, lantern, ...buckets]) {
       const { left } = bounds(carriedShapes({ ...item, hasLabel: true }, tileWidth));
       // On the left, because furniture on the next tile to the right is drawn later and would cut it.
       expect(magnifierShift(item, tileWidth) + MAGNIFIER_WIDTH / 2).toBeLessThan(left);
@@ -165,6 +166,28 @@ describe('the look of an item', () => {
       expect(mark.top).toBeGreaterThan(box.top);
       expect(mark.bottom).toBeLessThan(box.bottom);
     }
+  });
+});
+
+describe('the lantern', () => {
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+
+  it('differs from every other item, also without colors', () => {
+    const others = [parcel, present, ...buckets];
+    expect(others.map((item) => points(shapesOf(item)))).not.toContain(points(shapesOf(lantern)));
+    expect(others.map((item) => points(carriedShapes(item, 72)))).not.toContain(
+      points(carriedShapes(lantern, 72)),
+    );
+  });
+
+  it('is as wide as a parcel, and higher', () => {
+    const [lamp, box] = [bounds(shapesOf(lantern)), bounds(shapesOf(parcel))];
+    expect(lamp.right - lamp.left).toBeCloseTo(box.right - box.left, 5);
+    expect(lamp.top).toBeLessThan(box.top);
+  });
+
+  it('has no question mark, although it has a label', () => {
+    expect(carriedShapes({ ...lantern, hasLabel: true }, 72)).toEqual(carriedShapes(lantern, 72));
   });
 });
 

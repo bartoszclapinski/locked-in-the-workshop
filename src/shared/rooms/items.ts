@@ -13,12 +13,16 @@ export const BUCKET_LOOKS = [
 export type BucketLook = (typeof BUCKET_LOOKS)[number];
 
 /** What the TV can draw. */
-export const ITEM_LOOKS = ['parcel', 'present', ...BUCKET_LOOKS] as const;
+export const ITEM_LOOKS = ['parcel', 'present', ...BUCKET_LOOKS, 'lantern'] as const;
 export type ItemLook = (typeof ITEM_LOOKS)[number];
 
 /** Of a present. */
 export const ITEM_COLORS = ['red', 'green', 'blue', 'gold', 'purple'] as const;
 export type ItemColor = (typeof ITEM_COLORS)[number];
+
+/** Of a lantern, in tiles. */
+export const MIN_RADIUS = 1;
+export const MAX_RADIUS = 6;
 
 /** Something that an elf can pick up and carry. */
 export interface RoomItem {
@@ -32,6 +36,8 @@ export interface RoomItem {
   readonly name: LocalizedText;
   /** Only for the player who carries it. */
   readonly label: LocalizedText | null;
+  /** How far a lantern lights a dark room, in tiles, also with a fraction; the others have none. */
+  readonly radius?: number;
 }
 
 /** As the file describes it: also one that is not in the room on this level. */
@@ -45,6 +51,10 @@ export function isItemLook(value: unknown): value is ItemLook {
 
 export function isItemColor(value: unknown): value is ItemColor {
   return (ITEM_COLORS as readonly unknown[]).includes(value);
+}
+
+export function isRadius(value: unknown): value is number {
+  return typeof value === 'number' && value >= MIN_RADIUS && value <= MAX_RADIUS;
 }
 
 /** `undefined` = none. Throws an `Error` that names the place and the problem. */
@@ -64,7 +74,7 @@ export function itemsInRoom(items: readonly ItemInFile[]): RoomItem[] {
   return items.flatMap(({ inRoom, ...item }) => (inRoom ? [item] : []));
 }
 
-const FIELDS = ['id', 'look', 'color', 'tile', 'name', 'label', 'inRoom'];
+const FIELDS = ['id', 'look', 'color', 'tile', 'name', 'label', 'inRoom', 'radius'];
 
 function readItem(value: unknown, place: string, size: GridSize): ItemInFile {
   const { look, inRoom = true, label = null, ...fields } = readFields(value, place, FIELDS);
@@ -77,8 +87,18 @@ function readItem(value: unknown, place: string, size: GridSize): ItemInFile {
   return {
     ...{ id, look, color, tile, name },
     label: label === null ? null : readLocalized(label, `${place}.label`),
+    ...readRadius(fields.radius, look, `${place}.radius`),
     inRoom,
   };
+}
+
+function readRadius(value: unknown, look: ItemLook, place: string): Pick<RoomItem, 'radius'> {
+  if (look !== 'lantern') {
+    if (value !== undefined) throw new Error(`${place} is only for a lantern`);
+    return {};
+  }
+  if (!isRadius(value)) throw new Error(`${place} must be a number from ${MIN_RADIUS} to ${MAX_RADIUS}`);
+  return { radius: value };
 }
 
 function readColor(value: unknown, look: ItemLook, place: string): ItemColor | null {

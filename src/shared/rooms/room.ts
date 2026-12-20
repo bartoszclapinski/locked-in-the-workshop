@@ -2,8 +2,9 @@ import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import type { Level } from '../lobby/level';
 import { refuseWrongClearFlags } from './clearedFlags';
+import { refuseWrongDark } from './dark';
 import { readDrawnCodes, refuseWrongUses, type DrawnCode } from './drawnCodes';
-import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
+import { isFields, readFields, readRoomTile, readText, refuseUnknown, tileName, type Fields } from './fields';
 import {
   itemsInRoom,
   readRoomItems,
@@ -33,6 +34,8 @@ export interface Room extends GridSize {
   readonly plates: readonly PlateGroup[];
   /** In the room on this level, on their starting tiles. */
   readonly items: readonly RoomItem[];
+  /** The flag until which the room is dark, so that elves need the light of the lantern; left out = it never is. */
+  readonly darkUntil?: string;
 }
 
 /**
@@ -42,7 +45,18 @@ export interface Room extends GridSize {
 export function parseRoom(id: string, data: unknown, level: Level = 'normal'): Room {
   if (!isFields(data)) throw new Error('a room must be a JSON object');
   refuseUnknown(data, '', [
-    ...['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'drawnCodes', 'plates', 'items', 'levels'],
+    ...[
+      'cols',
+      'rows',
+      'tileWidth',
+      'startTiles',
+      'objects',
+      'drawnCodes',
+      'plates',
+      'items',
+      'levels',
+      'darkUntil',
+    ],
   ]);
   const normal = readRoom(id, data);
   const idsOf = (all: readonly { readonly id: string }[]): string[] => all.map((one) => one.id);
@@ -51,6 +65,7 @@ export function parseRoom(id: string, data: unknown, level: Level = 'normal'): R
     plates: idsOf(normal.plates),
     // Already checked, and `normal` has only those that are in the room.
     items: idsOf((data.items ?? []) as ItemInFile[]),
+    lantern: normal.items.find(({ look }) => look === 'lantern')?.id,
   });
   if (level === 'normal') return normal;
   try {
@@ -71,7 +86,9 @@ function readRoom(id: string, data: Fields): Room {
   const items = readRoomItems(data.items, size);
   refuseBlockedStart(startTiles, objects);
   refuseEndlessWaiting(plates, objects);
-  refuseWrongClearFlags(objects, plates);
+  const darkUntil = data.darkUntil === undefined ? undefined : readText(data.darkUntil, 'darkUntil');
+  refuseWrongDark({ darkUntil, objects, plates, items });
+  refuseWrongClearFlags(objects, plates, darkUntil);
   refuseCoveredPlates(plates, objects, startTiles);
   refuseCoveredItems(items, objects, plates, startTiles);
   refuseWrongPlaces(objects, items);
@@ -79,6 +96,7 @@ function readRoom(id: string, data: Fields): Room {
   return {
     ...{ id, ...size, tileWidth, startTiles, objects, drawnCodes, plates },
     items: itemsInRoom(items),
+    ...(darkUntil === undefined ? {} : { darkUntil }),
   };
 }
 

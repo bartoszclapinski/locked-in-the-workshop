@@ -6,7 +6,11 @@ import type { PlateGroup } from './plates';
  * everything that the room waits for, or players could get stuck. Throws an `Error` that names the effect and the
  * problem.
  */
-export function refuseWrongClearFlags(objects: readonly RoomObject[], plates: readonly PlateGroup[]): void {
+export function refuseWrongClearFlags(
+  objects: readonly RoomObject[],
+  plates: readonly PlateGroup[],
+  darkUntil: string | undefined,
+): void {
   const setByRules = new Set(
     objects.flatMap(({ rules }) =>
       rules.flatMap(({ effects }) =>
@@ -14,7 +18,7 @@ export function refuseWrongClearFlags(objects: readonly RoomObject[], plates: re
       ),
     ),
   );
-  const reasons = reasonsToStay(objects, plates);
+  const reasons = reasonsToStay(objects, plates, darkUntil);
   objects.forEach(({ rules }, i) =>
     rules.forEach(({ effects }, j) =>
       effects.forEach((effect, k) => {
@@ -35,11 +39,16 @@ interface Reason {
   readonly because: string;
 }
 
-function reasonsToStay(objects: readonly RoomObject[], plates: readonly PlateGroup[]): Reason[] {
+function reasonsToStay(
+  objects: readonly RoomObject[],
+  plates: readonly PlateGroup[],
+  darkUntil: string | undefined,
+): Reason[] {
   const sets = (flag: string, name: string): Reason => ({ flag, because: `${name} sets it` });
   const waits = (flag: string | undefined, name: string): Reason[] =>
     flag === undefined ? [] : [{ flag, because: `${name} waits for it` }];
   return [
+    ...waits(darkUntil, 'darkUntil'),
     ...objects.flatMap(({ closeUps, place }, i) => [
       ...closeUps.flatMap(({ keypad }, j) =>
         keypad === null ? [] : [sets(keypad.flag, `objects[${i}].closeUps[${j}].keypad`)],
