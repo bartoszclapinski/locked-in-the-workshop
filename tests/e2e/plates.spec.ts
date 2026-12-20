@@ -28,8 +28,7 @@ import {
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
-// Pressure plates. No room of the family has them yet, so these tests have their own server with a test adventure, like
-// `adventure.spec.ts`.
+// Pressure plates, in a test adventure that has both ways of them, on an own server like `adventure.spec.ts`.
 
 playOnOwnServer(3102, loadAdventures(PLATES_ADVENTURE_DIR));
 

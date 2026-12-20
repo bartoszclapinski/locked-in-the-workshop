@@ -23,7 +23,7 @@ import {
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
-// From room to room. The game of the family has one room, so these tests have their own server with the test adventure.
+// From room to room, on an own server with the three small rooms of the test adventure.
 
 const CODES = { cellar: '38', hall: '57', attic: '92' };
 

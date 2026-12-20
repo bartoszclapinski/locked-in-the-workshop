@@ -29,6 +29,8 @@ const MIN_DIGIT = 64;
 const MIN_CLOSE = 44;
 const MIN_MAGNIFIER = 56;
 const MIN_KEY = 56;
+/** `palette.gold`, as the browser writes it. */
+const GOLD = 'rgb(235, 189, 87)';
 
 const ROOM_IDS = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
@@ -344,6 +346,10 @@ async function expectCardsFit(browser: Browser, allCases: readonly Case[]): Prom
       }
       expect(seen.digit !== null, where).toBe((view.closeUp?.digit ?? null) !== null);
       if (seen.digit) expect(seen.digit.font, where).toBeGreaterThanOrEqual(MIN_DIGIT);
+      // On their brown cards the usual red could not be read.
+      if (seen.digit && ['crate', 'shelf'].includes(view.closeUp?.look ?? '')) {
+        await expect(phone.getByTestId('close-up-digit'), where).toHaveCSS('color', GOLD);
+      }
       expect(seen.close !== null, where).toBe(view.closeUp !== null);
       if (seen.close) expect(seen.close.height, where).toBeGreaterThanOrEqual(MIN_CLOSE);
       expect(seen.magnifier?.width, where).toBeGreaterThanOrEqual(MIN_MAGNIFIER);

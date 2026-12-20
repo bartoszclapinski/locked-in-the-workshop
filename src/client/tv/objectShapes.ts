@@ -144,16 +144,19 @@ function shelf(at: At, i: number, count: number): Shape[] {
   ];
 }
 
-/** On the board number `k` of the piece `i`, in its left part: the next piece is drawn over what sticks out. */
+/**
+ * On the board number `k` of the piece `i`. In its left part, because the next piece is drawn over what sticks out, and
+ * near the front, so that the board above does not cover it.
+ */
 function toy(at: At, i: number, k: number, z: number): Shape[] {
   const colors = TOYS[(i + 3 * k) % TOYS.length];
   if (colors === undefined) return [];
   if ((i + k) % 2 === 0) {
-    const height = k % 2 === 0 ? 14 : 10;
-    return box(at, sized(i + 0.17, 0.5, 0.36, 0.36, height, z), colors);
+    const height = k % 2 === 0 ? 12 : 10;
+    return box(at, sized(i + 0.17, 0.55, 0.34, 0.34, height, z), colors);
   }
-  const middle = at(i + 0.32, 0.65, z + 8);
-  return [circle(middle, 8, colors.left), circle({ x: middle.x - 2, y: middle.y - 3 }, 3, colors.top)];
+  const middle = at(i + 0.34, 0.8, z + 7);
+  return [circle(middle, 7, colors.left), circle({ x: middle.x - 2, y: middle.y - 3 }, 3, colors.top)];
 }
 
 function present(at: At): Shape[] {

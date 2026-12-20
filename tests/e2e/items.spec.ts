@@ -19,8 +19,7 @@ import {
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
-// Carried items. No room of the family has them yet, so this test has its own server with a test adventure, like
-// `plates.spec.ts`.
+// Carried items, in a test adventure with parcels and presents, on an own server like `plates.spec.ts`.
 
 const adventures = loadAdventures(ITEMS_ADVENTURE_DIR);
 playOnOwnServer(3103, adventures);
