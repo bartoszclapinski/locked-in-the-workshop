@@ -235,7 +235,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   - Test `roomPictures.test.ts`: the widths of the new table, and at least 8 px between the top pill and the floor instead of „right of it”. Before the change of `PLATE_LINE` this test must be red.
   - E2E: `feeding`, `plates`.
   - Commit: `feat(025): the lines above the strip leave space for wider letters`
-- [ ] 5. **The TV has the new fonts.** `fonts.css`, the link in `tv/index.html`, the rest of `fonts.ts`, `main.ts`, `LobbyScene`, `textPadding` in `addText`.
+- [x] 5. **The TV has the new fonts.** `fonts.css`, the link in `tv/index.html`, the rest of `fonts.ts`, `main.ts`, `LobbyScene`, `textPadding` in `addText`.
   - Test `fonts.test.ts`, with a fake `load` and fake timers: true when both are there; false for a failure, for an empty list and after exactly 3000 ms, also when the font comes later; after `useDeviceFont` no family has Fredoka or Rubik (a fresh module for every test, with `vi.resetModules`); `textPadding` for 24, 30, 46, 60 and 88 px, and for „jaś” and „Maja”.
   - The widths of the old tests are measured again: `testFactory.ts` (Appendix B), `plateLinesLayout.test.ts`, the second table of `roomPictures.test.ts`. The limits in these tests do not change. In `doneLayout.test.ts` and `endingLayout.test.ts` 0.6 of the size stays and only the comment changes: the widest real line has now 0.58. In `stripLayout.test.ts` a new case with the real widths: six times „Maksymiliana” (134.4 px at 22 px) is whole and between 40 and 1240.
   - Look at the lobby, a room, the card, the map and the ending in `npm run dev` (criterion 6, by hand).

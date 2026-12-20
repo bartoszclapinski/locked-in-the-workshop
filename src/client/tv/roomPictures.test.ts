@@ -176,12 +176,12 @@ describe.each(ROOMS_WITH_PLATES)('the lines about the plates of %s', (id, data) 
   const room = parseRoom(id, data);
   const projection = roomProjection(room);
 
-  /** Measured in Chromium at 24 px, rounded up, as in `plateLinesLayout.test.ts`. */
+  /** In the fonts of the game at 24 px, measured in Chromium, rounded up, as in `plateLinesLayout.test.ts`. */
   const WIDTHS: Record<string, number> = {
-    ...{ Płyty: 52, Plates: 63, Trzymajcie: 110, 'Hold on': 86 },
-    ...{ 'Wejdźcie razem': 166, 'Step on together': 180 },
+    ...{ Płyty: 58, Plates: 70, Trzymajcie: 120, 'Hold on': 86 },
+    ...{ 'Wejdźcie razem': 172, 'Step on together': 190 },
   };
-  /** Not more than the widest number, `6 / 6`. */
+  /** Not more than the widest number, `2 / 2`. */
   const measure = (text: string): number => WIDTHS[text] ?? (/^\d( \/ \d| s)$/.test(text) ? 52 : NaN);
 
   const front = project(projection, room.cols, room.rows);

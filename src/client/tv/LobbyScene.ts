@@ -38,7 +38,7 @@ const JOIN_TEXT_X = LEFT + QR_SIDE + 24;
 
 const CODE_BOX = { width: 62, height: 74, gap: 8, radius: 12 };
 
-/** The title takes two lines; a wider system font makes it smaller instead of adding a third one. */
+/** The title takes two lines; a wider font of the device makes it smaller instead of adding a third one. */
 const TITLE = { size: 88, step: 4, lines: 2 };
 
 /** Height: 10 px less than in the design, which leaves room for two lines of the hint. */
@@ -111,7 +111,7 @@ export class LobbyScene extends Phaser.Scene {
   }
 
   private drawHeadings(t: typeof strings.pl): void {
-    const title = addText(this, LEFT, 92, t.title, TITLE.size, palette.cream.css, true)
+    const title = addText(this, LEFT, 84, t.title, TITLE.size, palette.cream.css, true)
       .setWordWrapWidth(LEFT_WIDTH)
       .setLineSpacing(-26);
     for (let size = TITLE.size; title.getWrappedText().length > TITLE.lines && size > TITLE.step;) {

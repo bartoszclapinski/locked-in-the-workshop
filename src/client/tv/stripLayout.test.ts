@@ -43,6 +43,16 @@ describe('stripPills', () => {
     });
   });
 
+  it('shows six long names whole in the fonts of the game', () => {
+    // „Maksymiliana” in Fredoka 600 at 22 px, measured in Chromium; wider than every skill at 20 px.
+    const real = (text: string, size: number): number =>
+      text === 'Maksymiliana' ? (134.4 * size) / 22 : 100;
+    const row = stripPills(Array(6).fill({ name: 'Maksymiliana', skill: 'Złota rączka' }), real);
+    for (const { name } of row) expect(name).toEqual({ text: 'Maksymiliana', size: 22 });
+    expect(row[0]?.x).toBeGreaterThanOrEqual(40);
+    expect((row[5]?.x ?? NaN) + (row[5]?.width ?? NaN)).toBeLessThanOrEqual(1240);
+  });
+
   it('makes a long name smaller and then cuts it', () => {
     const names = pills('1234567890', '12345678901', '123456789012', '1234567890123').map(({ name }) => name);
     expect(names).toEqual([

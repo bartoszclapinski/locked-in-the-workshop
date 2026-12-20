@@ -6,7 +6,7 @@ import type { EndingView } from './endingView';
 import { HEIGHT, WIDTH } from './screen';
 import { strings } from './strings';
 
-/** Every letter has 0.6 of the size of the font; at most 0.54 was measured with the real one. */
+/** Every letter has 0.6 of the size of the font; at most 0.58 was measured with the real ones. */
 const letters = (text: string, size: number): number => text.length * size * 0.6;
 
 /** The longest name the server gives. */

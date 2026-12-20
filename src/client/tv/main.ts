@@ -8,6 +8,7 @@ import { FactoryScene } from './FactoryScene';
 import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
 import { nextEnd } from './feedings';
+import { loadOwnFonts, useDeviceFont } from './fonts';
 import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
 import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
@@ -75,30 +76,42 @@ const limit = pictureLimit(location.search);
 const wantedSize = (): Size =>
   pictureSize({ width: innerWidth, height: innerHeight }, devicePixelRatio, limit);
 
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: 'game',
-  ...wantedSize(),
-  backgroundColor: palette.night.css,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  // The first one starts by itself; each scene switches to another when the view says so.
-  scene: [
-    new LobbyScene(() => view, switchLanguage),
-    new RoomScene(() => view, switchLanguage),
-    new FactoryScene(() => view, switchLanguage),
-    new EndingScene(() => view, switchLanguage),
-  ],
-});
-
 /** How often the window is compared with the drawing. */
 const FOLLOW_MS = 200;
-let previousSize = wantedSize();
 
-// Not `resize` and `matchMedia`: a change of only the pixel ratio may come without any event. The drawing waits until the
-// window stops changing.
-setInterval(() => {
-  const wanted = wantedSize();
-  const next = settledSize(previousSize, wanted, game.scale.gameSize);
-  previousSize = wanted;
-  if (next) game.scale.setGameSize(next.width, next.height);
-}, FOLLOW_MS);
+function startPicture(): void {
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    ...wantedSize(),
+    backgroundColor: palette.night.css,
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    // The first one starts by itself; each scene switches to another when the view says so.
+    scene: [
+      new LobbyScene(() => view, switchLanguage),
+      new RoomScene(() => view, switchLanguage),
+      new FactoryScene(() => view, switchLanguage),
+      new EndingScene(() => view, switchLanguage),
+    ],
+  });
+
+  // Not `resize` and `matchMedia`: a change of only the pixel ratio may come without any event. The drawing waits until
+  // the window stops changing.
+  let previousSize = wantedSize();
+  setInterval(() => {
+    const wanted = wantedSize();
+    const next = settledSize(previousSize, wanted, game.scale.gameSize);
+    previousSize = wanted;
+    if (next) game.scale.setGameSize(next.width, next.height);
+  }, FOLLOW_MS);
+}
+
+/** Longer than the home network ever needs; then a game with other letters is better than an empty screen. */
+const FONT_WAIT_MS = 3000;
+
+/** Own fonts, or the one of the device when they do not come; never changed later, so that no text jumps. */
+async function startPictureWithFonts(): Promise<void> {
+  if (!(await loadOwnFonts(document.fonts, FONT_WAIT_MS))) useDeviceFont();
+  startPicture();
+}
+void startPictureWithFonts();

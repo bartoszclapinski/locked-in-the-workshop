@@ -1,0 +1,15 @@
+/* The fonts of the TV and the phones; the files are in assets/fonts, see its README.md. */
+/* `block`: until a font comes, for at most 3 seconds, its texts are invisible and not in another font. */
+@font-face {
+  font-family: Fredoka;
+  src: url('/fonts/fredoka.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: block;
+}
+
+@font-face {
+  font-family: Rubik;
+  src: url('/fonts/rubik.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: block;
+}

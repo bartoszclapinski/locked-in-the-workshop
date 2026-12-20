@@ -8,11 +8,11 @@ import { roomProjection } from './roomShapes';
 import { WIDTH } from './screen';
 import { PILL } from './stripLayout';
 
-/** Measured in Chromium at 24 px, rounded up; `plates.spec.ts` checks the lines with the real ones. */
+/** In the fonts of the game at 24 px, measured in Chromium, rounded up; `plates.spec.ts` checks the lines with the real ones. */
 const WIDTHS: Record<string, number> = {
-  ...{ Płyty: 52, Plates: 63, '6 / 6': 52 },
-  ...{ Trzymajcie: 110, 'Hold on': 86, '10 s': 45 },
-  ...{ 'Wejdźcie razem': 166, 'Step on together': 180 },
+  ...{ Płyty: 58, Plates: 70, '6 / 6': 49 },
+  ...{ Trzymajcie: 120, 'Hold on': 86, '10 s': 40 },
+  ...{ 'Wejdźcie razem': 172, 'Step on together': 190 },
 };
 function measure(text: string): number {
   const width = WIDTHS[text];
@@ -43,9 +43,9 @@ describe('plateLineBoxes', () => {
 
   it('has the label and the value next to each other, and all lines end in one place', () => {
     const [number, hold, , together] = boxes('pl');
-    expect(number).toEqual({ x: 1084, top: 472, width: 156, labelX: 1096, value: { x: 1158, width: 76 } });
-    expect(hold).toMatchObject({ width: 207, value: { width: 69 } });
-    expect(together).toEqual({ x: 1050, top: 590, width: 190, labelX: 1062, value: null });
+    expect(number).toEqual({ x: 1081, top: 472, width: 159, labelX: 1093, value: { x: 1161, width: 73 } });
+    expect(hold).toMatchObject({ width: 212, value: { width: 64 } });
+    expect(together).toEqual({ x: 1044, top: 590, width: 196, labelX: 1056, value: null });
     for (const { x, width } of boxes('en')) expect(x + width).toBe(1240);
   });
 

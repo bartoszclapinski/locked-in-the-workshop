@@ -6,7 +6,7 @@ import { parseRoom } from '../../shared/rooms/room';
 import { DOT_RADIUS, MAX_TEXT_WIDTH, doneLayout, type DoneLayout } from './doneLayout';
 import { doneView } from './doneView';
 
-/** Every letter has this part of the size of the font; at most 0.54 was measured with the real one. */
+/** Every letter has this part of the size of the font; at most 0.58 was measured with the real ones. */
 const letters =
   (part: number) =>
   (text: string, size: number): number =>

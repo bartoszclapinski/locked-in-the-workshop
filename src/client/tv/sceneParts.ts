@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { palette } from '../common/palette';
-import { canvasFont, textFont } from './fonts';
+import { canvasFont, textFont, textPadding } from './fonts';
 import { HEIGHT, WIDTH } from './screen';
 
 // Drawing shared by the scenes of the TV.
@@ -38,8 +38,7 @@ export function addText(
     fontSize: `${size}px`,
     fontStyle: weight,
     color,
-    // Keeps the accents of Ż, Ó and Ś inside the text canvas.
-    padding: { top: 4 },
+    padding: textPadding(content, size),
     resolution: pictureScale(scene),
   });
 }
