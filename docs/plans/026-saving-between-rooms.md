@@ -327,7 +327,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `reduceLobby.test.ts`: every row of the table of the level; nobody stops being ready, and `canStart` stays (16); the same choice gives the same object; every refusal and their order (19); another level and the same level with „Gramy dalej” → `notAllowed` and the same state (20).
   - `views.test.ts`: the field for the TV, the host and the others, with exactly `nextRoom` and `playOn`; left out without a save and after Start (15, 18). `tvView.test.ts`: `saved` only with `roomDone` and a next room.
   - `protocol.test.ts`: `chooseGame` with both values, and refused with anything else (19); the new fields, left out and wrong.
-- [ ] 4. **The file** (45 min). Commit `feat(026): the saved game on the disk`.
+- [x] 4. **The file** (45 min). Commit `feat(026): the saved game on the disk`.
   - `src/server/saves.test.ts`, in temporary folders:
     - written, read again and equal; a folder that does not exist yet; the second save replaces the first; `remove`, also twice;
     - no file: `null` and no line. Not JSON (with the seed in the place of the mistake), cut off, another version, an unknown room, the last room, a folder instead of the file: `null` and exactly one line, without the seed (24);
