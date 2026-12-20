@@ -43,6 +43,7 @@ The server does not start, and prints the file and the problem, when:
 | `objects`    | list of objects, may be empty; its order is the priority of Action and the Magnifier                    |
 | `drawnCodes` | optional: codes that are different in every game, see "Drawn codes"                                     |
 | `plates`     | optional: pressure plates that elves hold together, see "Pressure plates"                               |
+| `items`      | optional: what elves can carry, see "Items and places"                                                  |
 | `levels`     | optional: what is different on Easy and on Hard, see "Levels"                                           |
 
 `parseRoom` in `src/shared/rooms/room.ts` checks the file. `npm run test` does it for every file in this folder, and the server for
@@ -78,17 +79,18 @@ every room of the adventure: with a wrong file it does not start and prints the 
 }
 ```
 
-| Field              | Required | Meaning                                                                                                                                                       |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`               | yes      | not empty, unique in the room, and neither `drawnCodes` nor `plates`                                                                                          |
-| `look`             | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts`           |
-| `tiles`            | yes      | at least one; the shape is drawn from the first one                                                                                                           |
-| `blocks`           | yes      | whether elves are kept away from `tiles`                                                                                                                      |
-| `useFrom`          | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                        |
-| `openWhen`         | no       | a flag; while it is set, the object has its open shape. Only for `safe` and `door`, because only they have one                                                |
-| `lastWhen`         | no       | a flag; while it is set, the object is at the end of the list, so another one on the same tile goes first, e.g. the door before the safe that is already open |
-| `rules`            | no       | what Action does; without it Action passes over the object                                                                                                    |
-| `name`, `closeUps` | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                        |
+| Field                                                         | Required | Meaning                                                                                                                                                       |
+| ------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                                          | yes      | not empty, unique in the room, and none of `drawnCodes`, `plates` and `items`                                                                                 |
+| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts`           |
+| `tiles`                                                       | yes      | at least one; the shape is drawn from the first one                                                                                                           |
+| `blocks`                                                      | yes      | whether elves are kept away from `tiles`                                                                                                                      |
+| `useFrom`                                                     | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                        |
+| `openWhen`                                                    | no       | a flag; while it is set, the object has its open shape. Only for `safe` and `door`, because only they have one                                                |
+| `lastWhen`                                                    | no       | a flag; while it is set, the object is at the end of the list, so another one on the same tile goes first, e.g. the door before the safe that is already open |
+| `rules`                                                       | no       | what Action does; without it Action passes over the object                                                                                                    |
+| `name`, `closeUps`                                            | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                        |
+| `waitsFor`, `completeFlag`, `completeMessage`, `wrongMessage` | no       | make the object a place for items, see "Items and places"; all four or none                                                                                   |
 
 - **Long objects** (`conveyor`, `table`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
@@ -198,7 +200,7 @@ The Magnifier takes the first object of the list that has close-ups and can be u
 shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks for every choice of 2–6 elves that a player is sent only to another elf who plays, and `npm run test:e2e` that
 every close-up fits on a 360×640 phone.
 
-Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect, no keypad and no group of plates in the room sets. The tests of this folder check
+Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect, no keypad, no group of plates and no place for items in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
 
 ## Drawn codes
@@ -315,6 +317,85 @@ A finale in which everybody is needed writes 2, 3, 4, 5 and 6.
 
 The tests of this folder also check that every elf can walk to every plate. For a playthrough see `src/server/plateRooms.test.ts`; its rooms are in `tests/adventures/pressure-plates`.
 
+## Items and places
+
+Items lie on the floor, an elf picks one up and carries it to the object that waits for it. An object becomes a **place** with four more fields:
+
+```json
+{
+  "items": [
+    {
+      "id": "doll",
+      "look": "present",
+      "color": "red",
+      "tile": { "x": 6, "y": 4 },
+      "name": { "pl": "Czerwony prezent", "en": "Red present" },
+      "label": { "pl": "Nalepka: na stół", "en": "Label: to the table" }
+    }
+  ],
+  "objects": [
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [{ "x": 1, "y": 2 }],
+      "blocks": true,
+      "waitsFor": ["doll"],
+      "completeFlag": "tableFull",
+      "completeMessage": { "pl": "Na stole jest już wszystko.", "en": "Everything is on the table now." },
+      "wrongMessage": { "pl": "To nie na stół.", "en": "This does not go on the table." }
+    }
+  ]
+}
+```
+
+| Field of an item | Required  | Meaning                                                                                                      |
+| ---------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| `id`             | yes       | unique among the items; used by `waitsFor` and `levels`, never sent to a phone or the TV                     |
+| `look`           | yes       | `parcel` or `present`                                                                                        |
+| `color`          | a present | `red`, `green`, `blue`, `gold` or `purple`; a parcel has none                                                |
+| `tile`           | yes       | where it lies when the room opens                                                                            |
+| `name`           | yes       | on the phone of the elf that stands on it or carries it; **at most 24 characters**                           |
+| `label`          | no        | only on the phone of the carrier; **at most 40 characters**. The others see a „?” on the item. `null` = none |
+| `inRoom`         | no        | `false` = the item is not in the room on this level; without it `true`                                       |
+
+| Field of a place  | Meaning                                                                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `waitsFor`        | from 1 to 6 ids of items, for a `table` and a `conveyor` at most 2 for every tile; the order does not matter, and nobody sees how many are missing |
+| `completeFlag`    | set when all of them are there; a door uses it in its rules                                                                                        |
+| `completeMessage` | for the player who brought the last one; before that the phone says „Pasuje!”                                                                      |
+| `wrongMessage`    | for a player with an item that belongs somewhere else, which stays in the hands                                                                    |
+
+Write all four or none. Messages have at most 70 characters, and in a room with items the `name` of every object at most 40, because it is also a line of the card about the item. All limits are checked by a test for each language.
+
+- **What Action does**, in this order. Empty hands: pick up the item under the elf, then the rules of an object as always. Full hands: the place that waits for the item, then a place that waits for others (refuses), then the rules of an object, and at last put the item down on the tile.
+- **A place can also have rules and close-ups.** With a fitting item Action gives the item first.
+- Any object that is not pushed can be a place. Items are drawn on a `table` and a `conveyor`, two on every tile; into the others they go inside and cannot be seen any more.
+- **No item where a usable door or safe is in reach.** Two quick taps there pick the item up and go through the door.
+- **A gold present looks a little like a parcel** from the sofa. Do not make a puzzle of this difference.
+- **Two places may set the same flag**, but then it is set when the first of them is complete. For a door that waits for both give them different flags, and the door a rule that needs both and sets a third one for `openWhen`, as in `tests/adventures/carried-items`.
+- **A decoy** is an item that no place waits for. Its label must let a careful player find that out.
+- An item cannot lie on a pressure plate or on another item, and nothing can be pushed onto it. Check that a crate has enough other tiles.
+- The item of a player who disappears falls where the elf stood, or on the nearest free tile. Behind a crate it may wait until the crate is moved.
+- **On a level** `items` stands next to the ids of the objects: `{ "hard": { "items": { "decoy": { "inRoom": true }, "doll": { "label": null } } } }`. `name`, `label` and `inRoom` may differ; `id`, `look`, `color` and `tile` may not, so an item that is only on Hard is in the list with `"inRoom": false`. Of a place `waitsFor` and both messages may differ, `completeFlag` may not:
+  an object that is a place on one level is one on every level. Leave an item out together with its id in `waitsFor`.
+
+| Error                                                                                 | Meaning                                                                             |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `items[0].color is missing, but the item is a present`                                | –                                                                                   |
+| `items[0].color is only for a present`                                                | a parcel is always brown                                                            |
+| `items[0].tile (3, 6) is also startTiles.strongman`                                   | an elf would stand on it when the room opens                                        |
+| `objects[1] blocks items[0].tile (1, 2)`                                              | no elf could step on it                                                             |
+| `items[0].tile (2, 5) is also plates[0].tiles[1]`                                     | an item cannot lie on a plate                                                       |
+| `items[0].tile and items[1].tile are both (3, 4)`                                     | one tile has one item                                                               |
+| `objects[1].waitsFor[0]: no item in the room has the id "dol"`                        | a typo, or the item is left out on this level: then the error begins with the level |
+| `objects[1].waitsFor[0] and objects[2].waitsFor[1] are both "doll"`                   | an item belongs to one place                                                        |
+| `objects[1].waitsFor has 5 items, but its table has room for 4`                       | 2 for every tile                                                                    |
+| `objects[1].waitsFor must be left out, because rules[0].effects[0] pushes the object` | a place stays where it is                                                           |
+| `levels.hard.items.doll.look must be the same on every level`                         | also `id`, `color` and `tile`                                                       |
+| `levels.hard.items.dol is not an item of the room`                                    | a typo in the id                                                                    |
+
+The tests of this folder also check that every elf can walk to every item and to a tile from which every place can be used. For a playthrough see `src/server/itemRooms.test.ts`.
+
 ## Levels
 
 The file is the room on **Normal**. The optional `levels` says only what is different on Easy and on Hard:
@@ -331,7 +412,7 @@ The file is the room on **Normal**. The optional `levels` says only what is diff
 (The values are shortened here; a real one is complete.) The key is the `id` of an object. A field in a level **replaces the whole field** of this object, so write all its close-ups or rules, also those that stay the same. A field or an object that is not there is as on Normal, and a level that is not there is the same room as Normal.
 A field cannot be taken away, only replaced.
 
-- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`, and `drawnCodes` and `plates` of the room (of a group only `needed`, `way` and `message`).
+- **May differ:** `useFrom`, `rules`, `name`, `closeUps`, `openWhen`, `lastWhen`, `waitsFor`, `completeMessage`, `wrongMessage`, and `drawnCodes`, `plates` and `items` of the room (of a group only `needed`, `way` and `message`, of an item only `name`, `label` and `inRoom`).
 - **Always the same:** `id`, `look`, `tiles`, `blocks`, the size, the starting tiles, and the number and order of objects. It is one room with one map.
 
 Every level is checked like a whole room when the server starts, and by all tests in `rooms.test.ts`.

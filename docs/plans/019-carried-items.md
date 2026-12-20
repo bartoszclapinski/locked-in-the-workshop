@@ -1,7 +1,7 @@
 # Plan 019. Carried items
 
 - Spec: `docs/specs/019-carried-items.md` (story S-36)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/019-carried-items`)
 
@@ -293,7 +293,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `tests/e2e/items.spec.ts` with its own server on port 3103, on Easy: „Podnieś”, the card with the label on one phone only and not in the page of the other or of the TV (21); next to the table „Obok ciebie: Stół z kartką”, and the Magnifier opens the note and the TV shows both (20, 22); the conveyor refuses it; every item in its place; the first Action opens the door, the second one leaves (27). `tv-item` follows every change (19).
   - On the canvas: the color of a present above the moved elf and no longer on the floor.
   - **Proof, not committed:** `viewForPhone` with its own copy of the decision that forgets places; `<=` instead of `<` at 500 ms; an ignored tap that writes the time; no drop in `gameAfterLobbyChange`; no drop in `withoutPrivate`; `join` that informs only the new phone; the search for a tile through furniture; no item in `canLieOn`; the label in `tvView`; the id in `tvView`; elves before items in `placeStanding`; a place that sets its flag with the first item. Each must make a test fail; write the results in the night log.
-- [ ] 10. **Documents** (45 min). Test: `npm run check`. Commit `docs(019): …`.
+- [x] 10. **Documents** (45 min). Test: `npm run check`. Commit `docs(019): …`.
   - `PROTOCOL.md`: `items`, `carrying`, `itemHere`, `action`, the two codes, what Action does with an item, the half second, the lost player, and the sentence about who gets what after a `join`. `ARCHITECTURE.md`: "Items" in "Rooms as data", the third test adventure.
   - `GDD.md` section 0 (carried item, right place), section 2 (the names of the button), section 4 (the block).
   - `content/rooms/README.md`: the fields, errors, levels (leaving out, only on Hard, `label: null`), the limits; no item where a usable door or safe is in reach; a gold present looks a little like a parcel; a place needs an object that is one on every level; two places with the same flag.

@@ -87,6 +87,11 @@ A close-up is what the Magnifier shows; it is chosen by the same conditions. `Ga
 `settlePlates` (`src/shared/game/plates.ts`) compares the plates with the tiles of the elves and the time. It runs after every accepted action (`reduceGame`), after every loss and return of a player (`gameAfterLobbyChange`) and in the `tick`; whoever adds another way to move an elf must call it, too. `GameState.plates` has only the groups with an elf on a shining plate:
 since when each plate counts, or that it has gone out, and the seconds that are left. So the views need no clock. A group is done when its flag is set, and nothing else remembers it; another effect that sets this flag therefore finishes the group, without its message.
 
+**Items.** A room file can have items that elves carry (`items`, `src/shared/rooms/items.ts`), and an object can be a place that waits for some of them (`RoomObject.place`). `GameState.items` says where every item is: on a tile, in the hands of an elf, or in an object as the n-th one that came there. Nothing else remembers who carries what,
+and a place is complete when it has as many items as it waits for, because it refuses wrong ones.
+`deedAt` (`src/shared/game/deeds.ts`) is the only place that decides what Action does. `reduceGame` carries it out, and `viewForPhone` takes the name of the button from it, so the button cannot lie. `GameState.handsUsedAt` is the moment of the last picking up or putting down of every player, for the half second in which a second tap is ignored.
+An elf that leaves the floor drops its item in the same call (`withItemsDropped`, from `gameAfterLobbyChange` and `withoutPrivate`). The label is only in the view of the carrier, and the ids are in no view; `src/server/items.test.ts` reads every frame of a whole game on every level and looks for them.
+
 **The way to the next room.** `completeRoom` fills `GameState.completed`; from then on no request of the game changes anything. `startWalk` only writes the time into `Completed.walkingSince`: during the walk the game is still the finished room, so lost and returning players and late requests
 are handled as before. The `tick` of the hub asks `openAfterWalk` whether `WALK_MS` has passed, after it has ended the old seats. There is no timer of its own, so nothing has to be cancelled. `openAfterWalk` makes a new game in the next room with the function that Start uses (`gameAfterLobbyChange` without a game) with the same seed, and adds only the time
 of the finished room. So nothing has to be cleared, and an absent player returns to a tile of the new room. The lobby does not change.
@@ -98,7 +103,7 @@ a lobby that has not started has no game, so flags, pushed objects, messages and
 `roomNow` draws the codes from the seed, the id of the room and the name of the code, and puts them into the close-ups and the keypads, so a digit and the safe cannot disagree. A `Room` from the file only names its codes (`CloseUpInFile`), and code that forgets `roomNow` does not compile.
 The seed and the codes are in no message and are never printed, because Bartosz plays, too.
 
-More types (`hasItem`, `playerOnTile`, `giveItem`, `showPrivate`…) come with the stories that need them: a new member of `Condition` (`src/shared/rooms/conditions.ts`,
+More types (`playerOnTile`, `showPrivate`…) come with the stories that need them: a new member of `Condition` (`src/shared/rooms/conditions.ts`,
 with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in `reduceGame`). Otherwise a new room = a new JSON + graphics.
 
 ## Languages
@@ -147,7 +152,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 - Family night: `npm run start` – builds the clients into `dist/`, the server serves `dist/` and the WebSocket on `0.0.0.0:3000`,
   and prints the TV and phone addresses. `/` redirects the laptop (loopback) to `/tv/` and other devices to `/phone/`.
   Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
-- `ADVENTURE_DIR` starts another adventure than the one in `content/`: a folder with `adventure.json` and `rooms/`. It is meant for tests; `tests/adventures/three-rooms` has three small rooms, and `tests/adventures/pressure-plates` two rooms with pressure plates: one to hold them, one to step on them together. The server then prints `Test adventure: …`.
+- `ADVENTURE_DIR` starts another adventure than the one in `content/`: a folder with `adventure.json` and `rooms/`. It is meant for tests; `tests/adventures/three-rooms` has three small rooms, and `tests/adventures/pressure-plates` two rooms with pressure plates: one to hold them, one to step on them together, and `tests/adventures/carried-items` one room with parcels to carry. The server then prints `Test adventure: …`.
 - `WALK_MS` changes the 6 seconds of the walk to the next room, like `LOBBY_SEAT_MS` and `GAME_SEATS_MS` the waiting seats. All three are meant for tests; the TV does not know it, so with a shorter walk the room opens while the elves are still on their way.
 - `GAME_SEED` (a whole number from 0 to 4294967295) gives every game the same codes. It is meant for tests. The server then prints `Test codes: GAME_SEED is set…`, without the value. Without it every Start takes a new seed (`src/server/seed.ts`).
 - Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering. Their seats wait.

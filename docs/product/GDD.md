@@ -53,6 +53,9 @@ a word on the TV; use a symbol, a digit or a color instead.
 | Clock Tower                    | Wieża zegarowa            |
 | Santa's Bedroom                | Sypialnia Mikołaja        |
 | pressure plate                 | płyta naciskowa           |
+| Pick up / Put down (button)    | Podnieś / Połóż           |
+| carried item                   | niesiony przedmiot        |
+| the right place (of an item)   | właściwe miejsce          |
 
 ## 1. Game loop
 
@@ -63,7 +66,7 @@ next room → finale: everyone holds a lever and the sleigh takes off.
 
 - **D-pad rotated by 45°** – each arrow is one direction on the isometric grid. One press = one step = one tile;
   holding an arrow does not walk on. Elves block each other: two of them never stand on one tile.
-- **Action** – contextual: push, feed, pick up, put down, shine, start.
+- **Action** – contextual: push, feed, pick up, put down, shine, start. The button is called what it will do: „Podnieś” on an item, „Połóż” with an item in the hands, otherwise „Akcja”. At a door or a safe it is „Akcja” also with full hands.
 - **Magnifier** – close-up of the object next to the elf, visible only on that phone.
 - Special screens: safe/lock keypad (opened with the Magnifier or Action; digits, C = clear, OK; everybody types on their own phone), a huge lever button (finale), "Next to you" with the name of the one object that the Magnifier would show.
 - Dev: keyboard (arrows, space = Action, Enter = Magnifier, Escape = close; at the safe digits, Backspace = C, Enter = OK).
@@ -103,7 +106,8 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
 - rotating mirrors to guide a beam
 - a color/sound sequence split between players
 - symbols on the wall readable only by the Rune Reader
-- items carried between places (parcel, letter, conveyor segment)
+- items carried between places (parcel, letter, conveyor segment). An elf stands on an item to pick it up, carries one at a time, and can put it down on any free tile. Everybody sees on the TV who carries what, but only the carrier reads its label, on the phone; a „?” on the item tells the others to ask.
+  A wrong place refuses the item and costs nothing, the right one keeps it. The item of a player who disappears falls on the floor. Today: parcels and presents
 
 ## 5. Room 1 – prototype (file 01)
 

@@ -1,8 +1,8 @@
 # src/client/tv
 
 The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Map of the factory, Finale.
-It only renders the messages from the server. Design: `docs/design/`. After S-35: the lobby with elves and the chosen level under the hint, the map between rooms and the rooms of the adventure,
-in which the elves walk among the furniture and push the crate, with a magnifier above those whose players are looking at a close-up, the safe and the door open, pressure plates shine, and a card shows the time of the room and the total.
+It only renders the messages from the server. Design: `docs/design/`. After S-36: the lobby with elves and the chosen level under the hint, the map between rooms and the rooms of the adventure,
+in which the elves walk among the furniture and push the crate, with a magnifier above those whose players are looking at a close-up, the safe and the door open, pressure plates shine, items lie on the floor, above the elves and on the furniture, and a card shows the time of the room and the total.
 
 - `lobbyView.ts` and `roomView.ts` decide what is shown, `LobbyScene.ts` and `RoomScene.ts` draw it (common parts in `sceneParts.ts`).
 - `roomShapes.ts` turns a room into polygons and `stripLayout.ts` places the players in the strip under it. Neither needs Phaser, so
@@ -12,11 +12,13 @@ in which the elves walk among the furniture and push the crate, with a magnifier
   Shapes are drawn once for a room, and again when something opens (`sameFurniture`); `safe` and `door` have an open shape. A pushed object only gets another position: `pieceTile` says on which tile every piece is.
 - `plateShapes.ts` draws the pressure plates flat on the floor: under all standing objects and elves, over the empty room. `RoomScene` draws them again only when a plate changes (`samePlates`).
   `plateLines.ts` makes the lines „Płyty 1 / 2”, „Trzymajcie 3 s” and „Wejdźcie razem”, and `plateLinesLayout.ts` places them above the strip on the right, beside the floor of even a 16×12 room. There is place for two groups. The seconds come from the server; the TV counts nothing itself.
+- `itemShapes.ts` has the shapes of the items and says where they are drawn. A carried one is in the picture of its elf (`drawElf.ts`), so it slides with it; with a label it has a „?”, and the magnifier then stands beside it. The others are pictures of their own, sorted by their tile: furniture, then items, then elves (`inStandingOrder`).
+  An item has no id here: `RoomScene` knows it by its number in the list, and draws it again only when `itemKey` changes.
 - `slide.ts` says where every elf and every object is at a given moment: it slides to its new tile for 130 ms. `RoomScene` moves the pictures in every frame, but draws
   the texts again only when they change (`sameTexts`), because making text textures would be seen as a jerk.
   `roomSlides.ts` has the slides of one room: in another room everything stands on its tile at once, although the elves and some ids are the same.
 - "Room complete" is a dark layer with a card over the room, not another scene. `doneView.ts` makes its texts (`RoomView.done`) and `doneLayout.ts` places them; a title that is too long gets smaller. The same card says „Koniec przygody” after the last of many rooms; the line with the total is there from the second room on.
-- `drawElf.ts` draws an elf and the magnifier above it in one picture, so both slide and are sorted together. `RoomScene` draws it again when `looking` changes.
+- `drawElf.ts` draws an elf and the magnifier above it in one picture, so both slide and are sorted together. `RoomScene` draws it again when `looking` or the carried item changes.
 - The map between rooms: `factoryView.ts` makes its texts, `factoryLayout.ts` places the house, the rooms and the elves, `factoryWalk.ts` says where the elves are at a given moment, and `FactoryScene.ts` draws it. No position depends on the language. The factory is drawn once (`sameFactory`);
   in every frame only the group of elves with the arrow gets a new position. `walkAfter` keeps the walk going when a new view of the same map comes. The server ends it by sending a room. `testFactory.ts` has maps and measured widths of names for the tests.
 - `secondLine.ts` gives the text under a name: the skill, or „Drzemie…” for an absent player, whose tile or pill is also dimmed (`NAPPING_ALPHA`). An absent
