@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Solver } from '../../content/rooms/testParcelWarehouse';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
-import { viewForPhone } from '../../src/shared/game/phoneView';
-import { nameOf } from '../../src/shared/game/testFloor';
-import { RecordedPlay, type PlayedStep } from '../../src/shared/game/testPlay';
+import { familyRooms } from '../../src/server/testServer';
+import { RecordedPlay } from '../../src/shared/game/testPlay';
 import type { ElfId } from '../../src/shared/lobby/elves';
 import { TEST_SEED } from '../../src/shared/rooms/testCodes';
+import { playOnOwnServer } from './ownServer';
 import {
   NO_HURRY,
   chooseLevel,
@@ -16,16 +15,16 @@ import {
   openTv,
   startedPlayers,
   takesTaps,
-  tapKeys,
   tapReady,
-  walk,
   walkOlaToTheSafe,
   type Player,
 } from './pages';
+import { replay } from './replay';
 
-// The whole adventure of the family on Easy: the Packing Room, the map and the Parcel Warehouse.
+// Two rooms of the family on Easy: the Packing Room, the map and the Parcel Warehouse as the last room.
+playOnOwnServer(3107, familyRooms('packing-room-v1', 'parcel-warehouse'));
 
-// The server is shared: a phone left open would stay in the game of the next test.
+// The tests share a server: a phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });
@@ -38,64 +37,6 @@ const PLAYERS = [
 
 /** The walk of 6 seconds and some time for a slow machine. */
 const AFTER_THE_WALK = { timeout: 10_000 };
-
-/** Does on the real phones what the players of this game did, and compares what they see. */
-async function replay(play: RecordedPlay, tv: Page, phones: ReadonlyMap<ElfId, Page>): Promise<void> {
-  const usedAt = new Map<ElfId, number>();
-  /** The TV shows where this elf should be, so the other phone can go on. */
-  const arrived = (elf: ElfId, { game }: PlayedStep): Promise<void> => {
-    const tile = game.tiles[elf];
-    return expect(tv.locator(`[data-testid="tv-player"][data-elf="${elf}"]`)).toHaveAttribute(
-      'data-tile',
-      tile ? nameOf(tile) : '',
-    );
-  };
-  for (const [i, step] of play.steps.entries()) {
-    if (step.by === null) {
-      await expect(tv.locator('[data-testid="tv-plate"][data-state="done"]')).toHaveCount(3);
-      continue;
-    }
-    const { elf, action } = step.by;
-    const phone = phones.get(elf);
-    if (!phone) throw new Error(`no phone of ${elf}`);
-    const view = viewForPhone(step.game, play.lobby, elf, play.room);
-    switch (action.t) {
-      case 'move': {
-        await walk(phone, action.dir);
-        const next = play.steps[i + 1]?.by;
-        if (next?.elf !== elf || next.action.t !== 'move') await arrived(elf, step);
-        break;
-      }
-      case 'inspect':
-        await phone.getByTestId('magnifier-button').tap();
-        await expect(phone.getByTestId('close-up-title')).toHaveText(view.closeUp?.title.pl ?? '');
-        if (view.closeUp?.digit) {
-          await expect(phone.getByTestId('close-up-digit')).toHaveText(String(view.closeUp.digit.value));
-        } else await expect(phone.getByTestId('close-up-digit')).toBeHidden();
-        break;
-      case 'closePanel':
-        await phone.getByTestId('close-button').tap();
-        await expect(phone.getByTestId('close-up')).toBeHidden();
-        break;
-      case 'action': {
-        const passed = performance.now() - (usedAt.get(elf) ?? -Infinity);
-        if (passed < DOUBLE_TAP_MS + 50) await phone.waitForTimeout(DOUBLE_TAP_MS + 50 - passed);
-        await phone.getByTestId('action-button').tap();
-        usedAt.set(elf, performance.now());
-        if (step.game.completed !== null) break;
-        if (view.closeUp?.keypad) await takesTaps(phone, 'keypad', NO_HURRY);
-        else if (view.carrying) {
-          await expect(phone.getByTestId('item-label')).toHaveText(view.carrying.label?.pl ?? '');
-        } else await expect(phone.getByTestId('item-label')).toBeHidden();
-        break;
-      }
-      case 'keypad':
-        await tapKeys(phone, ...action.digits, 'ok');
-        await takesTaps(phone, 'pad', NO_HURRY);
-        break;
-    }
-  }
-}
 
 test('two players go from the Packing Room to the warehouse, complete it, and start again', async ({
   browser,

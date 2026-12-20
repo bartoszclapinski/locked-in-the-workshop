@@ -29,6 +29,24 @@ export function packingRoomOnly(): Adventures {
   return { easy: on('easy'), normal: on('normal'), hard: on('hard') };
 }
 
+/** The adventure of the family with only these rooms, on their real floors, so that other rooms do not change a test. */
+export function familyRooms(...ids: string[]): Adventures {
+  const all = loadAdventures();
+  const only = ({ rooms, floors }: Adventure): Adventure => {
+    const [first, ...others] = rooms.filter(({ id }) => ids.includes(id));
+    if (first === undefined || others.length + 1 !== ids.length) {
+      throw new Error(`not all of these rooms are in the adventure: ${ids.join()}`);
+    }
+    return {
+      rooms: [first, ...others],
+      floors: floors
+        .map((floor) => ({ ...floor, rooms: floor.rooms.filter(({ id }) => ids.includes(id)) }))
+        .filter((floor) => floor.rooms.length > 0),
+    };
+  };
+  return { easy: only(all.easy), normal: only(all.normal), hard: only(all.hard) };
+}
+
 /** Starts a game server on a free loopback port and remembers it for cleanup. */
 export async function startTestServer(
   running: GameServer[],

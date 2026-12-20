@@ -1,7 +1,7 @@
 # Plan 021. Room 10: Santa's Bedroom and the ending of the story
 
 - Spec: `docs/specs/021-santas-bedroom.md` (story S-38)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/021-santas-bedroom`)
 
@@ -131,7 +131,7 @@ _Measured_: with the room on the list, 7 unit and integration tests and 1 of 112
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first, and it ends with a green `npm run check` and one commit. The order is the usual one; the room file comes after the TV, because it needs the new looks and its picture is tested.
 
-- [ ] 1. **Tests that do not depend on the last room** (45) — `familyRooms`, both replay files, `warehouse.test.ts` and `warehouse.spec.ts` on their own list. Test: both are green with today's list. Then put a third room on the list by hand, see that they stay green and that only `adventure.test.ts` and `adventureFile.test.ts` fail, and take it away.
+- [x] 1. **Tests that do not depend on the last room** (45) — `familyRooms`, both replay files, `warehouse.test.ts` and `warehouse.spec.ts` on their own list. Test: both are green with today's list. Then put a third room on the list by hand, see that they stay green and that only `adventure.test.ts` and `adventureFile.test.ts` fail, and take it away.
       Commit: `test(021): the warehouse tests do not need the last room`
 - [ ] 2. **Plates that wait** (45) — criteria 4–7. New `src/shared/game/waitingPlates.test.ts`: before the flag every plate `dark`, `plateUnder` `null`, `game.plates` empty, not done after any time; the flag set by a keypad while elves stand there, for a hold and for "same time", with exact milliseconds; a flag set by another group, in both orders; a player lost and back. New `src/shared/rooms/waitingPlates.test.ts`: a flag set by nobody, by the group itself, by another group, by an object; an empty text; on a level. `git diff` shows no change in the two `plates.test.ts`.
       Commit: `feat(021): pressure plates can wait for a flag`
