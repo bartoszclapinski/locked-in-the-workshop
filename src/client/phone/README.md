@@ -5,6 +5,9 @@ private panels, keypad, lever. Sends actions, displays the `PhoneView`. After S-
 `phoneModel.ts` (pure) and `phoneSession.ts` (connection, automatic rejoin) know nothing about the DOM; `phoneScreens.ts` turns the view into rows and texts; `main.ts`, `elfList.ts`, `dpad.ts` and `card.ts` draw them
 in the language of this phone (`strings.ts`); the button that switches it is in the header. A new screen ignores taps for 400 ms, so a double tap does not press what appears under the finger.
 
+**Fonts.** `styles.css` has two variables: `--text` (Rubik) for the page and `--heading` (Fredoka) for every rule with a `font-weight`, always after `font: inherit`, which sets the family, too. Weights are 600, only the big `.digit` has 700. `tests/tooling/phoneFonts.test.ts` checks this.
+The files are in `../common/fonts.css`. Until they come, for at most 3 seconds, the letters are invisible (`font-display: block`); then the browser takes the font of the device. Do not add a preload: with it Chromium shows no text at all until the font comes.
+
 **The level.** On the waiting screen a tap of the host is always sent, also on the marked level, because an earlier tap may still be on its way; the mark moves only when the server answers. Without a connection the buttons are disabled.
 The screen is exactly as high as the phone: with long names in „Czekamy na…” the picture of the elf shrinks, never a button.
 

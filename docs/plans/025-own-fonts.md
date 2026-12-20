@@ -1,7 +1,7 @@
 # Plan 025. Own fonts
 
 - Spec: `docs/specs/025-own-fonts.md` (story S-49)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/025-own-fonts`)
 
@@ -262,7 +262,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   7. _Blocked._ `abort()` on the TV and two phones: no text has the new fonts, and the pair plays the Packing Room to the end (`finish`). `expectNoProblems` is not used here, because the browser reports the missing files.
   - Then the **whole E2E suite** once.
   - Commit: `test(025): the game works when the fonts are late or blocked`
-- [ ] 9. **Documents.**
+- [x] 9. **Documents.**
   - `assets/README.md`: the fonts. `src/client/tv/README.md`: `fonts.ts`, the start of Phaser after the fonts, 3 seconds, and that widths in tests come from these fonts. `src/client/phone/README.md`: the two variables and no preload. `tests/e2e/README.md`: the new file, port 3110, how to hold a font. `ARCHITECTURE.md`: one sentence, the fonts are files in `assets/fonts` and nothing comes from the internet.
   - The backlog: S-49 to `Review`, with the link to this plan.
   - Commit: `docs(025): own fonts in the guides`

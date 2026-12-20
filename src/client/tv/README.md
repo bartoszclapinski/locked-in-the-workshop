@@ -35,6 +35,9 @@ in which the elves walk among the furniture and push the crate, with a magnifier
 - `secondLine.ts` gives the text under a name: the skill, or „Drzemie…” for an absent player, whose tile or pill is also dimmed (`NAPPING_ALPHA`). An absent
   elf has no tile, so it has no slide and no picture.
 - `mirror.ts` copies every screen into hidden DOM for tests and screen readers. It shows the tile from the server at once, without the slide. `data-dark` is there only while the room is dark; the objects in the dark are in the mirror, too.
+- **Fonts.** `fonts.ts` says which font a text has: bold is Fredoka 600, everything else Rubik 400. `addText` and `measureText` both ask it, so a pill is always as wide as its text; do not write a font anywhere else.
+  `main.ts` connects at once, but starts Phaser only when both fonts are there, so no text is drawn in another one first. After 3 seconds, or when a file is missing, `useDeviceFont` gives all texts the font of the device, and a font that comes later changes nothing until the page is loaded again.
+  `textPadding` leaves space for the dot of the Ż and the hook of a j at the beginning. The widths in the unit tests were measured with these fonts in Chromium; with other fonts they have to be measured again.
 - `L` (`languageKey.ts`) switches the language on every screen of the TV; texts are in `strings.ts`.
 
 - `screen.ts` is the size of the layout (1280×720), `pictureSize.ts` the size of the drawing, which follows the screen up to Full HD; the browser enlarges it on a 4K screen. Write positions in pixels of the layout: `fitCamera` enlarges them by `pictureScale`.

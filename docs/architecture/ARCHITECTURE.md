@@ -141,6 +141,10 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 - The limit is Full HD, because on Christmas Eve a laptop with integrated graphics plays on a 4K TV (GDD section 10, "Hardware").
   `/tv/?picture=2160` allows 4K for a strong graphics card, and `/tv/?picture=720` helps a slow computer.
 
+## Fonts
+
+Fredoka and Rubik are files in `assets/fonts/`, with their licenses, so nothing comes from the internet. Both pages load them from the laptop (`src/client/common/fonts.css`); the TV draws its first text when they are there, or after 3 seconds with the font of the device.
+
 ## Network
 
 - One WebSocket per client: `/ws?role=tv|phone`. The room code travels in the `join` message, not in this address.
