@@ -3,6 +3,7 @@ import type { TvItem, TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import type { ElfId } from '../../shared/lobby/elves';
 import type { DoneView } from './doneView';
+import type { EndingView } from './endingView';
 import type { FactoryView } from './factoryView';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
@@ -133,6 +134,13 @@ function factoryElements({ title, floors, elves, sentence }: FactoryView): HTMLE
   ];
 }
 
+function endingElements(view: EndingView): HTMLElement[] {
+  return [
+    ...doneElements(view),
+    ...view.sentences.map((sentence) => textElement('tv-ending-line', sentence)),
+  ];
+}
+
 function sceneElements(view: TvScreen): HTMLElement[] {
   switch (view.scene) {
     case 'lobby':
@@ -141,6 +149,8 @@ function sceneElements(view: TvScreen): HTMLElement[] {
       return roomElements(view);
     case 'map':
       return factoryElements(view);
+    case 'ending':
+      return endingElements(view);
   }
 }
 

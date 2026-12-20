@@ -3,6 +3,7 @@ import { createConnection } from '../common/connection';
 import { createLanguageSetting } from '../common/languageSetting';
 import { palette } from '../common/palette';
 import { wsUrl } from '../common/wsUrl';
+import { EndingScene } from './EndingScene';
 import { FactoryScene } from './FactoryScene';
 import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
@@ -69,6 +70,7 @@ const game = new Phaser.Game({
     new LobbyScene(() => view, switchLanguage),
     new RoomScene(() => view, switchLanguage),
     new FactoryScene(() => view, switchLanguage),
+    new EndingScene(() => view, switchLanguage),
   ],
 });
 

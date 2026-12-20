@@ -3,6 +3,7 @@ import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvItem, TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { DoneView } from './doneView';
+import { endingView } from './endingView';
 import { factoryView } from './factoryView';
 import { lobbyView } from './lobbyView';
 import {
@@ -160,6 +161,29 @@ describe('the end', () => {
         elves: ['strongman', 'tiny'],
       },
     });
+  });
+});
+
+describe('the ending of the story', () => {
+  const ending = [{ pl: 'Sanie lecą.', en: 'The sleigh flies.' }];
+  const over = {
+    scene: 'roomDone',
+    ...{ room, players, objects, plates: [], items: [] },
+    ...{ title: { pl: 'Otwarte!', en: 'Open!' }, seconds: 61, hostId: 'p2', hasNextRoom: false },
+    totalSeconds: 100,
+  } as const;
+
+  it('is a screen of its own, with the status', () => {
+    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending });
+    expect(tvScreen(end, 'en')).toEqual(endingView({ ...over, ending }, 'en', ''));
+    expect(tvScreen(end, 'pl').scene).toBe('ending');
+    const lost = applyStatus(end, 'disconnected');
+    expect(tvScreen(lost, 'pl')).toMatchObject({ scene: 'ending', status: strings.pl.disconnected });
+  });
+
+  it('is the card of today over the room when there are no sentences', () => {
+    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending: null });
+    expect(tvScreen(end, 'pl')).toMatchObject({ scene: 'room', done: { heading: 'Koniec przygody' } });
   });
 });
 
