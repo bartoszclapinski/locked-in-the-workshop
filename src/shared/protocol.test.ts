@@ -412,6 +412,19 @@ describe('phoneView', () => {
     });
   });
 
+  it('says that the elf is in the dark, or has no such field', () => {
+    const dark = { inDark: true, toast: { number: 1, text: 'tooDark' } };
+    expect(parseChanged(phoneView, dark)).toEqual({ ok: true, msg: { ...phoneView, ...dark } });
+    expect(JSON.stringify(parseChanged(phoneView, {}))).not.toContain('inDark');
+  });
+
+  it.each([false, null, 1, 'yes'])('is rejected with inDark %j', (inDark) => {
+    expect(parseChanged(phoneView, { inDark })).toEqual({
+      ok: false,
+      reason: 'invalid field inDark in phoneView',
+    });
+  });
+
   it.each([
     undefined,
     'plate',

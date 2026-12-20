@@ -39,6 +39,7 @@ describe('phone strings', () => {
     ],
     ['moveCloser', 'Podejdź bliżej czegoś.', 'Move closer to something.'],
     ['itFits', 'Pasuje!', 'It fits!'],
+    ['tooDark', 'Za ciemno! Trzymaj się blisko lampy.', 'Too dark! Stay close to the lantern.'],
     ['cannotLieHere', 'Tu tego nie położysz. Zrób krok dalej.', 'You cannot put it here. Take a step.'],
   ] as const)('have the message %s', (code, pl, en) => {
     expect(strings.pl[code]).toBe(pl);
@@ -52,6 +53,12 @@ describe('phone strings', () => {
     expect(common.pl.levelIs(common.pl.hard)).toBe('Poziom: Trudny');
     expect(common.en.levelIs(common.en.hard)).toBe('Difficulty: Hard');
     expect([strings.pl.levelHeading, strings.en.levelHeading]).toEqual(['Poziom trudności', 'Difficulty']);
+  });
+
+  it('tell the player in the dark what to do', () => {
+    const textsIn = ({ darkTitle, darkText }: (typeof strings)['pl']): string[] => [darkTitle, darkText];
+    expect(textsIn(strings.pl)).toEqual(['Ciemno tu!', 'Trzymaj się blisko lampy.']);
+    expect(textsIn(strings.en)).toEqual(['It is dark here!', 'Stay close to the lantern.']);
   });
 
   it('tell the player on a plate what to do', () => {

@@ -144,6 +144,20 @@ const itemCases = [null, LONGEST_OBJECT].flatMap((nearby): Case[] => {
   ];
 });
 
+/** In the dark with empty hands, and with an item that cannot be put down there. */
+const darkCases: Case[] = [
+  {
+    name: 'in the dark',
+    view: { ...onPad, inDark: true },
+    shows: ['dark-text', { pl: strings.pl.darkText, en: strings.en.darkText }],
+  },
+  {
+    name: 'in the dark with an item',
+    view: { ...onPad, inDark: true, carrying: { name: LONGEST_ITEM, label: null } },
+    shows: ['item-text', { pl: strings.pl.carryingHint, en: strings.en.carryingHint }],
+  },
+];
+
 /** Everything the card can show about a room. A close-up with a keypad has its own screen and its own test. */
 const roomCases = (roomId: string): Case[] => [
   ...ELF_IDS.flatMap((elf): Case[] => [
@@ -380,11 +394,11 @@ for (const roomId of ROOM_IDS) {
   });
 }
 
-test('on a small phone every card about a plate or an item fits, and the buttons never move', async ({
+test('on a small phone every card about a plate, an item or the dark fits, and the buttons never move', async ({
   browser,
 }) => {
   test.setTimeout(90_000);
-  const namesSeen = await expectCardsFit(browser, [...plateCases, ...itemCases]);
+  const namesSeen = await expectCardsFit(browser, [...plateCases, ...itemCases, ...darkCases]);
   expect([...namesSeen].sort()).toEqual([...ACTION_NAMES].sort());
 });
 

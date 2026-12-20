@@ -8,6 +8,7 @@ import type { Room } from '../rooms/room';
 import { actionNameOf, deedAt, type ActionName } from './deeds';
 import { isWalking, type GameState, type Toast } from './gameState';
 import { itemOf, itemOn } from './items';
+import { isInLight } from './light';
 import { openCloseUp, type OpenCloseUp } from './openCloseUp';
 import { plateUnder, type PlateView } from './plates';
 
@@ -52,6 +53,8 @@ export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
   readonly action: ActionName;
   /** Only on `done`: whether the host can go on; otherwise the host can play again. */
   readonly hasNextRoom: boolean;
+  /** The elf stands in the dark, so nothing around it is named; left out = it does not. */
+  readonly inDark?: true;
 }
 
 /**
@@ -78,17 +81,20 @@ export function viewForPhone(
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);
   const carried = itemOf(game, room, elf);
+  // Nothing is named in the dark, or nobody would need the light. What is in the hands is known.
+  const seen = tile !== undefined && isInLight(game, room, tile) ? tile : null;
   const open = openCloseUp(game, { id, elf }, objects);
   return {
     ...view,
     toast: game.toasts[id] ?? null,
-    nearby: tile === undefined ? null : (objectToInspect(objects, tile)?.name ?? null),
+    nearby: seen && (objectToInspect(objects, seen)?.name ?? null),
     closeUp: open === null ? null : viewOf(open, game.wrongCodes[id] ?? 0),
     plate: tile === undefined ? null : plateUnder(game, room, tile),
     carrying: carried && { name: carried.name, label: carried.label },
-    itemHere: tile === undefined ? null : (itemOn(game, room, tile)?.name ?? null),
+    itemHere: seen && (itemOn(game, room, seen)?.name ?? null),
     action: tile === undefined ? 'use' : actionNameOf(deedAt(game, room, elf, tile)),
     hasNextRoom: false,
+    ...(tile !== undefined && seen === null ? { inDark: true } : {}),
   };
 }
 

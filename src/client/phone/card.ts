@@ -30,9 +30,10 @@ export function createCard(
 ): (view: PhoneView, language: Language, enabled: boolean) => void {
   const around = createAround();
   const item = createItem();
+  const dark = createDark();
   const plate = createPlate();
   const closeUp = createCloseUp(onClose);
-  root.append(around.root, item.root, plate.root, closeUp.root);
+  root.append(around.root, dark.root, item.root, plate.root, closeUp.root);
 
   return (view, language, enabled) => {
     const kind = cardKind(view);
@@ -42,10 +43,12 @@ export function createCard(
     // The same object has other colors for the one who finds its digit.
     root.toggleAttribute('data-digit', (view.closeUp?.digit ?? null) !== null);
     around.root.hidden = kind !== 'nearby' && kind !== 'empty';
+    dark.root.hidden = kind !== 'dark';
     item.root.hidden = kind !== 'carrying' && kind !== 'itemHere';
     plate.root.hidden = kind !== 'plate';
     closeUp.root.hidden = kind !== 'closeUp';
     around.update(view, language);
+    dark.update(language);
     item.update(view, language);
     if (view.plate !== null) plate.update(view.plate, language);
     if (view.closeUp !== null) closeUp.update(view.closeUp, language);
@@ -79,6 +82,20 @@ function createAround() {
     if (elf === null) return;
     elfLabel.textContent = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
     skill.textContent = t[`${elf}Skill`];
+  };
+  return { root, update };
+}
+
+/** Why the phone names nothing, although there may be something next to the elf. */
+function createDark() {
+  const root = element('div', 'card-content', 'dark');
+  const title = element('h1', 'card-title', 'dark-title');
+  const text = element('p', 'card-text', 'dark-text');
+  root.append(title, text);
+
+  const update = (language: Language): void => {
+    title.textContent = strings[language].darkTitle;
+    text.textContent = strings[language].darkText;
   };
   return { root, update };
 }

@@ -21,6 +21,8 @@ export const TOAST_CODES = [
   'itFits',
   /** On a plate or on another item. */
   'cannotLieHere',
+  /** After Action or the Magnifier away from the lantern. */
+  'tooDark',
 ] as const;
 export type ToastCode = (typeof TOAST_CODES)[number];
 

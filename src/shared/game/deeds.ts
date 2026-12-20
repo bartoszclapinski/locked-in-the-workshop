@@ -10,6 +10,7 @@ import type { Rule } from '../rooms/rules';
 import { finderOf } from './finder';
 import type { GameState } from './gameState';
 import { canLieOn, isComplete, itemOf, itemOn, itemsIn } from './items';
+import { isInLight } from './light';
 
 /** What Action of an elf does. */
 export type Deed =
@@ -30,6 +31,8 @@ export type Deed =
   | { readonly does: 'use'; readonly object: PlacedObject; readonly rule: Rule }
   | { readonly does: 'putDown'; readonly item: RoomItem }
   | { readonly does: 'cannotLieHere' }
+  /** In the dark an elf can only walk, whatever is next to it or in its hands. */
+  | { readonly does: 'tooDark' }
   | { readonly does: 'nothing' };
 
 /** What the big button on the phone is called. */
@@ -41,6 +44,7 @@ export type ActionName = (typeof ACTION_NAMES)[number];
  * it.
  */
 export function deedAt(game: GameState, room: Room, elf: ElfId, tile: Tile): Deed {
+  if (!isInLight(game, room, tile)) return { does: 'tooDark' };
   const { objects } = roomNow(room, game);
   const carried = itemOf(game, room, elf);
   if (carried === null) {
@@ -57,7 +61,7 @@ export function deedAt(game: GameState, room: Room, elf: ElfId, tile: Tile): Dee
 }
 
 export function actionNameOf({ does }: Deed): ActionName {
-  if (does === 'use' || does === 'nothing') return 'use';
+  if (does === 'use' || does === 'nothing' || does === 'tooDark') return 'use';
   return does === 'pickUp' ? 'pickUp' : 'putDown';
 }
 

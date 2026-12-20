@@ -10,6 +10,7 @@ import { actionNameOf, deedAt } from './deeds';
 import { isFree } from './floor';
 import { withCloseUp, withoutCloseUp, type GameState } from './gameState';
 import { isDoubleTap, withItemMoved } from './items';
+import { isInLight } from './light';
 import { openCloseUp } from './openCloseUp';
 import { settlePlates } from './plates';
 import { pushObject } from './push';
@@ -87,9 +88,13 @@ function step(game: GameState, { id, elf, tile }: Actor, dir: Direction, room: R
   return withoutCloseUp({ ...game, tiles: { ...game.tiles, [elf]: target } }, id);
 }
 
-/** A second quick press, sent before the answer to the first one, leaves the close-up open. */
+/**
+ * A second quick press, sent before the answer to the first one, leaves the close-up open. So does one in the dark, when
+ * the lantern has gone away from the reader.
+ */
 function inspect(game: GameState, { id, tile }: Actor, room: Room): GameState {
   if (game.inspecting[id] !== undefined) return game;
+  if (!isInLight(game, room, tile)) return withToast(game, id, 'tooDark');
   const object = objectToInspect(roomNow(room, game).objects, tile);
   if (object === null) return withToast(game, id, 'moveCloser');
   return withCloseUp(game, id, object.id);
@@ -129,6 +134,8 @@ function use(game: GameState, actor: Actor, around: Surroundings): GameState {
       return withToast(game, id, deed.message);
     case 'cannotLieHere':
       return withToast(game, id, 'cannotLieHere');
+    case 'tooDark':
+      return withToast(game, id, 'tooDark');
     case 'use':
       return applyRule(game, actor, deed, around);
     case 'nothing': {
