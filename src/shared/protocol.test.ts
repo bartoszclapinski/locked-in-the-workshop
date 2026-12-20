@@ -555,8 +555,8 @@ describe('tvView', () => {
     expect(parseChanged(tvView, looking)).toEqual({ ok: true, msg: { ...tvView, ...looking } });
   });
 
-  it('can have a shelf', () => {
-    const objects = [{ ...table, id: 'shelf', look: 'shelf' }];
+  it.each(['shelf', 'bed', 'clock'])('can have this look: %s', (look) => {
+    const objects = [{ ...table, look }];
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 

@@ -26,11 +26,13 @@ export const OBJECT_LOOKS = [
   'safe',
   'door',
   'crate',
+  'bed',
+  'clock',
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
-/** Those that the TV can also draw open. */
-export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door'];
+/** Those that the TV can also draw open; an open bed is one in which Santa is awake. */
+export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door', 'bed'];
 
 /** In one place. */
 export const MAX_ITEMS_IN_PLACE = 6;

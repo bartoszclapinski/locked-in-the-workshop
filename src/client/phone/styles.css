@@ -658,6 +658,17 @@ body {
   background: #66442c;
 }
 
+/* The quilt of Santa, darker. Red digits could not be read on it, and on the green of the tree neither. */
+.card[data-look='bed'] {
+  --digit: var(--gold);
+  background: #5c2e26;
+}
+
+.card[data-look='tree'] {
+  --digit: var(--gold);
+  background: #0f4a26;
+}
+
 .runes {
   margin: 0;
   font-size: 24px;

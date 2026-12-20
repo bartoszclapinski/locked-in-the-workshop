@@ -125,6 +125,15 @@ const overlap = (a: Box, b: Box): boolean =>
 /** The whole tile of `a` is farther from the viewer than the one of `b`, along one of the axes. */
 const isBehind = (a: Tile, b: Tile): boolean => a.x + 1 <= b.x || a.y + 1 <= b.y;
 
+/** Whether the point is inside the polygon, by the number of its edges to the right of the point. */
+const isInside = (x: number, y: number, { points }: Shape): boolean =>
+  points.filter((a, i) => {
+    const b = points[(i + 1) % points.length] ?? a;
+    return a.y > y !== b.y > y && x < a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y);
+  }).length %
+    2 ===
+  1;
+
 describe.each(SCENES)('an elf among the furniture of %s', (_id, { room, projection, furniture, tiles }) => {
   const pieces = standingPieces(furniture, projection);
 
@@ -174,15 +183,6 @@ describe('the shelf', () => {
   const WOOD = [0x82583b, 0x6a4225, 0x9e7255, 0x66442c, 0x502f17, 0x815d44];
   const toysOf = ({ shapes }: ObjectPiece): Shape[] => shapes.filter(({ fill }) => !WOOD.includes(fill));
 
-  /** Whether the point is inside the polygon, by the number of its edges to the right of the point. */
-  const isInside = (x: number, y: number, { points }: Shape): boolean =>
-    points.filter((a, i) => {
-      const b = points[(i + 1) % points.length] ?? a;
-      return a.y > y !== b.y > y && x < a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y);
-    }).length %
-      2 ===
-    1;
-
   it('has one piece above each of its tiles', () => {
     expect(pieces.map(({ tile }) => tile)).toEqual(tiles);
     for (const { tile, shapes } of pieces) {
@@ -221,6 +221,98 @@ describe('the shelf', () => {
       expect(behind.length).toBeGreaterThan(0);
       for (const piece of behind) expect(drawn.indexOf(elf)).toBeGreaterThan(drawn.indexOf(piece));
     }
+  });
+});
+
+describe('the bed with Santa', () => {
+  const big = roomProjection({ id: 'big', cols: 12, rows: 10, tileWidth: 72 });
+  const tiles = [4, 5, 6].map((x) => ({ x, y: 4 }));
+  const bed = (open: boolean): ObjectPiece[] =>
+    standingPieces([{ id: 'bed', look: 'bed', tiles, open }], big);
+  const states = [
+    ['asleep', bed(false)],
+    ['awake', bed(true)],
+  ] as const;
+
+  it.each(states)('has one piece above each of its tiles and in its columns: %s', (_state, pieces) => {
+    expect(pieces.map(({ tile }) => tile)).toEqual(tiles);
+    for (const { tile, shapes } of pieces) {
+      const { left, right, bottom } = bounds(shapes);
+      expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+      expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+      expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+    }
+  });
+
+  it('is never higher than 70 px, and he sits higher than he lies', () => {
+    for (const [, pieces] of states) {
+      for (const { tile, shapes } of pieces) {
+        // The middle of the tile, because nothing high stands at its back corner.
+        expect(bounds(shapes).top).toBeGreaterThanOrEqual(tileCentre(big, tile).y - 70);
+      }
+    }
+    /** Only what is different in the two states is Santa. */
+    const santa = (open: boolean): Shape[] => {
+      const others = JSON.stringify(bed(!open)[0]?.shapes);
+      return (bed(open)[0]?.shapes ?? []).filter((shape) => !others.includes(JSON.stringify(shape)));
+    };
+    expect(bounds(santa(true)).top).toBeLessThan(bounds(santa(false)).top - 10);
+  });
+
+  it('changes only where Santa is', () => {
+    const [asleep, awake] = [bed(false), bed(true)];
+    expect(awake[0]).not.toEqual(asleep[0]);
+    expect(awake.slice(1)).toEqual(asleep.slice(1));
+  });
+
+  it.each(states)('is covered by an elf in front of it, and covers one behind it: %s', (_state, pieces) => {
+    for (const { x } of tiles) {
+      for (const [y, isInFront] of [
+        [5, true],
+        [3, false],
+      ] as const) {
+        const elf = { tile: { x, y } };
+        const drawn = inDrawingOrder<{ tile: Tile }>([elf, ...pieces]);
+        const touching = pieces.filter(({ shapes }) => overlap(elfBox(elf.tile, big), bounds(shapes)));
+        expect(touching.length).toBeGreaterThan(0);
+        for (const piece of touching) {
+          if (isBehind(piece.tile, elf.tile) && isBehind(elf.tile, piece.tile)) continue;
+          expect(drawn.indexOf(elf) > drawn.indexOf(piece)).toBe(isInFront);
+        }
+      }
+    }
+  });
+
+  it.each(states)('leaves the face of an elf behind it to be seen: %s', (_state, pieces) => {
+    const shapes = pieces.flatMap((piece) => piece.shapes);
+    for (const { x } of tiles) {
+      const { x: middle, y: feet } = tileCentre(big, { x, y: 3 });
+      // See `drawElf`: the eyes are 40 px above the feet.
+      for (const dx of [-4.5, 0, 4.5]) {
+        expect(shapes.some((shape) => isInside(middle + dx, feet - 40, shape))).toBe(false);
+      }
+    }
+  });
+});
+
+describe('the alarm clock', () => {
+  const big = roomProjection({ id: 'big', cols: 12, rows: 10, tileWidth: 72 });
+  const tile = { x: 11, y: 0 };
+  const clock = (open: boolean): ObjectPiece[] =>
+    standingPieces([{ id: 'clock', look: 'clock', tiles: [tile], open }], big);
+
+  it('is as tall as an elf and stays in the columns of its tile', () => {
+    const { left, right, top, bottom } = bounds(clock(false).flatMap(({ shapes }) => shapes));
+    expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+    expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+    expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+    const height = tileCentre(big, tile).y - top;
+    expect(height).toBeGreaterThan(60);
+    expect(height).toBeLessThanOrEqual(75);
+  });
+
+  it('never changes', () => {
+    expect(clock(true)).toEqual(clock(false));
   });
 });
 

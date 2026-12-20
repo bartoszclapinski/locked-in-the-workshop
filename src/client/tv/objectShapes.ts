@@ -49,6 +49,21 @@ const SHAFT = { hole: 0x1d252d, edge: 0x5b646f, slat: 0x4d5660 };
 const RUNE_BOARD = { frame: 0x3c2111, board: 0x53311b };
 const DOOR = { frame: 0x422518, door: 0x905a33, panel: 0x814c24, lamp: 0xe64343, lampEdge: 0x2f1c19 };
 const OPEN_DOOR = { light: 0xf5cb70, lightOnFloor: 0.3, lamp: 0x56d57b };
+// Not from the design.
+const BED = { left: 0x774826, right: 0x5f330f, top: 0x936240 };
+const MATTRESS = { left: 0xd8d0c0, right: 0xbfb6a5, top: 0xf6f1e7 };
+const PILLOW = { left: 0xcfd6e2, right: 0xb4bccb, top: 0xe6ebf3 };
+const QUILT = { left: 0xb23a38, right: 0x942a2c, top: 0xcf4f4b };
+const NIGHTSHIRT = { left: 0x5b7fa8, right: 0x48698f, top: 0x7396bd };
+const SANTA = { skin: palette.skin.hex, white: 0xffffff, cap: 0xc9302f, cheek: 0xe79a8a, eye: 0x141a29 };
+const CLOCK = {
+  foot: { left: 0x774826, right: 0x5f330f, top: 0x936240 },
+  side: 0x83191c,
+  ring: 0xc74b47,
+  face: palette.cream.hex,
+  hand: 0x1b2130,
+  bellShadow: 0xaf8500,
+};
 
 /** The things on the floor and on the walls: an elf never stands behind them, so they belong to the empty room. */
 export function flatShapes(objects: readonly TvObject[], projection: Projection): Shape[] {
@@ -92,6 +107,8 @@ const STANDING: Record<StandingLook, (at: At, i: number, count: number, open: bo
   present,
   safe,
   crate,
+  bed,
+  clock,
 };
 
 function sized(x: number, y: number, width: number, depth: number, height: number, from: number): Box {
@@ -201,6 +218,102 @@ function crate(at: At): Shape[] {
     line(at(0.94, 0.06, z), at(0.94, 0.94, z), 1.5, CRATE_PLANK),
   ]);
   return [...box(at, sized(0.06, 0.06, 0.88, 0.88, 60, 0), CRATE), ...planks];
+}
+
+/** Santa lies with his head at the first tile; `awake` he sits. */
+function bed(at: At, i: number, count: number, awake: boolean): Shape[] {
+  const width = count - 0.1;
+  const headboard = box(at, sized(0.02, 0.04, 0.1, 0.92, 50, 0), BED);
+  const pillow = box(at, sized(0.16, 0.2, 0.36, 0.6, 7, 22), PILLOW);
+  // Where the quilt ends, folded.
+  const fold = box(at, sized(0.7, 0.07, 0.14, 0.86, 12, 14), MATTRESS);
+  const head = [...headboard, ...base(), ...pillow, ...(awake ? santaAwake(at) : santaAsleep(at))];
+  return [
+    ...(i === 0 ? [...head, ...fold] : base()),
+    ...cut(at, sized(0.84, 0.06, width - 0.84, 0.88, 14, 14), i, count, QUILT),
+    ...(i === count - 1 ? box(at, sized(count - 0.14, 0.04, 0.1, 0.92, 34, 0), BED) : []),
+  ];
+
+  function base(): Shape[] {
+    return [
+      ...cut(at, sized(0.05, 0.08, width, 0.84, 14, 0), i, count, BED),
+      ...cut(at, sized(0.1, 0.1, width - 0.1, 0.8, 8, 14), i, count, MATTRESS),
+    ];
+  }
+}
+
+function santaAsleep(at: At): Shape[] {
+  const { x, y } = at(0.44, 0.5, 32);
+  const eye = (dx: number, dy: number): Shape =>
+    line({ x: x + dx - 2.5, y: y + dy }, { x: x + dx + 2.5, y: y + dy + 1 }, 1.8, SANTA.eye);
+  return [
+    {
+      points: [
+        { x: x - 10, y },
+        { x: x + 4, y: y - 10 },
+        { x: x - 17, y: y - 12 },
+      ],
+      fill: SANTA.cap,
+    },
+    circle({ x: x - 17, y: y - 11 }, 3.5, SANTA.white),
+    circle({ x: x + 8, y: y + 5 }, 9, SANTA.white),
+    circle({ x, y }, 9, SANTA.skin),
+    line({ x: x - 9, y: y + 1 }, { x: x + 4, y: y - 9 }, 4, SANTA.white),
+    eye(-1, -0.5),
+    eye(6, -3.5),
+    line({ x: x + 1, y: y + 6 }, { x: x + 10, y: y + 1 }, 4, SANTA.white),
+  ];
+}
+
+function santaAwake(at: At): Shape[] {
+  const { x, y } = at(0.5, 0.5, 48);
+  const eye = (dx: number): Shape[] => [
+    circle({ x: x + dx, y: y - 1 }, 2.8, SANTA.white),
+    circle({ x: x + dx, y: y - 1 }, 1.7, SANTA.eye),
+  ];
+  return [
+    ...box(at, sized(0.36, 0.26, 0.28, 0.48, 20, 22), NIGHTSHIRT),
+    {
+      points: [
+        { x: x - 10, y: y - 5 },
+        { x: x + 10, y: y - 5 },
+        { x: x + 13, y: y - 17 },
+      ],
+      fill: SANTA.cap,
+    },
+    circle({ x: x + 13, y: y - 16 }, 3.5, SANTA.white),
+    circle({ x, y: y + 7 }, 10, SANTA.white),
+    circle({ x, y }, 10, SANTA.skin),
+    line({ x: x - 10.5, y: y - 6 }, { x: x + 10.5, y: y - 6 }, 5, SANTA.white),
+    ...eye(-4),
+    ...eye(4),
+    circle({ x: x - 6.5, y: y + 4 }, 1.8, SANTA.cheek),
+    circle({ x: x + 6.5, y: y + 4 }, 1.8, SANTA.cheek),
+    line({ x: x - 6, y: y + 6.5 }, { x: x + 6, y: y + 6.5 }, 4.5, SANTA.white),
+  ];
+}
+
+/** Round on the screen, so that the face can be read from the sofa. */
+function clock(at: At): Shape[] {
+  const { x, y } = at(0.5, 0.5, 33);
+  const bell = (side: -1 | 1): Shape[] => [
+    circle({ x: x + side * 15, y: y - 23 }, 9, CLOCK.bellShadow),
+    circle({ x: x + side * 15 - 1, y: y - 24 }, 7.5, GOLD),
+  ];
+  const mark = (dx: number, dy: number): Shape => circle({ x: x + dx, y: y + dy }, 2, CLOCK.hand);
+  return [
+    ...box(at, sized(0.24, 0.24, 0.52, 0.52, 8, 0), CLOCK.foot),
+    line({ x, y: y - 24 }, { x, y: y - 36 }, 4, CLOCK.foot.right),
+    ...bell(-1),
+    ...bell(1),
+    round((dx, dy) => ({ x: x + 2 + dx * 26, y: y + 1 + dy * 26 }), CLOCK.side, 28),
+    round((dx, dy) => ({ x: x + dx * 25, y: y + dy * 25 }), CLOCK.ring, 28),
+    round((dx, dy) => ({ x: x + dx * 20, y: y + dy * 20 }), CLOCK.face, 28),
+    ...[mark(0, -16), mark(16, 0), mark(0, 16), mark(-16, 0)],
+    line({ x, y }, { x: x - 8, y: y - 7 }, 3.5, CLOCK.hand),
+    line({ x, y }, { x: x + 6, y: y - 13 }, 2.5, CLOCK.hand),
+    circle({ x, y }, 3, CLOCK.ring),
+  ];
 }
 
 function shaft(at: At): Shape[] {
