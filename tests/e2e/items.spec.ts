@@ -1,10 +1,8 @@
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { CARRIED_ABOVE_FEET } from '../../src/client/tv/itemShapes';
 import { roomProjection } from '../../src/client/tv/roomShapes';
 import { loadAdventures } from '../../src/server/adventureFile';
-import { createGameServer, type GameServer } from '../../src/server/gameServer';
-import { ITEMS_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM } from '../../src/server/testServer';
+import { ITEMS_ADVENTURE_DIR } from '../../src/server/testServer';
 import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import type { Tile } from '../../src/shared/grid/tile';
 import { tileCentre } from '../../src/shared/iso/iso';
@@ -19,27 +17,13 @@ import {
   walk,
   type Part,
 } from './pages';
+import { playOnOwnServer } from './ownServer';
 
 // Carried items. No room of the family has them yet, so this test has its own server with a test adventure, like
 // `plates.spec.ts`.
 
-const PORT = 3103;
-const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
-/** As in `playwright.config.ts`. */
-const SEAT_MS = 4000;
-
-test.use({ baseURL: `http://localhost:${PORT}` });
-
-let server: GameServer;
 const adventures = loadAdventures(ITEMS_ADVENTURE_DIR);
-test.beforeAll(async () => {
-  server = await createGameServer({
-    ...{ port: PORT, host: '0.0.0.0', room: TEST_ROOM, lanAddress: TEST_LAN_ADDRESS, distDir: DIST_DIR },
-    adventures,
-    seatLimits: { lobbyMs: SEAT_MS, gameMs: SEAT_MS },
-  });
-});
-test.afterAll(() => server.close());
+playOnOwnServer(3103, adventures);
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));

@@ -10,9 +10,9 @@ import { settlePlates } from './plates';
 import { reduceGame, type GameAction } from './reduceGame';
 import { nameOf } from './testFloor';
 
-/** The first elves of the GDD; every player has the id of their elf. */
-function lobbyOf(count: number): LobbyState {
-  const players = ELF_IDS.slice(0, count).map((elf) => ({
+/** Every player has the id of their elf. */
+function lobbyOf(elves: readonly ElfId[]): LobbyState {
+  const players = elves.map((elf) => ({
     ...{ id: elf, name: elf, elf, ready: true, absentSince: null },
   }));
   return { ...createLobby('MRÓZ'), players, started: true };
@@ -21,15 +21,17 @@ function lobbyOf(count: number): LobbyState {
 /** For tests: a game in which the players can only do what the phones can. */
 export class Play {
   now = 0;
-  readonly lobby: LobbyState;
+  lobby: LobbyState;
   game: GameState;
 
+  /** A number = so many first elves of the GDD. The codes of the room come from the seed. */
   constructor(
     readonly room: Room,
-    count: number,
+    elves: number | readonly ElfId[],
+    seed = 0,
   ) {
-    this.lobby = lobbyOf(count);
-    const game = gameAfterLobbyChange(null, this.lobby, room, 0);
+    this.lobby = lobbyOf(typeof elves === 'number' ? ELF_IDS.slice(0, elves) : elves);
+    const game = gameAfterLobbyChange(null, this.lobby, room, 0, seed);
     if (game === null) throw new Error('the game has not started');
     this.game = game;
   }
@@ -45,11 +47,23 @@ export class Play {
     this.game = settlePlates(this.game, this.lobby, this.room, this.now);
   }
 
+  /** The connection of this player is lost, as the server sees it. */
+  lose(elf: ElfId): void {
+    const players = this.lobby.players.map((player) =>
+      player.id === elf ? { ...player, absentSince: this.now } : player,
+    );
+    this.lobby = { ...this.lobby, players };
+    const game = gameAfterLobbyChange(this.game, this.lobby, this.room, this.now);
+    if (game === null) throw new Error('the game is over');
+    this.game = game;
+  }
+
   /** The shortest way past the others to the nearest of the tiles; `null` = there is none. */
-  private wayTo(elf: ElfId, targets: readonly Tile[]): Direction[] | null {
+  wayTo(elf: ElfId, targets: readonly Tile[]): Direction[] | null {
     const from = this.game.tiles[elf];
     if (!from) throw new Error(`${elf} does not play`);
     const wanted = targets.map(nameOf);
+    const now = roomNow(this.room, this.game);
     const ways = new Map<string, Direction[]>([[nameOf(from), []]]);
     const queue = [from];
     for (const tile of queue) {
@@ -57,7 +71,7 @@ export class Play {
       if (wanted.includes(nameOf(tile))) return way;
       for (const dir of DIRECTIONS) {
         const next = neighbour(tile, dir);
-        if (ways.has(nameOf(next)) || !isFree(this.game.tiles, roomNow(this.room, this.game), next)) continue;
+        if (ways.has(nameOf(next)) || !isFree(this.game.tiles, now, next)) continue;
         ways.set(nameOf(next), [...way, dir]);
         queue.push(next);
       }

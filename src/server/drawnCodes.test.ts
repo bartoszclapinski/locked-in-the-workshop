@@ -8,7 +8,14 @@ import { loadAdventure, loadAdventures } from './adventureFile';
 import { createGameServer, type GameServer, type GameServerOptions } from './gameServer';
 import { ROOMS_DIR, loadRoom } from './roomFile';
 import { openTv, ready, receive, returning, send, start, startedPair, startedPlayers } from './testPlayers';
-import { TEST_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM, closeAll, startTestServer } from './testServer';
+import {
+  TEST_ADVENTURE_DIR,
+  TEST_LAN_ADDRESS,
+  TEST_ROOM,
+  closeAll,
+  packingRoomOnly,
+  startTestServer,
+} from './testServer';
 import type { TestClient } from './wsTestClient';
 
 // Codes that are different in every game, over real connections.
@@ -53,7 +60,7 @@ function inTurn(...seeds: number[]): () => number {
 
 /** Ola, the host, is the Keen Ear, one step from the tile of both the safe and the door. Kuba is the Handyman. */
 async function startedEvening(options: Partial<GameServerOptions>) {
-  const server = await startTestServer(running, options);
+  const server = await startTestServer(running, { adventures: packingRoomOnly(), ...options });
   const [ola, kuba] = await startedPlayers(server, 'keenEar', 'handyman');
   if (!ola || !kuba) throw new Error('a player is missing');
   return { server, ola, kuba };

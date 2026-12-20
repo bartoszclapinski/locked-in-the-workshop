@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { LEVELS, type Level } from '../../src/shared/lobby/level';
+import { packingRoomOnly } from '../../src/server/testServer';
 import {
   NO_HURRY,
   WITHIN_A_SECOND,
@@ -17,10 +18,14 @@ import {
   walkOlaToTheSafe,
   type Player,
 } from './pages';
+import { playOnOwnServer } from './ownServer';
 
 // The host chooses the level before Start, and the Packing Room is played on it.
 
-// The server is shared: a phone left open would stay in the lobby of the next test.
+// These tests end the game, so their adventure is only the Packing Room.
+playOnOwnServer(3105, packingRoomOnly());
+
+// A phone left open would stay in the lobby of the next test.
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });

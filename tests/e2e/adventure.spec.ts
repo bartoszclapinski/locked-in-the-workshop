@@ -1,9 +1,7 @@
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { loadAdventures } from '../../src/server/adventureFile';
-import { createGameServer, type GameServer } from '../../src/server/gameServer';
 import { elfColors } from '../../src/client/common/palette';
-import { TEST_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM } from '../../src/server/testServer';
+import { TEST_ADVENTURE_DIR } from '../../src/server/testServer';
 import {
   CANVAS,
   NO_HURRY,
@@ -23,27 +21,13 @@ import {
   walk,
   type Part,
 } from './pages';
+import { playOnOwnServer } from './ownServer';
 
-// From room to room. The game of the family has one room, so these tests have their own server with the test adventure;
-// it serves the pages that the server of the other tests has just built.
+// From room to room. The game of the family has one room, so these tests have their own server with the test adventure.
 
-const PORT = 3101;
-const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
-/** As in `playwright.config.ts`: every test waits until the seats of the previous one end. */
-const SEAT_MS = 4000;
 const CODES = { cellar: '38', hall: '57', attic: '92' };
 
-test.use({ baseURL: `http://localhost:${PORT}` });
-
-let server: GameServer;
-test.beforeAll(async () => {
-  server = await createGameServer({
-    ...{ port: PORT, host: '0.0.0.0', room: TEST_ROOM, lanAddress: TEST_LAN_ADDRESS, distDir: DIST_DIR },
-    adventures: loadAdventures(TEST_ADVENTURE_DIR),
-    seatLimits: { lobbyMs: SEAT_MS, gameMs: SEAT_MS },
-  });
-});
-test.afterAll(() => server.close());
+playOnOwnServer(3101, loadAdventures(TEST_ADVENTURE_DIR));
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));

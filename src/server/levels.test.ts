@@ -26,7 +26,7 @@ import {
   start,
   watchingTv,
 } from './testPlayers';
-import { TEST_ADVENTURE_DIR, closeAll, startTestServer } from './testServer';
+import { TEST_ADVENTURE_DIR, closeAll, packingRoomOnly, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
 
 // The level chosen by the host, over real connections.
@@ -164,7 +164,7 @@ describe('the Packing Room on the chosen level', () => {
   });
 
   it('is kept for the next game, and can be changed before it', async () => {
-    const server = await startTestServer(running);
+    const server = await startTestServer(running, { adventures: packingRoomOnly() });
     const { ola, kuba, tv } = await pairOnHard(server, ['keenEar', 'handyman']);
     start(ola);
     send(ola, { t: 'move', dir: 'ne' });
@@ -261,7 +261,11 @@ describe('what is sent', () => {
 
   it.each(LEVELS)('on %s has no code, no seed and nothing that only the other levels have', async (level) => {
     // Without the address, which could have the digits of a code.
-    const server = await startTestServer(running, { lanAddress: null, newSeed: () => SEED });
+    const server = await startTestServer(running, {
+      adventures: packingRoomOnly(),
+      lanAddress: null,
+      newSeed: () => SEED,
+    });
     const tv = await openTv(server);
     const frames = [rawFrames(tv)];
     const phones = new Map<ElfId, TestClient>();

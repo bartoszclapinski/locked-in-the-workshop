@@ -2,6 +2,7 @@ import { expect, test, type Page, type ViewportSize, type WebSocketRoute } from 
 import { elfColors, palette } from '../../src/client/common/palette';
 import { qrMatrix } from '../../src/client/tv/qrMatrix';
 import { PILL_TEXT_X } from '../../src/client/tv/stripLayout';
+import { packingRoomOnly } from '../../src/server/testServer';
 import {
   CANVAS,
   CODE,
@@ -31,8 +32,12 @@ import {
   type Part,
   type Player,
 } from './pages';
+import { playOnOwnServer } from './ownServer';
 
-// The server is shared: a phone left open would stay in the game of the next test.
+// These tests end the game, so their adventure is only the Packing Room.
+playOnOwnServer(3106, packingRoomOnly());
+
+// A phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });

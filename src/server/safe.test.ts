@@ -19,11 +19,14 @@ import {
   startedPlayers,
   watchingTv,
 } from './testPlayers';
-import { closeAll, startTestServer } from './testServer';
+import { closeAll, packingRoomOnly, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
 
 const running: GameServer[] = [];
 afterEach(() => closeAll(running));
+
+/** The evening ends with the Packing Room. */
+const startEvening = (): Promise<GameServer> => startTestServer(running, { adventures: packingRoomOnly() });
 
 const CODE = codeIn(loadRoom('packing-room-v1'));
 const SAFE = { pl: 'Sejf', en: 'Safe' };
@@ -87,7 +90,7 @@ const isDone = ({ screen }: { screen: string }): boolean => screen === 'done';
 
 describe('the keypad', () => {
   it('opens only on the phone that asked, and the tvs see only that this player is looking', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     const tv = await watchingTv(server);
     for (const open of [action, inspect]) {
@@ -102,7 +105,7 @@ describe('the keypad', () => {
   });
 
   it('answers every wrong code only on this phone, also the same one again', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     action(kuba);
     expect(await kuba.next()).toMatchObject(keypad());
@@ -118,7 +121,7 @@ describe('the keypad', () => {
   });
 
   it('is closed after a return', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola } = await atTheSafe(server);
     action(ola);
     await ola.next();
@@ -130,7 +133,7 @@ describe('the keypad', () => {
   });
 
   it('cannot be used by a phone that has not joined or before Start', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const stranger = await openPhone(server);
     type(stranger, CODE);
     expect(await stranger.next()).toMatchObject({ t: 'error', code: 'notAllowed' });
@@ -142,7 +145,7 @@ describe('the keypad', () => {
 
 describe('the right code', () => {
   it('opens the safe and the door on every screen, and a late code changes nothing', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     for (const phone of [ola, kuba]) {
       action(phone);
@@ -164,7 +167,7 @@ describe('the right code', () => {
   });
 
   it('is still known to a tv and a phone that come later', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     await openTheSafe({ ola, kuba });
     const tv = await openTv(server);
@@ -180,7 +183,7 @@ describe('the right code', () => {
 
 describe('the end', () => {
   it('comes to every screen, with the same time after a reload', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const before = performance.now();
     const { ola, kuba } = await atTheSafe(server);
     await openTheSafe({ ola, kuba });
@@ -220,7 +223,7 @@ describe('the end', () => {
 
 describe('playing again', () => {
   it('is refused before the end, and later for everybody but the host', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     const stranger = await openPhone(server);
     const refused = async (phone: TestClient): Promise<void> => {
@@ -239,7 +242,7 @@ describe('playing again', () => {
   });
 
   it('brings everybody back to the choice, and the second game is a fresh one', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     await openTheSafe({ ola, kuba });
     await new Promise((resolve) => setTimeout(resolve, 1100));
@@ -291,7 +294,7 @@ describe('playing again', () => {
 
 describe('the code', () => {
   it('and the digits typed by others are never sent to any screen', async () => {
-    const server = await startTestServer(running);
+    const server = await startEvening();
     const tv = await openTv(server);
     const { ola, kuba } = await pair(server);
     const frames = [tv, ola, kuba].map(rawFrames);

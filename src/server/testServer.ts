@@ -1,7 +1,11 @@
 import { fileURLToPath } from 'node:url';
-import { loadAdventures } from './adventureFile';
+import type { Level } from '../shared/lobby/level';
+import type { Adventure, Adventures } from '../shared/rooms/adventure';
+import { onOneFloor } from '../shared/rooms/testAdventure';
 import { TEST_SEED } from '../shared/rooms/testCodes';
+import { loadAdventures } from './adventureFile';
 import { createGameServer, type GameServer, type GameServerOptions } from './gameServer';
+import { ROOMS_DIR, loadRoom } from './roomFile';
 
 export const TEST_ROOM = 'MRÓZ';
 export const TEST_LAN_ADDRESS = '192.168.1.20';
@@ -18,6 +22,12 @@ export const PLATES_ADVENTURE_DIR = fileURLToPath(
 export const ITEMS_ADVENTURE_DIR = fileURLToPath(
   new URL('../../tests/adventures/carried-items', import.meta.url),
 );
+
+/** The real Packing Room as the whole adventure, for tests that play to the end. */
+export function packingRoomOnly(): Adventures {
+  const on = (level: Level): Adventure => onOneFloor(loadRoom('packing-room-v1', ROOMS_DIR, level));
+  return { easy: on('easy'), normal: on('normal'), hard: on('hard') };
+}
 
 /** Starts a game server on a free loopback port and remembers it for cleanup. */
 export async function startTestServer(

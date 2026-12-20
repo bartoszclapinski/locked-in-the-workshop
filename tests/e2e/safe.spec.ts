@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
+import { packingRoomOnly } from '../../src/server/testServer';
 import {
   CODE,
   NO_HURRY,
@@ -21,8 +22,12 @@ import {
   walkOlaToTheSafe,
   type Part,
 } from './pages';
+import { playOnOwnServer } from './ownServer';
 
-// The server is shared: a phone left open would stay in the game of the next test.
+// These tests end the game, so their adventure is only the Packing Room.
+playOnOwnServer(3104, packingRoomOnly());
+
+// A phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });

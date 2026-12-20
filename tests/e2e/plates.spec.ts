@@ -1,11 +1,9 @@
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
 import { plateLines } from '../../src/client/tv/plateLines';
 import { PLATE_LINE, plateLineBoxes } from '../../src/client/tv/plateLinesLayout';
 import { loadAdventures } from '../../src/server/adventureFile';
-import { createGameServer, type GameServer } from '../../src/server/gameServer';
-import { PLATES_ADVENTURE_DIR, TEST_LAN_ADDRESS, TEST_ROOM } from '../../src/server/testServer';
+import { PLATES_ADVENTURE_DIR } from '../../src/server/testServer';
 import type { TvPlateGroup } from '../../src/shared/game/plates';
 import type { TvPlayer, TvView } from '../../src/shared/game/tvView';
 import { ELF_IDS } from '../../src/shared/lobby/elves';
@@ -28,26 +26,12 @@ import {
   walk,
   type Part,
 } from './pages';
+import { playOnOwnServer } from './ownServer';
 
 // Pressure plates. No room of the family has them yet, so these tests have their own server with a test adventure, like
 // `adventure.spec.ts`.
 
-const PORT = 3102;
-const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
-/** As in `playwright.config.ts`: every test waits until the seats of the previous one end. */
-const SEAT_MS = 4000;
-
-test.use({ baseURL: `http://localhost:${PORT}` });
-
-let server: GameServer;
-test.beforeAll(async () => {
-  server = await createGameServer({
-    ...{ port: PORT, host: '0.0.0.0', room: TEST_ROOM, lanAddress: TEST_LAN_ADDRESS, distDir: DIST_DIR },
-    adventures: loadAdventures(PLATES_ADVENTURE_DIR),
-    seatLimits: { lobbyMs: SEAT_MS, gameMs: SEAT_MS },
-  });
-});
-test.afterAll(() => server.close());
+playOnOwnServer(3102, loadAdventures(PLATES_ADVENTURE_DIR));
 
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));

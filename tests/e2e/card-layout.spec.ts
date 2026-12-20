@@ -30,19 +30,18 @@ const MIN_CLOSE = 44;
 const MIN_MAGNIFIER = 56;
 const MIN_KEY = 56;
 
-/** Of every room on every level. */
-const objects = readdirSync(ROOMS_DIR)
+const ROOM_IDS = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
-  .flatMap((file) =>
-    LEVELS.flatMap((level) => {
-      const room = loadRoom(file.slice(0, -'.json'.length), ROOMS_DIR, level);
-      return roomNow(room, { movedTiles: {}, flags: [], seed: 0 }).objects.map((object) => ({
-        ...object,
-        id: `${object.id} on ${level}`,
-        level,
-      }));
-    }),
+  .map((file) => file.slice(0, -'.json'.length));
+
+/** Of this room on every level. */
+const objectsOf = (roomId: string) =>
+  LEVELS.flatMap((level) =>
+    roomNow(loadRoom(roomId, ROOMS_DIR, level), { movedTiles: {}, flags: [], seed: 0 }).objects.map(
+      (object) => ({ ...object, id: `${object.id} on ${level}`, level }),
+    ),
   );
+const objects = ROOM_IDS.flatMap(objectsOf);
 
 /** Most texts are the same on every level, and one measurement of them is enough. */
 function withoutRepeated<T>(items: readonly T[], whatIsShown: (item: T) => unknown): T[] {
@@ -143,17 +142,17 @@ const itemCases = [null, LONGEST_OBJECT].flatMap((nearby): Case[] => {
   ];
 });
 
-/** Everything the card can show. A close-up with a keypad has its own screen and its own test. */
-const allCases: Case[] = [
+/** Everything the card can show about a room. A close-up with a keypad has its own screen and its own test. */
+const roomCases = (roomId: string): Case[] => [
   ...ELF_IDS.flatMap((elf): Case[] => [
     { name: `${elf} away from everything`, view: { ...onPad, elf }, shows: ['nearby', null] },
-    ...objects.flatMap(({ id, name }): Case[] =>
+    ...objectsOf(roomId).flatMap(({ id, name }): Case[] =>
       name === null
         ? []
         : [{ name: `${elf} next to ${id}`, view: { ...onPad, elf, nearby: name }, shows: ['nearby', name] }],
     ),
   ]),
-  ...objects.flatMap(({ id, level, look, name, closeUps }) =>
+  ...objectsOf(roomId).flatMap(({ id, level, look, name, closeUps }) =>
     closeUps.flatMap(({ title, lines, digit, helper, keypad }, i): Case[] => {
       if (keypad !== null) return [];
       const last = lines.at(-1);
@@ -169,10 +168,7 @@ const allCases: Case[] = [
       }));
     }),
   ),
-  ...plateCases,
-  ...itemCases,
 ];
-const cases = withoutRepeated(allCases, ({ view }) => view);
 
 /** Opens the pad and returns a function that sends views to it. */
 async function openPad(
@@ -293,12 +289,10 @@ function measure(phone: Page) {
   });
 }
 
-test('on a small phone every close-up and every name fits, and the buttons never move', async ({
-  browser,
-}) => {
-  test.setTimeout(120_000);
+/** Shows all these cards in both languages and measures them; returns what the big button was called. */
+async function expectCardsFit(browser: Browser, allCases: readonly Case[]): Promise<Set<string>> {
+  const cases = withoutRepeated(allCases, ({ view }) => view);
   const { phone, show } = await openPad(browser);
-  expect(cases.length).toBeGreaterThan(60);
   const namesSeen = new Set<string>();
   let places: unknown = null;
   let number = 0;
@@ -364,8 +358,28 @@ test('on a small phone every close-up and every name fits, and the buttons never
       expect(seen.controls, where).toEqual(places);
     }
   }
-  expect([...namesSeen].sort()).toEqual([...ACTION_NAMES].sort());
   expectNoProblems(phone);
+  return namesSeen;
+}
+
+// Every room has its own test with its own limit, so that no limit has to grow with the number of rooms.
+for (const roomId of ROOM_IDS) {
+  test(`on a small phone every close-up and every name of ${roomId} fits, and the buttons never move`, async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const cases = roomCases(roomId);
+    expect(withoutRepeated(cases, ({ view }) => view).length).toBeGreaterThan(50);
+    await expectCardsFit(browser, cases);
+  });
+}
+
+test('on a small phone every card about a plate or an item fits, and the buttons never move', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const namesSeen = await expectCardsFit(browser, [...plateCases, ...itemCases]);
+  expect([...namesSeen].sort()).toEqual([...ACTION_NAMES].sort());
 });
 
 /** The keypads of all room files, and one with the longest code. */

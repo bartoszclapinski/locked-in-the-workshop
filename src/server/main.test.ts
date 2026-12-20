@@ -1,12 +1,15 @@
 import { spawn } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { normalizeRoomCode } from '../shared/lobby/roomCode';
 import { MAX_SEED } from '../shared/rooms/drawnCodes';
 import { codeIn } from '../shared/rooms/testCodes';
 import { loadRoomCodes } from './roomCodesFile';
-import { loadRoom } from './roomFile';
+import { ROOMS_DIR, loadRoom } from './roomFile';
 import { choose, ready, receive, send, start } from './testPlayers';
 import { connect, type TestClient } from './wsTestClient';
 
@@ -17,9 +20,23 @@ interface Run {
 }
 
 const children: ReturnType<typeof spawn>[] = [];
+const folders: string[] = [];
 afterEach(() => {
   for (const child of children.splice(0)) child.kill();
+  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true });
 });
+
+/** A folder with an adventure that ends with the Packing Room. */
+function packingRoomFolder(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'adventure-'));
+  folders.push(dir);
+  mkdirSync(join(dir, 'rooms'));
+  cpSync(join(ROOMS_DIR, 'packing-room-v1.json'), join(dir, 'rooms', 'packing-room-v1.json'));
+  const name = { pl: 'Nazwa', en: 'Name' };
+  const floors = [{ name, rooms: [{ id: 'packing-room-v1', name }] }];
+  writeFileSync(join(dir, 'adventure.json'), JSON.stringify({ floors }));
+  return dir;
+}
 
 /** Runs the real entry point with `tsx`; resolves on exit or once stdout matches `until`. */
 function runMain(env: Record<string, string>, until?: RegExp): Promise<Run> {
@@ -96,8 +113,9 @@ describe('main', () => {
   }, 15_000);
 
   it('prints neither the code nor the seed during a whole game', async () => {
+    const folder = packingRoomFolder();
     const run = await runMain(
-      { PORT: '0', GAME_SEED: String(MAX_SEED) },
+      { PORT: '0', GAME_SEED: String(MAX_SEED), ADVENTURE_DIR: folder },
       /listening on port \d+[^]*Room code/,
     );
     const port = Number(/listening on port (\d+)/.exec(run.stdout)?.[1]);
@@ -132,8 +150,8 @@ describe('main', () => {
       await receive(kuba, 'phoneView', ({ screen }) => screen === 'chooseElf');
     }
     for (const { socket } of [tv, ...phones]) socket.close();
-    // The port is random, so it could have the digits of the code.
-    const printed = (run.stdout + run.stderr).replaceAll(String(port), '');
+    // The port and the folder are random, so they could have the digits of the code.
+    const printed = (run.stdout + run.stderr).replaceAll(folder, '').replaceAll(String(port), '');
     expect(printed).toContain('Room code');
     for (const secret of [code, String(MAX_SEED)]) expect(printed).not.toContain(secret);
   }, 20_000);

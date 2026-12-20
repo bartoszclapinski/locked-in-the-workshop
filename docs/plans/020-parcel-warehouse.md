@@ -1,7 +1,7 @@
 # Plan 020. Room 2: Parcel Warehouse
 
 - Spec: `docs/specs/020-parcel-warehouse.md` (story S-37)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/020-parcel-warehouse`)
 
@@ -194,7 +194,7 @@ _Measured_: with the room on the list and no test changed, 11 of about 3640 unit
 
 The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **Tests that do not depend on the length of the adventure** (45) — `packingRoomOnly`, `ownServer.ts`, all changes of the table above that are not marked "step 5"; the two changes of `Play`, with `lose`. Test: each changed file is green with today's one room; `src/shared/game/testPlay.test.ts` (new, or in an existing user of `Play`) checks that given elves and the seed are used and that `lose` lets an item fall. Then put a second room on the list by hand, see that the files of the table stay green except the two for step 5, and take it away again.
+- [x] 1. **Tests that do not depend on the length of the adventure** (45) — `packingRoomOnly`, `ownServer.ts`, all changes of the table above that are not marked "step 5"; the two changes of `Play`, with `lose`. Test: each changed file is green with today's one room; `src/shared/game/testPlay.test.ts` (new, or in an existing user of `Play`) checks that given elves and the seed are used and that `lose` lets an item fall. Then put a second room on the list by hand, see that the files of the table stay green except the two for step 5, and take it away again.
       Commit: `test(020): tests do not need an adventure with one room`
 - [ ] 2. **The shelf** (45) — first `objectShapes.test.ts`: three pieces, each above its tiles; the toys of a piece end left of its cut; elf in front is drawn over it; no shape higher than the door. `itemShapes.test.ts`: the magnifier on the left. `protocol.test.ts`: the look `shelf` is accepted, an unknown one still refused. Then code and `styles.css`; its colors are checked in the browser in step 6, because no unit test reads the styles.
       Commit: `feat(020): a shelf in the workshop, and readable phone cards`
