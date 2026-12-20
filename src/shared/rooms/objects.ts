@@ -36,6 +36,7 @@ export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
 /** What can hang above a reindeer, instead of its name: two languages may be used at one table. */
 export const REINDEER_SIGNS = ['star', 'moon', 'bell', 'nose'] as const;
+export type ReindeerSign = (typeof REINDEER_SIGNS)[number];
 /** On the plate of a valve, for the same reason. */
 export const VALVE_SIGNS = ['star', 'moon', 'heart', 'sun', 'drop'] as const;
 export type ObjectSign = (typeof REINDEER_SIGNS | typeof VALVE_SIGNS)[number];

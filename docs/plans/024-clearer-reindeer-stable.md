@@ -143,7 +143,7 @@ Each step: test first, then code, `npm run check`, commit.
   - `CLUES` in `testReindeerStable.ts`: the old entry stays for Hard, a new one for the other levels. Without it the solver does not know what the star eats, and the playthroughs fail.
   - `src/server/reindeerStable.test.ts` does not change: its parts „ogryzione marchewki" and "nibbled carrots" are in the new texts, too.
   - Commit: `feat(024): the clue of the star says what it likes to eat`
-- [ ] 2. **Who was fed, and the words.** `eaten.ts`, `feedings.ts`, `feedLines.ts`, the tables in `strings.ts`, `ReindeerSign`.
+- [x] 2. **Who was fed, and the words.** `eaten.ts`, `feedings.ts`, `feedLines.ts`, the tables in `strings.ts`, `ReindeerSign`.
   - Test `eaten.test.ts`: the order of `nth` also when the items are in another order; nothing for a bucket on the floor, in the hands or on a table, and for a parcel in a reindeer.
   - Test `feedings.test.ts`: one and two buckets; picked up, put down, dropped and refused; another elf or object that changes; all rows of the table in "Who was fed"; two feedings in one view; gone at exactly 8000 ms and there at 7999; a later view does not move `until`; a fourth replaces the oldest; `nextEnd`.
   - Test `feedLines.test.ts`: all 28 pairs in both languages, written out as whole sentences from the spec, and the order.

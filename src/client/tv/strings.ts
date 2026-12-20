@@ -1,5 +1,40 @@
+import type { BucketLook } from '../../shared/rooms/items';
+import type { ReindeerSign } from '../../shared/rooms/objects';
+
+/** The sentence about a feeding is made of the reindeer and the feed; the verb is with the reindeer, on which it depends. */
+type FeedingTexts = Record<`${ReindeerSign}Ate` | BucketLook, string>;
+
+const plFeedings: FeedingTexts = {
+  starAte: 'Gwiazda zjadła',
+  moonAte: 'Księżyc zjadł',
+  bellAte: 'Dzwonek zjadł',
+  noseAte: 'Rudolf zjadł',
+  hayBucket: 'siano',
+  appleBucket: 'jabłka',
+  carrotBucket: 'marchewki',
+  acornBucket: 'żołędzie',
+  sugarBucket: 'cukier',
+  mossBucket: 'mech',
+  gingerbreadBucket: 'pierniki',
+};
+
+const enFeedings: FeedingTexts = {
+  starAte: 'The Star ate',
+  moonAte: 'The Moon ate',
+  bellAte: 'The Bell ate',
+  noseAte: 'Rudolph ate',
+  hayBucket: 'hay',
+  appleBucket: 'apples',
+  carrotBucket: 'carrots',
+  acornBucket: 'acorns',
+  sugarBucket: 'sugar',
+  mossBucket: 'moss',
+  gingerbreadBucket: 'gingerbread',
+};
+
 // Player-facing TV texts; `strings[language]` is the table of one language.
 const pl = {
+  ...plFeedings,
   title: 'Zamknięci w Warsztacie',
   connecting: 'Łączenie z serwerem…',
   disconnected: 'Brak połączenia z serwerem – ponowne łączenie…',
@@ -39,6 +74,7 @@ const pl = {
 };
 
 const en: typeof pl = {
+  ...enFeedings,
   title: 'Locked in the Workshop',
   connecting: 'Connecting to the server…',
   disconnected: 'No connection to the server – reconnecting…',
