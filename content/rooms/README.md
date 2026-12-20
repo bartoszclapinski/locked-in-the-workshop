@@ -1,7 +1,7 @@
 # content/rooms
 
 Rooms as JSON (ADR 0004). The name of the file without `.json` is the id of the room.
-Today: `packing-room-v1.json` (prototype, the first and only room of the adventure). Planned: `packing-room.json` (final),
+Today: `packing-room-v1.json` (prototype, the first room of the adventure) and `parcel-warehouse.json` (the second one). Planned: `packing-room.json` (final),
 `night-before-christmas-eve.json`. Every room has a playthrough test next to it (`<id>.test.ts`).
 
 ## The adventure
@@ -13,7 +13,10 @@ Today: `packing-room-v1.json` (prototype, the first and only room of the adventu
   "floors": [
     {
       "name": { "pl": "Parter", "en": "Ground floor" },
-      "rooms": [{ "id": "packing-room-v1", "name": { "pl": "Pakowalnia", "en": "Packing Room" } }]
+      "rooms": [
+        { "id": "packing-room-v1", "name": { "pl": "Pakowalnia", "en": "Packing Room" } },
+        { "id": "parcel-warehouse", "name": { "pl": "Magazyn paczek", "en": "Parcel Warehouse" } }
+      ]
     }
   ]
 }
@@ -82,7 +85,7 @@ every room of the adventure: with a wrong file it does not start and prints the 
 | Field                                                         | Required | Meaning                                                                                                                                                       |
 | ------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                                                          | yes      | not empty, unique in the room, and none of `drawnCodes`, `plates` and `items`                                                                                 |
-| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or `crate`; a new one needs a shape in `src/client/tv/objectShapes.ts`           |
+| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`, `crate` or `shelf`; a new one needs a shape in `src/client/tv/objectShapes.ts`  |
 | `tiles`                                                       | yes      | at least one; the shape is drawn from the first one                                                                                                           |
 | `blocks`                                                      | yes      | whether elves are kept away from `tiles`                                                                                                                      |
 | `useFrom`                                                     | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                        |
@@ -92,8 +95,9 @@ every room of the adventure: with a wrong file it does not start and prints the 
 | `name`, `closeUps`                                            | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                        |
 | `waitsFor`, `completeFlag`, `completeMessage`, `wrongMessage` | no       | make the object a place for items, see "Items and places"; all four or none                                                                                   |
 
-- **Long objects** (`conveyor`, `table`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
+- **Long objects** (`conveyor`, `table`, `shelf`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
+- **The toys on a `shelf`** belong to its drawing. They are not items, and nobody can take them. They are never brown, so that they do not look like parcels. An elf beside the end of a shelf is half hidden behind it.
 - `shaft` is flat on the floor, so another object can stand on it.
 - An object is **covered** while other blocking objects stand on all its tiles. It can then be neither used nor looked at, and its name is on no phone. An object on two tiles with only one of them covered still works.
 
@@ -199,6 +203,7 @@ What the **Magnifier** shows, only on the phone of the player who pressed it. An
 The Magnifier takes the first object of the list that has close-ups and can be used from the tile of the elf, whether it has rules or not. A flag that changes while a close-up is open changes what it
 shows. The colors of the card and the signs on the rune board come from `look` (`src/client/phone/card.ts`, `styles.css`). `npm run test` checks for every choice of 2–6 elves that a player is sent only to another elf who plays, and `npm run test:e2e` that
 every close-up fits on a 360×640 phone.
+A look whose close-up has a `digit` needs a color for it that can be read on its card: `--digit` in `styles.css`, as `crate` and `shelf` have.
 
 Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect, no keypad, no group of plates and no place for items in the room sets. The tests of this folder check
 that every elf can walk to every object and that one elf standing still never cuts the floor in two.
@@ -375,6 +380,7 @@ Write all four or none. Messages have at most 70 characters, and in a room with 
 - **Two places may set the same flag**, but then it is set when the first of them is complete. For a door that waits for both give them different flags, and the door a rule that needs both and sets a third one for `openWhen`, as in `tests/adventures/carried-items`.
 - **Never give a place the flag of a group of pressure plates.** A full place would finish the plates, and finished plates would open the door without the items.
 - **A door that is a place itself** opens with its last item, and a quick second tap then already goes through it. Nobody would read its `completeMessage`, so write nothing important there.
+- **The id of an item** is never sent, and tests look for it in the messages. So write a whole word that is nowhere else, not `p1`: the ids of the players look like that.
 - **A decoy** is an item that no place waits for. Its label must let a careful player find that out.
 - An item cannot lie on a pressure plate or on another item, and nothing can be pushed onto it. Check that a crate has enough other tiles.
 - The item of a player who disappears falls where the elf stood, or on the nearest free tile. Behind a crate it may wait until the crate is moved.
@@ -443,7 +449,7 @@ An error without a level is a mistake of Normal. It is always reported first.
 | Who can help ("not for you") | names the elf, with picture | as on Easy | says only what kind of skill is needed |
 | Decoys                       | none                        | none       | a few, always fair                     |
 
-3. Add a playthrough of both levels with 2 and with 6 players (`packing-room-v1.levels.test.ts` is the pattern; `testPackingRoom.ts` has its helpers).
+3. Add a playthrough of both levels with 2 and with 6 players (`packing-room-v1.levels.test.ts` is the pattern; `testPackingRoom.ts` has its helpers). For a room with items, plates and a code see `testParcelWarehouse.ts`: its `Solver` plays by the rules of the game and finds the ways itself, so it works for every group and level.
 
 - **A fair decoy** can be told from a real clue by a careful player. A real digit is always a `digit` with its place („cyfra 2 z 5”); a decoy is only a number in a sentence, and it is not a digit of the code (put it in `without`).
 - **The digits** of a fixed code need the right `of` on every level, also in objects where nothing else changes. A drawn code knows its length itself.

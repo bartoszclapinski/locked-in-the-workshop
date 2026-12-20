@@ -44,8 +44,8 @@ In `tvView` `players` is in joining order, `looking` says whether the player has
 `connected` is `false`, because the elf of an absent player is not on the floor. The TV gets only these
 fields of a room, because the room file also holds rules, texts and the code of the safe.
 
-`objects` has all objects of the room in the order of the room file. `look` is `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door` or
-`crate`; `tiles` are where the object stands **now** (a pushed one moves), at least one tile, always inside `room`, and the shape is drawn from the first one. An object under another one is on the list, too. `open` says whether it has its open shape. Rules, close-ups, flags, texts and the tiles from which an object can be used stay on the server.
+`objects` has all objects of the room in the order of the room file. `look` is `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`,
+`crate` or `shelf`; `tiles` are where the object stands **now** (a pushed one moves), at least one tile, always inside `room`, and the shape is drawn from the first one. An object under another one is on the list, too. `open` says whether it has its open shape. Rules, close-ups, flags, texts and the tiles from which an object can be used stay on the server.
 
 `plates` has the groups of pressure plates in the order of the room file; it is empty in a room without them. `state` of a plate is `shining` (waits for an elf), `occupied`, `out` (stepped on too early, see below), `dark` (not needed now) or `done`. `progress` is
 `{occupied, needed, sameTime, secondsLeft}` while an elf is on a shining plate of a group that is not done, otherwise `null`; it is always `null` with `roomDone`. `secondsLeft` is a whole number, rounded up, while all needed plates of a held group are occupied, otherwise `null`. The id, the flag and the message of a group, and the numbers of plates for other numbers of players, stay on the server.

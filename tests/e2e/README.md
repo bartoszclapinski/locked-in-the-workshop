@@ -1,9 +1,12 @@
 # tests/e2e
 
 Playwright scenarios: one context as the TV (1280×720), at least two as phones. Selectors via `data-testid`.
-Helpers are in `pages.ts`. All tests but those of `adventure.spec.ts`, `plates.spec.ts` and `items.spec.ts` share one server, so each test closes its phones and `openTv` waits for an empty lobby.
+Helpers are in `pages.ts`. Most tests share one server with the adventure of the family, so each test closes its phones and `openTv` waits for an empty lobby.
 Seats outlive their phones, so `playwright.config.ts` shortens the waiting times from 60 s and 10 min to 4 s. A test that reloads a phone in the lobby must be quicker than that.
-`card-layout.spec.ts` puts a fake server behind the real phone page (`routeWebSocket`), so it can measure every close-up and every keypad of every room file, the cards about a plate and about items, the three names of Action, the end screen and the screen of the walk, without walking to them.
+Tests that need another adventure start their own server in the test process with `playOnOwnServer` (`ownServer.ts`), always with the same seed. Every file has its own port: `adventure` 3101, `plates` 3102, `items` 3103, `safe` 3104, `difficulty` 3105, `sharp-picture` 3106.
+The last three play only the Packing Room to its end, so a new room on the list does not change them.
+`warehouse.spec.ts` plays the whole adventure of the family on the shared server: two phones on Easy, both rooms, the map and the end with the total time. It taps the steps of a `RecordedPlay`, which plays the same game by its rules and finds the ways itself.
+`card-layout.spec.ts` puts a fake server behind the real phone page (`routeWebSocket`), so it can measure every close-up and every keypad of every room file, the cards about a plate and about items, the three names of Action, the end screen and the screen of the walk, without walking to them. It has one test for every room file, so a failure names the room, and checks that digits on the crate and the shelf are gold.
 `startedPlayers` starts a game with any elves, `startedPair` with Ola (Strongman) and Kuba (Tiny). `skills.spec.ts` pushes the crate, checks it by pixels, and finds the digits with four phones.
 `safe.spec.ts` types on the keypad, checks the open safe, the open door and the end by pixels, and plays a whole evening: two players complete the room and start again. Use `countAllPixels` for many colors of one picture, because every screenshot is slow.
 `adventure.spec.ts` goes from room to room. It starts its own server with the test adventure (`tests/adventures/three-rooms`) on port 3101 in the test process; a second `npm run start` would empty `dist/` under the first one. Every walk between rooms takes the real 6 seconds; `goOn` waits for its end.

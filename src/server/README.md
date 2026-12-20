@@ -1,7 +1,7 @@
 # src/server
 
 Node server: HTTP (files from `dist/` in `--prod` mode), WebSocket `/ws`, lobby and room code, player sessions,
-the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-36: static files, `/` redirect, WebSocket roles, heartbeat,
+the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-37: static files, `/` redirect, WebSocket roles, heartbeat,
 lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, pressure plates, carried items, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
 
 The hub knows which connection and which `sessionToken` belong to which player; a token never leaves it except in `welcome`. When a connection ends, the player
@@ -19,6 +19,8 @@ The hub asks for a new seed at every Start (`newSeed`, by default `seed.ts`); th
 `plates.test.ts` holds plates over real connections: the seconds, lost and returning players, and that no message has the flag of a group. `plateRooms.test.ts` plays both rooms of `tests/adventures/pressure-plates` on every level with 2 to 6 players, without a network.
 
 `items.test.ts` carries items over real connections: the lost player, the half second, and that a label goes only to the phone of the carrier, on every level. `itemRooms.test.ts` plays the room of `tests/adventures/carried-items` on every level with 2 to 6 players, without a network, and checks the name of the button before every press.
+
+`warehouse.test.ts` plays the real adventure, both rooms, over real connections. It repeats the steps of `RecordedPlay` (`src/shared/game/testPlay.ts`), which plays the same game without a network and finds the ways itself. Tests about the Packing Room or the end of the game take `packingRoomOnly()` of `testServer.ts`, so a new room does not change them.
 
 `ADVENTURE_DIR` starts another adventure, e.g. the three small rooms for tests and playtests (their codes are on the phones). In PowerShell:
 

@@ -119,7 +119,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 ## Isometry
 
 - Diamond tile 2:1 (width = 2 × height). The width is the field `tileWidth` of the room file: 96 px in the prototype room (8×7),
-  72 px in the final small rooms (16×12), 44 px on the big map (30×20).
+  72 px in the Parcel Warehouse (14×10) and the final small rooms (16×12), 44 px on the big map (30×20).
 - `screenX = (x - y) * tileW/2`, `screenY = (x + y) * tileH/2`; depth = `x + y` (+ layer). Both are in `src/shared/iso`; where the room
   is on the screen is decided by the TV (`roomShapes.ts`).
 - The 45°-rotated D-pad maps 1:1 onto the grid axes (↗ = −y, ↘ = +x, ↙ = +y, ↖ = −x), in `src/shared/grid/direction.ts`.

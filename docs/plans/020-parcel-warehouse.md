@@ -1,7 +1,7 @@
 # Plan 020. Room 2: Parcel Warehouse
 
 - Spec: `docs/specs/020-parcel-warehouse.md` (story S-37)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/020-parcel-warehouse`)
 
@@ -207,7 +207,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
       Commit: `feat(020): the adventure goes on in the Parcel Warehouse`
 - [x] 6. **E2E** (60) — `tests/e2e/warehouse.spec.ts` on the shared server with the real list: 1 TV and 2 phones on Easy, Packing Room → map with both names → warehouse → 4 parcels, 3 digits, plates, keypad, door → the end with the total time → again in the Packing Room (2, 3, 20). The ways come from a `Play` that mirrors the game. `card-layout.spec.ts` covers the new room by itself (18); add that a digit on `crate` and on `shelf` has the color of gold. Then **all** E2E files. _Measured_: the new file passes in 34 s.
       Commit: `test(020): two phones complete the Parcel Warehouse`
-- [ ] 7. **Documents** (30) — see below.
+- [x] 7. **Documents** (30) — see below.
       Commit: `docs(020): the Parcel Warehouse in the guides`
 
 **Documents of step 7:**

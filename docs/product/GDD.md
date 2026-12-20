@@ -107,7 +107,7 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
 - a color/sound sequence split between players
 - symbols on the wall readable only by the Rune Reader
 - items carried between places (parcel, letter, conveyor segment). An elf stands on an item to pick it up, carries one at a time, and can put it down on any free tile. Everybody sees on the TV who carries what, but only the carrier reads its label, on the phone; a „?” on the item tells the others to ask.
-  A wrong place refuses the item and costs nothing, the right one keeps it. The item of a player who disappears falls on the floor. Today: parcels and presents
+  A wrong place refuses the item and costs nothing, the right one keeps it. The item of a player who disappears falls on the floor. Today: parcels and presents; room 2 uses the parcels
 
 ## 5. Room 1 – prototype (file 01)
 
@@ -140,6 +140,12 @@ Difficulty levels (one parameter scales the whole room):
 
 Scaling: 2–3 people – two plates, middle tasks one after another (~25 min); 4 people – three plates;
 5–6 people – three plates, three middle tasks at once. Weights are randomized at every start.
+
+## 6a. Room 2 – Parcel Warehouse
+
+14×10 tiles, 5–10 min on Normal. The first bigger room: parcels to carry, pressure plates and a code come together, and the elves
+work in different places at the same time, so everybody has something to do. Easy has fewer parcels and a shorter code, Hard more of both.
+No solution here, because Bartosz plays it: it is in spec 020, which has spoilers.
 
 ## 7. Large level "The Night Before Christmas Eve" (file 03)
 

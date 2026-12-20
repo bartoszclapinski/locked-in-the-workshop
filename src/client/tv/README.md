@@ -1,7 +1,7 @@
 # src/client/tv
 
 The TV screen in Phaser 4. Scenes: Lobby (QR), Room, Room complete, Map of the factory, Finale.
-It only renders the messages from the server. Design: `docs/design/`. After S-36: the lobby with elves and the chosen level under the hint, the map between rooms and the rooms of the adventure,
+It only renders the messages from the server. Design: `docs/design/`. After S-37: the lobby with elves and the chosen level under the hint, the map between rooms and the rooms of the adventure,
 in which the elves walk among the furniture and push the crate, with a magnifier above those whose players are looking at a close-up, the safe and the door open, pressure plates shine, items lie on the floor, above the elves and on the furniture, and a card shows the time of the room and the total.
 
 - `lobbyView.ts` and `roomView.ts` decide what is shown, `LobbyScene.ts` and `RoomScene.ts` draw it (common parts in `sceneParts.ts`).
@@ -9,10 +9,11 @@ in which the elves walk among the furniture and push the crate, with a magnifier
   both have unit tests.
 - `objectShapes.ts` (with `isoBox.ts`) has the shapes of every look. Things on the walls and on the floor are drawn once with the empty room. Standing ones are cut into one piece for every tile, so
   `RoomScene` can sort them together with the elves (`inDrawingOrder`); one key for a whole table would be wrong at one of its ends. Cut objects have no outline.
+  The next piece is drawn later and covers what sticks out of the one before it, so the toys of the `shelf` stay in the left part of their piece. `warehouseLayout.test.ts` checks that the Parcel Warehouse fits the screen.
   Shapes are drawn once for a room, and again when something opens (`sameFurniture`); `safe` and `door` have an open shape. A pushed object only gets another position: `pieceTile` says on which tile every piece is.
 - `plateShapes.ts` draws the pressure plates flat on the floor: under all standing objects and elves, over the empty room. `RoomScene` draws them again only when a plate changes (`samePlates`).
   `plateLines.ts` makes the lines „Płyty 1 / 2”, „Trzymajcie 3 s” and „Wejdźcie razem”, and `plateLinesLayout.ts` places them above the strip on the right, beside the floor of even a 16×12 room. There is place for two groups. The seconds come from the server; the TV counts nothing itself.
-- `itemShapes.ts` has the shapes of the items and says where they are drawn. A carried one is in the picture of its elf (`drawElf.ts`), so it slides with it; with a label it has a „?”, and the magnifier then stands beside it. The others are pictures of their own, sorted by their tile: furniture, then items, then elves (`inStandingOrder`).
+- `itemShapes.ts` has the shapes of the items and says where they are drawn. A carried one is in the picture of its elf (`drawElf.ts`), so it slides with it; with a label it has a „?”, and the magnifier then stands on its left: on the right the `shelf` would cut it off. The others are pictures of their own, sorted by their tile: furniture, then items, then elves (`inStandingOrder`).
   An item has no id here: `RoomScene` knows it by its number in the list, and draws it again only when `itemKey` changes.
 - `slide.ts` says where every elf and every object is at a given moment: it slides to its new tile for 130 ms. `RoomScene` moves the pictures in every frame, but draws
   the texts again only when they change (`sameTexts`), because making text textures would be seen as a jerk.
