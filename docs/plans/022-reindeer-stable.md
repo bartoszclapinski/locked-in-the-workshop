@@ -1,7 +1,7 @@
 # Plan 022. Room 3: Reindeer Stable
 
 - Spec: `docs/specs/022-reindeer-stable.md` (story S-39)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/022-reindeer-stable`)
 
@@ -139,7 +139,7 @@ _Measured_: with the room on the list, 5 of the tests of today fail, all in the 
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first, and it ends with a green `npm run check` and one commit.
 
-- [ ] 1. **Places that wait** (60) — criteria 3–6. New `src/shared/game/waitingPlaces.test.ts`: before the flag a right and a wrong item give the same message, stay in the hands, and nothing but the toast changes; after it the place takes the right one, refuses the wrong one, gives `itFits` and its message; the button; a double tap; the flag set by another player, by a keypad of the same object, by plates. New `src/shared/rooms/waitingPlaces.test.ts`: every refusal of criterion 6 with its exact text; two places that wait for each other; a place and a group of plates that do; `tooEarlyMessage` on a level accepted, `takesWhen` refused. `testTexts.test.ts`: a `tooEarlyMessage` of 71 characters. Then the code. `git diff` shows no change in the tests of S-36 and in both `waitingPlates.test.ts`.
+- [x] 1. **Places that wait** (60) — criteria 3–6. New `src/shared/game/waitingPlaces.test.ts`: before the flag a right and a wrong item give the same message, stay in the hands, and nothing but the toast changes; after it the place takes the right one, refuses the wrong one, gives `itFits` and its message; the button; a double tap; the flag set by another player, by a keypad of the same object, by plates. New `src/shared/rooms/waitingPlaces.test.ts`: every refusal of criterion 6 with its exact text; two places that wait for each other; a place and a group of plates that do; `tooEarlyMessage` on a level accepted, `takesWhen` refused. `testTexts.test.ts`: a `tooEarlyMessage` of 71 characters. Then the code. `git diff` shows no change in the tests of S-36 and in both `waitingPlates.test.ts`.
       Commit: `feat(022): a place for items can wait for a flag`
 - [ ] 2. **The reindeer in its stall** (60) — criterion 18 and parts of 17. `objects.test.ts`: the sign, refused on another look, when unknown, and on a level. `tvView.test.ts`: the sign is sent, and no field without one. `protocol.test.ts`: each sign, none; refused: unknown, `null`, on a crate. `objectShapes.test.ts`: two pieces in their columns; hungry and fed differ; the nose shines only with `nose` and fed; the four signs differ also when all colors are left out; with four stalls side by side no later piece covers a sign. Then shared, protocol, drawing, `styles.css`, the color test in `card-layout.spec.ts`. Look at a screenshot.
       Commit: `feat(022): a reindeer in its stall`

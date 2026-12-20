@@ -24,6 +24,11 @@ describe('textsTooLong', () => {
     ['a message of a complete place', 70, (en: string) => ({ object: { completeMessage: { pl: 'x', en } } })],
     ['a message of a wrong item', 70, (pl: string) => ({ object: { wrongMessage: { pl, en: 'x' } } })],
     [
+      'a message of a place that waits',
+      70,
+      (en: string) => ({ object: { takesWhen: 'safeOpen', tooEarlyMessage: { pl: 'x', en } } }),
+    ],
+    [
       'a message of a rule',
       70,
       (en: string) => ({

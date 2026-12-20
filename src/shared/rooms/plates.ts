@@ -2,7 +2,7 @@ import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { readFields, readItems, readLocalized, readRoomTile, readText, tileName } from './fields';
-import { flagsSetBy, hasTile, type RoomObject } from './objects';
+import { hasTile, type RoomObject } from './objects';
 
 /** In one group; more than elves can never be held. */
 export const MAX_PLATES = 6;
@@ -116,16 +116,6 @@ function refuseSharedTiles(groups: readonly PlateGroup[]): void {
     const owner = owners.get(name);
     if (owner !== undefined) throw new Error(`${owner} and ${place} are both ${name}`);
     owners.set(name, place);
-  });
-}
-
-/** A group that waits for a flag must get it from an object or from another group, or it would stay dark. */
-export function refuseNeverShining(groups: readonly PlateGroup[], objects: readonly RoomObject[]): void {
-  const byObjects = flagsSetBy(objects);
-  groups.forEach(({ shinesWhen }, i) => {
-    if (shinesWhen === undefined || byObjects.has(shinesWhen)) return;
-    if (groups.some(({ flag }, j) => j !== i && flag === shinesWhen)) return;
-    throw new Error(`plates[${i}].shinesWhen: nothing else in the room sets the flag "${shinesWhen}"`);
   });
 }
 

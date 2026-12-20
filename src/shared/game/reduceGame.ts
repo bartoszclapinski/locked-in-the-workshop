@@ -125,6 +125,8 @@ function use(game: GameState, actor: Actor, around: Surroundings): GameState {
     }
     case 'refuse':
       return withToast(game, id, deed.place.wrongMessage);
+    case 'tooEarly':
+      return withToast(game, id, deed.message);
     case 'cannotLieHere':
       return withToast(game, id, 'cannotLieHere');
     case 'use':

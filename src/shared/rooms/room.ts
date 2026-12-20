@@ -13,7 +13,8 @@ import {
 } from './items';
 import { readLevels, withChanges } from './levels';
 import { hasTile, readObjects, type RoomObject } from './objects';
-import { readPlates, refuseCoveredPlates, refuseNeverShining, type PlateGroup } from './plates';
+import { readPlates, refuseCoveredPlates, type PlateGroup } from './plates';
+import { refuseEndlessWaiting } from './waiting';
 
 /** A checked room file from `content/rooms/`. */
 export interface Room extends GridSize {
@@ -68,7 +69,7 @@ function readRoom(id: string, data: Fields): Room {
   const objects = readObjects(data.objects, size, flagsOfPlates);
   const items = readRoomItems(data.items, size);
   refuseBlockedStart(startTiles, objects);
-  refuseNeverShining(plates, objects);
+  refuseEndlessWaiting(plates, objects);
   refuseCoveredPlates(plates, objects, startTiles);
   refuseCoveredItems(items, objects, plates, startTiles);
   refuseWrongPlaces(objects, items);

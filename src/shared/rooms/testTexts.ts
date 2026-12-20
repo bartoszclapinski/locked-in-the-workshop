@@ -19,7 +19,11 @@ function messagesOf({ objects, plates }: Room): LocalizedText[] {
       return effect.type === 'push' ? [effect.blockedText] : [];
     }),
     ...[...keypads, ...plates].map(({ message }) => message),
-    ...objects.flatMap(({ place }) => (place === null ? [] : [place.message, place.wrongMessage])),
+    ...objects.flatMap(({ place }) =>
+      place === null
+        ? []
+        : [place.message, place.wrongMessage, ...(place.waits === undefined ? [] : [place.waits.message])],
+    ),
   ];
 }
 

@@ -51,6 +51,8 @@ export interface ItemPlace {
   readonly message: LocalizedText;
   /** For a player with an item that does not belong here. */
   readonly wrongMessage: LocalizedText;
+  /** Without the flag it takes nothing and only says the message; left out = it never waits. */
+  readonly waits?: { readonly flag: string; readonly message: LocalizedText };
 }
 
 export interface RoomObject {
@@ -99,6 +101,8 @@ export function readObjects(
 }
 
 const PLACE_FIELDS = ['waitsFor', 'completeFlag', 'completeMessage', 'wrongMessage'];
+/** Only for a place: both or neither. */
+const WAITING_FIELDS = ['takesWhen', 'tooEarlyMessage'] as const;
 
 const FIELDS = [
   'id',
@@ -112,6 +116,7 @@ const FIELDS = [
   'openWhen',
   'lastWhen',
   ...PLACE_FIELDS,
+  ...WAITING_FIELDS,
 ];
 
 function readObject(value: unknown, place: string, size: GridSize): RoomObject {
@@ -143,13 +148,17 @@ function readOptionalFlag(fields: Fields, name: 'openWhen' | 'lastWhen', place: 
   return fields[name] === undefined ? null : readText(fields[name], `${place}.${name}`);
 }
 
-/** The four fields of a place: all or none. */
+/** The four fields of a place: all or none. A place can also wait for a flag. */
 function readItemPlace(
   fields: Fields,
   { look, tiles, rules }: Pick<RoomObject, 'look' | 'tiles' | 'rules'>,
   place: string,
 ): ItemPlace | null {
-  if (PLACE_FIELDS.every((field) => fields[field] === undefined)) return null;
+  if (PLACE_FIELDS.every((field) => fields[field] === undefined)) {
+    const alone = WAITING_FIELDS.find((field) => fields[field] !== undefined);
+    if (alone !== undefined) throw new Error(`${place}.${alone} is only for a place with waitsFor`);
+    return null;
+  }
   const waitsFor = `${place}.waitsFor`;
   const items = readItems(fields.waitsFor, waitsFor, readText);
   if (items.length > MAX_ITEMS_IN_PLACE) {
@@ -165,6 +174,23 @@ function readItemPlace(
     flag: readText(fields.completeFlag, `${place}.completeFlag`),
     message: readLocalized(fields.completeMessage, `${place}.completeMessage`),
     wrongMessage: readLocalized(fields.wrongMessage, `${place}.wrongMessage`),
+    ...readWaits(fields, place),
+  };
+}
+
+function readWaits({ takesWhen, tooEarlyMessage }: Fields, place: string): Pick<ItemPlace, 'waits'> {
+  if (takesWhen === undefined && tooEarlyMessage === undefined) return {};
+  if (takesWhen === undefined) {
+    throw new Error(`${place}.takesWhen is missing, but the place has tooEarlyMessage`);
+  }
+  if (tooEarlyMessage === undefined) {
+    throw new Error(`${place}.tooEarlyMessage is missing, but the place has takesWhen`);
+  }
+  return {
+    waits: {
+      flag: readText(takesWhen, `${place}.takesWhen`),
+      message: readLocalized(tooEarlyMessage, `${place}.tooEarlyMessage`),
+    },
   };
 }
 
@@ -244,19 +270,19 @@ function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
   });
 }
 
-/** By rules, keypads and places. */
-export function flagsSetBy(objects: readonly RoomObject[]): ReadonlySet<string> {
+/** Places set flags, too, but a place may wait for another flag first. */
+export function flagsOfRulesAndKeypads(objects: readonly RoomObject[]): string[] {
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
   const keypads = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
-  return new Set([
+  return [
     ...effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])),
     ...keypads.map(({ flag }) => flag),
-    ...objects.flatMap(({ place }) => (place === null ? [] : [place.flag])),
-  ]);
+  ];
 }
 
 function refuseFlagsNobodySets(objects: readonly RoomObject[], flagsOfPlates: readonly string[]): void {
-  const set = new Set([...flagsSetBy(objects), ...flagsOfPlates]);
+  const flagsOfPlaces = objects.flatMap(({ place }) => place?.flag ?? []);
+  const set = new Set([...flagsOfRulesAndKeypads(objects), ...flagsOfPlaces, ...flagsOfPlates]);
   const checkFlag = (flag: string, place: string): void => {
     if (!set.has(flag)) throw new Error(`${place}: no effect in the room sets the flag "${flag}"`);
   };

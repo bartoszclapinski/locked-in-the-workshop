@@ -1,6 +1,7 @@
 import type { Tile } from '../grid/tile';
 import type { ElfId } from '../lobby/elves';
 import { firstMet } from '../rooms/conditions';
+import type { LocalizedText } from '../i18n/localizedText';
 import type { RoomItem } from '../rooms/items';
 import type { ItemPlace } from '../rooms/objects';
 import { objectInReach, placesInReach, roomNow, type PlacedObject } from '../rooms/placedRoom';
@@ -24,6 +25,8 @@ export type Deed =
     }
   /** The item does not belong to this place. */
   | { readonly does: 'refuse'; readonly place: ItemPlace }
+  /** The place still waits for its flag, so it does not say whether the item belongs to it. */
+  | { readonly does: 'tooEarly'; readonly message: LocalizedText }
   | { readonly does: 'use'; readonly object: PlacedObject; readonly rule: Rule }
   | { readonly does: 'putDown'; readonly item: RoomItem }
   | { readonly does: 'cannotLieHere' }
@@ -69,11 +72,15 @@ function useAt(game: GameState, objects: readonly PlacedObject[], elf: ElfId, ti
 function placeAt(game: GameState, objects: readonly PlacedObject[], item: RoomItem, tile: Tile): Deed | null {
   const places = placesInReach(objects, tile);
   const right = places.find(({ place }) => place.items.includes(item.id));
+  const chosen = right ?? places.find(({ id, place }) => !isComplete(game, id, place));
+  if (chosen === undefined) return null;
+  const { id: objectId, place } = chosen;
+  if (place.waits !== undefined && !game.flags.includes(place.waits.flag)) {
+    return { does: 'tooEarly', message: place.waits.message };
+  }
   if (right !== undefined) {
-    const { id: objectId, place } = right;
     const nth = itemsIn(game, objectId);
     return { does: 'putIn', item, objectId, place, nth, completes: nth + 1 === place.items.length };
   }
-  const other = places.find(({ id, place }) => !isComplete(game, id, place));
-  return other === undefined ? null : { does: 'refuse', place: other.place };
+  return { does: 'refuse', place };
 }
