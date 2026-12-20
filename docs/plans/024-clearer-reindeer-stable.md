@@ -153,7 +153,7 @@ Each step: test first, then code, `npm run check`, commit.
   - Test `roomView.test.ts`: `tvScreen` has the sentences, in the other language with the same model; none with `roomDone`, with the card and with the ending; `sameLines` is false for another sentence, and true when only something else changes.
   - The only changes in old cases are the argument `now` and the empty list.
   - Commit: `feat(024): the screen of the room says who was fed`
-- [ ] 4. **The gold pills.** `RoomScene.drawLines`.
+- [x] 4. **The gold pills.** `RoomScene.drawLines`.
   - Test `roomPictures.test.ts`, a new `describe`: the widths of the table above; the 3 widest of each language, the widest first, are right of the edge of the floor, right of the stalls, above the strip with at least 8 px, and inside the screen; with a line about plates after them nothing overlaps.
   - Look at it once in `npm run dev`.
   - Commit: `feat(024): a gold pill for every feeding`

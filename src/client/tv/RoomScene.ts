@@ -111,7 +111,7 @@ export class RoomScene extends Phaser.Scene {
   private plates!: Phaser.GameObjects.Container;
   /** The elves, and the furniture and the items among them. */
   private standing!: Phaser.GameObjects.Container;
-  /** How the holding of plates goes; apart from the other texts, because it changes every second. */
+  /** Who has just been fed, and how the holding of plates goes; apart from the other texts, because it changes every second. */
   private lines!: Phaser.GameObjects.Container;
   /** The strip, the card at the end, the language label and the status. */
   private texts!: Phaser.GameObjects.Container;
@@ -353,19 +353,23 @@ export class RoomScene extends Phaser.Scene {
     return slide ? pieceTile(piece, positionAt(slide, time)) : piece.tile;
   }
 
-  /** One dark pill per line above the strip, with its value in a smaller pill. */
-  private drawLines({ plateLines }: RoomView): void {
+  /** One pill per line above the strip: gold about a feeding, and dark about plates, with its value in a smaller pill. */
+  private drawLines({ feedLines, plateLines }: RoomView): void {
     this.lines.removeAll(true);
     const { height, valueHeight, textSize } = PLATE_LINE;
-    plateLineBoxes(plateLines, measureText).forEach(({ x, top, width, labelX, value }, i) => {
-      const line = plateLines[i];
+    const lines = [...feedLines, ...plateLines];
+    plateLineBoxes(lines, measureText).forEach(({ x, top, width, labelX, value }, i) => {
+      const line = lines[i];
       if (!line) return;
+      const isFeeding = i < feedLines.length;
       const centerY = top + height / 2;
       const g = this.add.graphics();
-      g.fillStyle(palette.tile.hex).fillRoundedRect(x, top, width, height, height / 2);
+      g.fillStyle(isFeeding ? palette.gold.hex : palette.tile.hex);
+      g.fillRoundedRect(x, top, width, height, height / 2);
       this.lines.add(g);
       const { label, isNumber } = line;
-      this.lines.add(addText(this, labelX, centerY, label, textSize, palette.cream.css).setOrigin(0, 0.5));
+      const ink = isFeeding ? palette.night.css : palette.cream.css;
+      this.lines.add(addText(this, labelX, centerY, label, textSize, ink).setOrigin(0, 0.5));
       if (value === null) return;
       g.fillStyle(isNumber ? palette.gold.hex : QUIET_VALUE);
       g.fillRoundedRect(value.x, centerY - valueHeight / 2, value.width, valueHeight, valueHeight / 2);

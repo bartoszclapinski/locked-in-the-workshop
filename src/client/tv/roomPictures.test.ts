@@ -6,9 +6,12 @@ import bedroom from '../../../content/rooms/santas-bedroom.json';
 import type { TvPlateGroup } from '../../shared/game/plates';
 import { project } from '../../shared/iso/iso';
 import { LEVELS } from '../../shared/lobby/level';
+import { BUCKET_LOOKS } from '../../shared/rooms/items';
+import { REINDEER_SIGNS, type ReindeerSign } from '../../shared/rooms/objects';
 import { parseRoom } from '../../shared/rooms/room';
+import { feedLines } from './feedLines';
 import { flatShapes, standingPieces } from './objectShapes';
-import { plateLines } from './plateLines';
+import { plateLines, type PlateLine } from './plateLines';
 import { PLATE_LINE, plateLineBoxes } from './plateLinesLayout';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
 import { HEIGHT, WIDTH } from './screen';
@@ -76,6 +79,76 @@ describe('the reindeer of the stable', () => {
         expect(picture(id, open).right, id).toBeLessThan(picture('door', false).left);
       }
     }
+  });
+});
+
+describe('the sentences about feedings in the stable', () => {
+  const room = parseRoom('reindeer-stable', stable);
+  const projection = roomProjection(room);
+
+  /** Measured in Chromium at 24 px, not bold, rounded up, in the order of `BUCKET_LOOKS`; see the table of plan 024. */
+  const WIDTHS: Record<'pl' | 'en', Record<ReindeerSign, readonly number[]>> = {
+    pl: {
+      star: [220, 227, 278, 252, 228, 222, 242],
+      moon: [195, 202, 253, 227, 203, 197, 217],
+      bell: [216, 223, 274, 248, 224, 218, 238],
+      nose: [189, 196, 246, 220, 196, 191, 211],
+    },
+    en: {
+      star: [170, 201, 205, 202, 191, 188, 262],
+      moon: [192, 224, 227, 225, 214, 210, 285],
+      bell: [167, 199, 202, 199, 188, 185, 260],
+      nose: [174, 205, 209, 206, 195, 191, 266],
+    },
+  };
+  const front = project(projection, room.cols, room.rows);
+  const right = project(projection, room.cols, 0);
+  /** The edge of the floor from its front corner to the right one, with its visible side. */
+  const floorEndsAt = (y: number): number =>
+    front.x + ((front.y + 18 - y) * (right.x - front.x)) / (front.y - right.y);
+
+  /** All sentences of one language, the widest first. */
+  const sentences = (language: 'pl' | 'en') =>
+    REINDEER_SIGNS.flatMap((sign) =>
+      BUCKET_LOOKS.map((look, i) => {
+        const [line] = feedLines([{ sign, look, until: 1 }], language);
+        if (!line) throw new Error('no sentence');
+        return { line, width: WIDTHS[language][sign][i] ?? NaN };
+      }),
+    ).sort((a, b) => b.width - a.width);
+  const boxesOf = (language: 'pl' | 'en', more: readonly PlateLine[] = []) => {
+    const all = sentences(language);
+    const measure = (text: string, size: number, bold: boolean): number => {
+      const sentence = all.find(({ line }) => line.label === text);
+      if (sentence) expect([size, bold]).toEqual([24, false]);
+      return sentence?.width ?? 52;
+    };
+    return plateLineBoxes([...all.slice(0, 3).map(({ line }) => line), ...more], measure);
+  };
+
+  it.each(['pl', 'en'] as const)(
+    'cover neither the floor, nor the stalls, nor the strip, also the 3 widest: %s',
+    (language) => {
+      const reindeer = room.objects.filter(({ look }) => look === 'reindeer');
+      const furniture = reindeer.map((object) => ({ ...object, open: true }));
+      const stalls = bounds(standingPieces(furniture, projection).flatMap(({ shapes }) => shapes));
+      const boxes = boxesOf(language);
+      expect(boxes).toHaveLength(3);
+      for (const { x, top, width } of boxes) {
+        expect(x).toBeGreaterThan(floorEndsAt(top));
+        expect(x).toBeGreaterThan(stalls.right);
+        expect(x + width).toBeLessThan(WIDTH);
+        expect(top + PLATE_LINE.height).toBeLessThanOrEqual(PILL.top - 8);
+      }
+    },
+  );
+
+  it('would not touch the lines about plates in a room that has both', () => {
+    const boxes = boxesOf('pl', [{ label: 'x', value: '1 / 2', isNumber: true }]);
+    expect(boxes).toHaveLength(4);
+    boxes.slice(1).forEach(({ top }, i) => {
+      expect(top).toBeGreaterThanOrEqual((boxes[i]?.top ?? NaN) + PLATE_LINE.height + 4);
+    });
   });
 });
 
