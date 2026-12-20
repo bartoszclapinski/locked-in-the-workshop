@@ -32,7 +32,7 @@ const OBJECT: FieldsOnLevels = {
   ],
 };
 const PLATE_GROUP: FieldsOnLevels = {
-  same: ['id', 'tiles', 'flag'],
+  same: ['id', 'tiles', 'flag', 'shinesWhen'],
   changeable: ['needed', 'way', 'message'],
 };
 const ITEM: FieldsOnLevels = {

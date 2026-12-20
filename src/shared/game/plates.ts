@@ -21,7 +21,7 @@ export interface PlatesInUse {
 }
 
 export const PLATE_STATES = ['shining', 'occupied', 'out', 'dark', 'done'] as const;
-/** `shining` waits for an elf, `out` was stepped on too early, `dark` is not needed now. */
+/** `shining` waits for an elf, `out` was stepped on too early, `dark` is not needed now or waits. */
 export type PlateState = (typeof PLATE_STATES)[number];
 
 /** A plate that has gone out is needed, but it does not count as occupied. */
@@ -59,11 +59,13 @@ export interface PlateView extends PlateCount {
  */
 export function settlePlates(game: GameState, lobby: LobbyState, room: Room, now: number): GameState {
   if (game.completed !== null) return game;
-  return room.plates.reduce((state, group) => settleGroup(state, lobby, group, now), game);
+  const settled = room.plates.reduce((state, group) => settleGroup(state, lobby, group, now), game);
+  // A group that is done now can be what an earlier one in the file waits for. Flags only come, so this ends.
+  return settled.flags === game.flags ? settled : settlePlates(settled, lobby, room, now);
 }
 
 function settleGroup(game: GameState, lobby: LobbyState, group: PlateGroup, now: number): GameState {
-  if (isDone(game, group)) return withPlates(game, group.id, null);
+  if (isDone(game, group) || isWaiting(game, group)) return withPlates(game, group.id, null);
   const shining = shiningTiles(game, group);
   const steps = stepsNow(game, shining, group, now);
   if (steps.every((step) => step === null)) return withPlates(game, group.id, null);
@@ -124,9 +126,15 @@ function isDone({ flags }: GameState, { flag }: PlateGroup): boolean {
   return flags.includes(flag);
 }
 
-/** As many first plates as the elves on the floor need. */
-function shiningTiles({ tiles }: GameState, group: PlateGroup): Tile[] {
-  return group.tiles.slice(0, neededPlates(group, Object.keys(tiles).length));
+/** The flag without which the group stays dark is not set yet. */
+function isWaiting({ flags }: GameState, { shinesWhen }: PlateGroup): boolean {
+  return shinesWhen !== undefined && !flags.includes(shinesWhen);
+}
+
+/** As many first plates as the elves on the floor need; none while the group waits. */
+function shiningTiles(game: GameState, group: PlateGroup): Tile[] {
+  if (isWaiting(game, group)) return [];
+  return group.tiles.slice(0, neededPlates(group, Object.keys(game.tiles).length));
 }
 
 function stepsNow(

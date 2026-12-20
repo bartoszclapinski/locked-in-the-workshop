@@ -49,8 +49,17 @@ export class Play {
 
   /** The connection of this player is lost, as the server sees it. */
   lose(elf: ElfId): void {
+    this.setAbsentSince(elf, this.now);
+  }
+
+  /** This player is back, as the server sees it. */
+  comeBack(elf: ElfId): void {
+    this.setAbsentSince(elf, null);
+  }
+
+  private setAbsentSince(elf: ElfId, absentSince: number | null): void {
     const players = this.lobby.players.map((player) =>
-      player.id === elf ? { ...player, absentSince: this.now } : player,
+      player.id === elf ? { ...player, absentSince } : player,
     );
     this.lobby = { ...this.lobby, players };
     const game = gameAfterLobbyChange(this.game, this.lobby, this.room, this.now);

@@ -2,7 +2,7 @@ import { isPositiveInteger, type GridSize, type Tile } from '../grid/tile';
 import type { LocalizedText } from '../i18n/localizedText';
 import { ELF_IDS, type ElfId } from '../lobby/elves';
 import { readFields, readItems, readLocalized, readRoomTile, readText, tileName } from './fields';
-import { hasTile, type RoomObject } from './objects';
+import { flagsSetBy, hasTile, type RoomObject } from './objects';
 
 /** In one group; more than elves can never be held. */
 export const MAX_PLATES = 6;
@@ -27,6 +27,8 @@ export interface PlateGroup {
   readonly flag: string;
   /** For every player whose elf stands on a shining plate at that moment. */
   readonly message: LocalizedText;
+  /** The flag without which all its plates are dark; left out = they shine from the beginning. */
+  readonly shinesWhen?: string;
 }
 
 /** With one elf, or none, it is 1, so that nobody is stuck when all the others are away. */
@@ -46,7 +48,7 @@ export function readPlates(value: unknown, size: GridSize): PlateGroup[] {
 }
 
 function readGroup(value: unknown, place: string, size: GridSize): PlateGroup {
-  const fields = readFields(value, place, ['id', 'tiles', 'needed', 'way', 'flag', 'message']);
+  const fields = readFields(value, place, ['id', 'tiles', 'needed', 'way', 'flag', 'message', 'shinesWhen']);
   const id = readText(fields.id, `${place}.id`);
   const tiles = readItems(fields.tiles, `${place}.tiles`, (item, itemPlace) =>
     readRoomTile(item, itemPlace, size),
@@ -60,6 +62,9 @@ function readGroup(value: unknown, place: string, size: GridSize): PlateGroup {
     way: readWay(fields.way, `${place}.way`),
     flag: readText(fields.flag, `${place}.flag`),
     message: readLocalized(fields.message, `${place}.message`),
+    ...(fields.shinesWhen === undefined
+      ? {}
+      : { shinesWhen: readText(fields.shinesWhen, `${place}.shinesWhen`) }),
   };
 }
 
@@ -111,6 +116,16 @@ function refuseSharedTiles(groups: readonly PlateGroup[]): void {
     const owner = owners.get(name);
     if (owner !== undefined) throw new Error(`${owner} and ${place} are both ${name}`);
     owners.set(name, place);
+  });
+}
+
+/** A group that waits for a flag must get it from an object or from another group, or it would stay dark. */
+export function refuseNeverShining(groups: readonly PlateGroup[], objects: readonly RoomObject[]): void {
+  const byObjects = flagsSetBy(objects);
+  groups.forEach(({ shinesWhen }, i) => {
+    if (shinesWhen === undefined || byObjects.has(shinesWhen)) return;
+    if (groups.some(({ flag }, j) => j !== i && flag === shinesWhen)) return;
+    throw new Error(`plates[${i}].shinesWhen: nothing else in the room sets the flag "${shinesWhen}"`);
   });
 }
 

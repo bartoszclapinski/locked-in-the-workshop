@@ -242,15 +242,19 @@ function refuseSharedBlockedTiles(objects: readonly RoomObject[]): void {
   });
 }
 
-function refuseFlagsNobodySets(objects: readonly RoomObject[], flagsOfPlates: readonly string[]): void {
+/** By rules, keypads and places. */
+export function flagsSetBy(objects: readonly RoomObject[]): ReadonlySet<string> {
   const effects = objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
   const keypads = objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
-  const set = new Set([
+  return new Set([
     ...effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])),
     ...keypads.map(({ flag }) => flag),
-    ...flagsOfPlates,
     ...objects.flatMap(({ place }) => (place === null ? [] : [place.flag])),
   ]);
+}
+
+function refuseFlagsNobodySets(objects: readonly RoomObject[], flagsOfPlates: readonly string[]): void {
+  const set = new Set([...flagsSetBy(objects), ...flagsOfPlates]);
   const checkFlag = (flag: string, place: string): void => {
     if (!set.has(flag)) throw new Error(`${place}: no effect in the room sets the flag "${flag}"`);
   };
