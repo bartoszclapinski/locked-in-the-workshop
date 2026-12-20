@@ -131,6 +131,7 @@ Every elf has an own piece of knowledge, and the usual rule holds: the skill of 
 1. **Given** the adventure of the family, **When** it is read, **Then** it has the Packing Room and the Parcel Warehouse on the ground floor, in this order. _(unit test)_
 2. **Given** the completed Packing Room, **When** the host presses „Następny pokój”, **Then** the TV shows the map with both names, and after the walk the warehouse opens with the same elves, on the same level. _(integration test; E2E)_
 3. **Given** the completed warehouse, **When** we look at the TV and the phone of the host, **Then** the adventure is over, the TV shows the total time, and the host can play again from the Packing Room. _(integration test; E2E)_
+   _Changed by criterion 2 of [spec 021](021-santas-bedroom.md): Santa's Bedroom comes after the warehouse._
 
 **The room**
 
