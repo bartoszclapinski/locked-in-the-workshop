@@ -290,6 +290,7 @@ describe('playing on', () => {
     expect(first.seconds).toBeGreaterThanOrEqual(1);
     expect(second.seconds).toBeGreaterThanOrEqual(1);
     expect(second).toMatchObject({ saved: true, totalSeconds: first.seconds + second.seconds });
+    expect(JSON.parse(laptop.saved() ?? '')).toMatchObject({ seed: TEST_SEED, lastRoomId: HALL });
 
     group = await inLobby(await laptop.restart());
     expect(await begin(group)).toMatchObject(roomOnTv(ATTIC));

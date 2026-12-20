@@ -51,8 +51,10 @@ async function openTabIn(context: BrowserContext, path: string, prepare?: Prepar
   return page;
 }
 
-export function expectNoProblems(page: Page): void {
-  expect(problems.get(page)).toEqual([]);
+/** `expected` is for what the test causes itself, e.g. a lost connection. */
+export function expectNoProblems(page: Page, expected?: RegExp): void {
+  const found = problems.get(page);
+  expect(expected ? found?.filter((text) => !expected.test(text)) : found).toEqual([]);
 }
 
 export function socketActivity(page: Page): SocketActivity {
