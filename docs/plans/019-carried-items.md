@@ -284,7 +284,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `phoneScreens.test.ts`: the order of the six kinds (21–23). `strings.test.ts`: all texts of the spec in both languages.
   - `card-layout.spec.ts`: carrying with and without a label, lying, each with and without `nearby`, with the longest name, label and names of objects; the three names of the button. `measure` gets the width of the text of the button (a `Range`), because today it sees only its box; it must fit the circle at its height (24). Run this file; it has a limit of 120 s.
   - Code: `card.ts`, `phoneScreens.ts`, `main.ts`, `strings.ts`, `styles.css`.
-- [ ] 7. **The helper and the limits for all rooms** (30 min). Commit `test(019): every elf can walk to every item and place`.
+- [x] 7. **The helper and the limits for all rooms** (30 min). Commit `test(019): every elf can walk to every item and place`.
   - `testFloor.ts`, used by `rooms.test.ts` for every room and level; 24, 40 and 70 characters. `src/shared/game/testFloor.test.ts`: a walled-in item and place are found.
 - [ ] 8. **The test adventure** (45 min). Commit `test(019): a test adventure with parcels`.
   - `src/server/itemRooms.test.ts`: completed on every level with 2 to 6 players by real steps of `reduceGame`, which also checks before each press that the button says the right name (28); items, labels and places per level (18); the decoy fits nowhere; helpers and limits; `content/adventure.test.ts` (existing, unchanged) (29).

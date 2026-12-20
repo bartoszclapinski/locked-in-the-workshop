@@ -1,7 +1,7 @@
 import { DIRECTIONS, neighbour } from '../grid/direction';
 import type { Tile } from '../grid/tile';
 import { ELF_IDS } from '../lobby/elves';
-import { roomNow, type PlacedRoom } from '../rooms/placedRoom';
+import { placesInReach, roomNow, type PlacedRoom } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { isFree } from './floor';
 
@@ -54,5 +54,30 @@ export function platesOutOfReach(room: Room): string[] {
     return room.plates.flatMap(({ id, tiles }) =>
       tiles.filter((tile) => !places.has(nameOf(tile))).map((tile) => `${elf} to ${id} ${nameOf(tile)}`),
     );
+  });
+}
+
+/** Every item that lies where some elf cannot walk to from its starting tile. */
+export function itemsOutOfReach(room: Room): string[] {
+  const now = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+  return ELF_IDS.flatMap((elf) => {
+    const places = reachable(now, room.startTiles[elf]);
+    return room.items
+      .filter(({ tile }) => !places.has(nameOf(tile)))
+      .map(({ id, tile }) => `${elf} to ${id} ${nameOf(tile)}`);
+  });
+}
+
+/** Every place for items that some elf cannot use from any tile it can walk to. */
+export function placesOutOfReach(room: Room): string[] {
+  const now = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+  return ELF_IDS.flatMap((elf) => {
+    const walkable = reachable(now, room.startTiles[elf]);
+    const inReach = allTiles(now)
+      .filter((tile) => walkable.has(nameOf(tile)))
+      .flatMap((tile) => placesInReach(now.objects, tile).map(({ id }) => id));
+    return room.objects
+      .filter(({ id, place }) => place !== null && !inReach.includes(id))
+      .map(({ id }) => `${elf} to ${id}`);
   });
 }

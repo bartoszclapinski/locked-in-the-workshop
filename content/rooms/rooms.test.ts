@@ -9,7 +9,9 @@ import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import {
   allTiles,
   freeTiles,
+  itemsOutOfReach,
   nameOf,
+  placesOutOfReach,
   platesOutOfReach,
   reachable,
   tilesCutOff,
@@ -23,6 +25,7 @@ import { firstMet } from '../../src/shared/rooms/conditions';
 import { objectToInspect, roomNow, type PlacedRoom } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 import { codeIn } from '../../src/shared/rooms/testCodes';
+import { textsTooLong } from '../../src/shared/rooms/testTexts';
 
 const ids = readdirSync(ROOMS_DIR)
   .filter((file) => file.endsWith('.json'))
@@ -81,6 +84,11 @@ describe.each(ROOMS)('the room %s on %s', (id, level) => {
   it('lets every elf walk from its starting tile to every plate', () => {
     expect(platesOutOfReach(room)).toEqual([]);
   });
+
+  it('lets every elf walk from its starting tile to every item and every place for items', () => {
+    expect(itemsOutOfReach(room)).toEqual([]);
+    expect(placesOutOfReach(room)).toEqual([]);
+  });
 });
 
 describe.each(ROOMS)('the texts of the room %s on %s', (id, level) => {
@@ -122,18 +130,8 @@ describe.each(ROOMS)('the texts of the room %s on %s', (id, level) => {
     }
   });
 
-  it('have messages short enough for their place on a small phone', () => {
-    const effects = room.objects.flatMap(({ rules }) => rules.flatMap((rule) => rule.effects));
-    const messages = effects.flatMap((effect) => {
-      if (effect.type === 'message') return [effect.text];
-      return effect.type === 'push' ? [effect.blockedText] : [];
-    });
-    const keypads = room.objects.flatMap(({ closeUps }) => closeUps.flatMap(({ keypad }) => keypad ?? []));
-    messages.push(...keypads.map(({ message }) => message));
-    messages.push(...room.plates.map(({ message }) => message));
-    for (const text of messages.flatMap(({ pl, en }) => [pl, en])) {
-      expect(text.length, text).toBeLessThanOrEqual(70);
-    }
+  it('are short enough for their place on a small phone', () => {
+    expect(textsTooLong(room)).toEqual([]);
   });
 });
 
