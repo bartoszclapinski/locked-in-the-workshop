@@ -13,9 +13,17 @@ export interface TvModel {
   readonly game: TvView | null;
   /** Those that the TV still tells about, the newest at the end. */
   readonly feedings: readonly Feeding[];
+  /**
+   * When the open room opened, on the clock of `applyMessage`; `null` without an open room. The clock of the server is
+   * never compared with it: only the time in the view is.
+   */
+  readonly openedAt: number | null;
 }
 
-export const initialTvModel: TvModel = { status: 'connecting', lobby: null, game: null, feedings: [] };
+export const initialTvModel: TvModel = {
+  ...{ status: 'connecting', lobby: null, game: null },
+  ...{ feedings: [], openedAt: null },
+};
 
 export function applyStatus(model: TvModel, status: ConnectionStatus): TvModel {
   return { ...model, status };
@@ -25,12 +33,26 @@ export function applyStatus(model: TvModel, status: ConnectionStatus): TvModel {
 export function applyMessage(model: TvModel, msg: ServerMessage, now: number): TvModel {
   switch (msg.t) {
     case 'lobbyInfo':
-      return { ...model, lobby: msg, game: null, feedings: [] };
+      return { ...model, lobby: msg, game: null, feedings: [], openedAt: null };
     case 'tvView':
-      return { ...model, game: msg, feedings: feedingsAfter(model.feedings, model.game, msg, now) };
+      return {
+        ...{ ...model, game: msg, feedings: feedingsAfter(model.feedings, model.game, msg, now) },
+        openedAt: openedAt(model, msg, now),
+      };
     default:
       return model;
   }
+}
+
+/**
+ * A message is never early, so the earliest moment is the most exact one, and a late view never makes the time go back.
+ * Another room, also the same one played again after the lobby or the map, begins at its own moment.
+ */
+function openedAt({ game, openedAt }: TvModel, view: TvView, now: number): number | null {
+  if (view.scene !== 'room') return null;
+  const candidate = now - view.elapsedMs;
+  const isSameRoom = game?.scene === 'room' && game.room.id === view.room.id && openedAt !== null;
+  return isSameRoom ? Math.min(openedAt, candidate) : candidate;
 }
 
 /** The same model when no sentence about a feeding has ended. */

@@ -1,11 +1,12 @@
 import type { TvPlateGroup } from '../../shared/game/plates';
-import type { TvItem, TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvItem, TvObject, TvPlayer, TvRoom, TvRoomView } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
 import { eatenBy } from './eaten';
 import { endingView, type EndingView } from './endingView';
 import { factoryView, type FactoryView } from './factoryView';
 import { feedLines } from './feedLines';
+import { hudView, type HudView, type RoomClock } from './hudView';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { plateLines, type PlateLine } from './plateLines';
 import { strings } from './strings';
@@ -31,6 +32,10 @@ export interface RoomView {
   readonly plateLines: readonly PlateLine[];
   /** The card over the room; `null` before the end. */
   readonly done: DoneView | null;
+  /** Number, name and safe at the top. */
+  readonly hud: HudView;
+  /** Where the timer counts from. */
+  readonly clock: RoomClock;
 }
 
 /** What the TV shows now; `scene` is the key of the Phaser scene that draws it. */
@@ -56,7 +61,15 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     feedLines: feedLines(model.feedings, language),
     plateLines: plateLines(game.plates, language),
     done: doneView(game, language),
+    hud: hudView(game, language),
+    clock: roomClock(model, game),
   };
+}
+
+function roomClock({ openedAt }: TvModel, game: TvRoomView): RoomClock {
+  if (game.scene === 'roomDone') return { seconds: game.seconds };
+  // Every view of an open room sets the moment, so it is there; 0 only keeps the type simple.
+  return { openedAt: openedAt ?? 0 };
 }
 
 /** Whether the empty room and the shapes of its objects are the same, with the feed in the troughs; only where they stand may differ. */

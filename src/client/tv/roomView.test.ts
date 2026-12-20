@@ -46,9 +46,11 @@ const DONE: DoneView = {
   elves: [],
 };
 
+const HUD_PL = { number: 'Pokój 1', name: 'Pokój testowy', safe: null };
 const ROOM_VIEW: RoomView = {
   ...{ scene: 'room', language: 'pl', status: '' },
   ...{ room, players, objects, plates: [], items: [], feedLines: [], plateLines: [], done: null },
+  ...{ hud: HUD_PL, clock: { openedAt: NOW } },
 };
 
 const inLobby = applyMessage(
@@ -135,6 +137,31 @@ describe('tvScreen', () => {
       feedLines: [],
       plateLines: [],
       done: null,
+      hud: { number: 'Room 1', name: 'Test room', safe: null },
+      clock: { openedAt: NOW },
+    });
+  });
+
+  it('has the safe of the room and the moment at which the room opened', () => {
+    const safe: TvObject = { id: 'safe', look: 'safe', tiles: [{ x: 7, y: 0 }], open: true };
+    const later = applyMessage(
+      inLobby,
+      {
+        v: 0,
+        t: 'tvView',
+        scene: 'room',
+        elapsedMs: 4000,
+        room,
+        players,
+        objects: [safe],
+        plates: [],
+        items: [],
+      },
+      10_000,
+    );
+    expect(tvScreen(later, 'pl')).toMatchObject({
+      hud: { ...HUD_PL, safe: { text: 'Sejf otwarty', open: true } },
+      clock: { openedAt: 6000 },
     });
   });
 
@@ -158,6 +185,8 @@ describe('tvScreen', () => {
       feedLines: [],
       plateLines: [],
       done: null,
+      hud: HUD_PL,
+      clock: { openedAt: NOW },
     });
   });
 });
@@ -186,6 +215,7 @@ describe('the end', () => {
   it('is the room with a card over it', () => {
     expect(tvScreen(completed, 'pl')).toEqual({
       ...tvScreen(playing, 'pl'),
+      clock: { seconds: 61 },
       done: {
         heading: 'Pokój ukończony',
         title: 'Otwarte!',

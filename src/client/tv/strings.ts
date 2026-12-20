@@ -73,6 +73,10 @@ const pl = {
   nextRoomIs: (name: string) => `Następny pokój: ${name}`,
   /** The language to switch to, in that language, and the key that does it. */
   switchLanguage: 'English · L',
+  /** The place of the room on the list of the adventure, from 1, above its name. */
+  roomNumber: (number: string) => `Pokój ${number}`,
+  safeLocked: 'Sejf zamknięty',
+  safeOpen: 'Sejf otwarty',
 };
 
 const en: typeof pl = {
@@ -106,6 +110,9 @@ const en: typeof pl = {
   factory: "Santa's Factory",
   nextRoomIs: (name: string) => `Next room: ${name}`,
   switchLanguage: 'Polski · L',
+  roomNumber: (number: string) => `Room ${number}`,
+  safeLocked: 'Safe locked',
+  safeOpen: 'Safe open',
 };
 
 export const strings = { pl, en };

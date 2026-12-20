@@ -219,7 +219,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - a step of an elf sends exactly one message with the time of now; the next room begins with 0.
   - The same file over a real WebSocket: 1.2 s of silence, then a new TV gets a time between 1200 ms and the time measured by the test.
   - Code: `tvView.ts`, `protocol.ts`, `tvMessage(now)` and `sendToTvs(now)` in `hub.ts`, `withoutTime`, `rawFrames`.
-- [ ] 4. **The clock of the TV** (45 min). Commit `feat(027): the tv counts the time by itself`.
+- [x] 4. **The clock of the TV** (45 min). Commit `feat(027): the tv counts the time by itself`.
   - `tvModel.test.ts`, with a given clock: every row of the table "never back"; views that are 0, 300 and 2000 ms late, in any order, never lower the seconds (5); a lost connection changes nothing; a fresh page with 65 000 ms shows `01:05` (4).
   - `hudView.test.ts`: the texts in both languages, every room of the family; safe locked, open, none (7); `clockSeconds` after 5 s (3), after an hour, and standing still for a finished room with the same text as the card (6).
   - `roomView.test.ts`: the new fields.

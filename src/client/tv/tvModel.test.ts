@@ -22,7 +22,13 @@ const ola: TvLobbyPlayer = { id: 'p1', name: 'Ola', elf: null, ready: false, con
 
 describe('tv model', () => {
   it('starts connecting without a lobby', () => {
-    expect(initialTvModel).toEqual({ status: 'connecting', lobby: null, game: null, feedings: [] });
+    expect(initialTvModel).toEqual({
+      status: 'connecting',
+      lobby: null,
+      game: null,
+      feedings: [],
+      openedAt: null,
+    });
   });
 
   it('replaces the lobby with the latest one', () => {
@@ -130,4 +136,81 @@ describe('the feedings of the tv model', () => {
     expect(withoutOldFeedings(fed, NOW + 8000)).toEqual({ ...fed, feedings: [] });
     expect(withoutOldFeedings(hungry, NOW)).toBe(hungry);
   });
+});
+
+describe('the moment at which the room opened', () => {
+  const parts = (id: string) =>
+    ({
+      v: 0,
+      t: 'tvView',
+      ...{ players: [], objects: [], plates: [], items: [] },
+      room: { id, cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
+    }) as const;
+  const view = (id: string, elapsedMs: number): ServerMessage => ({ ...parts(id), scene: 'room', elapsedMs });
+  const done = (id: string): ServerMessage => ({
+    ...parts(id),
+    ...{ scene: 'roomDone', title: TEST_PLACE.name, seconds: 70, hostId: null },
+    ...{ hasNextRoom: true, totalSeconds: null, ending: null },
+  });
+  const map: ServerMessage = { v: 0, t: 'tvView', scene: 'map', next: 1, floors: [], players: [] };
+  const cellar = applyMessage(initialTvModel, view('cellar', 2000), 10_000);
+
+  it('is the time of the message less the time of the view', () => {
+    expect(cellar.openedAt).toBe(8000);
+  });
+
+  it('keeps the earliest one in the same room, so a late view never makes the time go back', () => {
+    expect(applyMessage(cellar, view('cellar', 2500), 11_000).openedAt).toBe(8000);
+    expect(applyMessage(cellar, view('cellar', 3500), 11_000).openedAt).toBe(7500);
+  });
+
+  it.each([
+    ['another room', applyMessage(cellar, view('hall', 300), 20_000), 19_700],
+    [
+      'the same room after the map',
+      applyMessage(applyMessage(cellar, map, 15_000), view('cellar', 0), 20_000),
+      20_000,
+    ],
+    [
+      'the same room after the lobby',
+      applyMessage(applyMessage(cellar, lobby([ola]), 15_000), view('cellar', 100), 20_000),
+      19_900,
+    ],
+    [
+      'a fresh page that comes after 65 seconds',
+      applyMessage(initialTvModel, view('cellar', 65_000), 70_000),
+      5000,
+    ],
+  ])('begins again in %s', (_case, model, openedAt) => {
+    expect(model.openedAt).toBe(openedAt);
+  });
+
+  it('is forgotten at the end of the room, on the map and in the lobby', () => {
+    for (const msg of [done('cellar'), map, lobby([ola])]) {
+      expect(applyMessage(cellar, msg, 20_000).openedAt).toBeNull();
+    }
+  });
+
+  it('stays while the connection is lost', () => {
+    const lost = applyStatus(cellar, 'disconnected');
+    expect(lost.openedAt).toBe(8000);
+    expect(applyMessage(applyStatus(lost, 'connected'), view('cellar', 40_000), 49_000).openedAt).toBe(8000);
+  });
+
+  it.each([[[0, 300, 2000]], [[2000, 300, 0]], [[300, 0, 2000]], [[2000, 0, 300]]])(
+    'never lowers the seconds for views that are %j ms late',
+    (delays) => {
+      let model = applyMessage(initialTvModel, view('cellar', 0), 0);
+      let [seconds, now] = [0, 0];
+      for (const [i, delay] of delays.entries()) {
+        const sent = (i + 1) * 1000;
+        // Messages come in the order they were sent, and the clock of the TV never goes back.
+        now = Math.max(now, sent + delay);
+        model = applyMessage(model, view('cellar', sent), now);
+        const shown = Math.floor((now - (model.openedAt ?? Infinity)) / 1000);
+        expect(shown).toBeGreaterThanOrEqual(seconds);
+        seconds = shown;
+      }
+    },
+  );
 });
