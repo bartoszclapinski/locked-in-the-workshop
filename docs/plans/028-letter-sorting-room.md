@@ -1,7 +1,7 @@
 # Plan 028. Room 5: Letter Sorting Room
 
 - Spec: `docs/specs/028-letter-sorting-room.md` (story S-42)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `feat/028-letter-sorting-room` (in night mode `night/2026-12-20`, rule 1)
 
@@ -166,7 +166,7 @@ No test is removed, and none checks less than today.
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first and are seen to fail; it ends with a green `npm run check`, the step ticked off in this file, and one commit.
 
-- [ ] 1. **A cabinet of drawers with eight signs** (60) — criteria 4, 15. Shared, protocol and the drawing that `tsc` requires with them.
+- [x] 1. **A cabinet of drawers with eight signs** (60) — criteria 4, 15. Shared, protocol and the drawing that `tsc` requires with them.
   - `src/shared/rooms/objects.test.ts`: each of the eight signs is read on `drawers`; missing → `objects[0].sign is missing, and the look drawers needs one`; `nose`, `fish`, `null` → `is not a known sign` with the place; `mitten` and `snowflake` refused on a valve and a reindeer; `openWhen` accepted on `drawers`; a level that changes the sign refused (as for the reindeer).
   - `src/shared/protocol.test.ts`: `drawers` with each sign; refused: `drawers` without a sign, with `nose`, a reindeer with `mitten`, a valve with `snowflake`. `src/shared/game/tvView.test.ts`: the sign of a cabinet is sent.
   - `src/client/tv/objectShapes.test.ts`, new `describe('a cabinet of drawers')`: in the columns of its tile and at most 112 px high, closed and open, at both walls; open and closed differ also without colors; the open drawer lies on the side of the room (its points are nearer the tile in front than the closed front); **eight signs of eight different shapes when all colors are left out**, the same open and closed; the sign dark on a cream plate; an elf on the tile in front does not cover the plate; star, moon, heart, sun and drop have the same points as on a valve, bell as on a reindeer. The valve and reindeer tests stay as they are.

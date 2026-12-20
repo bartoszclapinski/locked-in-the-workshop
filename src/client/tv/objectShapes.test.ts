@@ -12,6 +12,7 @@ import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { BUCKET_LOOKS, type BucketLook } from '../../shared/rooms/items';
 import {
+  DRAWERS_SIGNS,
   OBJECT_LOOKS,
   OPENING_LOOKS,
   REINDEER_SIGNS,
@@ -21,6 +22,7 @@ import {
 import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom, type Room } from '../../shared/rooms/room';
 import { bucket } from './bucketShapes';
+import { drawersPlate, wallOf } from './drawersShapes';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, type Shape } from './roomShapes';
 
@@ -569,6 +571,174 @@ describe('a valve', () => {
         expect(overlap(elf, bounds(signShapes(false, sign))), `${sign} ${dx},${dy}`).toBe(false);
       }
     }
+  });
+});
+
+describe('a cabinet of drawers', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  /** One at the wall with the door, one at the wall with the runes, with the tile in front of each. */
+  const PLACES = [
+    { tile: { x: 3, y: 0 }, front: { x: 3, y: 1 } },
+    { tile: { x: 0, y: 5 }, front: { x: 1, y: 5 } },
+  ];
+  const cabinet = (tile: Tile, open: boolean, sign?: ObjectSign): Shape[] => {
+    const object = { id: 'cabinet', look: 'drawers', tiles: [tile], open } as const;
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big).flatMap(
+      ({ shapes }) => shapes,
+    );
+  };
+  const only = (shapes: readonly Shape[], others: readonly Shape[]): Shape[] => {
+    const seen = others.map((shape) => JSON.stringify(shape));
+    return shapes.filter((shape) => !seen.includes(JSON.stringify(shape)));
+  };
+  /** The plate with its sign: the rim, the inside and the sign. */
+  const plateOf = (tile: Tile, open: boolean, sign: ObjectSign): Shape[] =>
+    only(cabinet(tile, open, sign), cabinet(tile, open));
+  const centreOf = ({ points }: Shape): { x: number; y: number } => ({
+    x: points.reduce((sum, { x }) => sum + x, 0) / points.length,
+    y: points.reduce((sum, { y }) => sum + y, 0) / points.length,
+  });
+  /** The points of a sign, from the centre of its plate and in radii of the plate. */
+  const signPoints = (plate: readonly Shape[]): string => {
+    const [rim, , ...sign] = plate;
+    const centre = rim === undefined ? { x: NaN, y: NaN } : centreOf(rim);
+    const radius = (bounds(rim === undefined ? [] : [rim]).right - centre.x) / 100;
+    return JSON.stringify(
+      sign.map(({ points }) =>
+        points.map(({ x, y }) => [round((x - centre.x) / radius), round((y - centre.y) / radius)]),
+      ),
+    );
+  };
+  const round = (value: number): number => Math.round(value * 100) / 100;
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+
+  it('stands at the wall of its first tile', () => {
+    expect(PLACES.map(({ tile }) => wallOf(tile))).toEqual(['right', 'left']);
+    expect(wallOf({ x: 0, y: 0 })).toBe('right');
+  });
+
+  it('stays in the columns of its tile and is at most 112 px high, closed and open, at both walls', () => {
+    for (const { tile } of PLACES) {
+      for (const sign of [undefined, ...DRAWERS_SIGNS]) {
+        for (const open of [false, true]) {
+          const { left, right, top, bottom } = bounds(cabinet(tile, open, sign));
+          expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+          expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+          expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+          expect(top).toBeGreaterThanOrEqual(tileCentre(big, tile).y - 112);
+        }
+      }
+    }
+  });
+
+  it('looks different when it is open, also without colors', () => {
+    for (const { tile } of PLACES) {
+      expect(points(cabinet(tile, true, 'star'))).not.toBe(points(cabinet(tile, false, 'star')));
+    }
+  });
+
+  it('pulls its drawer out toward the room, not toward the wall', () => {
+    for (const { tile, front } of PLACES) {
+      const [open, closed] = [cabinet(tile, true, 'star'), cabinet(tile, false, 'star')];
+      const middle = (shapes: readonly Shape[]): Box => bounds(shapes);
+      const distance = (box: Box): number => {
+        const { x, y } = tileCentre(big, front);
+        return Math.hypot((box.left + box.right) / 2 - x, box.bottom - y);
+      };
+      expect(distance(middle(only(open, closed)))).toBeLessThan(distance(middle(only(closed, open))));
+    }
+  });
+
+  it('has eight signs of eight different shapes when all colors are left out, the same open and closed', () => {
+    for (const { tile } of PLACES) {
+      const signs = DRAWERS_SIGNS.map((sign) => signPoints(plateOf(tile, false, sign)));
+      expect(new Set(signs).size).toBe(8);
+      for (const sign of DRAWERS_SIGNS) {
+        expect(plateOf(tile, false, sign).length).toBeGreaterThan(2);
+        expect(plateOf(tile, true, sign)).toEqual(plateOf(tile, false, sign));
+      }
+    }
+  });
+
+  it('has a snowflake of straight arms only, so that it differs from the sun also without colors', () => {
+    const [, , ...snowflake] = plateOf({ x: 3, y: 0 }, false, 'snowflake');
+    const [, , ...sun] = plateOf({ x: 3, y: 0 }, false, 'sun');
+    expect(snowflake.length).toBe(18);
+    expect(snowflake.every(({ points }) => points.length === 4)).toBe(true);
+    expect(sun.some(({ points }) => points.length > 4)).toBe(true);
+  });
+
+  it('has a dark sign on a cream plate', () => {
+    for (const sign of DRAWERS_SIGNS) {
+      const [rim, inside, ...rest] = plateOf({ x: 3, y: 0 }, false, sign);
+      expect(inside?.fill).toBe(0xf6f1e7);
+      expect(rim?.fill).not.toBe(0xf6f1e7);
+      expect(new Set(rest.map(({ fill }) => fill))).toEqual(new Set([0x1b2130]));
+    }
+  });
+
+  it('has the plate where the wall decorations expect it', () => {
+    for (const { tile } of PLACES) {
+      const [rim] = plateOf(tile, false, 'moon');
+      const { centre, radius } = drawersPlate(big, tile);
+      const box = bounds(rim === undefined ? [] : [rim]);
+      expect(round((box.left + box.right) / 2)).toBe(round(centre.x));
+      expect(round((box.top + box.bottom) / 2)).toBe(round(centre.y));
+      expect(round((box.right - box.left) / 2)).toBe(radius);
+    }
+  });
+
+  it('never touches the plate of the cabinet next to it', () => {
+    const pairs: [Tile, Tile][] = [
+      [
+        { x: 3, y: 0 },
+        { x: 4, y: 0 },
+      ],
+      [
+        { x: 0, y: 5 },
+        { x: 0, y: 6 },
+      ],
+    ];
+    for (const [a, b] of pairs) {
+      const [first, second] = [drawersPlate(big, a), drawersPlate(big, b)];
+      const apart = Math.hypot(first.centre.x - second.centre.x, first.centre.y - second.centre.y);
+      expect(apart).toBeGreaterThan(first.radius + second.radius);
+    }
+  });
+
+  it('leaves the plate free when an elf stands on the tile in front of it', () => {
+    for (const { tile, front } of PLACES) {
+      for (const sign of DRAWERS_SIGNS) {
+        expect(overlap(elfBox(front, big), bounds(plateOf(tile, false, sign))), sign).toBe(false);
+      }
+    }
+  });
+
+  it('has the signs of the valves and the bell of the reindeer', () => {
+    const valveTile = { x: 7, y: 4 };
+    const valvePlate = (sign: ObjectSign): Shape[] => {
+      const object = { id: 'valve', look: 'valve', tiles: [valveTile], open: false } as const;
+      const all = standingPieces([{ ...object, sign }], big).flatMap(({ shapes }) => shapes);
+      const without = standingPieces([object], big).flatMap(({ shapes }) => shapes);
+      // Without the post under the plate.
+      return only(all, without).filter((shape) => bounds([shape]).bottom < tileCentre(big, valveTile).y - 30);
+    };
+    const stallPlate = (sign: ObjectSign): Shape[] => {
+      const object = {
+        id: 'stall',
+        look: 'reindeer',
+        tiles: [0, 1].map((x) => ({ x, y: 0 })),
+        open: false,
+      } as const;
+      const all = standingPieces([{ ...object, sign }], big).flatMap(({ shapes }) => shapes);
+      const without = standingPieces([object], big).flatMap(({ shapes }) => shapes);
+      // Without the two chains above the plate.
+      return only(all, without).slice(2);
+    };
+    for (const sign of VALVE_SIGNS) {
+      expect(signPoints(plateOf({ x: 3, y: 0 }, false, sign)), sign).toBe(signPoints(valvePlate(sign)));
+    }
+    expect(signPoints(plateOf({ x: 0, y: 5 }, false, 'bell'))).toBe(signPoints(stallPlate('bell')));
   });
 });
 

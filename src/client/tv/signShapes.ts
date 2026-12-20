@@ -7,15 +7,44 @@ import type { Shape } from './roomShapes';
 // Signs instead of names, so that players with two languages can talk about the same thing. Round on the screen, so that
 // they can be read from the sofa. Each has its own shape, not only its own color.
 
-const PLATE = { rim: 0x3c2111, inside: 0x1c2440 };
-const COLORS = { nose: 0xe64343, noseLight: 0xffd9cf, heart: 0xf2565b, sun: 0xffa928, drop: 0x58b7ff };
+/**
+ * Dark with a colored sign on valves and reindeer; cream with a dark one on cabinets, so that they differ by shape, and a
+ * little smaller, because the cabinets stand side by side.
+ */
+export type PlateTone = 'dark' | 'cream';
+const PLATES: Record<PlateTone, { rim: number; inside: number; ink?: number; scale: number }> = {
+  dark: { rim: 0x3c2111, inside: 0x1c2440, scale: 1 },
+  cream: { rim: 0x513721, inside: palette.cream.hex, ink: 0x1b2130, scale: 0.85 },
+};
+const COLORS = {
+  ...{ nose: 0xe64343, noseLight: 0xffd9cf, heart: 0xf2565b, sun: 0xffa928, drop: 0x58b7ff },
+  ...{ mitten: 0xe64343, cuff: 0xffffff, snowflake: 0xbfe6ff },
+};
 
 export const SIGN_RADIUS = 22;
 
-export function signPlate(centre: ScreenPoint, sign: ObjectSign): Shape[] {
+export function plateRadius(tone: PlateTone): number {
+  return SIGN_RADIUS * PLATES[tone].scale;
+}
+
+export function signPlate(centre: ScreenPoint, sign: ObjectSign, tone: PlateTone = 'dark'): Shape[] {
+  const { rim, inside, ink, scale } = PLATES[tone];
   const disc = (radius: number, fill: number): Shape =>
     round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill, 28);
-  return [disc(SIGN_RADIUS, PLATE.rim), disc(SIGN_RADIUS - 2.5, PLATE.inside), ...SIGNS[sign](centre)];
+  const scaled = (shape: Shape): Shape => ({
+    ...shape,
+    points: shape.points.map(({ x, y }) => ({
+      x: centre.x + (x - centre.x) * scale,
+      y: centre.y + (y - centre.y) * scale,
+    })),
+    ...(ink === undefined ? {} : { fill: ink }),
+  });
+  const shapes = SIGNS[sign](centre);
+  return [
+    disc(SIGN_RADIUS * scale, rim),
+    disc((SIGN_RADIUS - 2.5) * scale, inside),
+    ...(scale === 1 && ink === undefined ? shapes : shapes.map(scaled)),
+  ];
 }
 
 const SIGNS: Record<ObjectSign, (centre: ScreenPoint) => Shape[]> = {
@@ -82,4 +111,42 @@ const SIGNS: Record<ObjectSign, (centre: ScreenPoint) => Shape[]> = {
     });
     return [{ points: [{ x, y: y - 16.5 }, ...around], fill: COLORS.drop }];
   },
+  // A hand with a thumb on the left, and a cuff below it with a gap, so that the cuff is seen also in one color.
+  mitten: ({ x, y }) => {
+    const oval = (dx: number, dy: number, width: number, height: number, tilt: number): Shape =>
+      round(
+        (cos, sin) => ({
+          x: x + dx + cos * width * Math.cos(tilt) - sin * height * Math.sin(tilt),
+          y: y + dy + cos * width * Math.sin(tilt) + sin * height * Math.cos(tilt),
+        }),
+        COLORS.mitten,
+        20,
+      );
+    const cuff = [
+      { x: x - 8.5, y: y + 8.5 },
+      { x: x + 9.5, y: y + 8.5 },
+      { x: x + 9.5, y: y + 15 },
+      { x: x - 8.5, y: y + 15 },
+    ];
+    return [oval(1, -4, 8.5, 10.5, 0), oval(-8, 0.5, 4.2, 7, -0.6), { points: cuff, fill: COLORS.cuff }];
+  },
+  // Six arms with two short branches near each tip, and no disc in the middle, unlike the sun.
+  snowflake: ({ x, y }) =>
+    Array.from({ length: 6 }, (_, k) => {
+      const angle = (k / 6) * 2 * Math.PI - Math.PI / 2;
+      const at = (radius: number, turn = 0) => ({
+        x: x + Math.cos(angle + turn) * radius,
+        y: y + Math.sin(angle + turn) * radius,
+      });
+      const fork = at(10.5);
+      const branch = (side: -1 | 1) => ({
+        x: fork.x + Math.cos(angle + side * 0.8) * 5.5,
+        y: fork.y + Math.sin(angle + side * 0.8) * 5.5,
+      });
+      return [
+        line({ x, y }, at(17), 2.6, COLORS.snowflake),
+        line(fork, branch(-1), 2.2, COLORS.snowflake),
+        line(fork, branch(1), 2.2, COLORS.snowflake),
+      ];
+    }).flat(),
 };

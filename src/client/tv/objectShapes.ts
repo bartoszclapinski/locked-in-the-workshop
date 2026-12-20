@@ -5,6 +5,7 @@ import type { BucketLook } from '../../shared/rooms/items';
 import type { ObjectLook, ObjectSign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
 import { boiler, valve } from './boilerShapes';
+import { drawers } from './drawersShapes';
 import { eatenBy } from './eaten';
 import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { decorShapes } from './objectDecor';
@@ -89,7 +90,7 @@ export function standingPieces(
     const at = atFirst(tiles, projection);
     const eaten = eatenBy({ id, look }, items);
     const shapes = (i: number): Shape[] => [
-      ...STANDING[look](at, i, tiles.length, open, sign, eaten),
+      ...STANDING[look](at, i, tiles.length, open, sign, eaten, origin),
       ...decorShapes(look, decor, at, i, tiles.length),
     ];
     return tiles.map((tile, i) => ({ id, origin, tile, shapes: shapes(i) }));
@@ -112,7 +113,7 @@ function atFirst(tiles: readonly Tile[], projection: Projection): At {
 
 const FLAT: Record<FlatLook, (at: At, open: boolean) => Shape[]> = { runeBoard, shaft, door };
 
-/** The piece number `i` of `count`; the tiles go along `x`. */
+/** The piece number `i` of `count`; the tiles go along `x`. `origin` is the first tile, for what knows its wall. */
 const STANDING: Record<
   StandingLook,
   (
@@ -122,6 +123,7 @@ const STANDING: Record<
     open: boolean,
     sign: ObjectSign | undefined,
     eaten: readonly BucketLook[],
+    origin: Tile,
   ) => Shape[]
 > = {
   tree,
@@ -136,6 +138,7 @@ const STANDING: Record<
   reindeer,
   boiler,
   valve,
+  drawers: (at, _i, _count, open, sign, _eaten, origin) => drawers(at, open, sign, origin),
 };
 
 function tree(at: At): Shape[] {

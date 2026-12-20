@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
-import { OBJECT_LOOKS, REINDEER_SIGNS, VALVE_SIGNS, readObjects } from './objects';
+import { DRAWERS_SIGNS, OBJECT_LOOKS, REINDEER_SIGNS, VALVE_SIGNS, readObjects } from './objects';
 
 const size = { cols: 8, rows: 7 };
 
@@ -53,11 +53,20 @@ describe('the sign of a reindeer', () => {
     );
   });
 
-  it.each(OBJECT_LOOKS.filter((look) => look !== 'reindeer' && look !== 'valve'))(
+  it.each(OBJECT_LOOKS.filter((look) => !['reindeer', 'valve', 'drawers'].includes(look)))(
     'is refused on another look: %s',
     (look) => {
       expect(() => read({ look, sign: 'star' })).toThrow(
-        new Error('objects[0].sign is only for the looks reindeer, valve'),
+        new Error('objects[0].sign is only for the looks reindeer, valve, drawers'),
+      );
+    },
+  );
+
+  it.each(['mitten', 'snowflake', 'heart'])(
+    'is refused when it is only a sign of other looks: %s',
+    (sign) => {
+      expect(() => read({ sign })).toThrow(
+        new Error(`objects[0].sign is not a known sign: ${JSON.stringify(sign)}`),
       );
     },
   );
@@ -71,10 +80,43 @@ describe('the sign of a valve', () => {
     expect(read({ sign })?.sign).toBe(sign);
   });
 
-  it.each(['nose', 'bell', 'fish', null])('is refused when it is %o', (sign) => {
+  it.each(['nose', 'bell', 'fish', 'mitten', 'snowflake', null])('is refused when it is %o', (sign) => {
     expect(() => read({ sign })).toThrow(
       new Error(`objects[0].sign is not a known sign: ${JSON.stringify(sign)}`),
     );
+  });
+});
+
+describe('a cabinet of drawers', () => {
+  const cabinet = { id: 'cabinet', look: 'drawers', tiles: [{ x: 2, y: 0 }], blocks: true, sign: 'star' };
+  const read = (change: object) => readObjects([{ ...cabinet, ...change }], size)[0];
+
+  it.each(DRAWERS_SIGNS)('has the sign as it is written: %s', (sign) => {
+    expect(read({ sign })?.sign).toBe(sign);
+  });
+
+  it('has eight signs, two of them its own', () => {
+    expect(DRAWERS_SIGNS).toHaveLength(8);
+    expect(
+      DRAWERS_SIGNS.filter((sign) => ![...REINDEER_SIGNS, ...VALVE_SIGNS].some((other) => other === sign)),
+    ).toEqual(['mitten', 'snowflake']);
+  });
+
+  it('needs a sign', () => {
+    expect(() => readObjects([{ ...cabinet, sign: undefined }], size)).toThrow(
+      new Error('objects[0].sign is missing, and the look drawers needs one'),
+    );
+  });
+
+  it.each(['nose', 'fish', null, ''])('is refused with the sign %o', (sign) => {
+    expect(() => read({ sign })).toThrow(
+      new Error(`objects[0].sign is not a known sign: ${JSON.stringify(sign)}`),
+    );
+  });
+
+  it('can be opened by a flag', () => {
+    const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'found' }] }];
+    expect(read({ openWhen: 'found', rules })?.openWhen).toBe('found');
   });
 });
 

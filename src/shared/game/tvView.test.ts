@@ -153,6 +153,23 @@ describe('viewForTv', () => {
     expect(seen[1]).not.toHaveProperty('sign');
   });
 
+  it('has the sign of a cabinet of drawers', () => {
+    const { id, ...file } = room;
+    const objects = [
+      { id: 'cabinet', look: 'drawers', sign: 'snowflake', tiles: [{ x: 0, y: 4 }], blocks: true },
+    ];
+    const { objects: seen } = viewForTv(
+      game,
+      lobby,
+      parseRoom(id, { ...file, drawnCodes: {}, objects }),
+      info,
+    );
+    expect(seen[0]).toEqual({
+      ...{ id: 'cabinet', look: 'drawers', tiles: [{ x: 0, y: 4 }] },
+      ...{ open: false, sign: 'snowflake' },
+    });
+  });
+
   it('has the decoration of an object, and no field for it on the others', () => {
     const { id, ...file } = room;
     const belt = (id: string, x: number, more: object = {}): object => ({

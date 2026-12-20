@@ -26,7 +26,7 @@ import type { SavedGameView, TakenElf, TvLobby, TvLobbyPlayer } from './lobby/vi
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
 import { isItemColor, isItemLook, isRadius } from './rooms/items';
-import { MAX_ITEMS_IN_PLACE, isDecorOf, isObjectLook, isSignOf } from './rooms/objects';
+import { LOOKS_NEEDING_SIGN, MAX_ITEMS_IN_PLACE, isDecorOf, isObjectLook, isSignOf } from './rooms/objects';
 import { MAX_HOLD_SECONDS, MAX_PLATES } from './rooms/plates';
 import { MAX_ENDING_SENTENCES } from './rooms/rules';
 
@@ -138,6 +138,7 @@ function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
 function readTvObject({ id, look, sign, decor, tiles, open }: Fields, room: TvRoom): TvObject | null {
   if (!isNonEmptyString(id) || !isObjectLook(look) || typeof open !== 'boolean') return null;
   if (sign !== undefined && !isSignOf(look, sign)) return null;
+  if (sign === undefined && LOOKS_NEEDING_SIGN.includes(look)) return null;
   if (decor !== undefined && !isDecorOf(look, decor)) return null;
   const places = readList(tiles, (item) => {
     const tile = readTile(item);
