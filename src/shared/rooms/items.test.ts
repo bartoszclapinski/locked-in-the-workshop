@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, type Level } from '../lobby/level';
+import { BUCKET_LOOKS } from './items';
 import { parseRoom } from './room';
 
 const startTiles = {
@@ -62,6 +63,14 @@ describe('items in the room file', () => {
   it('may say that they are in the room and have no label', () => {
     const plain = { ...parcelA, inRoom: true, label: null };
     expect(read({ items: [plain, presentRed, presentBlue] }).items[0]).toEqual({ ...readA, label: null });
+  });
+
+  it.each(BUCKET_LOOKS)('may be a bucket, which has no color: %s', (look) => {
+    const bucket = { ...parcelA, look };
+    expect(read({ items: [bucket, presentRed, presentBlue] }).items[0]).toEqual({ ...readA, look });
+    expect(() => read({ items: [{ ...bucket, color: 'red' }, presentRed, presentBlue] })).toThrow(
+      new Error('items[0].color is only for a present'),
+    );
   });
 
   it('may lie on an object that does not block', () => {

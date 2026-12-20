@@ -5,8 +5,15 @@ import { readFields, readLocalized, readRoomTile, readText, tileName } from './f
 import { hasTile, type RoomObject } from './objects';
 import type { PlateGroup } from './plates';
 
+/** Buckets of feed. Never called like the items in a room file, so that a test can see when an id is sent. */
+export const BUCKET_LOOKS = [
+  ...(['hayBucket', 'appleBucket', 'carrotBucket', 'acornBucket', 'sugarBucket', 'mossBucket'] as const),
+  'gingerbreadBucket',
+] as const;
+export type BucketLook = (typeof BUCKET_LOOKS)[number];
+
 /** What the TV can draw. */
-export const ITEM_LOOKS = ['parcel', 'present'] as const;
+export const ITEM_LOOKS = ['parcel', 'present', ...BUCKET_LOOKS] as const;
 export type ItemLook = (typeof ITEM_LOOKS)[number];
 
 /** Of a present. */
@@ -18,7 +25,7 @@ export interface RoomItem {
   /** Unique among the items of the room. Never sent: it may say which one is a decoy. */
   readonly id: string;
   readonly look: ItemLook;
-  /** `null` exactly for a parcel. */
+  /** Only a present has one. */
   readonly color: ItemColor | null;
   /** At Start. */
   readonly tile: Tile;

@@ -737,6 +737,18 @@ describe('items in the messages', () => {
     expect(parseChanged(tvView, { items })).toEqual({ ok: false, reason: 'invalid field items in tvView' });
   });
 
+  it.each([
+    ...['hayBucket', 'appleBucket', 'carrotBucket', 'acornBucket', 'sugarBucket', 'mossBucket'],
+    'gingerbreadBucket',
+  ])('tvView can have a bucket, which has no color: %s', (look) => {
+    const items = [{ ...parcel, look }];
+    expect(parseChanged(tvView, { items })).toEqual({ ok: true, msg: { ...tvView, items } });
+    expect(parseChanged(tvView, { items: [{ ...parcel, look, color: 'red' }] })).toEqual({
+      ok: false,
+      reason: 'invalid field items in tvView',
+    });
+  });
+
   it('tvView loses the id, the name and the label of an item', () => {
     const careless = { ...parcel, id: 'decoy', name: 'x', label: 'x', at: { ...parcel.at, elf: undefined } };
     expect(parseChanged(tvView, { items: [careless] })).toEqual({

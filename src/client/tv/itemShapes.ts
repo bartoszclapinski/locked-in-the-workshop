@@ -1,9 +1,10 @@
 import type { TvItem, TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, type Projection, type ScreenPoint } from '../../shared/iso/iso';
-import type { ItemColor } from '../../shared/rooms/items';
+import type { ItemColor, ItemLook } from '../../shared/rooms/items';
 import { ITEMS_ON_TILE, type ObjectLook } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
+import { BUCKET_HEIGHT, bucket } from './bucketShapes';
 import { box, circle, line, type At, type Box, type BoxColors } from './isoBox';
 import type { Shape } from './roomShapes';
 
@@ -21,7 +22,9 @@ const PRESENTS: Record<ItemColor, BoxColors> = {
 const RIBBON = { left: 0xebbd57, right: 0xd0a43a, top: 0xffdb76 };
 
 /** Height of a box as a part of its width. */
-const HEIGHT = { parcel: 0.4, present: 0.5 };
+const BOX_HEIGHT = { parcel: 0.4, present: 0.5 };
+const heightOf = (look: ItemLook): number =>
+  look === 'parcel' || look === 'present' ? BOX_HEIGHT[look] : BUCKET_HEIGHT;
 
 /** Widths on the screen: on the floor half a tile, but never too small to be seen from the sofa. */
 const ON_FLOOR = { tiles: 0.5, atLeast: 30 };
@@ -69,16 +72,16 @@ export function standingItemShapes(item: TvItem, place: ItemPlace, projection: P
   const { tile, x, height, width } = place;
   const { tileWidth } = projection;
   const middle = project(projection, tile.x + x, tile.y + 0.5, height);
-  return itemBox(item, middle, width === null ? widthOnFloor(tileWidth) : width * tileWidth);
+  return itemPicture(item, middle, width === null ? widthOnFloor(tileWidth) : width * tileWidth);
 }
 
 /** Measured from the feet of the elf. With a label there is a question mark on it, so that the others ask. */
 export function carriedShapes(item: TvItem, tileWidth: number): Shape[] {
   const width = carriedWidth(tileWidth);
   const middle = { x: 0, y: -CARRIED_ABOVE_FEET - width / 4 };
-  const shapes = itemBox(item, middle, width);
+  const shapes = itemPicture(item, middle, width);
   if (!item.hasLabel) return shapes;
-  return [...shapes, ...questionMark({ x: 0, y: middle.y - (HEIGHT[item.look] * width) / 2 }, width)];
+  return [...shapes, ...questionMark({ x: 0, y: middle.y - (heightOf(item.look) * width) / 2 }, width)];
 }
 
 /**
@@ -106,11 +109,13 @@ function carriedWidth(tileWidth: number): number {
   return widthOnFloor(tileWidth) * CARRIED;
 }
 
-/** `middle` is the middle of its bottom. The box is one tile of its own small floor. */
-function itemBox({ look, color }: TvItem, middle: ScreenPoint, width: number): Shape[] {
+/** `middle` is the middle of its bottom. */
+function itemPicture({ look, color }: TvItem, middle: ScreenPoint, width: number): Shape[] {
+  if (look !== 'parcel' && look !== 'present') return bucket(look, middle, width);
+  // One tile of its own small floor.
   const floor = { origin: { x: middle.x, y: middle.y - width / 4 }, tileWidth: width };
   const at: At = (x, y, z) => project(floor, x, y, z);
-  const height = HEIGHT[look] * width;
+  const height = heightOf(look) * width;
   const whole = { x: 0, y: 0, width: 1, depth: 1, height, from: 0 };
   return color === null
     ? [...box(at, whole, PARCEL), ...tape(at, height)]

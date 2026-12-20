@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TvItem, TvObject } from '../../shared/game/tvView';
 import { project, tileCentre, type ScreenPoint } from '../../shared/iso/iso';
-import { ITEM_COLORS } from '../../shared/rooms/items';
+import { BUCKET_LOOKS, ITEM_COLORS } from '../../shared/rooms/items';
 import { MAGNIFIER_WIDTH } from './drawElf';
 import {
   CARRIED_ABOVE_FEET,
@@ -28,6 +28,7 @@ const objects: TvObject[] = [
 const tile = { x: 3, y: 4 };
 const parcel: TvItem = { look: 'parcel', color: null, hasLabel: false, at: { tile } };
 const present: TvItem = { look: 'present', color: 'red', hasLabel: false, at: { tile } };
+const buckets = BUCKET_LOOKS.map((look): TvItem => ({ ...parcel, look }));
 const inObject = (object: string, nth: number): TvItem => ({ ...parcel, at: { object, nth } });
 
 function shapesOf(item: TvItem, tileWidth = 72): Shape[] {
@@ -40,11 +41,18 @@ function bounds(shapes: readonly Shape[]) {
   const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)];
   return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
+const areaOf = (points: Shape['points']): number =>
+  Math.abs(
+    points.reduce((sum, a, i) => {
+      const b = points[(i + 1) % points.length] ?? a;
+      return sum + a.x * b.y - b.x * a.y;
+    }, 0),
+  ) / 2;
 const widthOf = (shapes: readonly Shape[]): number => bounds(shapes).right - bounds(shapes).left;
 
 describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) => {
   it('lies in the middle of its tile and does not reach over its sides', () => {
-    for (const item of [parcel, present]) {
+    for (const item of [parcel, present, ...buckets]) {
       const { left, right, bottom } = bounds(shapesOf(item, tileWidth));
       const centre = tileCentre(projectionFor(tileWidth), tile);
       expect((left + right) / 2).toBeCloseTo(centre.x, 5);
@@ -57,7 +65,7 @@ describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) 
   });
 
   it('is smaller in the hands, above the head', () => {
-    for (const item of [parcel, present]) {
+    for (const item of [parcel, present, ...buckets]) {
       const carried = carriedShapes({ ...item, hasLabel: true }, tileWidth);
       expect(widthOf(carried)).toBeLessThan(widthOf(shapesOf(item, tileWidth)));
       const { left, right, bottom } = bounds(carried);
@@ -68,7 +76,7 @@ describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) 
   });
 
   it('leaves room for the magnifier of the same elf', () => {
-    for (const item of [parcel, present]) {
+    for (const item of [parcel, present, ...buckets]) {
       const { left } = bounds(carriedShapes({ ...item, hasLabel: true }, tileWidth));
       // On the left, because furniture on the next tile to the right is drawn later and would cut it.
       expect(magnifierShift(item, tileWidth) + MAGNIFIER_WIDTH / 2).toBeLessThan(left);
@@ -118,8 +126,33 @@ describe('the look of an item', () => {
     expect(new Set(looks.map((item) => JSON.stringify(carriedShapes(item, 72)))).size).toBe(6);
   });
 
+  it('is different for every bucket, also without colors, on the floor and in the hands', () => {
+    const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+    expect(new Set(buckets.map((item) => points(shapesOf(item)))).size).toBe(7);
+    expect(new Set(buckets.map((item) => points(carriedShapes(item, 72)))).size).toBe(7);
+  });
+
+  it('is the same bucket every time, with content of its own color above the rim', () => {
+    const fills = (item: TvItem): number[] => shapesOf(item).map(({ fill }) => fill);
+    const [first = parcel, ...others] = buckets;
+    const common = fills(first).filter((fill) => others.every((other) => fills(other).includes(fill)));
+    expect(common.length).toBeGreaterThan(1);
+    const contents = buckets.map((item) => shapesOf(item).filter(({ fill }) => !common.includes(fill)));
+    /** The color that takes the most place. */
+    const main = contents.map((shapes) => {
+      const areas = new Map<number, number>();
+      for (const { points, fill } of shapes) areas.set(fill, (areas.get(fill) ?? 0) + areaOf(points));
+      return [...areas].reduce((most, one) => (one[1] > most[1] ? one : most), [0, 0])[0];
+    });
+    expect(new Set(main).size).toBe(7);
+    buckets.forEach((item, i) => {
+      const rim = bounds(shapesOf(item).filter(({ fill }) => common.includes(fill))).top;
+      expect(bounds(contents[i] ?? []).top, item.look).toBeLessThan(rim - 2);
+    });
+  });
+
   it('has a question mark with a label, only in the hands', () => {
-    for (const item of [parcel, present]) {
+    for (const item of [parcel, present, ...buckets]) {
       const withLabel = { ...item, hasLabel: true };
       expect(shapesOf(withLabel)).toEqual(shapesOf(item));
       const [marked, plain] = [carriedShapes(withLabel, 72), carriedShapes(item, 72)];

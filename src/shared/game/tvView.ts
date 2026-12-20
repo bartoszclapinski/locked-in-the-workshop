@@ -42,7 +42,7 @@ export interface TvObject {
 /** The public part of an item. Its name and label are only for the phones, and its id may give a decoy away. */
 export interface TvItem {
   readonly look: ItemLook;
-  /** `null` exactly for a parcel. */
+  /** Only a present has one. */
   readonly color: ItemColor | null;
   readonly hasLabel: boolean;
   readonly at: ItemSpot;
