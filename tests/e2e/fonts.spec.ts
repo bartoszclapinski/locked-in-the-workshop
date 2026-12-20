@@ -447,6 +447,18 @@ test('the texts of the lobby stay in their places with the longest names', async
       .filter((one) => inTile(one.text));
     expect(new Set(inTiles.map(({ text }) => text)).size).toBe(12);
     for (const { text, width } of inTiles) expect(width, text).toBeLessThanOrEqual(133);
+
+    // Tagline, title, description and the QR code below it: each text ends inside its own band, so none covers another.
+    for (const { what, top, end, color } of [
+      { what: 'tagline', top: 56, end: 100, color: palette.gold.css },
+      { what: 'title', top: 100, end: 312, color: palette.cream.css },
+      { what: 'description', top: 312, end: 425, color: palette.soft.css },
+    ]) {
+      const edges = await edgesOf(tv, { x: 60, y: top, width: 590, height: end - top }, color);
+      expect(edges.top, `${what}, ${language}`).toBeGreaterThan(top);
+      expect(edges.bottom, `${what}, ${language}`).toBeLessThan(end);
+      expect(edges.right, `${what}, ${language}`).toBeLessThanOrEqual(632);
+    }
     await tv.keyboard.press('l');
   }
   expectNoProblems(tv);
