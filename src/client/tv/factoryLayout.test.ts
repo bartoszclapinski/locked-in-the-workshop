@@ -42,7 +42,8 @@ const familyMap = (next: number): TvMapView => ({
 const MAPS = [
   ['the ten rooms of the GDD', mapOf(GDD_FLOORS, 5)],
   ['the rooms of the family on the way to the second', familyMap(1)],
-  ['the rooms of the family on the way to the attic', familyMap(2)],
+  ['the rooms of the family on the way to the stable', familyMap(2)],
+  ['the rooms of the family on the way to the attic', familyMap(3)],
 ] as const;
 const CASES = MAPS.flatMap(([name, map]) =>
   (['pl', 'en'] as const).map((language) => ({ name, map, language })),

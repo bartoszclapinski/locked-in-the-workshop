@@ -1,6 +1,7 @@
 import { expect, vi } from 'vitest';
 import type { GameState } from '../shared/game/gameState';
 import { DOUBLE_TAP_MS, itemOf } from '../shared/game/items';
+import { viewForPhone, type CloseUpView } from '../shared/game/phoneView';
 import { nameOf } from '../shared/game/testFloor';
 import type { RecordedPlay } from '../shared/game/testPlay';
 import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
@@ -65,17 +66,25 @@ export function carriedIn(sent: readonly string[]): Carried[] {
   });
 }
 
+/** The close-up in the last view of this phone. */
+function lastCloseUp(sent: readonly string[]): CloseUpView | null {
+  const messages = sent.map((raw) => JSON.parse(raw) as ServerMessage);
+  return messages.findLast((message) => message.t === 'phoneView')?.closeUp ?? null;
+}
+
 /**
  * Everybody does on a phone what the players of `steps` did; the TV shows every step before the next one, and every
- * phone has the item that its elf carries now.
+ * phone has the item that its elf carries now. After a step that changes nothing on the TV, such as a code that only
+ * unlocks something, the phone of this player has the new close-up.
  */
 export async function replay(
   phones: ReadonlyMap<ElfId, TestClient>,
   frames: PhoneFrames,
   tv: TestClient,
-  { steps, room }: RecordedPlay,
+  { steps, room, lobby }: RecordedPlay,
 ): Promise<void> {
   const usedAt = new Map<ElfId, number>();
+  let before: string | null = null;
   for (const { by, game } of steps) {
     if (by) {
       const phone = phones.get(by.elf);
@@ -89,8 +98,15 @@ export async function replay(
     }
     if (game.completed !== null) return;
     const expected = onTv(game, room);
-    // Long enough for the plates that are held.
-    await receive(tv, 'tvView', (view) => shown(view) === expected, 5000);
+    if (expected !== before) {
+      // Long enough for the plates that are held.
+      await receive(tv, 'tvView', (view) => shown(view) === expected, 5000);
+    } else if (by) {
+      const { closeUp } = viewForPhone(game, lobby, by.elf, room);
+      const sent = frames.find(([elf]) => elf === by.elf)?.[1] ?? [];
+      await vi.waitFor(() => expect(lastCloseUp(sent)).toEqual(closeUp));
+    }
+    before = expected;
     await vi.waitFor(() => {
       for (const [elf, sent] of frames) {
         expect(carriedIn(sent.slice(-1)), elf).toEqual([carriedBy(game, elf, room)]);

@@ -28,11 +28,16 @@ const packingRoom = (): object =>
 
 describe('loadAdventure', () => {
   it.each(LEVELS)(
-    "is the Packing Room, the Parcel Warehouse and, above them, Santa's Bedroom for the family on %s",
+    "is three rooms on the ground floor and, above them, Santa's Bedroom for the family on %s",
     (level) => {
       const { rooms, floors } = loadAdventure(CONTENT_DIR, level);
-      expect(rooms.map(({ id }) => id)).toEqual(['packing-room-v1', 'parcel-warehouse', 'santas-bedroom']);
-      expect(floors.map((floor) => floor.rooms.length)).toEqual([2, 1]);
+      expect(rooms.map(({ id }) => id)).toEqual([
+        'packing-room-v1',
+        'parcel-warehouse',
+        'reindeer-stable',
+        'santas-bedroom',
+      ]);
+      expect(floors.map((floor) => floor.rooms.length)).toEqual([3, 1]);
     },
   );
 

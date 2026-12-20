@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehouse';
+import { Solver as StableSolver } from '../../content/rooms/testReindeerStable';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { RecordedPlay } from '../shared/game/testPlay';
 import { ELF_IDS } from '../shared/lobby/elves';
@@ -22,12 +23,14 @@ const FLOORS = [
     rooms: [
       { pl: 'Pakowalnia', en: 'Packing Room' },
       { pl: 'Magazyn paczek', en: 'Parcel Warehouse' },
+      { pl: 'Stajnia reniferów', en: 'Reindeer Stable' },
     ],
   },
   { name: { pl: 'Strych', en: 'Attic' }, rooms: [{ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" }] },
 ];
 const ROOMS = [
   { id: 'parcel-warehouse', Solver: WarehouseSolver },
+  { id: 'reindeer-stable', Solver: StableSolver },
   { id: 'santas-bedroom', Solver: BedroomSolver },
 ];
 

@@ -10,6 +10,7 @@ describe('content/adventure.json', () => {
         rooms: [
           { id: 'packing-room-v1', name: { pl: 'Pakowalnia', en: 'Packing Room' } },
           { id: 'parcel-warehouse', name: { pl: 'Magazyn paczek', en: 'Parcel Warehouse' } },
+          { id: 'reindeer-stable', name: { pl: 'Stajnia reniferów', en: 'Reindeer Stable' } },
         ],
       },
       {
