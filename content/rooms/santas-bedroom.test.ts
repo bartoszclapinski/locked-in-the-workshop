@@ -15,6 +15,7 @@ import { neededPlates } from '../../src/shared/rooms/plates';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
+import { Solver } from './testSantasBedroom';
 
 // Santa's Bedroom on every level, see the tables of spec 021. They are written by hand, so that a mistake in the room
 // file cannot get into them.
@@ -558,5 +559,170 @@ describe('Hard', () => {
     const codes = (level: Level) => Array.from({ length: 200 }, (_, seed) => codeIn(ROOMS[level], seed));
     expect(codes('hard').filter((code) => code.includes('7'))).toEqual([]);
     expect(codes('normal').some((code) => code.includes('7'))).toBe(true);
+  });
+});
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+const ORDERS = [
+  ['nightstand', 'wardrobe', 'tree'],
+  ['nightstand', 'tree', 'wardrobe'],
+  ['wardrobe', 'nightstand', 'tree'],
+  ['wardrobe', 'tree', 'nightstand'],
+  ['tree', 'nightstand', 'wardrobe'],
+  ['tree', 'wardrobe', 'nightstand'],
+] as const satisfies PlaceId[][];
+
+describe.each(LEVELS)('the whole bedroom on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title, message).toEqual({ pl: 'Mikołaj wstał!', en: 'Santa is up!' });
+  };
+  /** All places are full and the clock rings: only the plates and the bed are left. */
+  const inTheFinale = (elves: number | readonly ElfId[]): Solver => {
+    const solver = started(elves);
+    solver.readClues();
+    for (const errand of solver.errands(PLACES)) solver.bring(errand);
+    solver.readDigits();
+    solver.windUp();
+    return solver;
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i',
+    (count, seed) => {
+      const solver = started(count, seed);
+      solver.solve();
+      expectCompleted(solver);
+      expect(Object.values(solver.play.game.items).filter((spot) => !('object' in spot))).toEqual([]);
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+    }
+  });
+
+  it.each(ORDERS)('asks for the code only after the last present: %s, %s, %s', (...order) => {
+    for (const count of [2, 6]) {
+      const solver = started(count);
+      solver.readClues();
+      const errands = solver.errands(order);
+      expect(errands).toHaveLength(itemsOn(level).length);
+      for (const errand of errands) {
+        for (const elf of ELF_IDS.slice(0, count)) {
+          expect(solver.openClock(elf)).toBeNull();
+          solver.play.act(elf, { t: 'closePanel' });
+          solver.play.walk(elf, { x: 9, y: 2 + ELF_IDS.indexOf(elf) });
+        }
+        solver.bring(errand);
+      }
+      solver.finish();
+      expectCompleted(solver);
+    }
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('is completed although %s had a present in the hands', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.pickUp(elf, 'gold');
+      expect(play.game.items.gift).toEqual({ elf });
+      play.lose(elf);
+      expect(play.game.items.gift).toEqual({ tile: { x: 11, y: 9 } });
+      if (isBack) play.comeBack(elf);
+      solver.solve();
+      expectCompleted(solver);
+    });
+
+    it('is completed although this one had a present on a dark plate', () => {
+      const solver = started(['strongman', 'tiny', 'uvTorch', 'keenEar']);
+      const { play } = solver;
+      const plate = { x: 4, y: 6 };
+      solver.pickUp('tiny', 'blue');
+      play.walk('tiny', plate);
+      play.lose('tiny');
+      if (isBack) play.comeBack('tiny');
+      expect(play.game.items.glasses).toHaveProperty('tile');
+      solver.solve();
+      expectCompleted(solver);
+    });
+
+    it('is completed although this one was at the keypad', () => {
+      const solver = started(['strongman', 'handyman', 'runeReader']);
+      const { play } = solver;
+      solver.readClues();
+      for (const errand of solver.errands(PLACES)) solver.bring(errand);
+      expect(solver.openClock('handyman')).toBe(codeIn(room).length);
+      play.lose('handyman');
+      if (isBack) play.comeBack('handyman');
+      solver.finish();
+      expectCompleted(solver);
+    });
+
+    it('is completed although this one stood on a shining plate', () => {
+      const solver = inTheFinale(['strongman', 'tiny', 'uvTorch', 'keenEar']);
+      const { play } = solver;
+      const shining = () =>
+        platesForTv(play.game, room)[0]?.plates.filter(({ state }) => state !== 'dark').length;
+      play.walk('tiny', { x: 4, y: 6 });
+      expect(shining()).toBe(4);
+      play.lose('tiny');
+      expect(shining()).toBe(3);
+      if (isBack) {
+        play.comeBack('tiny');
+        expect(shining()).toBe(4);
+      }
+      solver.wake();
+      solver.sayGoodMorning('keenEar');
+      expectCompleted(solver);
+    });
+  });
+
+  it('can be finished by one elf alone when everybody else disappears in the finale', () => {
+    const solver = inTheFinale(2);
+    solver.play.lose('strongman');
+    solver.wake();
+    solver.sayGoodMorning();
+    expectCompleted(solver);
+  });
+
+  it('has a way to every free plate, and from each to the bed, whoever already stands on theirs', () => {
+    const bed = room.objects.find(({ id }) => id === 'bed')?.useFrom ?? [];
+    for (const count of COUNTS) {
+      const plates = room.plates[0]?.tiles.slice(0, count) ?? [];
+      // Every choice of taken plates, as the bits of a number.
+      for (let taken = 0; taken < 2 ** count; taken++) {
+        const isTaken = (i: number) => Math.floor(taken / 2 ** i) % 2 === 1;
+        const play = new Play(room, count);
+        const tiles = { ...play.game.tiles };
+        plates.forEach((tile, i) => {
+          const elf = ELF_IDS[i];
+          if (isTaken(i) && elf) tiles[elf] = tile;
+        });
+        play.game = { ...play.game, tiles, flags: WOUND_UP };
+        ELF_IDS.slice(0, count).forEach((elf, i) => {
+          const name = `${elf} of ${count}, taken ${taken.toString(2)}`;
+          if (isTaken(i)) {
+            expect(play.wayTo(elf, bed), name).not.toBeNull();
+            return;
+          }
+          plates.forEach((plate, j) => {
+            if (!isTaken(j)) expect(play.wayTo(elf, [plate]), name).not.toBeNull();
+          });
+        });
+      }
+    }
   });
 });
