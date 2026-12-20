@@ -1,0 +1,1488 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": {
+      "x": 4,
+      "y": 7
+    },
+    "handyman": {
+      "x": 5,
+      "y": 7
+    },
+    "tiny": {
+      "x": 6,
+      "y": 7
+    },
+    "uvTorch": {
+      "x": 4,
+      "y": 8
+    },
+    "runeReader": {
+      "x": 5,
+      "y": 8
+    },
+    "keenEar": {
+      "x": 6,
+      "y": 8
+    }
+  },
+  "drawnCodes": {
+    "lock": {
+      "length": 4
+    }
+  },
+  "plates": [
+    {
+      "id": "power",
+      "tiles": [
+        {
+          "x": 2,
+          "y": 7
+        },
+        {
+          "x": 12,
+          "y": 5
+        },
+        {
+          "x": 8,
+          "y": 2
+        }
+      ],
+      "needed": {
+        "2": 2,
+        "3": 2,
+        "4": 3,
+        "5": 3,
+        "6": 3
+      },
+      "way": {
+        "holdSeconds": 3
+      },
+      "flag": "powerOn",
+      "message": {
+        "pl": "Jest prąd! Zamek w drzwiach działa.",
+        "en": "The power is on! The lock in the door works."
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "tree",
+      "look": "tree",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "blocks": true
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "doorOpen"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Magazyn otwarty!",
+                "en": "The warehouse is open!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "powerOn"
+            }
+          ],
+          "effects": [
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zamek nie ma prądu.",
+                "en": "The lock has no power."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Drzwi z zamkiem",
+        "en": "Door with a lock"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "doorOpen"
+            }
+          ],
+          "title": {
+            "pl": "Drzwi otwarte",
+            "en": "The door is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z magazynu.",
+                "en": "Press Action to leave the warehouse."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "powerOn"
+            }
+          ],
+          "title": {
+            "pl": "Zamek",
+            "en": "Lock"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wpisz 4 cyfry i naciśnij OK.",
+                "en": "Type 4 digits and press OK."
+              }
+            }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": {
+              "pl": "Klik! Drzwi otwarte.",
+              "en": "Click! The door is open."
+            }
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Ciemny zamek",
+            "en": "The lock is dark"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Zamek nie ma prądu. Stańcie razem na świecących płytach.",
+                "en": "The lock has no power. Stand on the shining plates together."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        }
+      ],
+      "blocks": false,
+      "useFrom": [
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 0,
+          "y": 5
+        }
+      ],
+      "name": {
+        "pl": "Ściana z runami",
+        "en": "Wall with runes"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "runeReader"
+            }
+          ],
+          "title": {
+            "pl": "Runy elfów",
+            "en": "Elf runes"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Na regał: do 20 kg, ale bez szkła.”",
+                "en": "“On the shelf: 20 kg or less, but no glass.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Dziwne znaki",
+            "en": "Strange signs"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "look": "shelf",
+      "tiles": [
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 4,
+          "y": 0
+        },
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "waitsFor": ["parcel3", "parcel4"],
+      "completeFlag": "shelfFull",
+      "completeMessage": {
+        "pl": "Regał jest pełny. Coś spadło za deski.",
+        "en": "The shelf is full. Something fell behind it."
+      },
+      "wrongMessage": {
+        "pl": "Regał tego nie przyjmie. Co mówią runy?",
+        "en": "The shelf will not take it. What do the runes say?"
+      },
+      "name": {
+        "pl": "Wysoki regał",
+        "en": "Tall shelf"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "shelfFull"
+            },
+            {
+              "type": "skill",
+              "elf": "tiny"
+            }
+          ],
+          "title": {
+            "pl": "Za regałem",
+            "en": "Behind the shelf"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "W szparze leży karteczka",
+                "en": "A slip of paper lies in the gap"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 2
+          }
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "shelfFull"
+            }
+          ],
+          "title": {
+            "pl": "Za wąsko",
+            "en": "Too narrow"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś leży za deskami. Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "Something lies behind the boards. Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Wysoki regał",
+            "en": "Tall shelf"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Nie każda paczka tu pasuje. O regale opowiadają runy na ścianie.",
+                "en": "Not every parcel belongs here. The runes on the wall tell about the shelf."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 4
+        }
+      ],
+      "blocks": true,
+      "waitsFor": ["parcel1", "parcel2"],
+      "completeFlag": "tableFull",
+      "completeMessage": {
+        "pl": "Stół jest pełny. Coś na nim cicho tyka…",
+        "en": "The table is full. Something on it is ticking…"
+      },
+      "wrongMessage": {
+        "pl": "Ta paczka nie jest ze szkła. Nie na stół.",
+        "en": "This parcel is not glass. Not on the table."
+      },
+      "name": {
+        "pl": "Stół z kocem",
+        "en": "Table with a blanket"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "tableFull"
+            },
+            {
+              "type": "skill",
+              "elf": "keenEar"
+            }
+          ],
+          "title": {
+            "pl": "Słyszysz tykanie",
+            "en": "You hear ticking"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Zegarek w paczce wystukuje cyfrę",
+                "en": "A watch in a parcel taps out a digit"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 1
+          }
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "tableFull"
+            }
+          ],
+          "title": {
+            "pl": "Coś tyka",
+            "en": "Something is ticking"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Ledwo to słychać. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                "en": "You can barely hear it. Only Purple, the Keen Ear, can make it out."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Kartka na kocu",
+            "en": "Note on the blanket"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Tu kładziemy tylko szkło.",
+                "en": "Only glass goes here."
+              }
+            },
+            {
+              "text": {
+                "pl": "Waga nie ma znaczenia.",
+                "en": "The weight does not matter."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belt",
+      "look": "conveyor",
+      "tiles": [
+        {
+          "x": 8,
+          "y": 7
+        },
+        {
+          "x": 9,
+          "y": 7
+        },
+        {
+          "x": 10,
+          "y": 7
+        },
+        {
+          "x": 11,
+          "y": 7
+        }
+      ],
+      "blocks": true,
+      "waitsFor": ["parcel5", "parcel6"],
+      "completeFlag": "beltFull",
+      "completeMessage": {
+        "pl": "Taśma pełna. Drukarka zgrzytnęła i stanęła.",
+        "en": "The belt is full. Its printer has jammed."
+      },
+      "wrongMessage": {
+        "pl": "Taśma się cofa. Coś jest napisane na jej boku.",
+        "en": "The belt rolls back. Something is on its side."
+      },
+      "name": {
+        "pl": "Taśma do sań",
+        "en": "Conveyor to the sleigh"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "beltFull"
+            },
+            {
+              "type": "skill",
+              "elf": "handyman"
+            }
+          ],
+          "title": {
+            "pl": "Naprawiona drukarka",
+            "en": "Printer repaired"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wyjeżdża pasek papieru",
+                "en": "A strip of paper comes out"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 3
+          }
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "beltFull"
+            }
+          ],
+          "title": {
+            "pl": "Drukarka się zacięła",
+            "en": "The printer is jammed"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naprawi ją tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "Only Orange, the Handyman, can repair it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        },
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "uvTorch"
+            }
+          ],
+          "title": {
+            "pl": "Latarka UV",
+            "en": "UV Torch"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na boku taśmy świeci napis:",
+                "en": "A sign glows on the side of the belt:"
+              }
+            },
+            {
+              "text": {
+                "pl": "„Więcej niż 20 kg. Bez szkła.”",
+                "en": "“More than 20 kg. No glass.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Taśma do sań",
+            "en": "Conveyor to the sleigh"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na boku coś jest, ale gołym okiem tego nie widać. Pomoże tylko Zielony, czyli Latarka UV.",
+                "en": "There is something on the side, but you cannot see it. Only Green, the UV Torch, can help."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [
+        {
+          "x": 12,
+          "y": 2
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Ciężka skrzynia",
+        "en": "Heavy crate"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "strongman"
+            }
+          ],
+          "title": {
+            "pl": "Pod wiekiem",
+            "en": "Under the lid"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na spodzie ktoś napisał cyfrę",
+                "en": "Somebody wrote a digit on the bottom"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 4
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Ani drgnie",
+            "en": "It won't budge"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wieko podniesie tylko Czerwony, czyli Siłacz.",
+                "en": "Only Red, the Strongman, can lift the lid."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "parcel1",
+      "look": "parcel",
+      "tile": {
+        "x": 2,
+        "y": 2
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: szkło, 14 kg",
+        "en": "Label: glass, 14 kg"
+      }
+    },
+    {
+      "id": "parcel2",
+      "look": "parcel",
+      "tile": {
+        "x": 12,
+        "y": 8
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: szkło, 32 kg",
+        "en": "Label: glass, 32 kg"
+      }
+    },
+    {
+      "id": "parcel3",
+      "look": "parcel",
+      "tile": {
+        "x": 9,
+        "y": 4
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: 11 kg",
+        "en": "Label says 11 kg"
+      }
+    },
+    {
+      "id": "parcel4",
+      "look": "parcel",
+      "tile": {
+        "x": 1,
+        "y": 8
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: 19 kg",
+        "en": "Label says 19 kg"
+      }
+    },
+    {
+      "id": "parcel5",
+      "look": "parcel",
+      "tile": {
+        "x": 5,
+        "y": 2
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: 24 kg",
+        "en": "Label says 24 kg"
+      }
+    },
+    {
+      "id": "parcel6",
+      "look": "parcel",
+      "tile": {
+        "x": 3,
+        "y": 5
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: 41 kg",
+        "en": "Label says 41 kg"
+      }
+    },
+    {
+      "id": "parcel7",
+      "look": "parcel",
+      "tile": {
+        "x": 13,
+        "y": 4
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: 17 kg",
+        "en": "Label says 17 kg"
+      },
+      "inRoom": false
+    },
+    {
+      "id": "parcel8",
+      "look": "parcel",
+      "tile": {
+        "x": 7,
+        "y": 9
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: 28 kg",
+        "en": "Label says 28 kg"
+      },
+      "inRoom": false
+    },
+    {
+      "id": "return1",
+      "look": "parcel",
+      "tile": {
+        "x": 2,
+        "y": 4
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: zwrot, 13 kg",
+        "en": "Label: return, 13 kg"
+      },
+      "inRoom": false
+    },
+    {
+      "id": "return2",
+      "look": "parcel",
+      "tile": {
+        "x": 10,
+        "y": 3
+      },
+      "name": {
+        "pl": "Brązowa paczka",
+        "en": "Brown parcel"
+      },
+      "label": {
+        "pl": "Nalepka: zwrot, 36 kg",
+        "en": "Label: return, 36 kg"
+      },
+      "inRoom": false
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": {
+        "lock": {
+          "length": 3
+        }
+      },
+      "plates": {
+        "power": {
+          "needed": {
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          },
+          "way": {
+            "holdSeconds": 2
+          }
+        }
+      },
+      "items": {
+        "parcel2": {
+          "inRoom": false
+        },
+        "parcel4": {
+          "inRoom": false
+        }
+      },
+      "table": {
+        "waitsFor": ["parcel1"]
+      },
+      "shelf": {
+        "waitsFor": ["parcel3"]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "strongman"
+              }
+            ],
+            "title": {
+              "pl": "Pod wiekiem",
+              "en": "Under the lid"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ściąga magazyniera:",
+                  "en": "The storekeeper's notes:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "Do 20 kg: regał.",
+                  "en": "20 kg or less: shelf."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Więcej niż 20 kg: taśma.",
+                  "en": "More than 20 kg: belt."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Szkło: zawsze stół.",
+                  "en": "Glass: always the table."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Ani drgnie",
+              "en": "It won't budge"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wieko podniesie tylko Czerwony, czyli Siłacz.",
+                  "en": "Only Red, the Strongman, can lift the lid."
+                }
+              }
+            ],
+            "helper": "strongman"
+          }
+        ]
+      },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "doorOpen"
+              }
+            ],
+            "title": {
+              "pl": "Drzwi otwarte",
+              "en": "The door is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z magazynu.",
+                  "en": "Press Action to leave the warehouse."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "powerOn"
+              }
+            ],
+            "title": {
+              "pl": "Zamek",
+              "en": "Lock"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 3 cyfry i naciśnij OK.",
+                  "en": "Type 3 digits and press OK."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Szukajcie ich przy pełnym stole, regale i taśmie.",
+                  "en": "Look for them at the full table, shelf and belt."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": {
+                "pl": "Klik! Drzwi otwarte.",
+                "en": "Click! The door is open."
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Ciemny zamek",
+              "en": "The lock is dark"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zamek nie ma prądu. Stańcie razem na świecących płytach.",
+                  "en": "The lock has no power. Stand on the shining plates together."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": {
+        "lock": {
+          "length": 5
+        }
+      },
+      "plates": {
+        "power": {
+          "way": {
+            "sameTime": true
+          }
+        }
+      },
+      "items": {
+        "parcel7": {
+          "inRoom": true
+        },
+        "parcel8": {
+          "inRoom": true
+        },
+        "return1": {
+          "inRoom": true
+        },
+        "return2": {
+          "inRoom": true
+        }
+      },
+      "table": {
+        "wrongMessage": {
+          "pl": "Ta paczka tu nie pasuje.",
+          "en": "This parcel does not belong here."
+        },
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "tableFull"
+              },
+              {
+                "type": "skill",
+                "elf": "keenEar"
+              }
+            ],
+            "title": {
+              "pl": "Słyszysz tykanie",
+              "en": "You hear ticking"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zegarek w paczce wystukuje cyfrę",
+                  "en": "A watch in a parcel taps out a digit"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 1
+            }
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "tableFull"
+              }
+            ],
+            "title": {
+              "pl": "Coś tyka",
+              "en": "Something is ticking"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ledwo to słychać. Trzeba bardzo dobrego ucha.",
+                  "en": "You can barely hear it. It takes a very good ear."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Kartka na kocu",
+              "en": "Note on the blanket"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Tu kładziemy tylko szkło.",
+                  "en": "Only glass goes here."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Waga nie ma znaczenia.",
+                  "en": "The weight does not matter."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shelf": {
+        "waitsFor": ["parcel3", "parcel4", "parcel7"],
+        "wrongMessage": {
+          "pl": "Ta paczka tu nie pasuje.",
+          "en": "This parcel does not belong here."
+        },
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "shelfFull"
+              },
+              {
+                "type": "skill",
+                "elf": "tiny"
+              }
+            ],
+            "title": {
+              "pl": "Za regałem",
+              "en": "Behind the shelf"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "W szparze leży karteczka",
+                  "en": "A slip of paper lies in the gap"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 2
+            }
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "shelfFull"
+              }
+            ],
+            "title": {
+              "pl": "Za wąsko",
+              "en": "Too narrow"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś leży za deskami. Trzeba się tam wcisnąć.",
+                  "en": "Something lies behind the boards. Somebody has to squeeze in."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Wysoki regał",
+              "en": "Tall shelf"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Nie każda paczka tu pasuje.",
+                  "en": "Not every parcel belongs here."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "belt": {
+        "waitsFor": ["parcel5", "parcel6", "parcel8"],
+        "wrongMessage": {
+          "pl": "Ta paczka tu nie pasuje.",
+          "en": "This parcel does not belong here."
+        },
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "beltFull"
+              },
+              {
+                "type": "skill",
+                "elf": "handyman"
+              }
+            ],
+            "title": {
+              "pl": "Naprawiona drukarka",
+              "en": "Printer repaired"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wyjeżdża pasek papieru",
+                  "en": "A strip of paper comes out"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 3
+            }
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "beltFull"
+              }
+            ],
+            "title": {
+              "pl": "Drukarka się zacięła",
+              "en": "The printer is jammed"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi ją naprawić.",
+                  "en": "Somebody has to repair it."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "uvTorch"
+              }
+            ],
+            "title": {
+              "pl": "Latarka UV",
+              "en": "UV Torch"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na boku taśmy świeci napis:",
+                  "en": "A sign glows on the side of the belt:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "„Więcej niż 20 kg. Bez szkła.”",
+                  "en": "“More than 20 kg. No glass.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Taśma do sań",
+              "en": "Conveyor to the sleigh"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na boku coś jest, ale w zwykłym świetle tego nie widać.",
+                  "en": "There is something on the side, but ordinary light does not show it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "tableFull"
+              },
+              {
+                "type": "flag",
+                "flag": "shelfFull"
+              },
+              {
+                "type": "flag",
+                "flag": "beltFull"
+              },
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Runy się zmieniły",
+              "en": "The runes have changed"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Wszystko na miejscu. Oto ostatnia cyfra.”",
+                  "en": "“Everything is in its place. Here is the last digit.”"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 5
+            }
+          },
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Runy elfów",
+              "en": "Elf runes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Na regał: do 20 kg, ale bez szkła.”",
+                  "en": "“On the shelf: 20 kg or less, but no glass.”"
+                }
+              },
+              {
+                "text": {
+                  "pl": "„Zwroty zostają na podłodze.”",
+                  "en": "“Returns stay on the floor.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Dziwne znaki",
+              "en": "Strange signs"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "strongman"
+              }
+            ],
+            "title": {
+              "pl": "Pod wiekiem",
+              "en": "Under the lid"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na spodzie ktoś napisał cyfrę",
+                  "en": "Somebody wrote a digit on the bottom"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 4
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Ani drgnie",
+              "en": "It won't budge"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Trzeba kogoś naprawdę silnego.",
+                  "en": "It takes somebody really strong."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "doorOpen"
+              }
+            ],
+            "title": {
+              "pl": "Drzwi otwarte",
+              "en": "The door is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z magazynu.",
+                  "en": "Press Action to leave the warehouse."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "powerOn"
+              }
+            ],
+            "title": {
+              "pl": "Zamek",
+              "en": "Lock"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 5 cyfr i naciśnij OK.",
+                  "en": "Type 5 digits and press OK."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Gdy wszystkie paczki są na miejscu, runy mówią coś nowego.",
+                  "en": "When all parcels are in place, the runes say something new."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": {
+                "pl": "Klik! Drzwi otwarte.",
+                "en": "Click! The door is open."
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Ciemny zamek",
+              "en": "The lock is dark"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zamek nie ma prądu.",
+                  "en": "The lock has no power."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Gdy wszystkie paczki są na miejscu, runy mówią coś nowego.",
+                  "en": "When all parcels are in place, the runes say something new."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

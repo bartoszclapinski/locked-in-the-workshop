@@ -1,21 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import data from '../../../content/rooms/packing-room-v1.json';
+import packingRoom from '../../../content/rooms/packing-room-v1.json';
+import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import { isFree } from '../../shared/game/floor';
+import { allTiles } from '../../shared/game/testFloor';
 import type { TvObject } from '../../shared/game/tvView';
 import { DIRECTIONS, neighbour } from '../../shared/grid/direction';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { OBJECT_LOOKS, OPENING_LOOKS } from '../../shared/rooms/objects';
 import { roomNow } from '../../shared/rooms/placedRoom';
-import { parseRoom } from '../../shared/rooms/room';
+import { parseRoom, type Room } from '../../shared/rooms/room';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, type Shape } from './roomShapes';
 
-const room = parseRoom('packing-room-v1', data);
-const projection = roomProjection(room);
-/** As the TV gets it at Start. */
-const furniture = room.objects.map((object) => ({ ...object, open: false }));
-const opened = furniture.map((object) => ({ ...object, open: object.openWhen !== null }));
+const AT_START = { movedTiles: {}, flags: [], seed: 0 };
+
+/** Everything about one room that the tests below need. */
+function sceneOf(room: Room) {
+  const projection = roomProjection(room);
+  /** As the TV gets it at Start. */
+  const furniture = room.objects.map((object) => ({ ...object, open: false }));
+  const opened = furniture.map((object) => ({ ...object, open: object.openWhen !== null }));
+  return { room, projection, furniture, opened, tiles: allTiles(roomNow(room, AT_START)) };
+}
+const packing = sceneOf(parseRoom('packing-room-v1', packingRoom));
+const SCENES = [packing, sceneOf(parseRoom('parcel-warehouse', warehouse))].map(
+  (scene) => [scene.room.id, scene] as const,
+);
+const { room, projection, furniture, tiles: roomTiles } = packing;
 
 interface Box {
   left: number;
@@ -47,12 +59,13 @@ describe('the shapes of the furniture', () => {
     for (const { shapes } of standing) expect(shapes.length).toBeGreaterThan(0);
   });
 
-  it('are cut into one piece for every tile of a blocking object', () => {
+  it.each(SCENES)('are cut into one piece for every tile of a blocking object: %s', (_id, scene) => {
+    const { room, projection, furniture } = scene;
     const tiles = room.objects.filter(({ blocks }) => blocks).flatMap((object) => object.tiles);
     expect(standingPieces(furniture, projection).map(({ tile }) => tile)).toEqual(tiles);
   });
 
-  it('stay in the columns of their tile', () => {
+  it.each(SCENES)('stay in the columns of their tile: %s', (_id, { projection, furniture, opened }) => {
     for (const { tile, shapes } of [furniture, opened].flatMap((all) => standingPieces(all, projection))) {
       const { left, right } = bounds(shapes);
       const name = JSON.stringify(tile);
@@ -61,7 +74,7 @@ describe('the shapes of the furniture', () => {
     }
   });
 
-  it('stay on the screen', () => {
+  it.each(SCENES)('stay on the screen: %s', (_id, { projection, furniture, opened }) => {
     for (const objects of [furniture, opened]) {
       const all = standingPieces(objects, projection).flatMap(({ shapes }) => shapes);
       const { left, right, top, bottom } = bounds([...all, ...flatShapes(objects, projection)]);
@@ -95,13 +108,8 @@ describe('the shapes of the furniture', () => {
   });
 });
 
-const roomTiles = Array.from({ length: room.cols * room.rows }, (_, i) => ({
-  x: i % room.cols,
-  y: Math.floor(i / room.cols),
-}));
-
 /** Where an elf standing here is on the screen. */
-function elfBox(tile: Tile): Box {
+function elfBox(tile: Tile, projection = packing.projection): Box {
   const { x, y } = tileCentre(projection, tile);
   return { left: x - 20, right: x + 20, top: y - 70, bottom: y };
 }
@@ -117,17 +125,16 @@ const overlap = (a: Box, b: Box): boolean =>
 /** The whole tile of `a` is farther from the viewer than the one of `b`, along one of the axes. */
 const isBehind = (a: Tile, b: Tile): boolean => a.x + 1 <= b.x || a.y + 1 <= b.y;
 
-describe('an elf among the furniture', () => {
+describe.each(SCENES)('an elf among the furniture of %s', (_id, { room, projection, furniture, tiles }) => {
   const pieces = standingPieces(furniture, projection);
 
   /** All free tiles and ten places on the way between every two neighbours. */
   function places(): Tile[] {
-    const free = roomTiles.filter((tile) =>
-      isFree({}, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), tile),
-    );
+    const now = roomNow(room, AT_START);
+    const free = tiles.filter((tile) => isFree({}, now, tile));
     const ways = free.flatMap((from) =>
       DIRECTIONS.map((dir) => neighbour(from, dir))
-        .filter((to) => isFree({}, roomNow(room, { movedTiles: {}, flags: [], seed: 0 }), to))
+        .filter((to) => isFree({}, now, to))
         .flatMap((to) =>
           Array.from({ length: 10 }, (_, i) => ({
             x: from.x + ((to.x - from.x) * i) / 10,
@@ -144,7 +151,7 @@ describe('an elf among the furniture', () => {
       const elf = { tile };
       const drawn = inDrawingOrder<{ tile: Tile }>([...pieces, elf]);
       for (const piece of pieces) {
-        if (!overlap(elfBox(tile), bounds(piece.shapes))) continue;
+        if (!overlap(elfBox(tile, projection), bounds(piece.shapes))) continue;
         const isInFront = isBehind(piece.tile, tile);
         // Side by side, diagonally: neither covers the other.
         if (isInFront && isBehind(tile, piece.tile)) continue;
@@ -247,9 +254,7 @@ describe('a crate on its way', () => {
     furniture.filter(({ look }) => look !== 'crate'),
     projection,
   );
-  const free = roomTiles.filter((tile) =>
-    isFree({}, roomNow({ ...room, objects }, { movedTiles: {}, flags: [], seed: 0 }), tile),
-  );
+  const free = roomTiles.filter((tile) => isFree({}, roomNow({ ...room, objects }, AT_START), tile));
   const same = (a: Tile, b: Tile): boolean => a.x === b.x && a.y === b.y;
 
   it('covers what is behind it and is covered by what is in front of it', () => {
