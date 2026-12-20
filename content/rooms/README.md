@@ -105,7 +105,7 @@ every room of the adventure: with a wrong file it does not start and prints the 
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
 - **The toys on a `shelf`** belong to its drawing. They are not items, and nobody can take them. They are never brown, so that they do not look like parcels. An elf beside the end of a shelf is half hidden behind it.
 - **A `bed`** has Santa in it, so there is only one, three tiles long.
-- **A `reindeer`** stands in a stall of exactly two tiles, at the right wall (`y` = 0), where its sign hangs. What it has eaten cannot be seen, only that its trough is full. Several stalls may stand side by side.
+- **A `reindeer`** stands in a stall of exactly two tiles, at the right wall (`y` = 0), where its sign hangs. Nothing checks the two tiles when the file is read; another number is only drawn wrong. What it has eaten cannot be seen, only that its trough is full. Several stalls may stand side by side.
 - `shaft` is flat on the floor, so another object can stand on it.
 - An object is **covered** while other blocking objects stand on all its tiles. It can then be neither used nor looked at, and its name is on no phone. An object on two tiles with only one of them covered still works.
 
