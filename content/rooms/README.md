@@ -86,18 +86,18 @@ every room of the adventure: with a wrong file it does not start and prints the 
 }
 ```
 
-| Field                                                         | Required | Meaning                                                                                                                                                       |
-| ------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                                                          | yes      | not empty, unique in the room, and none of `drawnCodes`, `plates` and `items`                                                                                 |
-| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`, `crate`, `shelf`, `bed` or `clock`; a new one needs a shape in `src/client/tv/objectShapes.ts`  |
-| `tiles`                                                       | yes      | at least one; the shape is drawn from the first one                                                                                                           |
-| `blocks`                                                      | yes      | whether elves are kept away from `tiles`                                                                                                                      |
-| `useFrom`                                                     | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                        |
-| `openWhen`                                                    | no       | a flag; while it is set, the object has its open shape. Only for `safe`, `door` and `bed` (open = awake), because only they have one                                                |
-| `lastWhen`                                                    | no       | a flag; while it is set, the object is at the end of the list, so another one on the same tile goes first, e.g. the door before the safe that is already open |
-| `rules`                                                       | no       | what Action does; without it Action passes over the object                                                                                                    |
-| `name`, `closeUps`                                            | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                        |
-| `waitsFor`, `completeFlag`, `completeMessage`, `wrongMessage` | no       | make the object a place for items, see "Items and places"; all four or none                                                                                   |
+| Field                                                         | Required | Meaning                                                                                                                                                                      |
+| ------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                                          | yes      | not empty, unique in the room, and none of `drawnCodes`, `plates` and `items`                                                                                                |
+| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`, `crate`, `shelf`, `bed` or `clock`; a new one needs a shape in `src/client/tv/objectShapes.ts` |
+| `tiles`                                                       | yes      | at least one; the shape is drawn from the first one                                                                                                                          |
+| `blocks`                                                      | yes      | whether elves are kept away from `tiles`                                                                                                                                     |
+| `useFrom`                                                     | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                                       |
+| `openWhen`                                                    | no       | a flag; while it is set, the object has its open shape. Only for `safe`, `door` and `bed` (open = awake), because only they have one                                         |
+| `lastWhen`                                                    | no       | a flag; while it is set, the object is at the end of the list, so another one on the same tile goes first, e.g. the door before the safe that is already open                |
+| `rules`                                                       | no       | what Action does; without it Action passes over the object                                                                                                                   |
+| `name`, `closeUps`                                            | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                                       |
+| `waitsFor`, `completeFlag`, `completeMessage`, `wrongMessage` | no       | make the object a place for items, see "Items and places"; all four or none                                                                                                  |
 
 - **Long objects** (`conveyor`, `table`, `shelf`, `bed`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
@@ -114,13 +114,13 @@ order. It does not go on to the next object, so the last rule usually has `"cond
 | `skill`   | `elf`  | the player has this elf, or this elf is not on the floor: nobody has chosen it, or its player is away |
 | `flag`    | `flag` | the flag is set; "not set" is written as an earlier rule for the flag that is set                     |
 
-| Effect         | Fields        | What it does                                                                                                                                                                                                        |
-| -------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message`      | `text`        | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
-| `push`         | `blockedText` | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
-| `showCloseUp`  | –             | opens the close-up of the object, as the Magnifier does; the object must have one                                                                                                                                   |
-| `completeRoom` | `title`, `ending` | ends the room; the TV shows the title and the time, and the host goes on to the next room. Put it last: the effects after it are not applied. `ending` is optional, see below                                                                        |
-| `setFlag`      | `flag`        | sets the flag until the next room opens                                                                                                                                                                             |
+| Effect         | Fields            | What it does                                                                                                                                                                                                        |
+| -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`      | `text`            | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
+| `push`         | `blockedText`     | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
+| `showCloseUp`  | –                 | opens the close-up of the object, as the Magnifier does; the object must have one                                                                                                                                   |
+| `completeRoom` | `title`, `ending` | ends the room; the TV shows the title and the time, and the host goes on to the next room. Put it last: the effects after it are not applied. `ending` is optional, see below                                       |
+| `setFlag`      | `flag`            | sets the flag until the next room opens                                                                                                                                                                             |
 
 **The ending of the story** is a list of 1 to 3 sentences, each `{ "pl", "en" }` with at most 60 characters in each language: `"ending": [{ "pl": "Wesołych Świąt!", "en": "Merry Christmas!" }]`. The TV shows them with the picture of the sleigh instead of the card, but only when this room is the last one on the list.
 So a room that gets another one after it keeps its `ending`, and nobody sees it. A list that is empty or too long and a sentence that is too long are refused with the place.
@@ -284,15 +284,15 @@ Plates on the floor that several elves occupy at once. They are done once and st
 }
 ```
 
-| Field     | Meaning                                                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`      | unique among the groups of the room; used by `levels`                                                                                                            |
-| `tiles`   | 1 to 6 plates **in the order of shining**: only the first ones shine, as many as are needed now                                                                  |
-| `needed`  | how many are needed with 2, 3, 4, 5 and 6 elves on the floor; all five numbers, at least 2, never more than elves or plates, and never fewer with more elves     |
-| `way`     | `{ "holdSeconds": 3 }`: all are occupied for so many seconds without a break, a whole number from 1 to 10; or `{ "sameTime": true }`: stepped on within 1 second |
-| `flag`    | set when the group is done; a door uses it in `openWhen` and in its rules                                                                                        |
-| `message` | for the players whose elves are on the shining plates at that moment; at most 70 characters in each language                                                     |
-| `shinesWhen` | optional: a flag without which all plates of the group are dark and count nobody; left out = they shine from the beginning |
+| Field        | Meaning                                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`         | unique among the groups of the room; used by `levels`                                                                                                            |
+| `tiles`      | 1 to 6 plates **in the order of shining**: only the first ones shine, as many as are needed now                                                                  |
+| `needed`     | how many are needed with 2, 3, 4, 5 and 6 elves on the floor; all five numbers, at least 2, never more than elves or plates, and never fewer with more elves     |
+| `way`        | `{ "holdSeconds": 3 }`: all are occupied for so many seconds without a break, a whole number from 1 to 10; or `{ "sameTime": true }`: stepped on within 1 second |
+| `flag`       | set when the group is done; a door uses it in `openWhen` and in its rules                                                                                        |
+| `message`    | for the players whose elves are on the shining plates at that moment; at most 70 characters in each language                                                     |
+| `shinesWhen` | optional: a flag without which all plates of the group are dark and count nobody; left out = they shine from the beginning                                       |
 
 Recommended numbers:
 
