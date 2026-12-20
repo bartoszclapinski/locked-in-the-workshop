@@ -638,6 +638,19 @@ describe('tvView', () => {
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 
+  it.each([
+    ['conveyor', 'presents'],
+    ['table', 'noteAndCandle'],
+  ])('can have a %s with the decoration %s', (look, decor) => {
+    const objects = [{ ...table, look, decor }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
+  it('has no field for a decoration that is not there', () => {
+    const read = parseChanged(tvView, { objects: [table] });
+    expect(JSON.stringify(read)).not.toContain('decor');
+  });
+
   it('has no field for a sign that is not there', () => {
     const read = parseChanged(tvView, { objects: [{ ...table, look: 'reindeer' }] });
     expect(JSON.stringify(read)).not.toContain('sign');
@@ -708,6 +721,10 @@ describe('tvView', () => {
     [{ ...table, look: 'crate', sign: 'star' }],
     [{ ...table, look: 'valve', sign: 'nose' }],
     [{ ...table, look: 'boiler', sign: 'star' }],
+    [{ ...table, decor: 'presents' }],
+    [{ ...table, decor: 'flowers' }],
+    [{ ...table, decor: null }],
+    [{ ...table, look: 'safe', decor: 'noteAndCandle' }],
     [{ ...table, open: undefined }],
     [{ ...table, open: 'yes' }],
     [{ ...table, tiles: undefined }],

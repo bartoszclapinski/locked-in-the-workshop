@@ -25,7 +25,7 @@ interface FieldsOnLevels {
 
 /** The floor and the picture on the TV come from the ones that are the same. */
 const OBJECT: FieldsOnLevels = {
-  same: ['id', 'look', 'sign', 'tiles', 'blocks', 'completeFlag', 'takesWhen'],
+  same: ['id', 'look', 'sign', 'decor', 'tiles', 'blocks', 'completeFlag', 'takesWhen'],
   changeable: [
     ...['useFrom', 'rules', 'name', 'closeUps', 'openWhen', 'lastWhen'],
     ...['waitsFor', 'completeMessage', 'wrongMessage', 'tooEarlyMessage'],

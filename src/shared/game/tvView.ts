@@ -3,7 +3,7 @@ import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from '../lobby/elves';
 import { hostOf, type LobbyState, type PlayerId } from '../lobby/lobby';
 import type { ItemColor, ItemLook, RoomItem } from '../rooms/items';
-import type { ObjectLook, ObjectSign } from '../rooms/objects';
+import type { ObjectDecor, ObjectLook, ObjectSign } from '../rooms/objects';
 import { roomNow, type PlacedObject } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { secondsOf, type GameState } from './gameState';
@@ -35,6 +35,8 @@ export interface TvObject {
   readonly look: ObjectLook;
   /** Of a reindeer or a valve; left out = none. */
   readonly sign?: ObjectSign;
+  /** Only a picture; left out = none. */
+  readonly decor?: ObjectDecor;
   /** Where it stands now. */
   readonly tiles: readonly Tile[];
   readonly open: boolean;
@@ -125,8 +127,9 @@ export function viewForTv(
   return { scene: 'roomDone', ...parts, ...end, ...(saved && hasNextRoom ? { saved } : {}) };
 }
 
-function tvObject({ id, look, sign, tiles, isOpen }: PlacedObject): TvObject {
-  return { id, look, ...(sign === undefined ? {} : { sign }), tiles, open: isOpen };
+function tvObject({ id, look, sign, decor, tiles, isOpen }: PlacedObject): TvObject {
+  const extra = { ...(sign === undefined ? {} : { sign }), ...(decor === undefined ? {} : { decor }) };
+  return { id, look, ...extra, tiles, open: isOpen };
 }
 
 function tvItem({ look, color, label, radius }: RoomItem, at: ItemSpot | undefined, dark: boolean): TvItem[] {

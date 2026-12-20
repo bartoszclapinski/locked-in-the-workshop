@@ -48,6 +48,7 @@
     {
       "id": "conveyor",
       "look": "conveyor",
+      "decor": "presents",
       "tiles": [
         {
           "x": 1,
@@ -71,6 +72,7 @@
     {
       "id": "table",
       "look": "table",
+      "decor": "noteAndCandle",
       "tiles": [
         {
           "x": 5,

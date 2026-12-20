@@ -1,7 +1,7 @@
 # Plan 027. Graphics and HUD
 
 - Spec: `docs/specs/027-graphics-and-hud.md` (story S-11)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/027-graphics-and-hud`)
 
@@ -202,7 +202,7 @@ Found by building the fields in the copy and running everything. No test is remo
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The game can be played after every step. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **`decor` in the room file** (45 min). Commit `feat(027): a room file can ask for decorations`.
+- [x] 1. **`decor` in the room file** (45 min). Commit `feat(027): a room file can ask for decorations`.
   - `objects.test.ts`: both values on their look; an unknown one, each on another look, on a place for items, and a value that is not a text: the error names `objects[i].decor`. `levels.test.ts`: a level that changes, adds or removes it is refused. `adventureFile.test.ts`: the error names the file (16).
   - `src/server/familyAdventure.test.ts`: in the rooms of the family only the conveyor and the table of the Packing Room have `decor` (15).
   - `tvView.test.ts`, `protocol.test.ts`: the field is in the view only when it is set; a wrong one is refused.

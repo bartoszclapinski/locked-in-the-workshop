@@ -149,6 +149,18 @@ describe('loadAdventures', () => {
     writeRoom('second-room', '{"cols": 8}');
     expect(() => loadAdventures(dir)).toThrow(/second-room\.json: rows must be a positive whole number$/);
   });
+
+  it('names the file and the field of a decoration that does not fit', () => {
+    const room = packingRoom() as { objects: { look: string; decor?: string }[] };
+    const objects = room.objects.map((object) =>
+      object.look === 'tree' ? { ...object, decor: 'presents' } : object,
+    );
+    list(['packing-room-v1', 'wrong-decor']);
+    writeRoom('wrong-decor', JSON.stringify({ ...room, objects }));
+    expect(() => loadAdventure(dir)).toThrow(
+      /^Cannot load the room from .*wrong-decor\.json: objects\[0\]\.decor "presents" is only for the look conveyor$/,
+    );
+  });
 });
 
 describe('the test adventure', () => {

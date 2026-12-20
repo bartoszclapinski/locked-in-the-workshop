@@ -26,7 +26,7 @@ import type { SavedGameView, TakenElf, TvLobby, TvLobbyPlayer } from './lobby/vi
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
 import { isItemColor, isItemLook, isRadius } from './rooms/items';
-import { MAX_ITEMS_IN_PLACE, isObjectLook, isSignOf } from './rooms/objects';
+import { MAX_ITEMS_IN_PLACE, isDecorOf, isObjectLook, isSignOf } from './rooms/objects';
 import { MAX_HOLD_SECONDS, MAX_PLATES } from './rooms/plates';
 import { MAX_ENDING_SENTENCES } from './rooms/rules';
 
@@ -134,15 +134,17 @@ function readTvPlayer(fields: Fields, room: TvRoom): TvPlayer | null {
   return tile !== null && isInside(tile, room) ? { id, name, elf, connected, tile, looking } : null;
 }
 
-function readTvObject({ id, look, sign, tiles, open }: Fields, room: TvRoom): TvObject | null {
+function readTvObject({ id, look, sign, decor, tiles, open }: Fields, room: TvRoom): TvObject | null {
   if (!isNonEmptyString(id) || !isObjectLook(look) || typeof open !== 'boolean') return null;
   if (sign !== undefined && !isSignOf(look, sign)) return null;
+  if (decor !== undefined && !isDecorOf(look, decor)) return null;
   const places = readList(tiles, (item) => {
     const tile = readTile(item);
     return tile !== null && isInside(tile, room) ? tile : null;
   });
   if (places === null || places.length === 0) return null;
-  return { id, look, ...(sign === undefined ? {} : { sign }), tiles: places, open };
+  const extra = { ...(sign === undefined ? {} : { sign }), ...(decor === undefined ? {} : { decor }) };
+  return { id, look, ...extra, tiles: places, open };
 }
 
 function readPlateCount({ occupied, needed }: Fields): Pick<PlateView, 'occupied' | 'needed'> | null {

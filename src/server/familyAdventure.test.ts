@@ -6,7 +6,7 @@ import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { Play, RecordedPlay } from '../shared/game/testPlay';
 import { viewForTv } from '../shared/game/tvView';
 import { ELF_IDS } from '../shared/lobby/elves';
-import type { Level } from '../shared/lobby/level';
+import { LEVELS, type Level } from '../shared/lobby/level';
 import { TEST_SEED } from '../shared/rooms/testCodes';
 import { loadAdventures } from './adventureFile';
 import type { GameServer } from './gameServer';
@@ -84,4 +84,16 @@ describe('the adventure of the family', () => {
     expect(end.ending).toHaveLength(3);
     expect(phones.size).toBe(6);
   }, 120_000);
+});
+
+describe('the decorations of the family', () => {
+  it.each(LEVELS)('are only on the conveyor and the table of the Packing Room, on %s', (level) => {
+    const decorated = loadAdventures()[level].rooms.flatMap(({ id, objects }) =>
+      objects.flatMap((object) => (object.decor === undefined ? [] : [[id, object.id, object.decor]])),
+    );
+    expect(decorated).toEqual([
+      ['packing-room-v1', 'conveyor', 'presents'],
+      ['packing-room-v1', 'table', 'noteAndCandle'],
+    ]);
+  });
 });

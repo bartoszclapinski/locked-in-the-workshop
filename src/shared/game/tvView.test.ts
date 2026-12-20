@@ -139,6 +139,21 @@ describe('viewForTv', () => {
     expect(seen[1]).not.toHaveProperty('sign');
   });
 
+  it('has the decoration of an object, and no field for it on the others', () => {
+    const { id, ...file } = room;
+    const belt = (id: string, x: number, more: object = {}): object => ({
+      ...{ id, look: 'conveyor', tiles: [{ x, y: 3 }], blocks: true },
+      ...more,
+    });
+    const objects = [belt('first', 2, { decor: 'presents' }), belt('second', 5)];
+    const { objects: seen } = viewForTv(game, lobby, parseRoom(id, { ...file, drawnCodes: {}, objects }));
+    expect(seen[0]).toEqual({
+      ...{ id: 'first', look: 'conveyor', tiles: [{ x: 2, y: 3 }] },
+      ...{ open: false, decor: 'presents' },
+    });
+    expect(seen[1]).not.toHaveProperty('decor');
+  });
+
   it('says which objects are open, and nothing about a keypad', () => {
     const { id, ...file } = room;
     const name = { pl: 'Sejf', en: 'Safe' };

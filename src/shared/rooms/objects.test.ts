@@ -77,3 +77,57 @@ describe('the sign of a valve', () => {
     );
   });
 });
+
+describe('the decorations of an object', () => {
+  const conveyor = { id: 'belt', look: 'conveyor', tiles: [{ x: 1, y: 0 }], blocks: true };
+  const table = { id: 'desk', look: 'table', tiles: [{ x: 3, y: 3 }], blocks: true };
+  const read = (object: object) => readObjects([object], size)[0];
+
+  it.each([
+    ['presents', conveyor],
+    ['noteAndCandle', table],
+  ])('are read as they are written: %s', (decor, object) => {
+    expect(read({ ...object, decor })?.decor).toBe(decor);
+  });
+
+  it('may be left out, and then there is no such field', () => {
+    expect(read(conveyor)).not.toHaveProperty('decor');
+  });
+
+  it.each(['flowers', 'toString', '', null, 1, true, ['presents']])(
+    'are refused when they are %o',
+    (decor) => {
+      expect(() => read({ ...conveyor, decor })).toThrow(
+        new Error(`objects[0].decor is not a known decoration: ${JSON.stringify(decor)}`),
+      );
+    },
+  );
+
+  it.each(OBJECT_LOOKS.filter((look) => look !== 'conveyor'))(
+    'presents are refused on another look: %s',
+    (look) => {
+      expect(() => read({ ...conveyor, look, decor: 'presents' })).toThrow(
+        new Error('objects[0].decor "presents" is only for the look conveyor'),
+      );
+    },
+  );
+
+  it.each(OBJECT_LOOKS.filter((look) => look !== 'table'))(
+    'a note is refused on another look: %s',
+    (look) => {
+      expect(() => read({ ...table, look, decor: 'noteAndCandle' })).toThrow(
+        new Error('objects[0].decor "noteAndCandle" is only for the look table'),
+      );
+    },
+  );
+
+  it('are refused on a place for items', () => {
+    const place = {
+      ...{ waitsFor: ['letter'], completeFlag: 'done' },
+      ...{ completeMessage: { pl: 'Jest', en: 'Done' }, wrongMessage: { pl: 'Nie', en: 'No' } },
+    };
+    expect(() => read({ ...table, ...place, decor: 'noteAndCandle' })).toThrow(
+      new Error('objects[0].decor must be left out, because the object is a place for items'),
+    );
+  });
+});

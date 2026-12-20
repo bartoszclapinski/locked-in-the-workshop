@@ -46,6 +46,12 @@ const SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = {
   valve: VALVE_SIGNS,
 };
 
+/** What the TV may draw on an object only to make the room nicer: never a clue, an item or something to use. */
+export const OBJECT_DECORS = ['presents', 'noteAndCandle'] as const;
+export type ObjectDecor = (typeof OBJECT_DECORS)[number];
+/** Each decoration fits only one look. */
+const LOOK_OF_DECOR: Record<ObjectDecor, ObjectLook> = { presents: 'conveyor', noteAndCandle: 'table' };
+
 /** Those that the TV can also draw open: in an open bed Santa is awake, an open reindeer is fed, and an open boiler is hot. */
 export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door', 'bed', 'reindeer', 'boiler', 'valve'];
 
@@ -76,6 +82,8 @@ export interface RoomObject {
   readonly look: ObjectLook;
   /** Only of a reindeer or a valve; left out = none. */
   readonly sign?: ObjectSign;
+  /** Only a picture; left out = none. Never on a place for items. */
+  readonly decor?: ObjectDecor;
   /** At Start. At least one; for something on a wall the floor in front of it. The shape is drawn from the first one. */
   readonly tiles: readonly Tile[];
   /** Whether it keeps the elves away from its `tiles`. */
@@ -98,6 +106,12 @@ export interface RoomObject {
 
 export function isObjectLook(value: unknown): value is ObjectLook {
   return (OBJECT_LOOKS as readonly unknown[]).includes(value);
+}
+
+export function isDecorOf(look: ObjectLook, value: unknown): value is ObjectDecor {
+  return (
+    (OBJECT_DECORS as readonly unknown[]).includes(value) && LOOK_OF_DECOR[value as ObjectDecor] === look
+  );
 }
 
 export function isSignOf(look: ObjectLook, value: unknown): value is ObjectSign {
@@ -129,6 +143,7 @@ const FIELDS = [
   'id',
   'look',
   'sign',
+  'decor',
   'tiles',
   'blocks',
   'useFrom',
@@ -163,8 +178,9 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
     throw new Error(`${place}.openWhen is only for the looks ${OPENING_LOOKS.join(', ')}`);
   }
   const lastWhen = readOptionalFlag(fields, 'lastWhen', place);
+  const decor = readDecor(fields.decor, look, itemPlace !== null, `${place}.decor`);
   return {
-    ...{ id, look, ...readSign(fields.sign, look, `${place}.sign`), tiles, blocks, useFrom, rules },
+    ...{ id, look, ...readSign(fields.sign, look, `${place}.sign`), ...decor, tiles, blocks, useFrom, rules },
     ...{ ...lookingAt, openWhen, lastWhen, place: itemPlace },
   };
 }
@@ -176,6 +192,24 @@ function readSign(value: unknown, look: ObjectLook, place: string): Pick<RoomObj
   }
   if (!isSignOf(look, value)) throw new Error(`${place} is not a known sign: ${JSON.stringify(value)}`);
   return { sign: value };
+}
+
+function readDecor(
+  value: unknown,
+  look: ObjectLook,
+  isPlace: boolean,
+  place: string,
+): Pick<RoomObject, 'decor'> {
+  if (value === undefined) return {};
+  if (!(OBJECT_DECORS as readonly unknown[]).includes(value)) {
+    throw new Error(`${place} is not a known decoration: ${JSON.stringify(value)}`);
+  }
+  const decor = value as ObjectDecor;
+  if (LOOK_OF_DECOR[decor] !== look) {
+    throw new Error(`${place} "${decor}" is only for the look ${LOOK_OF_DECOR[decor]}`);
+  }
+  if (isPlace) throw new Error(`${place} must be left out, because the object is a place for items`);
+  return { decor };
 }
 
 function readOptionalFlag(fields: Fields, name: 'openWhen' | 'lastWhen', place: string): string | null {
