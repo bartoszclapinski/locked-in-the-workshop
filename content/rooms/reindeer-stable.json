@@ -1,0 +1,992 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": { "x": 4, "y": 7 },
+    "handyman": { "x": 5, "y": 7 },
+    "tiny": { "x": 6, "y": 7 },
+    "uvTorch": { "x": 4, "y": 8 },
+    "runeReader": { "x": 5, "y": 8 },
+    "keenEar": { "x": 6, "y": 8 }
+  },
+  "drawnCodes": { "gate": { "length": 4 } },
+  "objects": [
+    {
+      "id": "star",
+      "look": "reindeer",
+      "sign": "star",
+      "tiles": [
+        { "x": 0, "y": 0 },
+        { "x": 1, "y": 0 }
+      ],
+      "blocks": true,
+      "openWhen": "starFed",
+      "waitsFor": ["carrots"],
+      "completeFlag": "starFed",
+      "completeMessage": {
+        "pl": "Najedzony! Coś mignęło na jego derce…",
+        "en": "It is full! Something flashed on its blanket…"
+      },
+      "wrongMessage": {
+        "pl": "Kręci nosem. Tego nie zje!",
+        "en": "It turns up its nose. It will not eat this!"
+      },
+      "takesWhen": "bellFed",
+      "tooEarlyMessage": {
+        "pl": "Patrzy na sąsiadów. Teraz kolej na kogoś innego!",
+        "en": "It looks at the others. It is somebody else's turn!"
+      },
+      "name": { "pl": "Renifer z gwiazdą", "en": "Reindeer with the star" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "starFed" },
+            { "type": "skill", "elf": "uvTorch" }
+          ],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [{ "text": { "pl": "Na derce świeci cyfra", "en": "A digit glows on the blanket" } }],
+          "digit": { "drawnCode": "gate", "place": 2 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "starFed" }],
+          "title": { "pl": "Derka renifera", "en": "The reindeer's blanket" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś na niej jest, ale zobaczy to tylko Zielony, czyli Latarka UV.",
+                "en": "There is something on it, but only Green, the UV Torch, can see it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "title": { "pl": "Pod żłobem", "en": "Under the trough" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Leżą tu same ogryzione marchewki.",
+                "en": "There are only nibbled carrots here."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pod żłobem leżą jakieś resztki. Wejdzie tam tylko Żółty, czyli Mały.",
+                "en": "There are some leftovers under the trough. Only Yellow, Tiny, can get in there."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "look": "reindeer",
+      "sign": "moon",
+      "tiles": [
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 }
+      ],
+      "blocks": true,
+      "openWhen": "moonFed",
+      "waitsFor": ["acorns", "sugar"],
+      "completeFlag": "moonFed",
+      "completeMessage": {
+        "pl": "Najedzony! Odsunął się od żłobu…",
+        "en": "It is full! It has stepped back from the trough…"
+      },
+      "wrongMessage": {
+        "pl": "Kręci nosem. Tego nie zje!",
+        "en": "It turns up its nose. It will not eat this!"
+      },
+      "takesWhen": "starFed",
+      "tooEarlyMessage": {
+        "pl": "Patrzy na sąsiadów. Teraz kolej na kogoś innego!",
+        "en": "It looks at the others. It is somebody else's turn!"
+      },
+      "name": { "pl": "Renifer z księżycem", "en": "Reindeer with the moon" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "moonFed" },
+            { "type": "skill", "elf": "tiny" }
+          ],
+          "title": { "pl": "Za żłobem", "en": "Behind the trough" },
+          "lines": [
+            { "text": { "pl": "Ktoś wydrapał tu cyfrę", "en": "Somebody has scratched a digit here" } }
+          ],
+          "digit": { "drawnCode": "gate", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moonFed" }],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś jest za żłobem. Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "There is something behind the trough. Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "keenEar" }],
+          "title": { "pl": "Renifer mruczy", "en": "The reindeer is mumbling" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Znowu muszę czekać, aż naje się ten z gwiazdą…”",
+                "en": "“Again I have to wait until the one with the star is full…”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Mruczy coś pod nosem. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                "en": "It is mumbling something. Only Purple, the Keen Ear, can make it out."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "look": "reindeer",
+      "sign": "bell",
+      "tiles": [
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "blocks": true,
+      "openWhen": "bellFed",
+      "waitsFor": ["hay", "apples"],
+      "completeFlag": "bellFed",
+      "completeMessage": {
+        "pl": "Najedzony! Dzwonek na jego szyi cicho dzwoni…",
+        "en": "It is full! The bell on its neck rings softly…"
+      },
+      "wrongMessage": {
+        "pl": "Kręci nosem. Tego nie zje!",
+        "en": "It turns up its nose. It will not eat this!"
+      },
+      "name": { "pl": "Renifer z dzwonkiem", "en": "Reindeer with the bell" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "bellFed" },
+            { "type": "skill", "elf": "keenEar" }
+          ],
+          "title": { "pl": "Słyszysz dzwonek", "en": "You hear the bell" },
+          "lines": [{ "text": { "pl": "Dzwonek wydzwania cyfrę", "en": "The bell rings out a digit" } }],
+          "digit": { "drawnCode": "gate", "place": 1 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bellFed" }],
+          "title": { "pl": "Dzwonek dzwoni", "en": "The bell is ringing" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Ledwo go słychać. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                "en": "You can barely hear it. Only Purple, the Keen Ear, can make it out."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [
+            { "text": { "pl": "Na żłobie świeci napis:", "en": "A sign glows on the trough:" } },
+            { "text": { "pl": "„Siano i jabłka.”", "en": "“Hay and apples.”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Napis na żłobie jest niewidzialny. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                "en": "The sign on the trough is invisible. Only Green, the UV Torch, can read it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "rudolf",
+      "look": "reindeer",
+      "sign": "nose",
+      "tiles": [
+        { "x": 6, "y": 0 },
+        { "x": 7, "y": 0 }
+      ],
+      "blocks": true,
+      "openWhen": "rudolfFed",
+      "waitsFor": ["moss"],
+      "completeFlag": "rudolfFed",
+      "completeMessage": {
+        "pl": "Nos Rudolfa świeci! Teraz widać drogę.",
+        "en": "Rudolph's nose is shining! Now you can see the way."
+      },
+      "wrongMessage": { "pl": "Rudolf wypluwa to na podłogę!", "en": "Rudolph spits it out on the floor!" },
+      "takesWhen": "gateOpen",
+      "tooEarlyMessage": {
+        "pl": "Bramka Rudolfa jest zamknięta na kod.",
+        "en": "Rudolph's gate is locked with a code."
+      },
+      "name": { "pl": "Rudolf", "en": "Rudolph" },
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "rudolfFed" }],
+          "title": { "pl": "Nos świeci!", "en": "The nose is shining!" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Rudolf oświetla wam przejście.",
+                "en": "Rudolph lights up the passage for you."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "gateOpen" }],
+          "title": { "pl": "Głodny Rudolf", "en": "Hungry Rudolph" },
+          "lines": [
+            { "text": { "pl": "Bramka jest otwarta.", "en": "The gate is open." } },
+            {
+              "text": {
+                "pl": "Rudolf czeka na swój przysmak.",
+                "en": "Rudolph is waiting for his favorite food."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Bramka Rudolfa", "en": "Rudolph's gate" },
+          "lines": [
+            { "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." } }
+          ],
+          "keypad": {
+            "drawnCode": "gate",
+            "flag": "gateOpen",
+            "message": {
+              "pl": "Klik! Bramka otwarta. Rudolf jest głodny!",
+              "en": "Click! The gate is open. Rudolph is hungry!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "blocks": false,
+      "openWhen": "rudolfFed",
+      "useFrom": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "rudolfFed" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": { "pl": "Renifery najedzone!", "en": "The reindeer are full!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Za ciemno, żeby iść dalej. Kto nam poświeci?",
+                "en": "It is too dark to go on. Who will light the way?"
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Ciemne przejście", "en": "Dark passage" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "rudolfFed" }],
+          "title": { "pl": "Droga wolna", "en": "The way is clear" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść ze stajni.",
+                "en": "Press Action to leave the stable."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciemne przejście", "en": "Dark passage" },
+          "lines": [
+            { "text": { "pl": "Nic tu nie widać.", "en": "You cannot see a thing." } },
+            {
+              "text": {
+                "pl": "Ktoś ma nos, który świeci, gdy nie jest głodny.",
+                "en": "Somebody has a nose that shines when he is not hungry."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 4 },
+        { "x": 0, "y": 5 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 4 },
+        { "x": 0, "y": 5 }
+      ],
+      "name": { "pl": "Ściana z runami", "en": "Wall with runes" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "runeReader" }],
+          "title": { "pl": "Runy elfów", "en": "Elf runes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Gwiazda je zaraz po Dzwonku.”",
+                "en": "“The Star eats right after the Bell.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "chest",
+      "look": "crate",
+      "tiles": [{ "x": 11, "y": 3 }],
+      "blocks": true,
+      "name": { "pl": "Ciężka skrzynia", "en": "Heavy chest" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "List pod wiekiem", "en": "A letter under the lid" },
+          "lines": [
+            { "text": { "pl": "„Rudolf je tylko mech. Zosia”", "en": "“Rudolph eats only moss. Zosia”" } },
+            { "text": { "pl": "Obok listu jest cyfra.", "en": "There is a digit next to the letter." } }
+          ],
+          "digit": { "drawnCode": "gate", "place": 4 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ani drgnie", "en": "It won't budge" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wieko podniesie tylko Czerwony, czyli Siłacz.",
+                "en": "Only Red, the Strongman, can lift the lid."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "feeder",
+      "look": "conveyor",
+      "tiles": [
+        { "x": 8, "y": 6 },
+        { "x": 9, "y": 6 }
+      ],
+      "blocks": true,
+      "name": { "pl": "Podajnik karmy", "en": "Feed conveyor" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "title": { "pl": "Naprawiony podajnik", "en": "Conveyor repaired" },
+          "lines": [
+            { "text": { "pl": "Na wyświetlaczu widać napis:", "en": "The display says:" } },
+            { "text": { "pl": "„Księżyc: żołędzie i cukier.”", "en": "“Moon: acorns and sugar.”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zepsuty podajnik", "en": "Broken conveyor" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naprawi go tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "Only Orange, the Handyman, can repair it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "hay",
+      "look": "hayBucket",
+      "tile": { "x": 1, "y": 8 },
+      "name": { "pl": "Wiadro siana", "en": "Bucket of hay" }
+    },
+    {
+      "id": "apples",
+      "look": "appleBucket",
+      "tile": { "x": 9, "y": 9 },
+      "name": { "pl": "Wiadro jabłek", "en": "Bucket of apples" }
+    },
+    {
+      "id": "carrots",
+      "look": "carrotBucket",
+      "tile": { "x": 12, "y": 8 },
+      "name": { "pl": "Wiadro marchewek", "en": "Bucket of carrots" }
+    },
+    {
+      "id": "acorns",
+      "look": "acornBucket",
+      "tile": { "x": 8, "y": 3 },
+      "name": { "pl": "Wiadro żołędzi", "en": "Bucket of acorns" }
+    },
+    {
+      "id": "sugar",
+      "look": "sugarBucket",
+      "tile": { "x": 2, "y": 3 },
+      "name": { "pl": "Wiadro kostek cukru", "en": "Bucket of sugar cubes" }
+    },
+    {
+      "id": "moss",
+      "look": "mossBucket",
+      "tile": { "x": 13, "y": 5 },
+      "name": { "pl": "Wiadro mchu", "en": "Bucket of moss" }
+    },
+    {
+      "id": "gingerbread",
+      "look": "gingerbreadBucket",
+      "tile": { "x": 4, "y": 5 },
+      "name": { "pl": "Wiadro pierników", "en": "Bucket of gingerbread" },
+      "inRoom": false
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "gate": { "length": 3 } },
+      "items": { "apples": { "inRoom": false }, "sugar": { "inRoom": false } },
+      "moon": { "waitsFor": ["acorns"] },
+      "bell": {
+        "waitsFor": ["hay"],
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bellFed" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Słyszysz dzwonek", "en": "You hear the bell" },
+            "lines": [{ "text": { "pl": "Dzwonek wydzwania cyfrę", "en": "The bell rings out a digit" } }],
+            "digit": { "drawnCode": "gate", "place": 1 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bellFed" }],
+            "title": { "pl": "Dzwonek dzwoni", "en": "The bell is ringing" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ledwo go słychać. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                  "en": "You can barely hear it. Only Purple, the Keen Ear, can make it out."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Na żłobie świeci napis:", "en": "A sign glows on the trough:" } },
+              { "text": { "pl": "„Siano.”", "en": "“Hay.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Napis na żłobie jest niewidzialny. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                  "en": "The sign on the trough is invisible. Only Green, the UV Torch, can read it."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      },
+      "rudolf": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "rudolfFed" }],
+            "title": { "pl": "Nos świeci!", "en": "The nose is shining!" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Rudolf oświetla wam przejście.",
+                  "en": "Rudolph lights up the passage for you."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "gateOpen" }],
+            "title": { "pl": "Głodny Rudolf", "en": "Hungry Rudolph" },
+            "lines": [
+              { "text": { "pl": "Bramka jest otwarta.", "en": "The gate is open." } },
+              {
+                "text": {
+                  "pl": "Rudolf czeka na swój przysmak.",
+                  "en": "Rudolph is waiting for his favorite food."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Bramka Rudolfa", "en": "Rudolph's gate" },
+            "lines": [
+              { "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." } },
+              {
+                "text": {
+                  "pl": "Każdy najedzony renifer ma jedną.",
+                  "en": "Every reindeer that is full has one."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "gate",
+              "flag": "gateOpen",
+              "message": {
+                "pl": "Klik! Bramka otwarta. Rudolf jest głodny!",
+                "en": "Click! The gate is open. Rudolph is hungry!"
+              }
+            }
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Najpierw je Dzwonek, potem Gwiazda, a po niej Księżyc.”",
+                  "en": "“First the Bell eats, then the Star, and after it the Moon.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "chest": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "List pod wiekiem", "en": "A letter under the lid" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Kochany Mikołaju! Rudolf je tylko mech. Zosia”",
+                  "en": "“Dear Santa! Rudolph eats only moss. Zosia”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ani drgnie", "en": "It won't budge" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wieko podniesie tylko Czerwony, czyli Siłacz.",
+                  "en": "Only Red, the Strongman, can lift the lid."
+                }
+              }
+            ],
+            "helper": "strongman"
+          }
+        ]
+      },
+      "feeder": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Naprawiony podajnik", "en": "Conveyor repaired" },
+            "lines": [
+              { "text": { "pl": "Na wyświetlaczu widać napis:", "en": "The display says:" } },
+              { "text": { "pl": "„Księżyc: żołędzie.”", "en": "“Moon: acorns.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zepsuty podajnik", "en": "Broken conveyor" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naprawi go tylko Pomarańczowy, czyli Złota rączka.",
+                  "en": "Only Orange, the Handyman, can repair it."
+                }
+              }
+            ],
+            "helper": "handyman"
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "gate": { "length": 5, "without": [6] } },
+      "items": { "gingerbread": { "inRoom": true } },
+      "star": {
+        "wrongMessage": { "pl": "Odwraca głowę.", "en": "It turns its head away." },
+        "tooEarlyMessage": { "pl": "Odwraca głowę.", "en": "It turns its head away." },
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "starFed" },
+              { "type": "skill", "elf": "uvTorch" }
+            ],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [{ "text": { "pl": "Na derce świeci cyfra", "en": "A digit glows on the blanket" } }],
+            "digit": { "drawnCode": "gate", "place": 2 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "starFed" }],
+            "title": { "pl": "Derka renifera", "en": "The reindeer's blanket" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś na niej jest, ale w zwykłym świetle tego nie widać.",
+                  "en": "There is something on it, but ordinary light does not show it."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "tiny" }],
+            "title": { "pl": "Pod żłobem", "en": "Under the trough" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Leżą tu same ogryzione marchewki.",
+                  "en": "There are only nibbled carrots here."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Pod żłobem leżą jakieś resztki. Trzeba się tam wcisnąć.",
+                  "en": "There are some leftovers under the trough. Somebody has to squeeze in."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "moon": {
+        "wrongMessage": { "pl": "Odwraca głowę.", "en": "It turns its head away." },
+        "tooEarlyMessage": { "pl": "Odwraca głowę.", "en": "It turns its head away." },
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "moonFed" },
+              { "type": "skill", "elf": "tiny" }
+            ],
+            "title": { "pl": "Za żłobem", "en": "Behind the trough" },
+            "lines": [
+              { "text": { "pl": "Ktoś wydrapał tu cyfrę", "en": "Somebody has scratched a digit here" } }
+            ],
+            "digit": { "drawnCode": "gate", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "moonFed" }],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś jest za żłobem. Trzeba się tam wcisnąć.",
+                  "en": "There is something behind the trough. Somebody has to squeeze in."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Renifer mruczy", "en": "The reindeer is mumbling" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Ten z dzwonkiem zawsze je przede mną…”",
+                  "en": "“The one with the bell always eats before me…”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Mruczy coś pod nosem. Trzeba bardzo dobrego ucha.",
+                  "en": "It is mumbling something. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "bell": {
+        "wrongMessage": { "pl": "Odwraca głowę.", "en": "It turns its head away." },
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bellFed" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Słyszysz dzwonek", "en": "You hear the bell" },
+            "lines": [{ "text": { "pl": "Dzwonek wydzwania cyfrę", "en": "The bell rings out a digit" } }],
+            "digit": { "drawnCode": "gate", "place": 1 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bellFed" }],
+            "title": { "pl": "Dzwonek dzwoni", "en": "The bell is ringing" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ledwo go słychać. Trzeba bardzo dobrego ucha.",
+                  "en": "You can barely hear it. It takes a very good ear."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Na żłobie świeci napis:", "en": "A sign glows on the trough:" } },
+              { "text": { "pl": "„Siano i jabłka.”", "en": "“Hay and apples.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Głodny renifer", "en": "Hungry reindeer" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na żłobie coś jest, ale w zwykłym świetle tego nie widać.",
+                  "en": "There is something on the trough, but ordinary light does not show it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "rudolf": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "rudolfFed" }],
+            "title": { "pl": "Nos świeci!", "en": "The nose is shining!" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Rudolf oświetla wam przejście.",
+                  "en": "Rudolph lights up the passage for you."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "gateOpen" }],
+            "title": { "pl": "Głodny Rudolf", "en": "Hungry Rudolph" },
+            "lines": [
+              { "text": { "pl": "Bramka jest otwarta.", "en": "The gate is open." } },
+              {
+                "text": {
+                  "pl": "Rudolf czeka na swój przysmak.",
+                  "en": "Rudolph is waiting for his favorite food."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Bramka Rudolfa", "en": "Rudolph's gate" },
+            "lines": [
+              { "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." } }
+            ],
+            "keypad": {
+              "drawnCode": "gate",
+              "flag": "gateOpen",
+              "message": {
+                "pl": "Klik! Bramka otwarta. Rudolf jest głodny!",
+                "en": "Click! The gate is open. Rudolph is hungry!"
+              }
+            }
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Przed bramką Rudolfa jedzą trzy renifery.",
+                  "en": "“Three reindeer eat before Rudolph."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Gwiazda nie jest pierwsza ani trzecia.”",
+                  "en": "The Star is neither the first nor the third.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "chest": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "List pod wiekiem", "en": "A letter under the lid" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Rudolf je tylko mech, a pierniki są dla elfów. Zosia, 6 lat”",
+                  "en": "“Rudolph eats only moss, and gingerbread is for elves. Zosia, aged 6”"
+                }
+              },
+              { "text": { "pl": "Obok listu jest cyfra.", "en": "There is a digit next to the letter." } }
+            ],
+            "digit": { "drawnCode": "gate", "place": 4 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ani drgnie", "en": "It won't budge" },
+            "lines": [
+              { "text": { "pl": "Trzeba kogoś naprawdę silnego.", "en": "It takes somebody really strong." } }
+            ]
+          }
+        ]
+      },
+      "feeder": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "moonFed" },
+              { "type": "skill", "elf": "handyman" }
+            ],
+            "title": { "pl": "Naprawiony podajnik", "en": "Conveyor repaired" },
+            "lines": [
+              { "text": { "pl": "Wyświetlacz pokazuje teraz cyfrę", "en": "The display now shows a digit" } }
+            ],
+            "digit": { "drawnCode": "gate", "place": 5 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Naprawiony podajnik", "en": "Conveyor repaired" },
+            "lines": [
+              { "text": { "pl": "Na wyświetlaczu widać napis:", "en": "The display says:" } },
+              { "text": { "pl": "„Księżyc: żołędzie i cukier.”", "en": "“Moon: acorns and sugar.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zepsuty podajnik", "en": "Broken conveyor" },
+            "lines": [{ "text": { "pl": "Ktoś musi go naprawić.", "en": "Somebody has to repair it." } }]
+          }
+        ]
+      }
+    }
+  }
+}

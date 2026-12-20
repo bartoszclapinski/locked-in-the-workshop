@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
+import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
 import { isFree } from '../../shared/game/floor';
 import { allTiles } from '../../shared/game/testFloor';
@@ -28,6 +29,7 @@ const packing = sceneOf(parseRoom('packing-room-v1', packingRoom));
 const SCENES = [
   packing,
   sceneOf(parseRoom('parcel-warehouse', warehouse)),
+  sceneOf(parseRoom('reindeer-stable', stable)),
   sceneOf(parseRoom('santas-bedroom', bedroom)),
 ].map((scene) => [scene.room.id, scene] as const);
 const { room, projection, furniture, tiles: roomTiles } = packing;

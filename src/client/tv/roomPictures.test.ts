@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
+import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
 import type { TvPlateGroup } from '../../shared/game/plates';
 import { project } from '../../shared/iso/iso';
@@ -16,8 +17,10 @@ import { PILL } from './stripLayout';
 
 const ROOMS = [
   ['parcel-warehouse', warehouse],
+  ['reindeer-stable', stable],
   ['santas-bedroom', bedroom],
 ] as const;
+const ROOMS_WITH_PLATES = ROOMS.filter(([id, data]) => parseRoom(id, data).plates.length > 0);
 
 function bounds(shapes: readonly Shape[]) {
   const points = shapes.flatMap((shape) => shape.points);
@@ -52,6 +55,35 @@ describe.each(ROOMS)('the picture of %s', (id, data) => {
       }
     }
   });
+});
+
+describe('the reindeer of the stable', () => {
+  const room = parseRoom('reindeer-stable', stable);
+  const projection = roomProjection(room);
+  const picture = (id: string, open: boolean) => {
+    const one = room.objects.filter((object) => object.id === id).map((object) => ({ ...object, open }));
+    const pieces = standingPieces(one, projection).flatMap(({ shapes }) => shapes);
+    return bounds([...flatShapes(one, projection), ...pieces]);
+  };
+
+  it('do not cover the door, hungry or fed', () => {
+    const reindeer = room.objects.filter(({ look }) => look === 'reindeer');
+    expect(reindeer).toHaveLength(4);
+    for (const { id } of reindeer) {
+      for (const open of [false, true]) {
+        expect(picture(id, open).right, id).toBeLessThan(picture('door', false).left);
+      }
+    }
+  });
+});
+
+it('only the stable has no plates', () => {
+  expect(ROOMS_WITH_PLATES.map(([id]) => id)).toEqual(['parcel-warehouse', 'santas-bedroom']);
+});
+
+describe.each(ROOMS_WITH_PLATES)('the lines about the plates of %s', (id, data) => {
+  const room = parseRoom(id, data);
+  const projection = roomProjection(room);
 
   /** Measured in Chromium at 24 px, rounded up, as in `plateLinesLayout.test.ts`. */
   const WIDTHS: Record<string, number> = {
@@ -68,7 +100,7 @@ describe.each(ROOMS)('the picture of %s', (id, data) => {
     front.x + ((front.y + 18 - y) * (right.x - front.x)) / (front.y - right.y);
 
   it.each(LEVELS.flatMap((level) => (['pl', 'en'] as const).map((language) => [level, language] as const)))(
-    'keeps the lines about the plates away from the floor and the strip: %s, %s',
+    'are away from the floor and the strip: %s, %s',
     (level, language) => {
       const groups = parseRoom(room.id, data, level).plates.map(({ tiles, way }): TvPlateGroup => {
         const sameTime = 'sameTime' in way;
