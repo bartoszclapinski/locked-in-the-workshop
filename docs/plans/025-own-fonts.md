@@ -247,7 +247,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   - Look at the phone page in `npm run dev`, too (criterion 6).
   - E2E: `elf-choice`, `card-layout`, `pad`, `language`, `safe`, `return`.
   - Commit: `feat(025): the phones write in Fredoka and Rubik`
-- [ ] 7. **E2E: letters and layout** in the new `tests/e2e/fonts.spec.ts`, on its own server: `playOnOwnServer(3110, packingRoomOnly())`.
+- [x] 7. **E2E: letters and layout** in the new `tests/e2e/fonts.spec.ts`, on its own server: `playOnOwnServer(3110, packingRoomOnly())`.
   - **How it looks at the TV:** an init script keeps every `fillText` with its font and time (`Date.now()`). Phaser draws every new text twice, first without its padding; that does not matter here.
   1. _Letters._ For 600 and 700 Fredoka and 400 and 600 Rubik: every character of `CHECKED_LETTERS` on a canvas has the same pixels with `serif` and with `monospace` as the substitute; in HTML `CSS.getPlatformFontsForNode` (CDP) gives exactly one font, with `isCustomFont`, and as many glyphs as characters.
   2. _Which font where._ A fake server sends the lobby, a room with a plate and a feeding, the card, the map and the ending: every font of `fillText` is one of the two of `canvasFont`; the title, a name, a room and a code have Fredoka, a description, a sentence and a feeding have Rubik. On a phone, on the form, the choice, the waiting screen, the pad, the keypad and the end: every element with its own visible text has Fredoka when its weight is 600 or more, otherwise Rubik with 400.
