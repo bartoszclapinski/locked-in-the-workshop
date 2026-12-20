@@ -22,7 +22,13 @@ const crate = { id: 'crate', look: 'crate', tiles: [{ x: 4, y: 5 }], blocks: tru
 
 describe('parseRoom', () => {
   it('reads a valid room and takes the id from outside', () => {
-    expect(parseRoom('test-room', valid)).toEqual({ id: 'test-room', ...valid, drawnCodes: [], plates: [] });
+    expect(parseRoom('test-room', valid)).toEqual({
+      id: 'test-room',
+      ...valid,
+      drawnCodes: [],
+      plates: [],
+      items: [],
+    });
   });
 
   it.each([
@@ -87,7 +93,7 @@ describe('parseRoom', () => {
     expect(objects.map(({ id }) => id)).toEqual(['shaft', 'crate', 'tree']);
     expect(objects[0]).toEqual({
       ...shaft,
-      ...{ rules: [], name: null, closeUps: [], openWhen: null, lastWhen: null },
+      ...{ rules: [], name: null, closeUps: [], openWhen: null, lastWhen: null, place: null },
     });
   });
 

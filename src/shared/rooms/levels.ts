@@ -13,6 +13,8 @@ export interface ChangesOfLevel {
   readonly drawnCodes: unknown;
   /** By the id of the group of plates: whole fields. */
   readonly plates: ReadonlyMap<string, Fields>;
+  /** By the id of the item: whole fields. */
+  readonly items: ReadonlyMap<string, Fields>;
 }
 export type LevelChanges = Readonly<Record<OtherLevel, ChangesOfLevel>>;
 
@@ -23,46 +25,55 @@ interface FieldsOnLevels {
 
 /** The floor and the picture on the TV come from the ones that are the same. */
 const OBJECT: FieldsOnLevels = {
-  same: ['id', 'look', 'tiles', 'blocks'],
-  changeable: ['useFrom', 'rules', 'name', 'closeUps', 'openWhen', 'lastWhen'],
+  same: ['id', 'look', 'tiles', 'blocks', 'completeFlag'],
+  changeable: [
+    ...['useFrom', 'rules', 'name', 'closeUps', 'openWhen', 'lastWhen'],
+    ...['waitsFor', 'completeMessage', 'wrongMessage'],
+  ],
 };
 const PLATE_GROUP: FieldsOnLevels = {
   same: ['id', 'tiles', 'flag'],
   changeable: ['needed', 'way', 'message'],
 };
+const ITEM: FieldsOnLevels = {
+  same: ['id', 'look', 'color', 'tile'],
+  changeable: ['name', 'label', 'inRoom'],
+};
+
+/** Everything in the room that a level can change by its id. */
+interface IdsOfRoom {
+  readonly objects: readonly string[];
+  readonly plates: readonly string[];
+  /** Also of the items that are not in the room on Normal. */
+  readonly items: readonly string[];
+}
 
 /**
- * `ids` are those of the objects, `plateIds` those of the groups of plates. Checks only where the changes are; what is in
- * them is checked together with the room. `undefined` = no changes. Throws an `Error` that names the place and the
- * problem.
+ * Checks only where the changes are; what is in them is checked together with the room. `undefined` = no changes.
+ * Throws an `Error` that names the place and the problem.
  */
-export function readLevels(
-  value: unknown,
-  ids: readonly string[],
-  plateIds: readonly string[],
-): LevelChanges {
+export function readLevels(value: unknown, ids: IdsOfRoom): LevelChanges {
   const levels = value === undefined ? {} : readFields(value, 'levels', OTHER_LEVELS);
   const read = (level: OtherLevel): ChangesOfLevel =>
-    readLevel(levels[level] === undefined ? {} : levels[level], `levels.${level}`, ids, plateIds);
+    readLevel(levels[level] === undefined ? {} : levels[level], `levels.${level}`, ids);
   return { easy: read('easy'), hard: read('hard') };
 }
 
-function readLevel(
-  value: unknown,
-  place: string,
-  ids: readonly string[],
-  plateIds: readonly string[],
-): ChangesOfLevel {
-  const { drawnCodes, plates = {}, ...objects } = readAnyFields(value, place);
+function readLevel(value: unknown, place: string, ids: IdsOfRoom): ChangesOfLevel {
+  const { drawnCodes, plates = {}, items = {}, ...objects } = readAnyFields(value, place);
   return {
     objects: readById(objects, place, (id, idPlace) => {
-      if (!ids.includes(id)) throw new Error(`${idPlace} is not an object of the room`);
+      if (!ids.objects.includes(id)) throw new Error(`${idPlace} is not an object of the room`);
       return OBJECT;
     }),
     drawnCodes,
     plates: readById(readAnyFields(plates, `${place}.plates`), `${place}.plates`, (id, idPlace) => {
-      if (!plateIds.includes(id)) throw new Error(`${idPlace} is not a group of plates of the room`);
+      if (!ids.plates.includes(id)) throw new Error(`${idPlace} is not a group of plates of the room`);
       return PLATE_GROUP;
+    }),
+    items: readById(readAnyFields(items, `${place}.items`), `${place}.items`, (id, idPlace) => {
+      if (!ids.items.includes(id)) throw new Error(`${idPlace} is not an item of the room`);
+      return ITEM;
     }),
   };
 }
@@ -96,13 +107,14 @@ function readAnyFields(value: unknown, place: string): Fields {
 /** The raw room, whose Normal is already checked, with the changes of one level. */
 export function withChanges(
   room: Fields,
-  { objects, drawnCodes = room.drawnCodes, plates }: ChangesOfLevel,
+  { objects, drawnCodes = room.drawnCodes, plates, items }: ChangesOfLevel,
 ): Fields {
   return {
     ...room,
     objects: changeById(room.objects, objects),
     drawnCodes,
     plates: room.plates && changeById(room.plates, plates),
+    items: room.items && changeById(room.items, items),
   };
 }
 

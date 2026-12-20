@@ -20,6 +20,7 @@ const room: Room = {
   objects: [],
   drawnCodes: [],
   plates: [],
+  items: [],
 };
 
 /** A crate on (3, 3) and a rug, which does not block, on (3, 4). */
@@ -37,6 +38,7 @@ const furnished: Room = {
       closeUps: [],
       openWhen: null,
       lastWhen: null,
+      place: null,
     },
     {
       id: 'rug',
@@ -49,6 +51,7 @@ const furnished: Room = {
       closeUps: [],
       openWhen: null,
       lastWhen: null,
+      place: null,
     },
   ],
 };

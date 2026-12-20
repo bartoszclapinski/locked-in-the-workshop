@@ -105,6 +105,22 @@ describe('loadRoom', () => {
     );
   });
 
+  it('names the file, the place and the problem of an item in one error, also on a level', () => {
+    const { cols, rows, tileWidth, startTiles } = loadRoom('packing-room-v1');
+    const name = { pl: 'Paczka', en: 'Parcel' };
+    const items = [{ id: 'parcelA', look: 'parcel', tile: { x: 8, y: 2 }, name }];
+    const room = { cols, rows, tileWidth, startTiles, objects: [], items };
+    writeFileSync(join(dir, 'bad-item.json'), JSON.stringify(room));
+    expect(() => loadRoom('bad-item', dir)).toThrow(
+      /^Cannot load the room from .*bad-item\.json: items\[0\]\.tile \(8, 2\) is outside the room$/,
+    );
+    const levels = { hard: { items: { parcelA: { label: { pl: 'Nalepka' } } } } };
+    writeFileSync(join(dir, 'bad-label.json'), JSON.stringify({ ...room, cols: 9, levels }));
+    expect(() => loadRoom('bad-label', dir, 'hard')).toThrow(
+      /^Cannot load the room from .*bad-label\.json: levels\.hard: items\[0\]\.label: "en" is missing$/,
+    );
+  });
+
   describe('a room with levels', () => {
     const name = { pl: 'Choinka', en: 'Tree' };
     const closeUps = [{ conditions: [], title: name, lines: [{ text: name }] }];

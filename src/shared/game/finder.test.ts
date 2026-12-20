@@ -43,6 +43,7 @@ describe('finderOf', () => {
       objects: [],
       drawnCodes: [],
       plates: [],
+      items: [],
     };
     const lobby: LobbyState = {
       ...createLobby('MRÓZ'),

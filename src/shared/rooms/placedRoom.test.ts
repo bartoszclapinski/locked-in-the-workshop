@@ -35,6 +35,7 @@ function roomWith(objects: object[]): Room {
     objects: readObjects(objects, size),
     drawnCodes: [],
     plates: [],
+    items: [],
   };
 }
 

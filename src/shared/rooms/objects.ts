@@ -31,6 +31,25 @@ export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 /** Those that the TV can also draw open. */
 export const OPENING_LOOKS: readonly ObjectLook[] = ['safe', 'door'];
 
+/** In one place. */
+export const MAX_ITEMS_IN_PLACE = 6;
+/** On one tile of a look on which items are seen; the TV has no room to draw more. */
+export const ITEMS_ON_TILE = 2;
+/** The looks on which the TV draws the items of a place; into the others they go inside. */
+export const LOOKS_WITH_ITEMS: readonly ObjectLook[] = ['table', 'conveyor'];
+
+/** What makes an object a place for items. It is complete when it has all of them. */
+export interface ItemPlace {
+  /** Ids of the items that belong here, at least one. */
+  readonly items: readonly string[];
+  /** Set by the last item. */
+  readonly flag: string;
+  /** For the player who brings the last item. */
+  readonly message: LocalizedText;
+  /** For a player with an item that does not belong here. */
+  readonly wrongMessage: LocalizedText;
+}
+
 export interface RoomObject {
   /** Unique in the room. */
   readonly id: string;
@@ -51,6 +70,8 @@ export interface RoomObject {
   readonly openWhen: string | null;
   /** The flag after which it comes after the other objects in reach; `null` = it never does. */
   readonly lastWhen: string | null;
+  /** `null` = no items belong here. */
+  readonly place: ItemPlace | null;
 }
 
 export function isObjectLook(value: unknown): value is ObjectLook {
@@ -58,7 +79,7 @@ export function isObjectLook(value: unknown): value is ObjectLook {
 }
 
 /** In the changes of a level these stand next to the ids. */
-const NOT_IDS = ['drawnCodes', 'plates'];
+const NOT_IDS = ['drawnCodes', 'plates', 'items'];
 
 /** `flagsOfPlates` are set without any object. Throws an `Error` that names the place and the problem. */
 export function readObjects(
@@ -74,6 +95,8 @@ export function readObjects(
   return objects;
 }
 
+const PLACE_FIELDS = ['waitsFor', 'completeFlag', 'completeMessage', 'wrongMessage'];
+
 const FIELDS = [
   'id',
   'look',
@@ -85,6 +108,7 @@ const FIELDS = [
   'closeUps',
   'openWhen',
   'lastWhen',
+  ...PLACE_FIELDS,
 ];
 
 function readObject(value: unknown, place: string, size: GridSize): RoomObject {
@@ -101,6 +125,7 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
     fields.useFrom === undefined ? tilesNextTo(tiles, size) : readTiles(fields.useFrom, 'useFrom');
   const rules = fields.rules === undefined ? [] : readRules(fields.rules, `${place}.rules`);
   refuseWrongPush(rules, { blocks, tiles, hasUseFrom: fields.useFrom !== undefined }, place);
+  const itemPlace = readItemPlace(fields, { look, tiles, rules }, place);
   const lookingAt = readLookingAt(fields, place);
   if (lookingAt.closeUps.length === 0) refuseShowCloseUp(rules, place);
   const openWhen = readOptionalFlag(fields, 'openWhen', place);
@@ -108,11 +133,44 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
     throw new Error(`${place}.openWhen is only for the looks ${OPENING_LOOKS.join(', ')}`);
   }
   const lastWhen = readOptionalFlag(fields, 'lastWhen', place);
-  return { id, look, tiles, blocks, useFrom, rules, ...lookingAt, openWhen, lastWhen };
+  return { id, look, tiles, blocks, useFrom, rules, ...lookingAt, openWhen, lastWhen, place: itemPlace };
 }
 
 function readOptionalFlag(fields: Fields, name: 'openWhen' | 'lastWhen', place: string): string | null {
   return fields[name] === undefined ? null : readText(fields[name], `${place}.${name}`);
+}
+
+/** The four fields of a place: all or none. */
+function readItemPlace(
+  fields: Fields,
+  { look, tiles, rules }: Pick<RoomObject, 'look' | 'tiles' | 'rules'>,
+  place: string,
+): ItemPlace | null {
+  if (PLACE_FIELDS.every((field) => fields[field] === undefined)) return null;
+  const waitsFor = `${place}.waitsFor`;
+  const items = readItems(fields.waitsFor, waitsFor, readText);
+  if (items.length > MAX_ITEMS_IN_PLACE) {
+    throw new Error(`${waitsFor} has ${items.length} items, and the most is ${MAX_ITEMS_IN_PLACE}`);
+  }
+  const most = tiles.length * ITEMS_ON_TILE;
+  if (LOOKS_WITH_ITEMS.includes(look) && items.length > most) {
+    throw new Error(`${waitsFor} has ${items.length} items, but its ${look} has room for ${most}`);
+  }
+  refusePushedPlace(rules, waitsFor);
+  return {
+    items,
+    flag: readText(fields.completeFlag, `${place}.completeFlag`),
+    message: readLocalized(fields.completeMessage, `${place}.completeMessage`),
+    wrongMessage: readLocalized(fields.wrongMessage, `${place}.wrongMessage`),
+  };
+}
+
+function refusePushedPlace(rules: readonly Rule[], waitsFor: string): void {
+  rules.forEach(({ effects }, i) => {
+    const j = effects.findIndex(({ type }) => type === 'push');
+    if (j === -1) return;
+    throw new Error(`${waitsFor} must be left out, because rules[${i}].effects[${j}] pushes the object`);
+  });
 }
 
 /** A pushed object must take its place on the floor and the tiles to use it from with it. */
@@ -190,6 +248,7 @@ function refuseFlagsNobodySets(objects: readonly RoomObject[], flagsOfPlates: re
     ...effects.flatMap((effect) => (effect.type === 'setFlag' ? [effect.flag] : [])),
     ...keypads.map(({ flag }) => flag),
     ...flagsOfPlates,
+    ...objects.flatMap(({ place }) => (place === null ? [] : [place.flag])),
   ]);
   const checkFlag = (flag: string, place: string): void => {
     if (!set.has(flag)) throw new Error(`${place}: no effect in the room sets the flag "${flag}"`);

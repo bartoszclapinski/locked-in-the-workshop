@@ -8,7 +8,7 @@ import { playAgain } from './playAgain';
 
 const corner = { x: 0, y: 0 };
 const room: Room = {
-  ...{ id: 'test-room', cols: 8, rows: 7, tileWidth: 96, objects: [], drawnCodes: [], plates: [] },
+  ...{ id: 'test-room', cols: 8, rows: 7, tileWidth: 96, objects: [], drawnCodes: [], plates: [], items: [] },
   startTiles: {
     ...{ strongman: { x: 4, y: 4 }, tiny: { x: 5, y: 5 } },
     ...{ handyman: corner, uvTorch: corner, runeReader: corner, keenEar: corner },

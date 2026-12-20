@@ -1,7 +1,7 @@
 # Plan 019. Carried items
 
 - Spec: `docs/specs/019-carried-items.md` (story S-36)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/019-carried-items`)
 
@@ -260,7 +260,7 @@ Remove-Item Env:ADVENTURE_DIR   # afterwards, or the family gets the test room
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game can be played after every step. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **Items and places in the room file** (60 min). Commit `feat(019): items and their places in the room file`.
+- [x] 1. **Items and places in the room file** (60 min). Commit `feat(019): items and their places in the room file`.
   - `src/shared/rooms/items.test.ts`: a parcel and a present as written; no items; every row of the table of errors with its exact text, also on a level (17). Levels: an item left out on Easy, one only on Hard, `label: null`, another name, other items and messages of a place with the same flag, the other level as Normal (18). The flag of a place may be used by `openWhen` and by a rule. An item may lie on the tile of a door.
   - `roomFile.test.ts`: the name of the file in front of one new error, and of one on a level (17).
   - Code: `rooms/items.ts`, `objects.ts`, `levels.ts`, `room.ts`.

@@ -3,6 +3,14 @@ import { ELF_IDS, type ElfId } from '../lobby/elves';
 import type { Level } from '../lobby/level';
 import { readDrawnCodes, refuseWrongUses, type DrawnCode } from './drawnCodes';
 import { isFields, readFields, readRoomTile, refuseUnknown, tileName, type Fields } from './fields';
+import {
+  itemsInRoom,
+  readRoomItems,
+  refuseCoveredItems,
+  refuseWrongPlaces,
+  type ItemInFile,
+  type RoomItem,
+} from './items';
 import { readLevels, withChanges } from './levels';
 import { hasTile, readObjects, type RoomObject } from './objects';
 import { readPlates, refuseCoveredPlates, type PlateGroup } from './plates';
@@ -21,6 +29,8 @@ export interface Room extends GridSize {
   readonly drawnCodes: readonly DrawnCode[];
   /** Groups of pressure plates; no object that blocks and no starting tile is on any of them. */
   readonly plates: readonly PlateGroup[];
+  /** In the room on this level, on their starting tiles. */
+  readonly items: readonly RoomItem[];
 }
 
 /**
@@ -30,14 +40,16 @@ export interface Room extends GridSize {
 export function parseRoom(id: string, data: unknown, level: Level = 'normal'): Room {
   if (!isFields(data)) throw new Error('a room must be a JSON object');
   refuseUnknown(data, '', [
-    ...['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'drawnCodes', 'plates', 'levels'],
+    ...['cols', 'rows', 'tileWidth', 'startTiles', 'objects', 'drawnCodes', 'plates', 'items', 'levels'],
   ]);
   const normal = readRoom(id, data);
-  const changes = readLevels(
-    data.levels,
-    normal.objects.map((object) => object.id),
-    normal.plates.map((group) => group.id),
-  );
+  const idsOf = (all: readonly { readonly id: string }[]): string[] => all.map((one) => one.id);
+  const changes = readLevels(data.levels, {
+    objects: idsOf(normal.objects),
+    plates: idsOf(normal.plates),
+    // Already checked, and `normal` has only those that are in the room.
+    items: idsOf((data.items ?? []) as ItemInFile[]),
+  });
   if (level === 'normal') return normal;
   try {
     return readRoom(id, withChanges(data, changes[level]));
@@ -54,10 +66,16 @@ function readRoom(id: string, data: Fields): Room {
   const plates = readPlates(data.plates, size);
   const flagsOfPlates = plates.map(({ flag }) => flag);
   const objects = readObjects(data.objects, size, flagsOfPlates);
+  const items = readRoomItems(data.items, size);
   refuseBlockedStart(startTiles, objects);
   refuseCoveredPlates(plates, objects, startTiles);
+  refuseCoveredItems(items, objects, plates, startTiles);
+  refuseWrongPlaces(objects, items);
   refuseWrongUses(drawnCodes, objects);
-  return { id, ...size, tileWidth, startTiles, objects, drawnCodes, plates };
+  return {
+    ...{ id, ...size, tileWidth, startTiles, objects, drawnCodes, plates },
+    items: itemsInRoom(items),
+  };
 }
 
 function readSize(data: Fields, field: string): number {

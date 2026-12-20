@@ -24,6 +24,7 @@ const room: Room = {
   objects: [],
   drawnCodes: [],
   plates: [],
+  items: [],
 };
 
 /** Players p1, p2, … after Start. */
@@ -173,6 +174,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         closeUps: [],
         openWhen: null,
         lastWhen: null,
+        place: null,
       },
       {
         id: 'crate',
@@ -185,6 +187,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         closeUps: [],
         openWhen: null,
         lastWhen: null,
+        place: null,
       },
       {
         id: 'rug',
@@ -197,6 +200,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         closeUps: [],
         openWhen: null,
         lastWhen: null,
+        place: null,
       },
     ],
   };

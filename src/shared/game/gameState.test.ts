@@ -20,6 +20,7 @@ const room: Room = {
   objects: [],
   drawnCodes: [],
   plates: [],
+  items: [],
 };
 
 /** Ready players p1, p2, … after Start. */
@@ -279,6 +280,7 @@ describe('an absent player', () => {
           closeUps: [],
           openWhen: null,
           lastWhen: null,
+          place: null,
         },
       ],
     };
@@ -302,6 +304,7 @@ describe('an absent player', () => {
           closeUps: [],
           openWhen: null,
           lastWhen: null,
+          place: null,
         },
       ],
     };
