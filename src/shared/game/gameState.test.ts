@@ -37,7 +37,7 @@ function playing(...elves: ElfId[]): LobbyState {
 }
 
 function started(lobby: LobbyState): GameState {
-  const game = gameAfterLobbyChange(null, lobby, room, 0);
+  const game = gameAfterLobbyChange(null, lobby, room, 0, 0);
   if (game === null) throw new Error('the game has not started');
   return game;
 }
@@ -45,7 +45,7 @@ function started(lobby: LobbyState): GameState {
 describe('gameAfterLobbyChange', () => {
   it('has no game before start', () => {
     const lobby = { ...playing('strongman', 'tiny'), started: false };
-    expect(gameAfterLobbyChange(null, lobby, room, 0)).toBeNull();
+    expect(gameAfterLobbyChange(null, lobby, room, 0, 0)).toBeNull();
   });
 
   it('puts only the chosen elves on their starting tiles', () => {
@@ -70,23 +70,23 @@ describe('gameAfterLobbyChange', () => {
 
   it('remembers the time of Start, whatever changes later', () => {
     const lobby = playing('strongman', 'tiny');
-    const game = gameAfterLobbyChange(null, lobby, room, 5000);
+    const game = gameAfterLobbyChange(null, lobby, room, 5000, 0);
     expect(game).toMatchObject({ startedAt: 5000, completed: null });
-    expect(gameAfterLobbyChange(game, lobby, room, 6000)).toBe(game);
-    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p1', 7000), room, 7000);
+    expect(gameAfterLobbyChange(game, lobby, room, 6000, 0)).toBe(game);
+    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p1', 7000), room, 7000, 0);
     expect(without).not.toBe(game);
     expect(without?.startedAt).toBe(5000);
-    expect(gameAfterLobbyChange(without, lobby, room, 9000)?.startedAt).toBe(5000);
+    expect(gameAfterLobbyChange(without, lobby, room, 9000, 0)?.startedAt).toBe(5000);
   });
 
   it('gets its seed when the room opens, and keeps it whoever leaves and returns', () => {
     const lobby = playing('strongman', 'tiny');
     const game = gameAfterLobbyChange(null, lobby, room, 0, 2026);
     expect(game?.seed).toBe(2026);
-    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p1', 0), room, 0);
+    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p1', 0), room, 0, 7);
     expect(without).not.toBe(game);
     expect(without?.seed).toBe(2026);
-    expect(gameAfterLobbyChange(without, lobby, room, 0)?.seed).toBe(2026);
+    expect(gameAfterLobbyChange(without, lobby, room, 0, 7)?.seed).toBe(2026);
     expect(gameAfterLobbyChange(game, lobby, room, 0, 7)).toBe(game);
   });
 
@@ -94,7 +94,7 @@ describe('gameAfterLobbyChange', () => {
     const lobby = playing('strongman', 'tiny');
     const completed = { durationMs: 161_999, title: { pl: 'Koniec!', en: 'The end!' }, walkingSince: null };
     const without = markAbsent(lobby, 'p1', 0);
-    const after = gameAfterLobbyChange({ ...started(lobby), completed }, without, room, 0);
+    const after = gameAfterLobbyChange({ ...started(lobby), completed }, without, room, 0, 0);
     expect(after?.completed).toBe(completed);
   });
 
@@ -103,12 +103,15 @@ describe('gameAfterLobbyChange', () => {
     const completed = { durationMs: 5000, title: { pl: 'Koniec!', en: 'The end!' }, walkingSince: 7000 };
     const walking: GameState = { ...started(lobby), completed };
     const without = markAbsent(lobby, 'p1', 8000);
-    const lost = gameAfterLobbyChange(walking, without, room, 8000);
+    const lost = gameAfterLobbyChange(walking, without, room, 8000, 0);
     expect(lost).toMatchObject({ completed, absentTiles: { strongman: { x: 4, y: 4 } } });
     const back = joinLobby(without, { room: 'MROZ', name: '', seat: 'p1' });
     if (!back.ok) throw new Error('the seat is gone');
-    expect(gameAfterLobbyChange(lost, back.state, room, 9000)).toMatchObject({ completed, absentTiles: {} });
-    expect(gameAfterLobbyChange(lost, { ...lobby, players: [], started: false }, room, 9000)).toBeNull();
+    expect(gameAfterLobbyChange(lost, back.state, room, 9000, 0)).toMatchObject({
+      completed,
+      absentTiles: {},
+    });
+    expect(gameAfterLobbyChange(lost, { ...lobby, players: [], started: false }, room, 9000, 0)).toBeNull();
   });
 
   it('does not depend on the joining order', () => {
@@ -137,7 +140,7 @@ describe('gameAfterLobbyChange', () => {
       toasts: {},
       inspecting: {},
     };
-    expect(gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room, 0)).toEqual({
+    expect(gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room, 0, 0)).toEqual({
       roomId: 'test-room',
       startedAt: 0,
       completed: null,
@@ -175,9 +178,9 @@ describe('gameAfterLobbyChange', () => {
       toasts: {},
       inspecting: {},
     };
-    const ended = gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room, 0);
+    const ended = gameAfterLobbyChange(moved, leaveLobby(lobby, 'p1'), room, 0, 0);
     expect(ended).toBeNull();
-    expect(gameAfterLobbyChange(ended, playing('keenEar', 'tiny'), room, 0)?.tiles).toEqual({
+    expect(gameAfterLobbyChange(ended, playing('keenEar', 'tiny'), room, 0, 0)?.tiles).toEqual({
       keenEar: { x: 6, y: 1 },
       tiny: { x: 5, y: 5 },
     });
@@ -186,7 +189,7 @@ describe('gameAfterLobbyChange', () => {
   it('gives back the same object when nothing changed', () => {
     const lobby = playing('strongman', 'tiny');
     const game = started(lobby);
-    expect(gameAfterLobbyChange(game, lobby, room, 0)).toBe(game);
+    expect(gameAfterLobbyChange(game, lobby, room, 0, 0)).toBe(game);
   });
 
   it('does not change its input', () => {
@@ -194,7 +197,7 @@ describe('gameAfterLobbyChange', () => {
     const game = started(lobby);
     Object.freeze(game);
     Object.freeze(game.tiles);
-    gameAfterLobbyChange(game, leaveLobby(lobby, 'p1'), room, 0);
+    gameAfterLobbyChange(game, leaveLobby(lobby, 'p1'), room, 0, 0);
     expect(Object.keys(game.tiles)).toHaveLength(2);
   });
 });
@@ -228,7 +231,7 @@ describe('an absent player', () => {
     }, state);
   /** The game after this change; it must go on. */
   function after(game: GameState | null, state: LobbyState): GameState {
-    const next = gameAfterLobbyChange(game, state, room, 0);
+    const next = gameAfterLobbyChange(game, state, room, 0, 0);
     if (next === null) throw new Error('the game has ended');
     return next;
   }
@@ -301,7 +304,7 @@ describe('an absent player', () => {
     };
     const without = after(walked, absent(lobby, 'p1'));
     const taken = { ...without, tiles: { ...without.tiles, tiny: { x: 2, y: 2 } } };
-    expect(gameAfterLobbyChange(taken, lobby, furnished, 0)?.tiles.strongman).toEqual({ x: 1, y: 2 });
+    expect(gameAfterLobbyChange(taken, lobby, furnished, 0, 0)?.tiles.strongman).toEqual({ x: 1, y: 2 });
   });
 
   it('returns next to an object that now stands on the tile', () => {
@@ -324,7 +327,7 @@ describe('an absent player', () => {
       ],
     };
     const without = { ...after(walked, absent(lobby, 'p1')), movedTiles: { crate: { x: 2, y: 2 } } };
-    expect(gameAfterLobbyChange(without, lobby, furnished, 0)?.tiles.strongman).toEqual({ x: 2, y: 1 });
+    expect(gameAfterLobbyChange(without, lobby, furnished, 0, 0)?.tiles.strongman).toEqual({ x: 2, y: 1 });
   });
 
   it('can return in the same change in which another one leaves', () => {
@@ -445,7 +448,7 @@ describe('messages and flags after a change of the lobby', () => {
     ['becomes absent', markAbsent(lobby, 'p1', 0)],
     ['leaves', leaveLobby(lobby, 'p1')],
   ])('lose only the message of the player who %s', (_case, changed) => {
-    const after = gameAfterLobbyChange(game, changed, room, 0);
+    const after = gameAfterLobbyChange(game, changed, room, 0, 0);
     expect(after?.toasts).toEqual({ p2: kuba });
     expect(after?.toasts.p2).toBe(kuba);
     expect(after?.flags).toEqual(['lampOn']);
@@ -454,12 +457,12 @@ describe('messages and flags after a change of the lobby', () => {
   it('lose a message also when no tile changes', () => {
     const withoutTile = { ...game, tiles: {}, absentTiles: game.tiles };
     const nobody = markAbsent(markAbsent(lobby, 'p1', 0), 'p2', 0);
-    expect(gameAfterLobbyChange(withoutTile, nobody, room, 0)?.toasts).toEqual({});
+    expect(gameAfterLobbyChange(withoutTile, nobody, room, 0, 0)?.toasts).toEqual({});
   });
 
   it('start empty in a new game', () => {
-    const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room, 0);
-    expect(gameAfterLobbyChange(ended, lobby, room, 0)).toMatchObject({ flags: [], toasts: {} });
+    const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room, 0, 0);
+    expect(gameAfterLobbyChange(ended, lobby, room, 0, 0)).toMatchObject({ flags: [], toasts: {} });
   });
 
   it('withoutPrivate takes away the message and the close-up of one player and nothing else', () => {
@@ -492,19 +495,19 @@ describe('moved objects after a change of the lobby', () => {
     ['becomes absent', markAbsent(lobby, 'p1', 0)],
     ['leaves', leaveLobby(lobby, 'p1')],
   ])('stay when a player %s', (_case, changed) => {
-    const after = gameAfterLobbyChange(game, changed, room, 0);
+    const after = gameAfterLobbyChange(game, changed, room, 0, 0);
     expect(after).not.toBe(game);
     expect(after?.movedTiles).toBe(movedTiles);
   });
 
   it('stay in the same object when nothing changes', () => {
-    expect(gameAfterLobbyChange(game, lobby, room, 0)).toBe(game);
+    expect(gameAfterLobbyChange(game, lobby, room, 0, 0)).toBe(game);
   });
 
   it('are back in a new game', () => {
-    const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room, 0);
+    const ended = gameAfterLobbyChange(game, { ...lobby, players: [], started: false }, room, 0, 0);
     expect(ended).toBeNull();
-    expect(gameAfterLobbyChange(ended, lobby, room, 0)?.movedTiles).toEqual({});
+    expect(gameAfterLobbyChange(ended, lobby, room, 0, 0)?.movedTiles).toEqual({});
   });
 });
 
@@ -526,13 +529,13 @@ describe('plates after a change of the lobby', () => {
   const game: GameState = { ...started(lobby), plates: { power: { steps: [0, 100], secondsLeft: 3 } } };
 
   it('are the same object when nothing changes, however much time has passed', () => {
-    expect(gameAfterLobbyChange(game, lobby, withPlates, 2000)).toBe(game);
+    expect(gameAfterLobbyChange(game, lobby, withPlates, 2000, 0)).toBe(game);
   });
 
   it('are looked at with the new tiles and the new time', () => {
-    const after = gameAfterLobbyChange(game, markAbsent(lobby, 'p3', 0), withPlates, 1200);
+    const after = gameAfterLobbyChange(game, markAbsent(lobby, 'p3', 0), withPlates, 1200, 0);
     expect(after?.plates).toEqual({ power: { steps: [0, 100], secondsLeft: 2 } });
-    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p2', 0), withPlates, 1200);
+    const without = gameAfterLobbyChange(game, markAbsent(lobby, 'p2', 0), withPlates, 1200, 0);
     expect(without?.plates).toEqual({ power: { steps: [0, null], secondsLeft: null } });
   });
 });
@@ -545,17 +548,17 @@ describe('an open close-up after a change of the lobby', () => {
     ['becomes absent', markAbsent(lobby, 'p1', 0)],
     ['leaves', leaveLobby(lobby, 'p1')],
   ])('closes only for the player who %s', (_case, changed) => {
-    expect(gameAfterLobbyChange(game, changed, room, 0)?.inspecting).toEqual({ p2: 'crate' });
+    expect(gameAfterLobbyChange(game, changed, room, 0, 0)?.inspecting).toEqual({ p2: 'crate' });
   });
 
   it('closes also when no tile changes', () => {
     const withoutTile = { ...game, tiles: {}, absentTiles: game.tiles };
     const nobody = markAbsent(markAbsent(lobby, 'p1', 0), 'p2', 0);
-    expect(gameAfterLobbyChange(withoutTile, nobody, room, 0)?.inspecting).toEqual({});
+    expect(gameAfterLobbyChange(withoutTile, nobody, room, 0, 0)?.inspecting).toEqual({});
   });
 
   it('stays in the same object when nothing changes', () => {
-    expect(gameAfterLobbyChange(game, lobby, room, 0)).toBe(game);
+    expect(gameAfterLobbyChange(game, lobby, room, 0, 0)).toBe(game);
   });
 });
 
@@ -565,7 +568,7 @@ describe('items after a change of the lobby', () => {
   const game: GameState = { ...gameWith(lobby, { items }), handsUsedAt: { p1: 100, p2: 200 } };
 
   it('are the same object when nothing changes, also in the hands', () => {
-    expect(gameAfterLobbyChange(game, lobby, itemRoom, 5000)).toBe(game);
+    expect(gameAfterLobbyChange(game, lobby, itemRoom, 5000, 0)).toBe(game);
   });
 
   it('withoutPrivate puts the item of one player under the elf and forgets the time', () => {

@@ -115,7 +115,7 @@ export function gameWith(
   { tiles, items, flags = [], movedTiles = {} }: Changes = {},
   room: Room = itemRoom,
 ): GameState {
-  const start = gameAfterLobbyChange(null, lobby, room, 0);
+  const start = gameAfterLobbyChange(null, lobby, room, 0, 0);
   if (start === null) throw new Error('there is no game');
   const changed = {
     ...start,

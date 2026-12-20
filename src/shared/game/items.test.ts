@@ -203,7 +203,7 @@ describe('the item of a player who goes away', () => {
     return result.state;
   }
   function after(game: GameState, state: LobbyState, room: Room = itemRoom): GameState {
-    const next = gameAfterLobbyChange(game, state, room, 0);
+    const next = gameAfterLobbyChange(game, state, room, 0, 0);
     if (next === null) throw new Error('the game has ended');
     return next;
   }

@@ -62,7 +62,7 @@ export class Play {
       player.id === elf ? { ...player, absentSince } : player,
     );
     this.lobby = { ...this.lobby, players };
-    const game = gameAfterLobbyChange(this.game, this.lobby, this.room, this.now);
+    const game = gameAfterLobbyChange(this.game, this.lobby, this.room, this.now, 0);
     if (game === null) throw new Error('the game is over');
     this.game = game;
   }

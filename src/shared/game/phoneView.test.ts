@@ -167,16 +167,16 @@ describe('viewForPhone', () => {
     expect(viewForPhone(looking, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
 
     const without = markAbsent(lobby, 'p2', 0);
-    const left = gameAfterLobbyChange(looking, without, room, 0);
+    const left = gameAfterLobbyChange(looking, without, room, 0, 0);
     expect(viewForPhone(left, without, 'p1', room).closeUp).toEqual({ ...look, ...dark, helper: null });
 
-    const back = gameAfterLobbyChange(left, lobby, room, 0);
+    const back = gameAfterLobbyChange(left, lobby, room, 0, 0);
     expect(viewForPhone(back, lobby, 'p1', room).closeUp).toEqual({ ...look, ...onlyTiny });
   });
 
   it('has nothing private for an absent player', () => {
     const changed = markAbsent(lobby, 'p1', 0);
-    const after = gameAfterLobbyChange({ ...game, inspecting: { p1: 'desk' } }, changed, room, 0);
+    const after = gameAfterLobbyChange({ ...game, inspecting: { p1: 'desk' } }, changed, room, 0, 0);
     expect(viewForPhone(after, changed, 'p1', room)).toMatchObject(NOTHING);
   });
 
@@ -213,9 +213,9 @@ describe('a completed room', () => {
 
   it('is the end also for a player who comes back, and the next player is the host until then', () => {
     const without = markAbsent(lobby, 'p1', 0);
-    const left = gameAfterLobbyChange(over, without, room, 0);
+    const left = gameAfterLobbyChange(over, without, room, 0, 0);
     expect(viewForPhone(left, without, 'p2', room)).toMatchObject({ screen: 'done', isHost: true });
-    const back = gameAfterLobbyChange(left, lobby, room, 0);
+    const back = gameAfterLobbyChange(left, lobby, room, 0, 0);
     expect(viewForPhone(back, lobby, 'p1', room)).toMatchObject({ screen: 'done', isHost: true });
     expect(viewForPhone(back, lobby, 'p2', room)).toMatchObject({ isHost: false, hostName: 'Ola' });
   });

@@ -242,11 +242,15 @@ export class Hub {
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
     this.lobby = next;
-    const seed = this.game === null && next.started ? this.newSeed() : undefined;
-    this.game = gameAfterLobbyChange(this.game, next, this.room, performance.now(), seed);
+    this.game = this.gameIn(next, performance.now());
     this.forgetEndedSeats();
     for (const [phone, id] of this.players) this.sendPhoneView(phone, id);
     this.sendToTvs();
+  }
+
+  private gameIn(lobby: LobbyState, now: number): GameState | null {
+    if (!lobby.started) return null;
+    return gameAfterLobbyChange(this.game, lobby, this.room, now, this.game?.seed ?? this.newSeed());
   }
 
   private forgetEndedSeats(): void {

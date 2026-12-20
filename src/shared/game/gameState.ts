@@ -100,7 +100,7 @@ export function gameAfterLobbyChange(
   lobby: LobbyState,
   room: Room,
   now: number,
-  seed = 0,
+  seed: number,
 ): GameState | null {
   if (!lobby.started) return null;
   const onFloor: GameState['tiles'] = game?.tiles ?? room.startTiles;

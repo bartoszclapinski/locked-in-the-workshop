@@ -23,7 +23,7 @@ const lobby: LobbyState = {
   ],
   started: true,
 };
-const playing = gameAfterLobbyChange(null, lobby, room, 1000);
+const playing = gameAfterLobbyChange(null, lobby, room, 1000, 0);
 if (playing === null) throw new Error('the game has not started');
 const over: GameState = {
   ...playing,
@@ -85,16 +85,16 @@ describe('playAgain', () => {
     };
     const result = playAgain(used, lobby, 'p1', onOneFloor(itemRoom), 9000);
     if (!result.ok) throw new Error('refused');
-    const ended = gameAfterLobbyChange(used, result.state, itemRoom, 9000);
-    expect(gameAfterLobbyChange(ended, { ...result.state, started: true }, itemRoom, 0)).toEqual(start);
+    const ended = gameAfterLobbyChange(used, result.state, itemRoom, 9000, 0);
+    expect(gameAfterLobbyChange(ended, { ...result.state, started: true }, itemRoom, 0, 0)).toEqual(start);
   });
 
   it('ends the game, and the next one has nothing from it', () => {
     const result = playAgain(over, lobby, 'p1', adventure, 9000);
     if (!result.ok) throw new Error('refused');
-    const ended = gameAfterLobbyChange(over, result.state, room, 9000);
+    const ended = gameAfterLobbyChange(over, result.state, room, 9000, 0);
     expect(ended).toBeNull();
-    expect(gameAfterLobbyChange(ended, { ...result.state, started: true }, room, 12_000)).toEqual({
+    expect(gameAfterLobbyChange(ended, { ...result.state, started: true }, room, 12_000, 0)).toEqual({
       ...playing,
       startedAt: 12_000,
     });

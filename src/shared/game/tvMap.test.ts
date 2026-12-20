@@ -46,7 +46,7 @@ const lobby: LobbyState = {
 };
 
 function walkingFrom(finished: Room, players = lobby): GameState {
-  const game = gameAfterLobbyChange(null, players, finished, 0);
+  const game = gameAfterLobbyChange(null, players, finished, 0, 0);
   if (game === null) throw new Error('the game has not started');
   const title = { pl: 'Tajny tytuł', en: 'Secret title' };
   return { ...game, completed: { durationMs: 5000, title, walkingSince: 9000 } };

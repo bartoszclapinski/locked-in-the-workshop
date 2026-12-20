@@ -73,7 +73,7 @@ function playing(count: number): LobbyState {
 }
 
 function afterLobby(game: GameState | null, lobby: LobbyState, now: number): GameState {
-  const next = gameAfterLobbyChange(game, lobby, room, now);
+  const next = gameAfterLobbyChange(game, lobby, room, now, 0);
   if (next === null) throw new Error('there is no game');
   return next;
 }

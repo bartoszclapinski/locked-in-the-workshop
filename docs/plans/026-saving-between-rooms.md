@@ -1,7 +1,7 @@
 # Plan 026. Saving and resuming between rooms
 
 - Spec: `docs/specs/026-saving-between-rooms.md` (story S-41)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/026-saving-between-rooms`)
 
@@ -309,7 +309,7 @@ No test is removed, and none expects another text, code, tile or message.
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The family's game can be played from start to end after every step, and is the one of today until step 8. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **The seed is required** (30 min). Commit `refactor(026): a game cannot open without a seed`.
+- [x] 1. **The seed is required** (30 min). Commit `refactor(026): a game cannot open without a seed`.
   - Test: `gameState.test.ts` – a room opens with the given seed, and a running game keeps its own whatever is passed. `npm run typecheck` is the list of the calls to change.
   - Code: `gameState.ts`, the calls in tests; the hub gets `gameIn` (without the saved game yet). `drawnCodes.test.ts` (server) still proves that `newSeed` is asked once at every Start.
 - [ ] 2. **The saved game as data** (60 min). Commit `feat(026): a finished room as a saved game`.

@@ -173,7 +173,7 @@ describe('viewForTv', () => {
 
   it('keeps an absent player in their place, without a tile and without the time of the loss', () => {
     const without = markAbsent(lobby, 'p2', 5000);
-    const left = gameAfterLobbyChange({ ...game, inspecting: { p2: 'table' } }, without, room, 0);
+    const left = gameAfterLobbyChange({ ...game, inspecting: { p2: 'table' } }, without, room, 0, 0);
     if (left === null) throw new Error('the game has ended');
     expect(viewForTv(left, without, room).players).toEqual([
       { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: false, tile: null, looking: false },
@@ -244,7 +244,7 @@ describe('viewForTv', () => {
 
     it('keeps the players who are napping, and has no host when all are', () => {
       const first = markAbsent(lobby, 'p2', 0);
-      const left = gameAfterLobbyChange(overAfter(1000), first, room, 0);
+      const left = gameAfterLobbyChange(overAfter(1000), first, room, 0, 0);
       if (left === null) throw new Error('the game has ended');
       const view = viewForTv(left, first, room);
       expect(view).toMatchObject({ scene: 'roomDone', hostId: 'p3' });

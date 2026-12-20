@@ -130,7 +130,7 @@ describe('a move', () => {
     const lobby = playing('strongman', 'tiny', 'keenEar');
     const game = withTiles({ strongman: { x: 4, y: 4 }, tiny: { x: 5, y: 4 }, keenEar: { x: 0, y: 6 } });
     const without = leaveLobby(lobby, 'p2');
-    const left = gameAfterLobbyChange(game, without, room, 0);
+    const left = gameAfterLobbyChange(game, without, room, 0, 0);
     if (left === null) throw new Error('the game has ended');
     expect(left.tiles).toEqual({ strongman: { x: 4, y: 4 }, keenEar: { x: 0, y: 6 } });
     expect(move(left, without, 'p1', 'se').tiles.strongman).toEqual({ x: 5, y: 4 });
@@ -139,7 +139,7 @@ describe('a move', () => {
   it('can enter the tile of an absent player, who cannot move', () => {
     const game = withTiles({ strongman: { x: 4, y: 4 }, tiny: { x: 5, y: 4 } });
     const without = markAbsent(pair, 'p2', 0);
-    const left = gameAfterLobbyChange(game, without, room, 0);
+    const left = gameAfterLobbyChange(game, without, room, 0, 0);
     if (left === null) throw new Error('the game has ended');
     expect(move(left, without, 'p1', 'se').tiles).toEqual({ strongman: { x: 5, y: 4 } });
     expect(reduceGame(left, without, 'p2', { t: 'move', dir: 'ne' }, room, 0)).toEqual({
@@ -244,7 +244,7 @@ describe('2000 random moves of 6 players, who also disappear and return', () => 
         }
         if (changed !== lobby) {
           lobby = changed;
-          const next = gameAfterLobbyChange(game, lobby, furnished, 0);
+          const next = gameAfterLobbyChange(game, lobby, furnished, 0, 0);
           if (next === null) throw new Error('the game has ended');
           game = next;
         }
@@ -329,13 +329,13 @@ describe('Action', () => {
   it('with the skill of an absent elf works for everybody until the return', () => {
     const game = at({ x: 4, y: 1 });
     const without = markAbsent(pair, 'p2', 0);
-    const left = gameAfterLobbyChange(game, without, workshop, 0);
+    const left = gameAfterLobbyChange(game, without, workshop, 0, 0);
     if (left === null) throw new Error('the game has ended');
     const pressed = reduceGame(left, without, 'p1', { t: 'action' }, workshop, 0);
     if (!pressed.ok) throw new Error('action refused');
     expect(pressed.state.toasts.p1?.text).toEqual({ pl: 'Cześć.', en: 'Hello.' });
 
-    const back = gameAfterLobbyChange(pressed.state, pair, workshop, 0);
+    const back = gameAfterLobbyChange(pressed.state, pair, workshop, 0, 0);
     if (back === null) throw new Error('the game has ended');
     expect(act(back).toasts.p1?.text).toBe('nothingHere');
   });
