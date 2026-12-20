@@ -32,15 +32,22 @@ export function startBlocker(
 }
 
 /** What the card above the buttons shows. */
-export type CardKind = 'empty' | 'plate' | 'nearby' | 'closeUp';
+export type CardKind = 'closeUp' | 'carrying' | 'itemHere' | 'nearby' | 'plate' | 'empty';
 
-/** An elf on a plate can look at what is next to it, so the plate gives way to that. */
+/**
+ * The first that applies. The cards of items have a line about what is nearby, so they come before it; an elf on
+ * a plate can look at what is next to it, so the plate gives way to that.
+ */
 export function cardKind({
   nearby,
   closeUp,
   plate,
-}: Pick<PhoneView, 'nearby' | 'closeUp' | 'plate'>): CardKind {
+  carrying,
+  itemHere,
+}: Pick<PhoneView, 'nearby' | 'closeUp' | 'plate' | 'carrying' | 'itemHere'>): CardKind {
   if (closeUp !== null) return 'closeUp';
+  if (carrying !== null) return 'carrying';
+  if (itemHere !== null) return 'itemHere';
   if (nearby !== null) return 'nearby';
   return plate === null ? 'empty' : 'plate';
 }

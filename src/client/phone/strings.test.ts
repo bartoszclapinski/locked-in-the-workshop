@@ -70,6 +70,32 @@ describe('phone strings', () => {
     ]);
   });
 
+  it('name the button after what it will do', () => {
+    const namesIn = ({ use, pickUp, putDown }: (typeof strings)['pl']): string[] => [use, pickUp, putDown];
+    expect(namesIn(strings.pl)).toEqual(['Akcja', 'Podnieś', 'Połóż']);
+    expect(namesIn(strings.en)).toEqual(['Action', 'Pick up', 'Put down']);
+  });
+
+  it.each([
+    ['carryingHeading', 'Niesiesz', 'You are carrying'],
+    [
+      'labelHint',
+      'Tylko ty to widzisz. Powiedz innym, zanim to położysz.',
+      'Only you can see this. Tell the others before you put it down.',
+    ],
+    ['carryingHint', 'Zanieś to we właściwe miejsce.', 'Take it to the right place.'],
+    ['itemHereHeading', 'Tu leży', 'Lying here'],
+    ['itemHereHint', 'Naciśnij Podnieś, żeby to zabrać.', 'Press Pick up to take it.'],
+  ] as const)('tell the player about an item: %s', (key, pl, en) => {
+    expect(strings.pl[key]).toBe(pl);
+    expect(strings.en[key]).toBe(en);
+  });
+
+  it('name the object next to an elf that carries something', () => {
+    expect(strings.pl.alsoNearby('Stół z kartką')).toBe('Obok ciebie: Stół z kartką');
+    expect(strings.en.alsoNearby('Table with a note')).toBe('Next to you: Table with a note');
+  });
+
   it('greet the player by name', () => {
     expect(strings.pl.greeting('Ola')).toBe('Cześć, Ola!');
     expect(strings.en.greeting('Ola')).toBe('Hi, Ola!');

@@ -29,9 +29,10 @@ export function createCard(
   onClose: () => void,
 ): (view: PhoneView, language: Language, enabled: boolean) => void {
   const around = createAround();
+  const item = createItem();
   const plate = createPlate();
   const closeUp = createCloseUp(onClose);
-  root.append(around.root, plate.root, closeUp.root);
+  root.append(around.root, item.root, plate.root, closeUp.root);
 
   return (view, language, enabled) => {
     const kind = cardKind(view);
@@ -41,9 +42,11 @@ export function createCard(
     // The same object has other colors for the one who finds its digit.
     root.toggleAttribute('data-digit', (view.closeUp?.digit ?? null) !== null);
     around.root.hidden = kind !== 'nearby' && kind !== 'empty';
+    item.root.hidden = kind !== 'carrying' && kind !== 'itemHere';
     plate.root.hidden = kind !== 'plate';
     closeUp.root.hidden = kind !== 'closeUp';
     around.update(view, language);
+    item.update(view, language);
     if (view.plate !== null) plate.update(view.plate, language);
     if (view.closeUp !== null) closeUp.update(view.closeUp, language);
     closeUp.setEnabled(enabled);
@@ -76,6 +79,32 @@ function createAround() {
     if (elf === null) return;
     elfLabel.textContent = `${t[`${elf}Color`]} · ${elfNames[language][elf]}`;
     skill.textContent = t[`${elf}Skill`];
+  };
+  return { root, update };
+}
+
+/** The item in the hands of the elf, with its private label, or the one that lies under the elf. */
+function createItem() {
+  const root = element('div', 'card-content', 'item');
+  const heading = element('p', 'card-heading');
+  const name = element('h1', 'card-title item-name', 'item-name');
+  const label = element('p', 'item-label', 'item-label');
+  const text = element('p', 'card-text', 'item-text');
+  const alsoNearby = element('p', 'card-text item-nearby', 'item-nearby');
+  root.append(heading, name, label, text, alsoNearby);
+
+  const update = ({ carrying, itemHere, nearby }: PhoneView, language: Language): void => {
+    const t = strings[language];
+    const shownName = carrying?.name ?? itemHere;
+    const shownLabel = carrying?.label ?? null;
+    heading.textContent = carrying === null ? t.itemHereHeading : t.carryingHeading;
+    name.textContent = shownName === null ? '' : localize(shownName, language);
+    label.textContent = shownLabel === null ? '' : localize(shownLabel, language);
+    label.hidden = shownLabel === null;
+    if (carrying === null) text.textContent = t.itemHereHint;
+    else text.textContent = shownLabel === null ? t.carryingHint : t.labelHint;
+    alsoNearby.textContent = nearby === null ? '' : t.alsoNearby(localize(nearby, language));
+    alsoNearby.hidden = nearby === null;
   };
   return { root, update };
 }

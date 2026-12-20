@@ -531,6 +531,43 @@ body {
   background: #f4c947;
 }
 
+/* A parcel with its tape, as on the TV. */
+.card[data-kind='carrying'] {
+  border-style: solid;
+  border-color: transparent;
+  background:
+    linear-gradient(#98734a, #98734a) center / 26px 100% no-repeat border-box,
+    #a57e4f border-box;
+  color: var(--tile);
+}
+
+.card[data-kind='carrying'] .card-heading,
+.card[data-kind='carrying'] .card-text {
+  color: inherit;
+}
+
+/* The same on every phone, because a label can stand below it. */
+.card .item-name {
+  font-size: 22px;
+}
+
+.item-label {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--tile);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.card-text.item-nearby {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 /* The colors of a close-up come from the object, as in the design. */
 .card[data-kind='closeUp'] {
   --line: var(--cream);
@@ -971,7 +1008,8 @@ s.close-up-line {
   bottom: 0;
   width: 100px;
   height: 100px;
-  padding: 0;
+  /* "Put down" takes two lines, so that it does not touch the edge. */
+  padding: 0 8px;
   border: none;
   border-radius: 50%;
   background: var(--elf);
@@ -979,6 +1017,7 @@ s.close-up-line {
   font: inherit;
   font-size: 22px;
   font-weight: 700;
+  line-height: 1.1;
   touch-action: none;
 }
 

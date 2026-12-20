@@ -280,7 +280,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `itemShapes.test.ts`: for 44, 72 and 96 px: a lying item inside its tile (all its floor corners), the carried one smaller and above 70 px, two on a tile of a table that do not touch, none in a safe; looks and colors differ; the „?” exactly with a label and only in hands; the boxes of the item and of the magnifier do not overlap (20); the order furniture, items, elves on equal and neighbouring tiles (19); the key changes only with look, color, place and room.
   - `roomView.test.ts`: the items are in the view. `roomSlides.test.ts` does not change.
   - Code: `itemShapes.ts`, `drawElf.ts`, `roomView.ts`, `RoomScene.ts`, `mirror.ts`. Look at it once in the browser with a temporary adventure outside the repo and compare with file 02.
-- [ ] 6. **The card and the button** (60 min). Commit `feat(019): the phone shows what its elf carries`.
+- [x] 6. **The card and the button** (60 min). Commit `feat(019): the phone shows what its elf carries`.
   - `phoneScreens.test.ts`: the order of the six kinds (21–23). `strings.test.ts`: all texts of the spec in both languages.
   - `card-layout.spec.ts`: carrying with and without a label, lying, each with and without `nearby`, with the longest name, label and names of objects; the three names of the button. `measure` gets the width of the text of the button (a `Range`), because today it sees only its box; it must fit the circle at its height (24). Run this file; it has a limit of 120 s.
   - Code: `card.ts`, `phoneScreens.ts`, `main.ts`, `strings.ts`, `styles.css`.

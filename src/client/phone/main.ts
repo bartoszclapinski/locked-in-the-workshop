@@ -192,7 +192,7 @@ function renderJoined(model: PhoneModel, language: Language): void {
   updateDpad(language, enabled);
   updateKeypad(view.closeUp, model.entry, language, enabled);
   toastText.textContent = model.toast === null ? '' : toastIn(model.toast, language);
-  actionButton.textContent = t.action;
+  actionButton.textContent = t[view.action];
   setEnabled(actionButton, enabled);
   magnifierText.textContent = t.magnifier;
   setEnabled(magnifierButton, enabled);

@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page, type WebSocketRoute } from '@pla
 import { strings as commonStrings } from '../../src/client/common/strings';
 import { strings } from '../../src/client/phone/strings';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { ACTION_NAMES } from '../../src/shared/game/deeds';
 import { TOAST_CODES } from '../../src/shared/game/gameState';
 import type { CloseUpView, PhoneView } from '../../src/shared/game/phoneView';
 import type { Language } from '../../src/shared/i18n/language';
@@ -109,6 +110,39 @@ const plateCases = Array.from({ length: MAX_PLATES }, (_, i) => i + 1).flatMap((
   })),
 );
 
+/** Ordinary words of exactly the longest allowed length; `content/rooms/rooms.test.ts` checks the rooms. */
+const LONGEST_ITEM: LocalizedText = { pl: 'Paczka z zieloną wstążką', en: 'Parcel with a red ribbon' };
+const LONGEST_LABEL: LocalizedText = {
+  pl: 'Nalepka: lalka i miś dla Zosi z Krakowa.',
+  en: 'Label: a doll and a bear for Sophie Reed',
+};
+const LONGEST_OBJECT: LocalizedText = {
+  pl: 'Nowy drewniany stół z kartką od Mikołaja',
+  en: 'An old wooden table with a note of Santa',
+};
+
+/** An item in the hands with and without a label, and one on the floor; each next to nothing and to an object. */
+const itemCases = [null, LONGEST_OBJECT].flatMap((nearby): Case[] => {
+  const next = nearby === null ? '' : ', next to an object';
+  return [
+    ...[LONGEST_LABEL, null].map((label): Case => ({
+      name: `carrying ${label === null ? 'without' : 'with'} a label${next}`,
+      view: { ...onPad, nearby, carrying: { name: LONGEST_ITEM, label }, action: 'putDown' },
+      shows: [
+        'item-text',
+        label === null
+          ? { pl: strings.pl.carryingHint, en: strings.en.carryingHint }
+          : { pl: strings.pl.labelHint, en: strings.en.labelHint },
+      ],
+    })),
+    {
+      name: `an item on the floor${next}`,
+      view: { ...onPad, nearby, itemHere: LONGEST_ITEM, action: 'pickUp' },
+      shows: ['item-text', { pl: strings.pl.itemHereHint, en: strings.en.itemHereHint }],
+    },
+  ];
+});
+
 /** Everything the card can show. A close-up with a keypad has its own screen and its own test. */
 const allCases: Case[] = [
   ...ELF_IDS.flatMap((elf): Case[] => [
@@ -136,6 +170,7 @@ const allCases: Case[] = [
     }),
   ),
   ...plateCases,
+  ...itemCases,
 ];
 const cases = withoutRepeated(allCases, ({ view }) => view);
 
@@ -220,6 +255,24 @@ function measure(phone: Page) {
       const { width, height } = el.getBoundingClientRect();
       return { width, height, font: parseFloat(getComputedStyle(el).fontSize) };
     };
+    /** How far the corners of the lines of text are from the middle of the round button, against its radius. */
+    const actionText = (): { lines: number; reach: number; radius: number } | null => {
+      const button = main.querySelector('[data-testid="action-button"]');
+      if (!button || !isSeen(button)) return null;
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      const lines = [...range.getClientRects()];
+      const { left, top, width, height } = button.getBoundingClientRect();
+      const [x, y] = [left + width / 2, top + height / 2];
+      const reach = Math.max(
+        ...lines.flatMap((line) =>
+          [line.left, line.right].flatMap((cx) =>
+            [line.top, line.bottom].map((cy) => Math.hypot(cx - x, cy - y)),
+          ),
+        ),
+      );
+      return { lines: lines.length, reach, radius: width / 2 };
+    };
     const page = document.documentElement;
     return {
       page: { width: page.scrollWidth, height: page.scrollHeight },
@@ -232,6 +285,7 @@ function measure(phone: Page) {
       digit: sizeOf('close-up-digit'),
       close: sizeOf('close-button'),
       magnifier: sizeOf('magnifier-button'),
+      actionText: actionText(),
       isMessageSeen: sizeOf('toast') !== null,
       controls: [...main.querySelectorAll('#controls button')].map(rectOf),
       keys: [...(keypad?.querySelectorAll('button') ?? [])].map(rectOf),
@@ -245,6 +299,7 @@ test('on a small phone every close-up and every name fits, and the buttons never
   test.setTimeout(120_000);
   const { phone, show } = await openPad(browser);
   expect(cases.length).toBeGreaterThan(60);
+  const namesSeen = new Set<string>();
   let places: unknown = null;
   let number = 0;
   for (const language of ['pl', 'en'] as const) {
@@ -266,6 +321,18 @@ test('on a small phone every close-up and every name fits, and the buttons never
       // And cards of plates that differ only in the number.
       const squares = phone.locator('.plate-square:visible');
       await expect(squares, where).toHaveCount(view.plate?.needed ?? 0);
+      await expect(phone.getByTestId('action-button'), where).toHaveText(strings[language][view.action]);
+      const { carrying, itemHere, nearby } = view;
+      if (carrying !== null || itemHere !== null) {
+        const itemName = carrying?.name ?? itemHere;
+        await expect(phone.getByTestId('item-name'), where).toHaveText(itemName?.[language] ?? '');
+        const label = phone.getByTestId('item-label');
+        if (carrying?.label) await expect(label, where).toHaveText(carrying.label[language]);
+        else await expect(label, where).toBeHidden();
+        const also = phone.getByTestId('item-nearby');
+        if (nearby === null) await expect(also, where).toBeHidden();
+        else await expect(also, where).toHaveText(strings[language].alsoNearby(nearby[language]));
+      }
       if (testId === 'nearby') {
         const color = strings[language][`${view.elf ?? 'tiny'}Color`];
         await expect(phone.getByTestId('pad-elf'), where).toContainText(color);
@@ -288,11 +355,16 @@ test('on a small phone every close-up and every name fits, and the buttons never
       expect(seen.magnifier?.width, where).toBeGreaterThanOrEqual(MIN_MAGNIFIER);
       expect(seen.magnifier?.height, where).toBeGreaterThanOrEqual(MIN_MAGNIFIER);
 
+      if (!seen.actionText) throw new Error(`no name of the button, ${where}`);
+      expect(seen.actionText.reach, where).toBeLessThanOrEqual(seen.actionText.radius);
+      namesSeen.add(view.action);
+
       expect(seen.controls, where).toHaveLength(6);
       places ??= seen.controls;
       expect(seen.controls, where).toEqual(places);
     }
   }
+  expect([...namesSeen].sort()).toEqual([...ACTION_NAMES].sort());
   expectNoProblems(phone);
 });
 
