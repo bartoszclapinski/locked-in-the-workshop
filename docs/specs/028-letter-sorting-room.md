@@ -57,23 +57,23 @@ y 8     . . s s s . . . . . .  .  V  .
 y 9     . . s s s . C . . . .  .  .  .
 ```
 
-| Object      | Look                 | Tiles                                | Used from                         |
-| ----------- | -------------------- | ------------------------------------ | --------------------------------- |
-| `door`      | `door`               | E (10, 0), (11, 0), does not block   | its own tiles                     |
-| `runes`     | `runeBoard`          | R (0, 2), (0, 3), does not block     | its own tiles                     |
-| `star`      | `drawers`, new       | A (2, 0)                             | the tile in front of it           |
-| `bell`      | `drawers`            | B (3, 0)                             | the tile in front of it           |
-| `heart`     | `drawers`            | C (4, 0)                             | the tile in front of it           |
-| `moon`      | `drawers`            | D (5, 0)                             | the tile in front of it           |
-| `mitten`    | `drawers`            | F (0, 4)                             | the tile in front of it           |
-| `snowflake` | `drawers`            | G (0, 5)                             | the tile in front of it           |
-| `sun`       | `drawers`            | H (0, 6)                             | the tile in front of it           |
-| `drop`      | `drawers`            | J (0, 7)                             | the tile in front of it           |
-| `machine`   | `conveyor`           | M (3, 5), (4, 5), (5, 5)             | the tiles next to it              |
-| `tree`      | `tree`               | T (12, 3)                            | the tiles next to it              |
-| `table`     | `table`              | K (11, 7), (12, 7)                   | the tiles next to it              |
-| `chute`     | `shaft`              | V (12, 8), does not block            | its tile and the tiles next to it |
-| `crate`     | `crate`              | C (6, 9)                             | the tiles next to it              |
+| Object      | Look           | Tiles                              | Used from                         |
+| ----------- | -------------- | ---------------------------------- | --------------------------------- |
+| `door`      | `door`         | E (10, 0), (11, 0), does not block | its own tiles                     |
+| `runes`     | `runeBoard`    | R (0, 2), (0, 3), does not block   | its own tiles                     |
+| `star`      | `drawers`, new | A (2, 0)                           | the tile in front of it           |
+| `bell`      | `drawers`      | B (3, 0)                           | the tile in front of it           |
+| `heart`     | `drawers`      | C (4, 0)                           | the tile in front of it           |
+| `moon`      | `drawers`      | D (5, 0)                           | the tile in front of it           |
+| `mitten`    | `drawers`      | F (0, 4)                           | the tile in front of it           |
+| `snowflake` | `drawers`      | G (0, 5)                           | the tile in front of it           |
+| `sun`       | `drawers`      | H (0, 6)                           | the tile in front of it           |
+| `drop`      | `drawers`      | J (0, 7)                           | the tile in front of it           |
+| `machine`   | `conveyor`     | M (3, 5), (4, 5), (5, 5)           | the tiles next to it              |
+| `tree`      | `tree`         | T (12, 3)                          | the tiles next to it              |
+| `table`     | `table`        | K (11, 7), (12, 7)                 | the tiles next to it              |
+| `chute`     | `shaft`        | V (12, 8), does not block          | its tile and the tiles next to it |
+| `crate`     | `crate`        | C (6, 9)                           | the tiles next to it              |
 
 - Each `drawers` object has the `sign` of its id. "The tile in front of it" is (x, 1) on the wall with the door and (1, y) on the wall with the runes.
 - Two **rows** of four drawers: on the wall with the door star, bell, heart, moon; on the wall with the runes mitten, snowflake, sun, drop. The ends of the rows are star, moon, mitten and drop.
@@ -92,11 +92,11 @@ y 9     . . s s s . C . . . .  .  .  .
 
 **The clues**
 
-| Who, where              | Easy                               | Normal                                        | Hard                                                 |
-| ----------------------- | ---------------------------------- | --------------------------------------------- | ---------------------------------------------------- |
-| Rune Reader, the runes  | it is the drawer with the snowflake | the star, the moon, the snowflake or the sun | it hangs right next to the sun or next to the heart  |
-| Keen Ear, the tree      | it is on the wall with the runes   | it is not on the wall with the door           | it is not on the wall with the door                  |
-| UV Torch, the table     | it is not the sun                  | not the sun, not the heart, not the bell      | it is not at the end of a row                        |
+| Who, where             | Easy                                | Normal                                       | Hard                                                |
+| ---------------------- | ----------------------------------- | -------------------------------------------- | --------------------------------------------------- |
+| Rune Reader, the runes | it is the drawer with the snowflake | the star, the moon, the snowflake or the sun | it hangs right next to the sun or next to the heart |
+| Keen Ear, the tree     | it is on the wall with the runes    | it is not on the wall with the door          | it is not on the wall with the door                 |
+| UV Torch, the table    | it is not the sun                   | not the sun, not the heart, not the bell     | it is not at the end of a row                       |
 
 On Normal and Hard exactly one of the eight drawers fits all three clues, and without any one of them at least two do:
 
@@ -118,13 +118,13 @@ The usual rule holds: the skill of an elf who is not on the floor belongs to eve
 
 ### The levels
 
-|                          | Easy                                       | Normal                         | Hard                                               |
-| ------------------------ | ------------------------------------------ | ------------------------------ | -------------------------------------------------- |
-| Pedals                   | 2 plates, hold 2 seconds                   | 2 or 3 plates, hold 3 seconds  | 2 or 3 plates, stepped on within one second        |
-| Clues about the drawer   | the runes name it                          | have to be combined            | have to be thought through                         |
-| Code, drawn at the start | 3 digits                                   | 4 digits                       | 5 digits, never a 7                                |
-| Hints                    | the keypad and a wrong drawer say where to look | –                         | "not for you" without names                        |
-| Decoy number             | –                                          | –                              | the 7 in the letter („I am 7 years old”)           |
+|                          | Easy                                            | Normal                        | Hard                                        |
+| ------------------------ | ----------------------------------------------- | ----------------------------- | ------------------------------------------- |
+| Pedals                   | 2 plates, hold 2 seconds                        | 2 or 3 plates, hold 3 seconds | 2 or 3 plates, stepped on within one second |
+| Clues about the drawer   | the runes name it                               | have to be combined           | have to be thought through                  |
+| Code, drawn at the start | 3 digits                                        | 4 digits                      | 5 digits, never a 7                         |
+| Hints                    | the keypad and a wrong drawer say where to look | –                             | "not for you" without names                 |
+| Decoy number             | –                                               | –                             | the 7 in the letter („I am 7 years old”)    |
 
 `needed` of the pedals: Easy 2 for every number of elves; Normal and Hard `{ 2: 2, 3: 2, 4: 3, 5: 3, 6: 3 }`, as `content/rooms/README.md` recommends.
 
@@ -184,64 +184,64 @@ Written by Claude. A line break in a close-up is „/”. The plan may shorten a
 
 **Names and messages**
 
-| What                          | Polish                                              | English                                                |
-| ----------------------------- | --------------------------------------------------- | ------------------------------------------------------ |
-| Room                          | Sortownia listów                                    | Letter Sorting Room                                    |
-| `door`                        | Drzwi sortowni                                      | Sorting room door                                      |
-| `runes`                       | Ściana z runami                                     | Wall with runes                                        |
-| `star` … `drop`               | Szuflada z gwiazdką / dzwonkiem / sercem / księżycem / rękawiczką / śnieżynką / słońcem / kroplą | Drawer with the star / bell / heart / moon / mitten / snowflake / sun / drop |
-| `machine`                     | Sortownica                                          | Sorting machine                                        |
-| `tree`                        | Choinka z wróbelkiem                                | Tree with a sparrow                                    |
-| `table`                       | Stół z kopertami                                    | Table with envelopes                                   |
-| `chute`                       | Zsyp na listy                                       | Letter chute                                           |
-| `crate`                       | Skrzynia z listami                                  | Crate of letters                                       |
-| Pedals, message               | Sortownica ruszyła! Drzwi działają.                 | The sorting machine is running! The door works.        |
-| Right drawer                  | Jest! List do Mikołaja!                             | Here it is! The letter to Santa!                       |
-| Wrong drawer                  | Same rysunki bałwanków. To nie ta szuflada.         | Only drawings of snowmen. Not this drawer.             |
-| Wrong drawer, Easy            | To nie ta. Runy wiedzą, która szuflada.             | Not this one. The runes know which drawer.             |
-| Any other drawer, letter found | List już znaleziony. Teraz drzwi!                  | The letter is found. Now the door!                     |
-| Door, machine off             | Drzwi są częścią sortownicy. Najpierw pedały!       | The door is part of the machine. Pedals first!         |
-| Right code                    | Klik! Drzwi otwarte!                                | Click! The door is open!                               |
-| Room completed                | Listy posortowane, Mikołaj je przeczyta!            | Letters sorted, Santa will read them!                  |
+| What                           | Polish                                                                                           | English                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Room                           | Sortownia listów                                                                                 | Letter Sorting Room                                                          |
+| `door`                         | Drzwi sortowni                                                                                   | Sorting room door                                                            |
+| `runes`                        | Ściana z runami                                                                                  | Wall with runes                                                              |
+| `star` … `drop`                | Szuflada z gwiazdką / dzwonkiem / sercem / księżycem / rękawiczką / śnieżynką / słońcem / kroplą | Drawer with the star / bell / heart / moon / mitten / snowflake / sun / drop |
+| `machine`                      | Sortownica                                                                                       | Sorting machine                                                              |
+| `tree`                         | Choinka z wróbelkiem                                                                             | Tree with a sparrow                                                          |
+| `table`                        | Stół z kopertami                                                                                 | Table with envelopes                                                         |
+| `chute`                        | Zsyp na listy                                                                                    | Letter chute                                                                 |
+| `crate`                        | Skrzynia z listami                                                                               | Crate of letters                                                             |
+| Pedals, message                | Sortownica ruszyła! Drzwi działają.                                                              | The sorting machine is running! The door works.                              |
+| Right drawer                   | Jest! List do Mikołaja!                                                                          | Here it is! The letter to Santa!                                             |
+| Wrong drawer                   | Same rysunki bałwanków. To nie ta szuflada.                                                      | Only drawings of snowmen. Not this drawer.                                   |
+| Wrong drawer, Easy             | To nie ta. Runy wiedzą, która szuflada.                                                          | Not this one. The runes know which drawer.                                   |
+| Any other drawer, letter found | List już znaleziony. Teraz drzwi!                                                                | The letter is found. Now the door!                                           |
+| Door, machine off              | Drzwi są częścią sortownicy. Najpierw pedały!                                                    | The door is part of the machine. Pedals first!                               |
+| Right code                     | Klik! Drzwi otwarte!                                                                             | Click! The door is open!                                                     |
+| Room completed                 | Listy posortowane, Mikołaj je przeczyta!                                                         | Letters sorted, Santa will read them!                                        |
 
 **Close-ups.** "Others" is what players without the skill see. On Easy and Normal it has a picture of the elf.
 
-| Object, state, who                  | Title PL / EN                               | Lines PL                                                                   | Lines EN                                                                       |
-| ----------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `runes`, Rune Reader, Easy          | Runy elfów / Elf runes                      | „List leży w szufladzie / ze śnieżynką.”                                    | “The letter is in the drawer / with the snowflake.”                            |
-| `runes`, Rune Reader                | Runy elfów / Elf runes                      | „Szukaj gwiazdki, księżyca, / śnieżynki albo słońca.”                       | “Look for the star, the moon, / the snowflake or the sun.”                     |
-| `runes`, Rune Reader, Hard          | Runy elfów / Elf runes                      | „Wisi tuż obok słońca / albo tuż obok serca.”                               | “It hangs right next to the sun / or right next to the heart.”                 |
-| `runes`, found, Rune Reader, Hard   | Nowe runy / New runes                       | Runy się zmieniły: / to cyfra                                               | The runes have changed: / it is a digit                                        |
-| `runes`, others                     | Dziwne znaki / Strange signs                | Runy przeczyta tylko Niebieski, czyli Tłumacz run.                          | Only Blue, the Rune Reader, can read the runes.                                |
-| `runes`, others, Hard               | Dziwne znaki / Strange signs                | Ktoś musi znać stare pismo elfów.                                           | Somebody has to know the old elf writing.                                      |
-| `tree`, Keen Ear, Easy              | Wróbelek / The sparrow                      | Wróbel ćwierka: / „Na ścianie z runami!”                                    | The sparrow chirps: / “On the wall with the runes!”                            |
-| `tree`, Keen Ear                    | Wróbelek / The sparrow                      | Wróbel ćwierka: / „Nie na ścianie z drzwiami!”                              | The sparrow chirps: / “Not on the wall with the door!”                         |
-| `tree`, others                      | Choinka / The tree                          | Ktoś tu ćwierka. Zrozumie to tylko Fioletowy, czyli Słuch.                  | Something is chirping. Only Purple, the Keen Ear, can make it out.             |
-| `tree`, others, Hard                | Choinka / The tree                          | Ktoś tu ćwierka. Trzeba bardzo dobrego ucha.                                | Something is chirping. It takes a very good ear.                               |
-| `table`, UV Torch, Easy             | Latarka UV / UV Torch                       | Świeci napis: / „Nie słońce.”                                               | A sign glows: / “Not the sun.”                                                 |
-| `table`, UV Torch                   | Latarka UV / UV Torch                       | Świeci napis: / „Nie słońce, nie serce, nie dzwonek.”                       | A sign glows: / “Not the sun, not the heart, not the bell.”                    |
-| `table`, UV Torch, Hard             | Latarka UV / UV Torch                       | Świeci napis: / „Nie na końcu rzędu.”                                       | A sign glows: / “Not at the end of a row.”                                     |
-| `table`, others                     | Stół z kopertami / Table with envelopes     | Jest tu niewidzialny napis. Przeczyta go tylko Zielony, czyli Latarka UV.   | There is an invisible sign here. Only Green, the UV Torch, can read it.        |
-| `table`, others, Hard               | Stół z kopertami / Table with envelopes     | Coś tu napisano, ale w zwykłym świetle tego nie widać.                      | Something is written here, but ordinary light does not show it.                |
-| a drawer, closed, all               | the name of the drawer                      | Pełna listów. / Akcja ją otworzy.                                           | Full of letters. / Action opens it.                                            |
-| `snowflake`, found, all             | List do Mikołaja / Letter to Santa          | „Kochany Mikołaju! / Proszę o sanki.” / to cyfra                            | “Dear Santa! / Please bring me a sledge.” / it is a digit                      |
-| `snowflake`, found, all, Hard       | List do Mikołaja / Letter to Santa          | „Kochany Mikołaju! Mam 7 lat. / Proszę o sanki.” / to cyfra                 | “Dear Santa! I am 7 years old. / Please bring me a sledge.” / it is a digit    |
-| `machine`, on, Handyman             | Licznik listów / Letter counter             | Licznik pokazuje cyfrę                                                      | The counter shows a digit                                                      |
-| `machine`, on, others               | Sortownica / Sorting machine                | Licznik się zaciął. Naprawi go tylko Pomarańczowy, czyli Złota rączka.      | The counter is stuck. Only Orange, the Handyman, can fix it.                   |
-| `machine`, on, others, Hard         | Sortownica / Sorting machine                | Licznik się zaciął. Musi go obejrzeć ktoś, kto umie naprawiać.              | The counter is stuck. Somebody who can repair things must look.                |
-| `machine`, on, all, Easy            | Sortownica / Sorting machine                | Maszyna szumi. / Drzwi już działają.                                        | The machine is humming. / The door works now.                                  |
-| `machine`, off, all                 | Sortownica / Sorting machine                | Maszyna stoi. / Ruszy, gdy elfy nacisną pedały.                             | The machine is still. / It starts when elves press the pedals.                 |
-| `crate`, Strongman                  | Pod skrzynią / Under the crate              | Na podłodze ktoś zgubił cyfrę                                               | Somebody has lost a digit on the floor                                         |
-| `crate`, others                     | Ciężka skrzynia / Heavy crate               | Podniesie ją tylko Czerwony, czyli Siłacz.                                  | Only Red, the Strongman, can lift it.                                          |
-| `crate`, others, Hard               | Ciężka skrzynia / Heavy crate               | Trzeba kogoś naprawdę silnego.                                              | It takes somebody really strong.                                               |
-| `chute`, Tiny                       | W zsypie / In the chute                     | Na ściance zsypu jest cyfra                                                 | There is a digit on the wall of the chute                                      |
-| `chute`, others                     | Za wąsko / Too narrow                       | Wciśnie się tam tylko Żółty, czyli Mały.                                    | Only Yellow, Tiny, can squeeze in.                                             |
-| `chute`, others, Hard               | Za wąsko / Too narrow                       | Trzeba się tam wcisnąć.                                                     | Somebody has to squeeze in.                                                    |
-| `door`, machine off                 | Drzwi sortowni / Sorting room door          | Drzwi stoją. / Najpierw musi ruszyć sortownica.                             | The door does not move. / The sorting machine has to start first.              |
-| `door`, machine on, keypad          | Drzwi sortowni / Sorting room door          | Wpisz 4 cyfry i naciśnij OK.                                                | Type 4 digits and press OK.                                                    |
-| `door`, machine on, keypad, Easy    | Drzwi sortowni / Sorting room door          | Wpisz 3 cyfry i naciśnij OK. / Są w liście, pod skrzynią i w zsypie.        | Type 3 digits and press OK. / They are in the letter, under the crate and in the chute. |
-| `door`, machine on, keypad, Hard    | Drzwi sortowni / Sorting room door          | Wpisz 5 cyfr i naciśnij OK.                                                 | Type 5 digits and press OK.                                                    |
-| `door`, open                        | Drzwi otwarte / The door is open            | Naciśnij Akcję, żeby wyjść z sortowni.                                      | Press Action to leave the sorting room.                                        |
+| Object, state, who                | Title PL / EN                           | Lines PL                                                                  | Lines EN                                                                                |
+| --------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `runes`, Rune Reader, Easy        | Runy elfów / Elf runes                  | „List leży w szufladzie / ze śnieżynką.”                                  | “The letter is in the drawer / with the snowflake.”                                     |
+| `runes`, Rune Reader              | Runy elfów / Elf runes                  | „Szukaj gwiazdki, księżyca, / śnieżynki albo słońca.”                     | “Look for the star, the moon, / the snowflake or the sun.”                              |
+| `runes`, Rune Reader, Hard        | Runy elfów / Elf runes                  | „Wisi tuż obok słońca / albo tuż obok serca.”                             | “It hangs right next to the sun / or right next to the heart.”                          |
+| `runes`, found, Rune Reader, Hard | Nowe runy / New runes                   | Runy się zmieniły: / to cyfra                                             | The runes have changed: / it is a digit                                                 |
+| `runes`, others                   | Dziwne znaki / Strange signs            | Runy przeczyta tylko Niebieski, czyli Tłumacz run.                        | Only Blue, the Rune Reader, can read the runes.                                         |
+| `runes`, others, Hard             | Dziwne znaki / Strange signs            | Ktoś musi znać stare pismo elfów.                                         | Somebody has to know the old elf writing.                                               |
+| `tree`, Keen Ear, Easy            | Wróbelek / The sparrow                  | Wróbel ćwierka: / „Na ścianie z runami!”                                  | The sparrow chirps: / “On the wall with the runes!”                                     |
+| `tree`, Keen Ear                  | Wróbelek / The sparrow                  | Wróbel ćwierka: / „Nie na ścianie z drzwiami!”                            | The sparrow chirps: / “Not on the wall with the door!”                                  |
+| `tree`, others                    | Choinka / The tree                      | Ktoś tu ćwierka. Zrozumie to tylko Fioletowy, czyli Słuch.                | Something is chirping. Only Purple, the Keen Ear, can make it out.                      |
+| `tree`, others, Hard              | Choinka / The tree                      | Ktoś tu ćwierka. Trzeba bardzo dobrego ucha.                              | Something is chirping. It takes a very good ear.                                        |
+| `table`, UV Torch, Easy           | Latarka UV / UV Torch                   | Świeci napis: / „Nie słońce.”                                             | A sign glows: / “Not the sun.”                                                          |
+| `table`, UV Torch                 | Latarka UV / UV Torch                   | Świeci napis: / „Nie słońce, nie serce, nie dzwonek.”                     | A sign glows: / “Not the sun, not the heart, not the bell.”                             |
+| `table`, UV Torch, Hard           | Latarka UV / UV Torch                   | Świeci napis: / „Nie na końcu rzędu.”                                     | A sign glows: / “Not at the end of a row.”                                              |
+| `table`, others                   | Stół z kopertami / Table with envelopes | Jest tu niewidzialny napis. Przeczyta go tylko Zielony, czyli Latarka UV. | There is an invisible sign here. Only Green, the UV Torch, can read it.                 |
+| `table`, others, Hard             | Stół z kopertami / Table with envelopes | Coś tu napisano, ale w zwykłym świetle tego nie widać.                    | Something is written here, but ordinary light does not show it.                         |
+| a drawer, closed, all             | the name of the drawer                  | Pełna listów. / Akcja ją otworzy.                                         | Full of letters. / Action opens it.                                                     |
+| `snowflake`, found, all           | List do Mikołaja / Letter to Santa      | „Kochany Mikołaju! / Proszę o sanki.” / to cyfra                          | “Dear Santa! / Please bring me a sledge.” / it is a digit                               |
+| `snowflake`, found, all, Hard     | List do Mikołaja / Letter to Santa      | „Kochany Mikołaju! Mam 7 lat. / Proszę o sanki.” / to cyfra               | “Dear Santa! I am 7 years old. / Please bring me a sledge.” / it is a digit             |
+| `machine`, on, Handyman           | Licznik listów / Letter counter         | Licznik pokazuje cyfrę                                                    | The counter shows a digit                                                               |
+| `machine`, on, others             | Sortownica / Sorting machine            | Licznik się zaciął. Naprawi go tylko Pomarańczowy, czyli Złota rączka.    | The counter is stuck. Only Orange, the Handyman, can fix it.                            |
+| `machine`, on, others, Hard       | Sortownica / Sorting machine            | Licznik się zaciął. Musi go obejrzeć ktoś, kto umie naprawiać.            | The counter is stuck. Somebody who can repair things must look.                         |
+| `machine`, on, all, Easy          | Sortownica / Sorting machine            | Maszyna szumi. / Drzwi już działają.                                      | The machine is humming. / The door works now.                                           |
+| `machine`, off, all               | Sortownica / Sorting machine            | Maszyna stoi. / Ruszy, gdy elfy nacisną pedały.                           | The machine is still. / It starts when elves press the pedals.                          |
+| `crate`, Strongman                | Pod skrzynią / Under the crate          | Na podłodze ktoś zgubił cyfrę                                             | Somebody has lost a digit on the floor                                                  |
+| `crate`, others                   | Ciężka skrzynia / Heavy crate           | Podniesie ją tylko Czerwony, czyli Siłacz.                                | Only Red, the Strongman, can lift it.                                                   |
+| `crate`, others, Hard             | Ciężka skrzynia / Heavy crate           | Trzeba kogoś naprawdę silnego.                                            | It takes somebody really strong.                                                        |
+| `chute`, Tiny                     | W zsypie / In the chute                 | Na ściance zsypu jest cyfra                                               | There is a digit on the wall of the chute                                               |
+| `chute`, others                   | Za wąsko / Too narrow                   | Wciśnie się tam tylko Żółty, czyli Mały.                                  | Only Yellow, Tiny, can squeeze in.                                                      |
+| `chute`, others, Hard             | Za wąsko / Too narrow                   | Trzeba się tam wcisnąć.                                                   | Somebody has to squeeze in.                                                             |
+| `door`, machine off               | Drzwi sortowni / Sorting room door      | Drzwi stoją. / Najpierw musi ruszyć sortownica.                           | The door does not move. / The sorting machine has to start first.                       |
+| `door`, machine on, keypad        | Drzwi sortowni / Sorting room door      | Wpisz 4 cyfry i naciśnij OK.                                              | Type 4 digits and press OK.                                                             |
+| `door`, machine on, keypad, Easy  | Drzwi sortowni / Sorting room door      | Wpisz 3 cyfry i naciśnij OK. / Są w liście, pod skrzynią i w zsypie.      | Type 3 digits and press OK. / They are in the letter, under the crate and in the chute. |
+| `door`, machine on, keypad, Hard  | Drzwi sortowni / Sorting room door      | Wpisz 5 cyfr i naciśnij OK.                                               | Type 5 digits and press OK.                                                             |
+| `door`, open                      | Drzwi otwarte / The door is open        | Naciśnij Akcję, żeby wyjść z sortowni.                                    | Press Action to leave the sorting room.                                                 |
 
 "to cyfra" / "it is a digit" stands for the digit card, which the phone draws by itself with „cyfra 1 z 4”; the plan writes a fitting last line.
 
