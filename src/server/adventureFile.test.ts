@@ -27,8 +27,10 @@ const packingRoom = (): object =>
   JSON.parse(readFileSync(join(dir, 'rooms', 'packing-room-v1.json'), 'utf8')) as object;
 
 describe('loadAdventure', () => {
-  it('is the Packing Room for the family', () => {
-    expect(loadAdventure().rooms.map(({ id }) => id)).toEqual(['packing-room-v1']);
+  it.each(LEVELS)('is the Packing Room and the Parcel Warehouse for the family on %s', (level) => {
+    const { rooms, floors } = loadAdventure(CONTENT_DIR, level);
+    expect(rooms.map(({ id }) => id)).toEqual(['packing-room-v1', 'parcel-warehouse']);
+    expect(floors.map((floor) => floor.rooms.length)).toEqual([2]);
   });
 
   it.each([

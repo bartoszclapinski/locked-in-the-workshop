@@ -7,7 +7,10 @@ describe('content/adventure.json', () => {
     expect(readFloors(data)).toEqual([
       {
         name: { pl: 'Parter', en: 'Ground floor' },
-        rooms: [{ id: 'packing-room-v1', name: { pl: 'Pakowalnia', en: 'Packing Room' } }],
+        rooms: [
+          { id: 'packing-room-v1', name: { pl: 'Pakowalnia', en: 'Packing Room' } },
+          { id: 'parcel-warehouse', name: { pl: 'Magazyn paczek', en: 'Parcel Warehouse' } },
+        ],
       },
     ]);
   });
