@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Solver } from '../../content/rooms/testParcelWarehouse';
 import type { GameState } from '../shared/game/gameState';
 import { DOUBLE_TAP_MS } from '../shared/game/items';
@@ -8,6 +8,7 @@ import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
 import { LEVELS, type Level } from '../shared/lobby/level';
 import type { ServerMessage } from '../shared/protocol';
 import { roomNow } from '../shared/rooms/placedRoom';
+import type { Room } from '../shared/rooms/room';
 import { TEST_SEED, codeIn } from '../shared/rooms/testCodes';
 import type { GameServer } from './gameServer';
 import { ROOMS_DIR, loadRoom } from './roomFile';
@@ -48,11 +49,35 @@ function shown({ players, items, objects, plates }: TvRoomMessage): string {
   ]);
 }
 
-/** Everybody does on a phone what the players of `steps` did; the TV shows every step before the next one. */
+/** The label of the item in the hands of the elf; `null` = its hands are empty. */
+function labelOf(game: GameState, elf: ElfId, { items }: Room): string | null {
+  const carried = items.find(({ id }) => {
+    const spot = game.items[id];
+    return spot !== undefined && 'elf' in spot && spot.elf === elf;
+  });
+  return carried?.label?.pl ?? null;
+}
+
+/** The label in every view that this phone got, one after the other. */
+function labelsIn(sent: readonly string[]): (string | null)[] {
+  return sent.flatMap((raw) => {
+    const message = JSON.parse(raw) as { t: string; carrying?: { label: { pl: string } | null } | null };
+    return message.t === 'phoneView' ? [message.carrying?.label?.pl ?? null] : [];
+  });
+}
+
+/** Without the ones that are the same as the one before. */
+const changesOf = <T>(all: readonly T[]): T[] => all.filter((one, i) => i === 0 || one !== all[i - 1]);
+
+/**
+ * Everybody does on a phone what the players of `steps` did; the TV shows every step before the next one, and every
+ * phone has the label that its elf carries now.
+ */
 async function replay(
   phones: ReadonlyMap<ElfId, TestClient>,
+  frames: Frames['phones'],
   tv: TestClient,
-  steps: RecordedPlay['steps'],
+  { steps, room }: RecordedPlay,
   level: Level,
 ): Promise<void> {
   const usedAt = new Map<ElfId, number>();
@@ -71,6 +96,11 @@ async function replay(
     const expected = onTv(game, level);
     // Long enough for the plates that are held.
     await receive(tv, 'tvView', (view) => shown(view) === expected, 5000);
+    await vi.waitFor(() => {
+      for (const [elf, sent] of frames) {
+        expect(labelsIn(sent.slice(-1)), elf).toEqual([labelOf(game, elf, room)]);
+      }
+    });
   }
 }
 
@@ -141,7 +171,7 @@ describe('the adventure of the family', () => {
 
       const play = new RecordedPlay(room, ELF_IDS, TEST_SEED);
       new Solver(play).solve();
-      await replay(phones, tv, play.steps, level);
+      await replay(phones, frames.phones, tv, play, level);
 
       const end = await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
       if (end.scene !== 'roomDone') throw new Error('not the end');
@@ -206,20 +236,13 @@ function checkSecrets(frames: Frames, play: RecordedPlay, code: string): void {
     const all = sent.join('\n');
     for (const secret of onServer) expect(all, elf).not.toContain(secret);
 
-    // Every label it got is one that its elf carried, and it came only as the label of the carried item.
-    const carried = steps.flatMap(({ game }) =>
-      room.items.filter(({ id }) => {
-        const spot = game.items[id];
-        return spot !== undefined && 'elf' in spot && spot.elf === elf;
-      }),
-    );
-    const got = new Set<string>();
+    // It got the labels that its elf carried, in this order and gone in between, only as the label of the carried item.
+    const carried = steps.map(({ game }) => labelOf(game, elf, room));
+    expect(changesOf(labelsIn(sent)), elf).toEqual(changesOf([null, ...carried]));
     for (const raw of sent) {
-      const { carrying, ...rest } = JSON.parse(raw) as { carrying?: { label: { pl: string } | null } | null };
-      if (carrying?.label) got.add(carrying.label.pl);
+      const rest = { ...(JSON.parse(raw) as object), carrying: null };
       expect(JSON.stringify(rest), elf).not.toMatch(/Nalepka|Label/);
     }
-    expect([...got].sort(), elf).toEqual([...new Set(carried.map(({ label }) => label?.pl))].sort());
 
     const places = [...all.matchAll(/"digit":\{[^}]*"place":(\d)/g)].map(([, place]) => Number(place));
     const own = DIGIT_OF[elf];

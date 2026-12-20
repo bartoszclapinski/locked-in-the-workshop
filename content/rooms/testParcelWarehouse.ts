@@ -3,6 +3,7 @@ import { viewForPhone, type PhoneView } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';
 import { Play } from '../../src/shared/game/testPlay';
 import type { Tile } from '../../src/shared/grid/tile';
+import type { LocalizedText } from '../../src/shared/i18n/localizedText';
 import type { ElfId } from '../../src/shared/lobby/elves';
 
 // For the tests of the Parcel Warehouse: players who only know what their phones have shown them.
@@ -15,9 +16,9 @@ interface Parcel {
   readonly kg: number;
 }
 
-/** A text on a phone and what it means: which parcels go where. */
+/** A text on a phone, the same in both languages, and what it means: which parcels go where. */
 interface Rule {
-  readonly text: string;
+  readonly text: LocalizedText;
   readonly place: Place;
   fits(parcel: Parcel): boolean;
 }
@@ -25,10 +26,26 @@ interface Rule {
 const isLight = ({ kind, kg }: Parcel): boolean => kind === 'other' && kg <= 20;
 const isHeavy = ({ kind, kg }: Parcel): boolean => kind === 'other' && kg > 20;
 const RULES: readonly Rule[] = [
-  { text: 'Tu kładziemy tylko szkło.', place: 'table', fits: ({ kind }) => kind === 'glass' },
-  { text: '„Na regał: do 20 kg, ale bez szkła.”', place: 'shelf', fits: isLight },
-  { text: '„Więcej niż 20 kg. Bez szkła.”', place: 'belt', fits: isHeavy },
-  { text: '„Zwroty zostają na podłodze.”', place: 'floor', fits: ({ kind }) => kind === 'return' },
+  {
+    text: { pl: 'Tu kładziemy tylko szkło.', en: 'Only glass goes here.' },
+    place: 'table',
+    fits: ({ kind }) => kind === 'glass',
+  },
+  {
+    text: { pl: '„Na regał: do 20 kg, ale bez szkła.”', en: '“On the shelf: 20 kg or less, but no glass.”' },
+    place: 'shelf',
+    fits: isLight,
+  },
+  {
+    text: { pl: '„Więcej niż 20 kg. Bez szkła.”', en: '“More than 20 kg. No glass.”' },
+    place: 'belt',
+    fits: isHeavy,
+  },
+  {
+    text: { pl: '„Zwroty zostają na podłodze.”', en: '“Returns stay on the floor.”' },
+    place: 'floor',
+    fits: ({ kind }) => kind === 'return',
+  },
 ];
 
 function parcelOf(label: string): Parcel {
@@ -86,8 +103,8 @@ export class Solver {
     const { closeUp } = this.view(elf);
     if (closeUp === null) throw new Error(`${elf} sees nothing at ${id}`);
     for (const { text } of closeUp.lines) {
-      const rule = RULES.find((one) => one.text === text.pl);
-      if (rule) this.known.set(rule.text, rule);
+      const rule = RULES.find((one) => one.text.pl === text.pl && one.text.en === text.en);
+      if (rule) this.known.set(rule.text.pl, rule);
     }
     if (closeUp.digit) this.digits.set(closeUp.digit.place, closeUp.digit.value);
     this.play.act(elf, { t: 'closePanel' });

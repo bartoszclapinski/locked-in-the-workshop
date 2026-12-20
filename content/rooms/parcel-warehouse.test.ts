@@ -72,7 +72,8 @@ function look(level: Level, id: ObjectId, elves: readonly ElfId[], flags: string
   const { closeUp } = viewOf(play, elf);
   if (closeUp === null) throw new Error(`nothing to see at ${id}`);
   const { title, lines, digit, helper, keypad } = closeUp;
-  return { title: title.pl, lines: lines.map(({ text }) => text.pl), digit, helper, keypad };
+  const english = lines.map(({ text }) => text.en);
+  return { title: title.pl, lines: lines.map(({ text }) => text.pl), english, digit, helper, keypad };
 }
 
 /** Where every item is once these places have everything that belongs there, except the items in `without`. */
@@ -174,17 +175,22 @@ describe.each(LEVELS)('the parcels on %s', (level) => {
   });
 
   it('belong, by the rules in the texts, to exactly the place that waits for them', () => {
-    expect(look(level, 'table', ['tiny', 'uvTorch']).lines).toEqual([
-      'Tu kładziemy tylko szkło.',
-      'Waga nie ma znaczenia.',
-    ]);
-    const runes = look(level, 'runes', ['runeReader', 'tiny']).lines;
-    const onShelf = '„Na regał: do 20 kg, ale bez szkła.”';
-    expect(runes).toEqual(level === 'hard' ? [onShelf, '„Zwroty zostają na podłodze.”'] : [onShelf]);
-    expect(look(level, 'belt', ['uvTorch', 'tiny']).lines).toEqual([
-      'Na boku taśmy świeci napis:',
-      '„Więcej niż 20 kg. Bez szkła.”',
-    ]);
+    const isHard = level === 'hard';
+    const table = look(level, 'table', ['tiny', 'uvTorch']);
+    expect(table.lines).toEqual(['Tu kładziemy tylko szkło.', 'Waga nie ma znaczenia.']);
+    expect(table.english).toEqual(['Only glass goes here.', 'The weight does not matter.']);
+    const runes = look(level, 'runes', ['runeReader', 'tiny']);
+    const [onShelf, onShelfInEnglish] = [
+      '„Na regał: do 20 kg, ale bez szkła.”',
+      '“On the shelf: 20 kg or less, but no glass.”',
+    ];
+    expect(runes.lines).toEqual(isHard ? [onShelf, '„Zwroty zostają na podłodze.”'] : [onShelf]);
+    expect(runes.english).toEqual(
+      isHard ? [onShelfInEnglish, '“Returns stay on the floor.”'] : [onShelfInEnglish],
+    );
+    const belt = look(level, 'belt', ['uvTorch', 'tiny']);
+    expect(belt.lines).toEqual(['Na boku taśmy świeci napis:', '„Więcej niż 20 kg. Bez szkła.”']);
+    expect(belt.english).toEqual(['A sign glows on the side of the belt:', '“More than 20 kg. No glass.”']);
 
     const waiting = Object.fromEntries(
       room.objects.flatMap(({ id, place }) => (place === null ? [] : [[id, [...place.items]]])),
@@ -332,11 +338,12 @@ describe.each(LEVELS)('the knowledge of the elves on %s', (level) => {
   });
 
   it('has in the crate a digit, or on Easy a note with both rules of weight', () => {
-    const { lines, digit } = look(level, 'crate', ['strongman', 'tiny']);
+    const { lines, english, digit } = look(level, 'crate', ['strongman', 'tiny']);
     if (level === 'easy') {
       expect(digit).toBeNull();
       const note = 'Ściąga magazyniera:|Do 20 kg: regał.|Więcej niż 20 kg: taśma.|Szkło: zawsze stół.';
       expect(lines.join('|')).toBe(note);
+      expect(english.slice(1, 3)).toEqual(['20 kg or less: shelf.', 'More than 20 kg: belt.']);
     } else {
       const code = codeIn(ROOMS[level]);
       expect(digit).toEqual({ value: Number(code[3]), place: 4, of: code.length });
@@ -516,6 +523,22 @@ describe.each(LEVELS)('the whole warehouse on %s', (level) => {
     expect(solver.play.game.items.parcel5).toEqual({ elf });
     solver.play.lose(elf);
     expect(solver.play.game.items.parcel5).toEqual({ tile: { x: 5, y: 2 } });
+    solver.solve();
+    expectCompleted(solver);
+  });
+
+  it('is completed by the others when a player disappears on a plate with a parcel', () => {
+    const solver = started(['strongman', 'tiny', 'uvTorch', 'keenEar']);
+    const { play } = solver;
+    const plate = { x: 2, y: 7 };
+    solver.pickUp('tiny', { x: 3, y: 5 });
+    expect(play.game.items.parcel6).toEqual({ elf: 'tiny' });
+    play.walk('tiny', plate);
+    play.lose('tiny');
+    const spot = play.game.items.parcel6;
+    if (!spot || !('tile' in spot)) throw new Error('the parcel is not on the floor');
+    // On a tile next to the plate, where it can be picked up.
+    expect(Math.abs(spot.tile.x - plate.x) + Math.abs(spot.tile.y - plate.y)).toBe(1);
     solver.solve();
     expectCompleted(solver);
   });
