@@ -1,0 +1,1251 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "darkUntil": "steamOn",
+  "startTiles": {
+    "strongman": { "x": 4, "y": 7 },
+    "handyman": { "x": 5, "y": 7 },
+    "tiny": { "x": 6, "y": 7 },
+    "uvTorch": { "x": 4, "y": 8 },
+    "runeReader": { "x": 5, "y": 8 },
+    "keenEar": { "x": 6, "y": 8 }
+  },
+  "drawnCodes": { "lock": { "length": 4 } },
+  "objects": [
+    {
+      "id": "boiler",
+      "look": "boiler",
+      "tiles": [
+        { "x": 5, "y": 0 },
+        { "x": 6, "y": 0 }
+      ],
+      "blocks": true,
+      "openWhen": "steamOn",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                "en": "The steam is flowing. Better leave it alone!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "skill", "elf": "strongman" },
+            { "type": "flag", "flag": "starOpen" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Pfff… Para nie dochodzi. Coś jest źle ustawione.",
+                "en": "Pfff… The steam gets lost. Something is set wrong."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "skill", "elf": "strongman" },
+            { "type": "flag", "flag": "heartOpen" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Pfff… Para nie dochodzi. Coś jest źle ustawione.",
+                "en": "Pfff… The steam gets lost. Something is set wrong."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "skill", "elf": "strongman" },
+            { "type": "flag", "flag": "sunOpen" },
+            { "type": "flag", "flag": "dropOpen" },
+            { "type": "flag", "flag": "moonOpen" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "steamOn" },
+            {
+              "type": "message",
+              "text": { "pl": "Jest para! Zapalają się lampy!", "en": "Steam! The lamps are coming on!" }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Pfff… Para nie dochodzi. Coś jest źle ustawione.",
+                "en": "Pfff… The steam gets lost. Something is set wrong."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Dźwignia ani drgnie. Pociągnie ją tylko Siłacz.",
+                "en": "The lever won't move. Only the Strongman can pull it."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Stary kocioł", "en": "Old boiler" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "steamOn" },
+            { "type": "skill", "elf": "keenEar" }
+          ],
+          "title": { "pl": "Gwizdek", "en": "The whistle" },
+          "lines": [{ "text": { "pl": "Gwizdek wygwizduje cyfrę", "en": "The whistle whistles a digit" } }],
+          "digit": { "drawnCode": "lock", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Gorący kocioł", "en": "Hot boiler" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Gwizdek coś wygwizduje. Policzy to tylko Fioletowy, czyli Słuch.",
+                "en": "The whistle is whistling something. Only Purple, the Keen Ear, can count it."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "keenEar" }],
+          "title": { "pl": "Szum w kotle", "en": "A murmur in the boiler" },
+          "lines": [
+            { "text": { "pl": "Kocioł szepcze:", "en": "The boiler whispers:" } },
+            { "text": { "pl": "„Otwórz Słońce…”", "en": "“Open the Sun…”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zimny kocioł", "en": "Cold boiler" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś w nim szumi. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                "en": "Something murmurs inside. Only Purple, the Keen Ear, can make it out."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": { "pl": "Para bucha, kotłownia działa!", "en": "Full steam, the boiler is running!" }
+            }
+          ]
+        },
+        { "conditions": [{ "type": "flag", "flag": "steamOn" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Te drzwi działają na parę. Kocioł jest zimny.",
+                "en": "This door runs on steam. The boiler is cold."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Drzwi na parę", "en": "Steam door" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z kotłowni.",
+                "en": "Press Action to leave the boiler room."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Drzwi na parę", "en": "Steam door" },
+          "lines": [
+            { "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." } }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+          }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Drzwi na parę", "en": "Steam door" },
+          "lines": [
+            { "text": { "pl": "Zamek jest zimny.", "en": "The lock is cold." } },
+            { "text": { "pl": "Najpierw musi ruszyć kocioł.", "en": "The boiler has to start first." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 4 },
+        { "x": 0, "y": 5 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 4 },
+        { "x": 0, "y": 5 }
+      ],
+      "name": { "pl": "Ściana z runami", "en": "Wall with runes" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "steamOn" },
+            { "type": "skill", "elf": "runeReader" }
+          ],
+          "title": { "pl": "Ciepłe runy", "en": "Warm runes" },
+          "lines": [
+            { "text": { "pl": "Od ciepła pojawiła się cyfra", "en": "The warmth has brought out a digit" } }
+          ],
+          "digit": { "drawnCode": "lock", "place": 4 }
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "runeReader" }],
+          "title": { "pl": "Runy elfów", "en": "Elf runes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Kropla zawsze tak samo jak Słońce.",
+                "en": "“The Drop always the same as the Sun."
+              }
+            },
+            { "text": { "pl": "Serce ma być zamknięte.”", "en": "The Heart must be closed.”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "star",
+      "look": "valve",
+      "sign": "star",
+      "tiles": [{ "x": 2, "y": 2 }],
+      "blocks": true,
+      "openWhen": "starOpen",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                "en": "The steam is flowing. Better leave it alone!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "starOpen" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "starOpen" },
+            { "type": "message", "text": { "pl": "Zawór zamknięty.", "en": "The valve is closed." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "starOpen" },
+            { "type": "message", "text": { "pl": "Zawór otwarty.", "en": "The valve is open." } }
+          ]
+        }
+      ],
+      "name": { "pl": "Zawór z gwiazdą", "en": "Valve with the star" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Zawór z gwiazdą", "en": "Valve with the star" },
+          "lines": [{ "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "title": { "pl": "Cieknący zawór", "en": "A leaking valve" },
+          "lines": [
+            { "text": { "pl": "Uszczelka jest dziurawa.", "en": "The seal has a hole." } },
+            { "text": { "pl": "Ten zawór musi być zamknięty.", "en": "This valve must be closed." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zawór z gwiazdą", "en": "Valve with the star" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś z nim nie tak. Pozna się na tym tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "Something is wrong with it. Only Orange, the Handyman, can tell what."
+              }
+            }
+          ],
+          "helper": "handyman"
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "look": "valve",
+      "sign": "moon",
+      "tiles": [{ "x": 12, "y": 3 }],
+      "blocks": true,
+      "openWhen": "moonOpen",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                "en": "The steam is flowing. Better leave it alone!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moonOpen" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "moonOpen" },
+            { "type": "message", "text": { "pl": "Zawór zamknięty.", "en": "The valve is closed." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "moonOpen" },
+            { "type": "message", "text": { "pl": "Zawór otwarty.", "en": "The valve is open." } }
+          ]
+        }
+      ],
+      "name": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+          "lines": [{ "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [
+            { "text": { "pl": "Świeci napis:", "en": "A sign glows:" } },
+            {
+              "text": {
+                "pl": "„Księżyc albo Gwiazda: jedno otwarte, nigdy oba.”",
+                "en": "“The Moon or the Star: one is open, never both.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Jest tu niewidzialny napis. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                "en": "There is an invisible sign here. Only Green, the UV Torch, can read it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "look": "valve",
+      "sign": "heart",
+      "tiles": [{ "x": 7, "y": 4 }],
+      "blocks": true,
+      "openWhen": "heartOpen",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                "en": "The steam is flowing. Better leave it alone!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heartOpen" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "heartOpen" },
+            { "type": "message", "text": { "pl": "Zawór zamknięty.", "en": "The valve is closed." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "heartOpen" },
+            { "type": "message", "text": { "pl": "Zawór otwarty.", "en": "The valve is open." } }
+          ]
+        }
+      ],
+      "name": { "pl": "Zawór z sercem", "en": "Valve with the heart" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Zawór z sercem", "en": "Valve with the heart" },
+          "lines": [{ "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heartOpen" }],
+          "title": { "pl": "Zawór z sercem", "en": "Valve with the heart" },
+          "lines": [
+            { "text": { "pl": "Zawór jest otwarty.", "en": "The valve is open." } },
+            { "text": { "pl": "Akcja go zamknie.", "en": "Action closes it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zawór z sercem", "en": "Valve with the heart" },
+          "lines": [
+            { "text": { "pl": "Zawór jest zamknięty.", "en": "The valve is closed." } },
+            { "text": { "pl": "Akcja go otworzy.", "en": "Action opens it." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "look": "valve",
+      "sign": "sun",
+      "tiles": [{ "x": 3, "y": 6 }],
+      "blocks": true,
+      "openWhen": "sunOpen",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                "en": "The steam is flowing. Better leave it alone!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "sunOpen" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "sunOpen" },
+            { "type": "message", "text": { "pl": "Zawór zamknięty.", "en": "The valve is closed." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "sunOpen" },
+            { "type": "message", "text": { "pl": "Zawór otwarty.", "en": "The valve is open." } }
+          ]
+        }
+      ],
+      "name": { "pl": "Zawór ze słońcem", "en": "Valve with the sun" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Zawór ze słońcem", "en": "Valve with the sun" },
+          "lines": [{ "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "sunOpen" }],
+          "title": { "pl": "Zawór ze słońcem", "en": "Valve with the sun" },
+          "lines": [
+            { "text": { "pl": "Zawór jest otwarty.", "en": "The valve is open." } },
+            { "text": { "pl": "Akcja go zamknie.", "en": "Action closes it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zawór ze słońcem", "en": "Valve with the sun" },
+          "lines": [
+            { "text": { "pl": "Zawór jest zamknięty.", "en": "The valve is closed." } },
+            { "text": { "pl": "Akcja go otworzy.", "en": "Action opens it." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drop",
+      "look": "valve",
+      "sign": "drop",
+      "tiles": [{ "x": 9, "y": 7 }],
+      "blocks": true,
+      "openWhen": "dropOpen",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                "en": "The steam is flowing. Better leave it alone!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "dropOpen" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "dropOpen" },
+            { "type": "message", "text": { "pl": "Zawór zamknięty.", "en": "The valve is closed." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "dropOpen" },
+            { "type": "message", "text": { "pl": "Zawór otwarty.", "en": "The valve is open." } }
+          ]
+        }
+      ],
+      "name": { "pl": "Zawór z kroplą", "en": "Valve with the drop" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "steamOn" }],
+          "title": { "pl": "Zawór z kroplą", "en": "Valve with the drop" },
+          "lines": [{ "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "dropOpen" }],
+          "title": { "pl": "Zawór z kroplą", "en": "Valve with the drop" },
+          "lines": [
+            { "text": { "pl": "Zawór jest otwarty.", "en": "The valve is open." } },
+            { "text": { "pl": "Akcja go zamknie.", "en": "Action closes it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zawór z kroplą", "en": "Valve with the drop" },
+          "lines": [
+            { "text": { "pl": "Zawór jest zamknięty.", "en": "The valve is closed." } },
+            { "text": { "pl": "Akcja go otworzy.", "en": "Action opens it." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [{ "x": 1, "y": 8 }],
+      "blocks": true,
+      "name": { "pl": "Skrzynia z węglem", "en": "Crate with coal" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "Pod węglem", "en": "Under the coal" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na dnie skrzyni jest cyfra",
+                "en": "There is a digit at the bottom of the crate"
+              }
+            }
+          ],
+          "digit": { "drawnCode": "lock", "place": 2 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciężki węgiel", "en": "Heavy coal" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Odsunie go tylko Czerwony, czyli Siłacz.",
+                "en": "Only Red, the Strongman, can move it."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "look": "shaft",
+      "tiles": [{ "x": 12, "y": 8 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 12, "y": 8 },
+        { "x": 12, "y": 7 },
+        { "x": 13, "y": 8 },
+        { "x": 12, "y": 9 },
+        { "x": 11, "y": 8 }
+      ],
+      "name": { "pl": "Kratka w podłodze", "en": "Grate in the floor" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "title": { "pl": "Pod kratką", "en": "Under the grate" },
+          "lines": [
+            { "text": { "pl": "Ktoś napisał tu kredą cyfrę", "en": "Somebody has chalked a digit here" } }
+          ],
+          "digit": { "drawnCode": "lock", "place": 1 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "lamp",
+      "look": "lantern",
+      "radius": 2.5,
+      "tile": { "x": 5, "y": 6 },
+      "name": { "pl": "Lampa", "en": "Lantern" },
+      "label": {
+        "pl": "Idź przodem, inni widzą dzięki tobie.",
+        "en": "Go first, the others need your light."
+      }
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "lock": { "length": 3 } },
+      "items": { "lamp": { "radius": 3 } },
+      "boiler": {
+        "rules": [
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                  "en": "The steam is flowing. Better leave it alone!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "skill", "elf": "strongman" },
+              { "type": "flag", "flag": "starOpen" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Pfff… Źle ustawione. Pomogą runy i szum w kotle.",
+                  "en": "Pfff… Set wrong. The runes and the boiler can help."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "skill", "elf": "strongman" },
+              { "type": "flag", "flag": "heartOpen" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Pfff… Źle ustawione. Pomogą runy i szum w kotle.",
+                  "en": "Pfff… Set wrong. The runes and the boiler can help."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "skill", "elf": "strongman" },
+              { "type": "flag", "flag": "sunOpen" },
+              { "type": "flag", "flag": "dropOpen" },
+              { "type": "flag", "flag": "moonOpen" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "steamOn" },
+              {
+                "type": "message",
+                "text": { "pl": "Jest para! Zapalają się lampy!", "en": "Steam! The lamps are coming on!" }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Pfff… Źle ustawione. Pomogą runy i szum w kotle.",
+                  "en": "Pfff… Set wrong. The runes and the boiler can help."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Dźwignia ani drgnie. Pociągnie ją tylko Siłacz.",
+                  "en": "The lever won't move. Only the Strongman can pull it."
+                }
+              }
+            ]
+          }
+        ],
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "steamOn" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Gwizdek", "en": "The whistle" },
+            "lines": [{ "text": { "pl": "Gwizdek wygwizduje cyfrę", "en": "The whistle whistles a digit" } }],
+            "digit": { "drawnCode": "lock", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Gorący kocioł", "en": "Hot boiler" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Gwizdek coś wygwizduje. Policzy to tylko Fioletowy, czyli Słuch.",
+                  "en": "The whistle is whistling something. Only Purple, the Keen Ear, can count it."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Szum w kotle", "en": "A murmur in the boiler" },
+            "lines": [
+              { "text": { "pl": "Kocioł szepcze:", "en": "The boiler whispers:" } },
+              { "text": { "pl": "„Otwórz Księżyc…”", "en": "“Open the Moon…”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zimny kocioł", "en": "Cold boiler" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś w nim szumi. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                  "en": "Something murmurs inside. Only Purple, the Keen Ear, can make it out."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          }
+        ]
+      },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z kotłowni.",
+                  "en": "Press Action to leave the boiler room."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Drzwi na parę", "en": "Steam door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." } },
+              {
+                "text": {
+                  "pl": "Są pod kratką, w węglu i w gwizdku.",
+                  "en": "They are under the grate, in the coal and in the whistle."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi na parę", "en": "Steam door" },
+            "lines": [
+              { "text": { "pl": "Zamek jest zimny.", "en": "The lock is cold." } },
+              { "text": { "pl": "Najpierw musi ruszyć kocioł.", "en": "The boiler has to start first." } }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Ciepłe runy", "en": "Warm runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Brawo, elfy! Para płynie.”",
+                  "en": "“Well done, elves! The steam is flowing.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [{ "text": { "pl": "„Otwórz Słońce i Kroplę.”", "en": "“Open the Sun and the Drop.”" } }]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "moon": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+            "lines": [
+              { "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Świeci napis:", "en": "A sign glows:" } },
+              {
+                "text": {
+                  "pl": "„Gwiazda i Serce mają być zamknięte.”",
+                  "en": "“The Star and the Heart must be closed.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Jest tu niewidzialny napis. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                  "en": "There is an invisible sign here. Only Green, the UV Torch, can read it."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "lock": { "length": 5, "without": [3] } },
+      "items": { "lamp": { "radius": 2 } },
+      "boiler": {
+        "rules": [
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Para już płynie. Lepiej tego nie ruszać!",
+                  "en": "The steam is flowing. Better leave it alone!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "skill", "elf": "strongman" },
+              { "type": "flag", "flag": "starOpen" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Pfff… Para nie dochodzi. Coś jest źle ustawione.",
+                  "en": "Pfff… The steam gets lost. Something is set wrong."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "skill", "elf": "strongman" },
+              { "type": "flag", "flag": "heartOpen" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Pfff… Para nie dochodzi. Coś jest źle ustawione.",
+                  "en": "Pfff… The steam gets lost. Something is set wrong."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "skill", "elf": "strongman" },
+              { "type": "flag", "flag": "sunOpen" },
+              { "type": "flag", "flag": "dropOpen" },
+              { "type": "flag", "flag": "moonOpen" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "steamOn" },
+              {
+                "type": "message",
+                "text": { "pl": "Jest para! Zapalają się lampy!", "en": "Steam! The lamps are coming on!" }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Pfff… Para nie dochodzi. Coś jest źle ustawione.",
+                  "en": "Pfff… The steam gets lost. Something is set wrong."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Dźwignia ani drgnie. Trzeba kogoś silnego.",
+                  "en": "The lever won't move. It takes somebody strong."
+                }
+              }
+            ]
+          }
+        ],
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "steamOn" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Gwizdek", "en": "The whistle" },
+            "lines": [{ "text": { "pl": "Gwizdek wygwizduje cyfrę", "en": "The whistle whistles a digit" } }],
+            "digit": { "drawnCode": "lock", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Gorący kocioł", "en": "Hot boiler" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Gwizdek coś wygwizduje. Trzeba bardzo dobrego ucha.",
+                  "en": "The whistle is whistling something. It takes a very good ear."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Szum w kotle", "en": "A murmur in the boiler" },
+            "lines": [
+              { "text": { "pl": "Kocioł szepcze:", "en": "The boiler whispers:" } },
+              { "text": { "pl": "„Kropla tak samo jak Słońce…”", "en": "“The Drop the same as the Sun…”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zimny kocioł", "en": "Cold boiler" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś w nim szumi. Trzeba bardzo dobrego ucha.",
+                  "en": "Something murmurs inside. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z kotłowni.",
+                  "en": "Press Action to leave the boiler room."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Drzwi na parę", "en": "Steam door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." } }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi na parę", "en": "Steam door" },
+            "lines": [
+              { "text": { "pl": "Zamek jest zimny.", "en": "The lock is cold." } },
+              { "text": { "pl": "Najpierw musi ruszyć kocioł.", "en": "The boiler has to start first." } }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "steamOn" },
+              { "type": "skill", "elf": "runeReader" }
+            ],
+            "title": { "pl": "Ciepłe runy", "en": "Warm runes" },
+            "lines": [
+              { "text": { "pl": "Od ciepła pojawiła się cyfra", "en": "The warmth has brought out a digit" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 4 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              { "text": { "pl": "„Słońce albo Serce:", "en": "“The Sun or the Heart:" } },
+              { "text": { "pl": "jedno otwarte, drugie zamknięte.”", "en": "one open, the other closed.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "star": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "steamOn" },
+              { "type": "skill", "elf": "handyman" }
+            ],
+            "title": { "pl": "Naprawiony zegar", "en": "The repaired gauge" },
+            "lines": [{ "text": { "pl": "Wskazówka pokazuje cyfrę", "en": "The hand points to a digit" } }],
+            "digit": { "drawnCode": "lock", "place": 5 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Zepsuty zegar", "en": "A broken gauge" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wskazówka się zacięła. Ktoś musi to naprawić.",
+                  "en": "The hand is stuck. Somebody has to repair it."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Cieknący zawór", "en": "A leaking valve" },
+            "lines": [
+              { "text": { "pl": "Uszczelka jest dziurawa.", "en": "The seal has a hole." } },
+              { "text": { "pl": "Ten zawór musi być zamknięty.", "en": "This valve must be closed." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zawór z gwiazdą", "en": "Valve with the star" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś z nim nie tak. Musi go obejrzeć ktoś, kto umie naprawiać.",
+                  "en": "Something is wrong with it. Somebody who can repair things must look."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "moon": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "steamOn" }],
+            "title": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+            "lines": [
+              { "text": { "pl": "W rurach szumi para.", "en": "Steam is rushing through the pipes." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Świeci napis:", "en": "A sign glows:" } },
+              { "text": { "pl": "„Otwarte są dokładnie 3 zawory.”", "en": "“Exactly 3 valves are open.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zawór z księżycem", "en": "Valve with the moon" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś tu napisano, ale w zwykłym świetle tego nie widać.",
+                  "en": "Something is written here, but ordinary light does not show it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "Pod węglem", "en": "Under the coal" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na dnie skrzyni jest cyfra",
+                  "en": "There is a digit at the bottom of the crate"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 2 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciężki węgiel", "en": "Heavy coal" },
+            "lines": [
+              { "text": { "pl": "Trzeba kogoś naprawdę silnego.", "en": "It takes somebody really strong." } }
+            ]
+          }
+        ]
+      },
+      "vent": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "tiny" }],
+            "title": { "pl": "Pod kratką", "en": "Under the grate" },
+            "lines": [
+              { "text": { "pl": "Ktoś napisał tu kredą cyfrę", "en": "Somebody has chalked a digit here" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 1 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [{ "text": { "pl": "Trzeba się tam wcisnąć.", "en": "Somebody has to squeeze in." } }]
+          }
+        ]
+      }
+    }
+  }
+}

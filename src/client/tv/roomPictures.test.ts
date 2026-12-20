@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import boilerRoom from '../../../content/rooms/boiler-room.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
@@ -18,6 +19,7 @@ import { PILL } from './stripLayout';
 const ROOMS = [
   ['parcel-warehouse', warehouse],
   ['reindeer-stable', stable],
+  ['boiler-room', boilerRoom],
   ['santas-bedroom', bedroom],
 ] as const;
 const ROOMS_WITH_PLATES = ROOMS.filter(([id, data]) => parseRoom(id, data).plates.length > 0);
@@ -77,7 +79,7 @@ describe('the reindeer of the stable', () => {
   });
 });
 
-it('only the stable has no plates', () => {
+it('only these rooms have plates', () => {
   expect(ROOMS_WITH_PLATES.map(([id]) => id)).toEqual(['parcel-warehouse', 'santas-bedroom']);
 });
 
