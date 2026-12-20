@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { Solver as BoilerSolver } from '../../content/rooms/testBoilerRoom';
 import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehouse';
 import { Solver as StableSolver } from '../../content/rooms/testReindeerStable';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
-import { RecordedPlay } from '../shared/game/testPlay';
+import { Play, RecordedPlay } from '../shared/game/testPlay';
+import { viewForTv } from '../shared/game/tvView';
 import { ELF_IDS } from '../shared/lobby/elves';
+import type { Level } from '../shared/lobby/level';
 import { TEST_SEED } from '../shared/rooms/testCodes';
 import { loadAdventures } from './adventureFile';
 import type { GameServer } from './gameServer';
@@ -26,13 +29,21 @@ const FLOORS = [
       { pl: 'Stajnia reniferów', en: 'Reindeer Stable' },
     ],
   },
+  { name: { pl: 'Pierwsze piętro', en: 'First floor' }, rooms: [{ pl: 'Kotłownia', en: 'Boiler Room' }] },
   { name: { pl: 'Strych', en: 'Attic' }, rooms: [{ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" }] },
 ];
 const ROOMS = [
   { id: 'parcel-warehouse', Solver: WarehouseSolver },
   { id: 'reindeer-stable', Solver: StableSolver },
+  { id: 'boiler-room', Solver: BoilerSolver },
   { id: 'santas-bedroom', Solver: BedroomSolver },
 ];
+
+/** The items that the TV shows when the room opens. */
+function itemsAtStart(id: string, level: Level) {
+  const { room, game, lobby } = new Play(loadRoom(id, ROOMS_DIR, level), ELF_IDS);
+  return viewForTv(game, lobby, room).items;
+}
 
 describe('the adventure of the family', () => {
   it('goes through all its rooms with the same elves on the same level, and ends in the last one', async () => {
@@ -56,9 +67,9 @@ describe('the adventure of the family', () => {
       expect(opened.players.map(({ name, elf, tile }) => [name, elf, tile])).toEqual(
         ELF_IDS.map((elf) => [elf, elf, room.startTiles[elf]]),
       );
-      // The same level: so many items are only on Easy, and the code below is the one of Easy.
-      expect(opened.items).toHaveLength(room.items.length);
-      expect(room.items.length).toBeLessThan(loadRoom(id, ROOMS_DIR, 'normal').items.length);
+      // The same level: these items are only on Easy, and the code below is the one of Easy.
+      expect(opened.items).toEqual(itemsAtStart(id, 'easy'));
+      expect(opened.items).not.toEqual(itemsAtStart(id, 'normal'));
 
       const play = new RecordedPlay(room, ELF_IDS, TEST_SEED);
       new Solver(play).solve();
