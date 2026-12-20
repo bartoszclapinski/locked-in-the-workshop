@@ -8,7 +8,11 @@
 
 > **Spoilers.** "Blocking issues" names furniture and tiles. The rules of the parcels and the code are not given away here.
 
-## Verdict: ⚠️ fixes needed, one blocking issue
+## Verdict: ✅ no blocking issues (second review)
+
+The first review found one blocking issue, B1. It is fixed, see "Fixes" and "Second review" at the end. Everything between here and "Fixes" is the first review.
+
+## Verdict of the first review: ⚠️ fixes needed, one blocking issue
 
 The rules, texts, privacy and changed tests hold up. But a parcel put down on one of three free tiles cannot be seen on the TV at all.
 
@@ -86,7 +90,7 @@ All are open. All four are small and in scope, so the fix phase should take them
 The verdict above is from before these fixes.
 
 - **B1** (`8549699`): an item on the floor of which furniture leaves less than 40% in sight is drawn over the furniture, half transparent and with a light outline (`src/client/tv/coveredItems.ts`). Elves in front of the furniture still stand before it. Only the drawing of the TV changed.
-  In this room these are exactly the three tiles of the review. `content/rooms/itemsInSight.test.ts` checks every free tile of every room with items, on every level, also with full places; it failed on (11, 1) before the fix. Two new tests in `items.spec.ts` check it in the real Phaser picture; they fail when the new drawing is switched off.
+  In this room these are the three tiles of the review, and (7, 6) when the belt is full. `content/rooms/itemsInSight.test.ts` checks every free tile of every room with items, on every level, also with full places; it failed on (11, 1) before the fix. Two new tests in `items.spec.ts` check it in the real Phaser picture; they fail when the new drawing is switched off.
 - **S1** (`a0a55e4`): the English rules are compared, too, and the players of the playthrough accept a rule only if it is right in both languages. A wrong number in one English rule now fails the tests.
 - **S2** (`a0a55e4`): after every step every phone must have exactly the label that its elf carries, and the order of labels is compared at the end. With a server that kept the label on purpose the test fails. A label that stays for only one message more is not noticed.
 - **S3** (`a145a98`): the three guides say "brown cards" instead of the names of the furniture.
@@ -95,3 +99,52 @@ The verdict above is from before these fixes.
 Results: `npm run check` green (118 files / 3923 tests), the full `npm run test:e2e` 111 of 111 (14.6 minutes).
 
 Still open: whether a child understands from the sofa that the outlined parcel lies behind the furniture and not on it (playtest).
+
+## Second review (2026-12-20, after round 1)
+
+- Diff: `f3e4a02..015b9a8`, the fixes are `429b686..015b9a8`
+- Reviewer: agent `reviewer` (read-only); the main session ran the full checks and read `coveredItems.ts` and the changes of `RoomScene.ts` and `roomView.ts`
+
+### Verdict: ✅ no blocking issues
+
+B1 and S1–S4 are resolved. Criteria 21 and 22 and the look of the shelf (17) stay open for the playtest.
+
+### Results
+
+On `015b9a8`:
+
+- `npm run check`: ✅ green, 118 files / 3923 tests passed.
+- `npm run test:e2e`: ✅ 111 of 111 passed (Chromium, one full run, 14.4 minutes).
+
+Everything ran on the desktop. Nothing ran on the laptop, the TV or real phones.
+
+### Acceptance criteria
+
+The reviewer looked at the test of every criterion again. The table of the first review holds, with these changes:
+
+| #      | Test(s)                                               | Met?                                                                              |
+| ------ | ----------------------------------------------------- | --------------------------------------------------------------------------------- |
+| 5      | ROOM                                                  | Yes, in both languages                                                            |
+| 15     | ROOM; `content/rooms/itemsInSight.test.ts` for the TV | Yes: lost while carrying, on a plate, on a plate with a parcel, and at the keypad |
+| 19     | SRV                                                   | Yes, labels are compared after every step                                         |
+| 17     | `src/client/tv/objectShapes.test.ts`                  | Yes for the shapes; **look open**, playtest                                       |
+| 21, 22 | –                                                     | **Open**, playtest                                                                |
+
+### Blocking issues
+
+None.
+
+### The new drawing of covered items
+
+- A throwaway script outside the repository called the real drawing functions for every free tile of both rooms with items, on Easy and Hard, with empty and full places: every covered item is drawn after the last thing that covers it.
+- By reading: a new scene or room draws everything again, old pictures are destroyed, and moved furniture starts a new check.
+- It takes 0.8 to 1.2 ms on the desktop, only when an item or furniture moves. Not measured on the Christmas laptop.
+- `itemsInSight.test.ts` alone would not notice a `RoomScene` that ignores the result; the two E2E tests look at the real picture. This was judged by reading, the deliberate breakages were not repeated.
+
+### Suggestions (non-blocking)
+
+- **N1. A fourth tile** – "Fixes" said that only three tiles are covered. When the belt is full, (7, 6) is covered, too. The game already draws it correctly and `itemsInSight.test.ts` checks it, so only the sentence was wrong. **Corrected above.** The E2E test still looks at three tiles only, which is enough.
+
+### For the playtest
+
+- Is it clear from the sofa that an outlined parcel lies behind the furniture and not on it? Look also when the table is full: the parcel is then drawn over the ones on the table.
