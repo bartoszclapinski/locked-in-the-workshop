@@ -26,15 +26,11 @@ const HOST = 'WWWWWWWWWWWW 2';
 interface Place {
   readonly hasNextRoom: boolean;
   readonly totalSeconds: number | null;
+  readonly saved?: true;
 }
 const ALONE: Place = { hasNextRoom: false, totalSeconds: null };
 
-function view(
-  count: number,
-  language: 'pl' | 'en',
-  hostId: string | null = 'p1',
-  { hasNextRoom, totalSeconds }: Place = ALONE,
-) {
+function view(count: number, language: 'pl' | 'en', hostId: string | null = 'p1', place: Place = ALONE) {
   const players = ELF_IDS.slice(0, count).map((elf, i): TvPlayer => ({
     id: `p${i + 1}`,
     name: HOST,
@@ -53,10 +49,7 @@ function view(
     title: title ?? { pl: '', en: '' },
     seconds: 5999,
   };
-  const done = doneView(
-    { scene: 'roomDone', ...parts, hostId, hasNextRoom, totalSeconds, ending: null },
-    language,
-  );
+  const done = doneView({ scene: 'roomDone', ...parts, hostId, ...place, ending: null }, language);
   if (!done) throw new Error('no card');
   return done;
 }
@@ -121,6 +114,22 @@ describe('the card at the end', () => {
     expect(layout.texts.map(({ part }) => part)).toEqual(['heading', 'title', 'result', 'again']);
     expectFits(layout, 0.6);
   });
+
+  it.each([2, 6].flatMap((count) => (['pl', 'en'] as const).map((language) => ({ count, language }))))(
+    'fits with everything, also that the game is saved, above who can go on: %o',
+    ({ count, language }) => {
+      const done = view(count, language, 'p1', { hasNextRoom: true, totalSeconds: 6000, saved: true });
+      const layout = doneLayout(done, letters(0.6));
+      expect(layout.texts.map(({ part }) => part)).toEqual([
+        ...['heading', 'title', 'result', 'total', 'saved', 'again'],
+      ]);
+      const saved = layout.texts.find(({ part }) => part === 'saved');
+      expect(saved?.text).toBe(done.saved);
+      expect(saved?.centerY).toBeGreaterThan(layout.dots[0]?.y ?? Infinity);
+      expect(layout.texts[1]?.size).toBe(60);
+      expectFits(layout, 0.6);
+    },
+  );
 
   it('has the dots in the middle', () => {
     const { dots } = doneLayout(view(3, 'pl'), letters(0.6));

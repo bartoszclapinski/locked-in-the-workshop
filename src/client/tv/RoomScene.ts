@@ -62,6 +62,7 @@ const DONE_TEXT: Record<DoneText['part'], string> = {
   title: palette.night.css,
   result: '#404858',
   total: '#404858',
+  saved: '#404858',
   again: palette.night.css,
 };
 

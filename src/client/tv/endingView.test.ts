@@ -31,7 +31,7 @@ describe('endingView', () => {
     expect(view()).toEqual({
       ...{ scene: 'ending', language: 'pl', status: '', heading: 'Koniec przygody', title: 'Gotowe!' },
       sentences: ['Sanie lecą.', 'Dobranoc!'],
-      ...{ result: 'Czas 05:20 · 2 elfy', total: 'Razem 45:10' },
+      ...{ result: 'Czas 05:20 · 2 elfy', total: 'Razem 45:10', saved: '' },
       ...{ again: 'Jeszcze raz? Ola naciska Zagraj jeszcze raz', elves: ELF_IDS.slice(0, 2) },
     });
     expect(view({}, 'en')).toEqual({
@@ -43,7 +43,7 @@ describe('endingView', () => {
         title: 'Ready!',
       },
       sentences: ['The sleigh flies.', 'Good night!'],
-      ...{ result: 'Time 05:20 · 2 elves', total: 'In total 45:10' },
+      ...{ result: 'Time 05:20 · 2 elves', total: 'In total 45:10', saved: '' },
       ...{ again: 'Once more? Ola presses Play again', elves: ELF_IDS.slice(0, 2) },
     });
   });

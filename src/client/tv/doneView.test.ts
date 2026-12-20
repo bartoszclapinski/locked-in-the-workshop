@@ -19,6 +19,7 @@ interface Changes {
   hostId?: string | null;
   hasNextRoom?: boolean;
   totalSeconds?: number | null;
+  saved?: true;
 }
 const finished = (count: number, changes: Changes = {}): TvRoomView => ({
   scene: 'roomDone',
@@ -58,6 +59,7 @@ describe('the card at the end', () => {
       title: 'Pakowalnia otwarta!',
       result: 'Czas 02:41 · 2 elfy',
       total: '',
+      saved: '',
       again: 'Jeszcze raz? Ola naciska Zagraj jeszcze raz',
       elves,
     });
@@ -66,6 +68,7 @@ describe('the card at the end', () => {
       title: 'The Packing Room is open!',
       result: 'Time 02:41 · 2 elves',
       total: '',
+      saved: '',
       again: 'Once more? Ola presses Play again',
       elves,
     });
@@ -86,6 +89,14 @@ describe('the card at the end', () => {
       ...{ heading: 'Room complete', result: 'Time 03:20 · 2 elves', total: 'In total 06:01' },
       again: 'Shall we go on? Ola presses Next room',
     });
+  });
+
+  it('says that the game is saved only when it is', () => {
+    const between = { hasNextRoom: true, totalSeconds: 361 };
+    const card = (language: 'pl' | 'en') => doneView(finished(2, { ...between, saved: true }), language);
+    expect(card('pl')?.saved).toBe('Zapisano. To dobry moment na przerwę.');
+    expect(card('en')?.saved).toBe('Saved. A good moment for a break.');
+    expect(doneView(finished(2, between), 'pl')?.saved).toBe('');
   });
 
   it('is the end of the adventure after the last of many rooms', () => {
@@ -147,6 +158,7 @@ describe('sameDone', () => {
     ['nothing', null],
     ['another host', doneView(finished(2, { hostId: 'p2' }), 'pl')],
     ['another total', doneView(finished(2, { hasNextRoom: true, totalSeconds: 361 }), 'pl')],
+    ['the saved game', doneView(finished(2, { saved: true }), 'pl')],
     ['another time', doneView(finished(2, { seconds: 162 }), 'pl')],
     ['another language', doneView(finished(2), 'en')],
   ])('is false for %s', (_case, other) => {

@@ -285,7 +285,7 @@ In the worst case the elf is only a speck, but all texts and buttons are whole. 
 | `src/server/saves.ts`                                                                                                          | new, with a test            |
 | `src/server/savedGame.test.ts`                                                                                                 | new – over real connections |
 | `src/server/hub.ts`, `gameServer.ts`, `config.ts`, `main.ts`                                                                   | change                      |
-| `src/client/common/strings.ts`                                                                                                 | change – `nextIs`           |
+| `src/client/common/strings.ts`, `levelLine.ts` (new, for the TV and the phone)                                                 | change – `nextIs`           |
 | `src/client/phone/index.html`, `main.ts`, `phoneModel.ts`, `phoneSession.ts`, `strings.ts`, `styles.css`                       | change                      |
 | `src/client/tv/lobbyView.ts`, `doneView.ts`, `doneLayout.ts`, `RoomScene.ts` (the color of the row), `mirror.ts`, `strings.ts` | change                      |
 | `tests/e2e/saving.spec.ts`                                                                                                     | new, port 3111              |
@@ -298,12 +298,12 @@ In the worst case the elf is only a speck, but all texts and buttons are whole. 
 
 No test is removed, and none expects another text, code, tile or message.
 
-| Step | Test                                      | Why                                                    |
-| ---- | ----------------------------------------- | ------------------------------------------------------ |
-| 1    | 15 files that call `gameAfterLobbyChange` | the seed is written down: `0` where it was the default |
-| 3    | `lobby.test.ts` (four whole states)       | `savedGame: null` in the whole state                   |
-| 7    | `doneView.test.ts`, `endingView.test.ts`  | `saved: ''` in whole views                             |
-| 8    | `config.test.ts`, `main.test.ts`          | `savesDir` in the whole config; a temporary folder     |
+| Step | Test                                                       | Why                                                    |
+| ---- | ---------------------------------------------------------- | ------------------------------------------------------ |
+| 1    | 15 files that call `gameAfterLobbyChange`                  | the seed is written down: `0` where it was the default |
+| 3    | `lobby.test.ts` (four whole states)                        | `savedGame: null` in the whole state                   |
+| 7    | `doneView`, `endingView`, `endingLayout`, `roomView` tests | `saved: ''` in whole views                             |
+| 8    | `config.test.ts`, `main.test.ts`                           | `savesDir` in the whole config; a temporary folder     |
 
 ## Steps
 
@@ -349,7 +349,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 6. **The phone** (60 min). Commit `feat(026): the choice on the phone of the host`.
   - `phoneModel.test.ts`, `phoneSession.test.ts`: `chooseGame` sends the message, also for the marked one; without a connection nothing is sent, also not later. `strings.test.ts`: the texts in both languages.
   - `card-layout.spec.ts`, the test of the lobby: the cases of the table above, both choices, both languages, with every name of `content/adventure.json`, at 360×640 and once at 360×720. Page size, overlaps, 56 px, 16 px (27); ✓ and `aria-pressed` only on the chosen one (28); no levels with „Gramy dalej”, and the others have the line and no choice (15). Without a save: the skill is there, and no choice (18). Run this file, and look at the pictures.
-- [ ] 7. **The TV** (45 min). Commit `feat(026): the tv says what comes next and that the game is saved`.
+- [x] 7. **The TV** (45 min). Commit `feat(026): the tv says what comes next and that the game is saved`.
   - `lobbyView.test.ts`: the three lines in both languages. `doneView.test.ts`: the line only with `saved`; 200 and 361 seconds are `03:20` and `06:01` (7); `sameDone` notices the new line. `doneLayout.test.ts`: the card with all seven rows, the longest name, 2 and 6 elves, both languages, letters of 0.6 (29).
   - `lobby.spec.ts`, the test under the hint: also with every room of `content/adventure.json` and every level, so a longer name of a later room is noticed (29). Run this file.
   - Code: the files of the TV. Look at the pictures of the lobby and the card.

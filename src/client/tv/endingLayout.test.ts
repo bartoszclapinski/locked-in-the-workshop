@@ -25,6 +25,7 @@ function view(language: 'pl' | 'en', count: number, changes: Partial<EndingView>
     },
     sentences: ['a', 'b', 'c'].map((letter) => letter.repeat(60)),
     ...{ result: t.result('99:59', elves), total: t.total('100:00'), again: t.playAgain(HOST) },
+    saved: '',
     elves: ELF_IDS.slice(0, count),
     ...changes,
   };

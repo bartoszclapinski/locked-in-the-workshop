@@ -4,6 +4,7 @@ import type { Language } from '../../shared/i18n/language';
 import { localize } from '../../shared/i18n/localizedText';
 import { LEVELS } from '../../shared/lobby/level';
 import { createLanguageSetting } from '../common/languageSetting';
+import { levelLine } from '../common/levelLine';
 import { elfColors } from '../common/palette';
 import { strings as commonStrings } from '../common/strings';
 import { wsUrl } from '../common/wsUrl';
@@ -250,12 +251,6 @@ function updateGames(
     button.setAttribute('aria-pressed', String(playOn === savedGame?.playOn));
     button.disabled = !enabled;
   }
-}
-
-/** The room and the level of the saved game while it is played on, otherwise only the level. */
-function levelLine({ level, savedGame }: PhoneView, language: Language): string {
-  const { levelIs, nextIs, [level]: name } = commonStrings[language];
-  return savedGame?.playOn ? nextIs(localize(savedGame.nextRoom, language), name) : levelIs(name);
 }
 
 function toastIn({ text }: Toast, language: Language): string {

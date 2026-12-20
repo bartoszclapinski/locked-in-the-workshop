@@ -40,6 +40,7 @@ const DONE: DoneView = {
   title: 'Otwarte!',
   result: '01:01',
   total: '',
+  saved: '',
   again: 'Ola',
   elves: [],
 };
@@ -188,6 +189,7 @@ describe('the end', () => {
         title: 'Otwarte!',
         result: 'Czas 01:01 · 2 elfy',
         total: '',
+        saved: '',
         again: 'Jeszcze raz? Kuba naciska Zagraj jeszcze raz',
         elves: ['strongman', 'tiny'],
       },

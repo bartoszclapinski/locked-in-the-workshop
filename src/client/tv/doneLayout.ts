@@ -3,7 +3,7 @@ import { HEIGHT, WIDTH } from './screen';
 
 /** A text in the middle of the screen. */
 export interface DoneText {
-  readonly part: 'heading' | 'title' | 'result' | 'total' | 'again';
+  readonly part: 'heading' | 'title' | 'result' | 'total' | 'saved' | 'again';
   readonly text: string;
   readonly size: number;
   readonly bold: boolean;
@@ -30,9 +30,9 @@ const TEXT_SIZE = 24;
 /** Height of a line, as a part of its size. */
 const LINE = 1.25;
 
-/** One column in the middle of the screen: the heading, the title, the result, the total, the dots and who can go on. */
+/** One column in the middle of the screen: the heading, the title, the result, the total, the dots, that the game is saved and who can go on. */
 export function doneLayout(
-  { heading, title, result, total, again, elves }: DoneView,
+  { heading, title, result, total, saved, again, elves }: DoneView,
   measure: (text: string, size: number, bold: boolean) => number,
 ): DoneLayout {
   const titleSize = TITLE_SIZES.find((size) => measure(title, size, true) <= MAX_TEXT_WIDTH) ?? 44;
@@ -46,7 +46,10 @@ export function doneLayout(
     line('result', result, TEXT_SIZE, false),
     ...(total === '' ? [] : [line('total', total, TEXT_SIZE, false)]),
   ];
-  const below = again === '' ? [] : [line('again', again, TEXT_SIZE, false)];
+  const below = [
+    ...(saved === '' ? [] : [line('saved', saved, TEXT_SIZE, false)]),
+    ...(again === '' ? [] : [line('again', again, TEXT_SIZE, false)]),
+  ];
   const rows = [...above, { part: 'dots' as const, height: DOTS_HEIGHT }, ...below];
 
   const inside = rows.reduce((sum, { height }) => sum + height + CARD.gap, -CARD.gap);

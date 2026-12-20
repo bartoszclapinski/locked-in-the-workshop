@@ -11,6 +11,8 @@ export interface DoneView {
   readonly result: string;
   /** The time of all rooms so far; empty in the first one, where it would be the same. */
   readonly total: string;
+  /** That a break is safe now; empty when the game was not saved. */
+  readonly saved: string;
   /** Who can go on or play again; empty when nobody is connected. */
   readonly again: string;
   /** One dot for each, in joining order, also for those who are napping. */
@@ -33,6 +35,7 @@ export function doneView(game: TvRoomView, language: Language): DoneView | null 
     title: localize(title, language),
     result: t.result(timeText(seconds), elves),
     total: totalSeconds === null ? '' : t.total(timeText(totalSeconds)),
+    saved: game.saved ? t.saved : '',
     again: host === undefined ? '' : again(host.name),
     elves: players.map(({ elf }) => elf),
   };
@@ -47,6 +50,6 @@ export function timeText(seconds: number): string {
 /** Whether both look the same; the elves follow from the players. */
 export function sameDone(a: DoneView | null, b: DoneView | null): boolean {
   if (a === null || b === null) return a === b;
-  const parts = ['heading', 'title', 'result', 'total', 'again'] as const;
+  const parts = ['heading', 'title', 'result', 'total', 'saved', 'again'] as const;
   return parts.every((part) => a[part] === b[part]);
 }

@@ -116,6 +116,19 @@ describe('lobbyView', () => {
     expect(shown('en')).toEqual(['Difficulty: Easy', 'Difficulty: Normal', 'Difficulty: Hard']);
   });
 
+  it('says which room comes next while a saved game is played on, and only the level of a new one', () => {
+    const model = connectedTv(['Ola']);
+    const { lobby } = model;
+    if (lobby === null) throw new Error('no lobby');
+    const nextRoom = { pl: 'Kotłownia', en: 'Boiler Room' };
+    const shown = (playOn: boolean, language: 'pl' | 'en'): string =>
+      lobbyView({ ...model, lobby: { ...lobby, savedGame: { nextRoom, playOn } } }, language).level;
+    expect(shown(true, 'pl')).toBe('Dalej: Kotłownia · Normalny');
+    expect(shown(true, 'en')).toBe('Next: Boiler Room · Normal');
+    expect(shown(false, 'pl')).toBe('Poziom: Normalny');
+    expect(shown(false, 'en')).toBe('Difficulty: Normal');
+  });
+
   it('shows an absent player without a ready mark and names the connected host', () => {
     const players: TvLobbyPlayer[] = [
       { id: 'p1', name: 'Ola', elf: 'strongman', ready: true, connected: false },

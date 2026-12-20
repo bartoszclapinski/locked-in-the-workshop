@@ -62,6 +62,8 @@ const pl = {
   result: (time: string, elves: string) => `Czas ${time} · ${elves}`,
   /** The time of all finished rooms together. */
   total: (time: string) => `Razem ${time}`,
+  /** On the card between rooms, only when the game was really saved. */
+  saved: 'Zapisano. To dobry moment na przerwę.',
   adventureComplete: 'Koniec przygody',
   /** The last words of this and the next one are on the host's button. */
   nextRoom: (host: string) => `Idziemy dalej? ${host} naciska Następny pokój`,
@@ -97,6 +99,7 @@ const en: typeof pl = {
   from5Elves: (count: string) => `${count} elves`,
   result: (time: string, elves: string) => `Time ${time} · ${elves}`,
   total: (time: string) => `In total ${time}`,
+  saved: 'Saved. A good moment for a break.',
   adventureComplete: 'The end of the adventure',
   nextRoom: (host: string) => `Shall we go on? ${host} presses Next room`,
   playAgain: (host: string) => `Once more? ${host} presses Play again`,
