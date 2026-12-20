@@ -2,6 +2,7 @@ import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvItem, TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
+import { eatenBy } from './eaten';
 import { endingView, type EndingView } from './endingView';
 import { factoryView, type FactoryView } from './factoryView';
 import { feedLines } from './feedLines';
@@ -58,14 +59,18 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
   };
 }
 
-/** Whether the empty room and the shapes of its objects are the same; only where they stand may differ. */
+/** Whether the empty room and the shapes of its objects are the same, with the feed in the troughs; only where they stand may differ. */
 export function sameFurniture(a: RoomView, b: RoomView): boolean {
   return (
     a.room.id === b.room.id &&
     a.objects.length === b.objects.length &&
-    a.objects.every(({ id, open }, i) => {
+    a.objects.every((object, i) => {
       const other = b.objects[i];
-      return id === other?.id && open === other.open;
+      return (
+        object.id === other?.id &&
+        object.open === other.open &&
+        eatenBy(object, a.items).join() === eatenBy(other, b.items).join()
+      );
     })
   );
 }

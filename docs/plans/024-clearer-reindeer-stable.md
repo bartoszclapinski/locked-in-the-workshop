@@ -157,7 +157,7 @@ Each step: test first, then code, `npm run check`, commit.
   - Test `roomPictures.test.ts`, a new `describe`: the widths of the table above; the 3 widest of each language, the widest first, are right of the edge of the floor, right of the stalls, above the strip with at least 8 px, and inside the screen; with a line about plates after them nothing overlaps.
   - Look at it once in `npm run dev`.
   - Commit: `feat(024): a gold pill for every feeding`
-- [ ] 5. **The feed in the trough.** First `feedHeap` is taken out of `bucket()` without any other change: the existing tests of the buckets must stay green. Then `standingPieces` with items, `reindeer`, `sameFurniture`, `drawRoom`.
+- [x] 5. **The feed in the trough.** First `feedHeap` is taken out of `bucket()` without any other change: the existing tests of the buckets must stay green. Then `standingPieces` with items, `reindeer`, `sameFurniture`, `drawRoom`.
   - Test `itemShapes.test.ts`: every bucket contains the shapes of `feedHeap` at its rim.
   - Test `objectShapes.test.ts`, "a reindeer in its stall": one kind is in both pieces; of two kinds the first is only in the first piece and the second only in the second; all fills of a heap are in the bucket of this kind; seven different shapes without colors; with one of two buckets the face is the one of a hungry reindeer; nothing eaten = an empty trough; the existing limits of columns and height, now with every kind; the same view gives the same shapes (18).
   - Test `roomView.test.ts`: `sameFurniture` is false after the first of two buckets, and true for a bucket in the hands or on the floor.

@@ -6,7 +6,7 @@ import bedroom from '../../../content/rooms/santas-bedroom.json';
 import type { TvPlateGroup } from '../../shared/game/plates';
 import { project } from '../../shared/iso/iso';
 import { LEVELS } from '../../shared/lobby/level';
-import { BUCKET_LOOKS } from '../../shared/rooms/items';
+import { BUCKET_LOOKS, type ItemLook } from '../../shared/rooms/items';
 import { REINDEER_SIGNS, type ReindeerSign } from '../../shared/rooms/objects';
 import { parseRoom } from '../../shared/rooms/room';
 import { feedLines } from './feedLines';
@@ -78,6 +78,22 @@ describe('the reindeer of the stable', () => {
       for (const open of [false, true]) {
         expect(picture(id, open).right, id).toBeLessThan(picture('door', false).left);
       }
+    }
+  });
+});
+
+describe.each(ROOMS)('every reindeer of %s', (id, data) => {
+  it.each(LEVELS)('has a sign, and place in its trough for all buckets it waits for: %s', (level) => {
+    const { objects, items } = parseRoom(id, data, level);
+    const reindeer = objects.filter(({ look }) => look === 'reindeer');
+    expect(reindeer).toHaveLength(id === 'reindeer-stable' ? 4 : 0);
+    for (const { id: name, sign, tiles, place } of reindeer) {
+      expect(REINDEER_SIGNS, name).toContain(sign);
+      const looks = place?.items.map((one) => items.find((item) => item.id === one)?.look) ?? [];
+      expect(looks.length, name).toBeGreaterThan(0);
+      expect(looks.length, name).toBeLessThanOrEqual(tiles.length);
+      for (const look of looks)
+        expect(BUCKET_LOOKS as readonly (ItemLook | undefined)[], name).toContain(look);
     }
   });
 });

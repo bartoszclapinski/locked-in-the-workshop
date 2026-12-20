@@ -101,7 +101,7 @@ interface ItemPicture extends Standing {
 
 /** The room with the elves. Elves and furniture are moved in every frame, the rest is drawn again only when it changes. */
 export class RoomScene extends Phaser.Scene {
-  /** The floor and the walls; drawn again only for another room or when something opens. */
+  /** The floor and the walls; drawn again only for another room, or when something opens or a reindeer is fed. */
   private empty!: Phaser.GameObjects.Container;
   /** One layer over the floor and the walls of a dark room; drawn once, and then only moved with the light. */
   private darkness!: Phaser.GameObjects.Container;
@@ -189,7 +189,7 @@ export class RoomScene extends Phaser.Scene {
     this.drawn = view;
   }
 
-  private drawRoom({ room, objects }: RoomView): void {
+  private drawRoom({ room, objects, items }: RoomView): void {
     const projection = roomProjection(room);
     this.empty.removeAll(true);
     this.empty.add(this.drawShapes(roomShapes(room)));
@@ -200,7 +200,7 @@ export class RoomScene extends Phaser.Scene {
     });
     this.flat.add(this.flatPictures.map(({ picture }) => picture));
     for (const { graphics } of this.furniture) graphics.destroy();
-    this.furniture = standingPieces(objects, projection).map((piece) => ({
+    this.furniture = standingPieces(objects, projection, items).map((piece) => ({
       piece,
       graphics: this.drawShapes(piece.shapes),
     }));

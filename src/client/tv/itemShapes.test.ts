@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TvItem, TvObject } from '../../shared/game/tvView';
 import { project, tileCentre, type ScreenPoint } from '../../shared/iso/iso';
 import { BUCKET_LOOKS, ITEM_COLORS } from '../../shared/rooms/items';
+import { BUCKET_HEIGHT, feedHeap } from './bucketShapes';
 import { MAGNIFIER_WIDTH } from './drawElf';
 import {
   CARRIED_ABOVE_FEET,
@@ -150,6 +151,26 @@ describe('the look of an item', () => {
       const rim = bounds(shapesOf(item).filter(({ fill }) => common.includes(fill))).top;
       expect(bounds(contents[i] ?? []).top, item.look).toBeLessThan(rim - 2);
     });
+  });
+
+  it('has the heap of its feed at the rim, over everything else of the bucket', () => {
+    for (const look of BUCKET_LOOKS) {
+      const shapes = carriedShapes({ ...parcel, look }, 72);
+      const { left, right } = bounds(shapes);
+      const width = 27;
+      // The lowest point is 0.15 of the width under the middle of the bottom.
+      const rim = { x: (left + right) / 2, y: -CARRIED_ABOVE_FEET - (0.15 + BUCKET_HEIGHT) * width };
+      const heap = feedHeap(look, rim, width);
+      expect(heap.length, look).toBeGreaterThan(0);
+      const drawn = shapes.slice(-heap.length);
+      heap.forEach(({ points, fill }, i) => {
+        expect(drawn[i]?.fill, look).toBe(fill);
+        points.forEach((point, j) => {
+          expect(drawn[i]?.points[j]?.x, look).toBeCloseTo(point.x, 5);
+          expect(drawn[i]?.points[j]?.y, look).toBeCloseTo(point.y, 5);
+        });
+      });
+    }
   });
 
   it('has a question mark with a label, only in the hands', () => {

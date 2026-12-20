@@ -1,9 +1,11 @@
-import type { TvObject } from '../../shared/game/tvView';
+import type { TvItem, TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import { project, type Projection } from '../../shared/iso/iso';
+import type { BucketLook } from '../../shared/rooms/items';
 import type { ObjectLook, ObjectSign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
 import { boiler, valve } from './boilerShapes';
+import { eatenBy } from './eaten';
 import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
@@ -74,13 +76,18 @@ export function flatShapes(objects: readonly TvObject[], projection: Projection)
   );
 }
 
-/** Everything that can cover an elf, one piece for every tile. */
-export function standingPieces(objects: readonly TvObject[], projection: Projection): ObjectPiece[] {
+/** Everything that can cover an elf, one piece for every tile. Of the `items` only the eaten ones are drawn here. */
+export function standingPieces(
+  objects: readonly TvObject[],
+  projection: Projection,
+  items: readonly TvItem[] = [],
+): ObjectPiece[] {
   return objects.flatMap(({ id, look, sign, tiles, open }) => {
     const [origin] = tiles;
     if (isFlat(look) || origin === undefined) return [];
     const at = atFirst(tiles, projection);
-    const shapes = (i: number): Shape[] => STANDING[look](at, i, tiles.length, open, sign);
+    const eaten = eatenBy({ id, look }, items);
+    const shapes = (i: number): Shape[] => STANDING[look](at, i, tiles.length, open, sign, eaten);
     return tiles.map((tile, i) => ({ id, origin, tile, shapes: shapes(i) }));
   });
 }
@@ -104,7 +111,14 @@ const FLAT: Record<FlatLook, (at: At, open: boolean) => Shape[]> = { runeBoard, 
 /** The piece number `i` of `count`; the tiles go along `x`. */
 const STANDING: Record<
   StandingLook,
-  (at: At, i: number, count: number, open: boolean, sign?: ObjectSign) => Shape[]
+  (
+    at: At,
+    i: number,
+    count: number,
+    open: boolean,
+    sign: ObjectSign | undefined,
+    eaten: readonly BucketLook[],
+  ) => Shape[]
 > = {
   tree,
   conveyor,

@@ -309,6 +309,23 @@ describe('sameFurniture', () => {
   });
 });
 
+describe('sameFurniture with feed', () => {
+  const bell: TvObject = { id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 2, y: 0 }], open: false };
+  const hay: TvItem = { look: 'hayBucket', color: null, hasLabel: false, at: { tile: { x: 3, y: 3 } } };
+  const view: RoomView = { ...ROOM_VIEW, objects: [bell], items: [hay] };
+  const eaten: RoomView = { ...view, items: [{ ...hay, at: { object: 'bell', nth: 0 } }] };
+
+  it('is false after the first of two buckets, when the reindeer is still hungry', () => {
+    expect(sameFurniture(view, eaten)).toBe(false);
+    expect(sameFurniture(eaten, { ...eaten, players: [] })).toBe(true);
+  });
+
+  it('is true for a bucket in the hands or on the floor', () => {
+    expect(sameFurniture(view, { ...view, items: [{ ...hay, at: { elf: 'tiny' } }] })).toBe(true);
+    expect(sameFurniture(view, { ...view, items: [{ ...hay, at: { tile: { x: 1, y: 1 } } }] })).toBe(true);
+  });
+});
+
 describe('samePlates', () => {
   const held = (secondsLeft: number): TvPlateGroup => ({
     plates: [

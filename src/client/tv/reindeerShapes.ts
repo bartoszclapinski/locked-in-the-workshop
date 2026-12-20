@@ -1,5 +1,7 @@
 import type { ScreenPoint } from '../../shared/iso/iso';
+import type { BucketLook } from '../../shared/rooms/items';
 import type { ObjectSign } from '../../shared/rooms/objects';
+import { feedHeap } from './bucketShapes';
 import { circle, cut, line, round, sized, type At } from './isoBox';
 import type { Shape } from './roomShapes';
 import { SIGN_RADIUS, signPlate } from './signShapes';
@@ -10,7 +12,6 @@ const WOOD = { left: 0x744a2b, right: 0x5b3316, top: 0x8e6343 };
 const FUR = { left: 0x7a5033, right: 0x623a1f, top: 0x946948 };
 const BLANKET = { left: 0x2f6f54, right: 0x1f5840, top: 0x438a6b };
 const TROUGH = { left: 0x593a24, right: 0x43270f, top: 0x2c190a };
-const FEED = { left: 0xcfae55, right: 0xb5953f, top: 0xe8c86d };
 const FACE = {
   ...{ fur: 0x8f6444, muzzle: 0xc09a78, ear: 0x714a2e, antler: 0xcda77f },
   ...{ white: 0xffffff, ink: 0x1b2130, nose: 0x2b1c14 },
@@ -22,8 +23,21 @@ const CHAIN = 0x8b6b4c;
 /** Higher than the posts of the next stall, which is drawn later. */
 const SIGN_HEIGHT = 104;
 
-/** Two tiles long: the head and the sign are whole in the second piece. A `fed` one has a full trough. */
-export function reindeer(at: At, i: number, count: number, fed: boolean, sign?: ObjectSign): Shape[] {
+/** Of a heap of feed in the trough, in tiles: as wide as a carried bucket. */
+const HEAP_WIDTH = 0.375;
+
+/**
+ * Two tiles long: the head and the sign are whole in the second piece. The trough has what it has `eaten`, also while it
+ * is not yet `fed`.
+ */
+export function reindeer(
+  at: At,
+  i: number,
+  count: number,
+  fed: boolean,
+  sign?: ObjectSign,
+  eaten: readonly BucketLook[] = [],
+): Shape[] {
   const isLast = i === count - 1;
   const posts = (y: number, height: number): Shape[] =>
     [0.02, count - 0.1].flatMap((x) =>
@@ -41,10 +55,19 @@ export function reindeer(at: At, i: number, count: number, fed: boolean, sign?: 
     ...cut(at, sized(0.36, 0.24, 0.86, 0.4, 20, 14), i, 2, FUR),
     ...(i === 0 ? cut(at, sized(0.5, 0.22, 0.5, 0.44, 13, 22), i, 1, BLANKET) : []),
     ...cut(at, sized(0.3, 0.74, count - 0.6, 0.2, 11, 0), i, count, TROUGH),
-    ...(fed ? cut(at, sized(0.35, 0.77, count - 0.7, 0.14, 5, 11), i, count, FEED) : []),
+    ...feedInTrough(at, i, count, eaten),
     ...(isLast ? [...head(at, fed, sign === 'nose'), ...posts(0.9, 24)] : posts(0.9, 24)),
     ...(isLast && sign !== undefined ? hangingSign(at, sign) : []),
   ];
+}
+
+/** One heap for every piece: one kind fills the whole trough, and two kinds have a half each, the first one on the left. */
+function feedInTrough(at: At, i: number, count: number, eaten: readonly BucketLook[]): Shape[] {
+  const look = eaten[Math.floor((i * eaten.length) / count)];
+  if (look === undefined) return [];
+  const middle = (Math.max(0.35, i) + Math.min(count - 0.35, i + 1)) / 2;
+  const tileWidth = at(1, 0).x - at(0, 1).x;
+  return feedHeap(look, at(middle, 0.84, 13), HEAP_WIDTH * tileWidth);
 }
 
 /** Round on the screen, so that the face can be read from the sofa. */

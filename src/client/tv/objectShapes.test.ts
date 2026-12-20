@@ -6,10 +6,11 @@ import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
 import { isFree } from '../../shared/game/floor';
 import { allTiles } from '../../shared/game/testFloor';
-import type { TvObject } from '../../shared/game/tvView';
+import type { TvItem, TvObject } from '../../shared/game/tvView';
 import { DIRECTIONS, neighbour } from '../../shared/grid/direction';
 import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
+import { BUCKET_LOOKS, type BucketLook } from '../../shared/rooms/items';
 import {
   OBJECT_LOOKS,
   OPENING_LOOKS,
@@ -19,6 +20,7 @@ import {
 } from '../../shared/rooms/objects';
 import { roomNow } from '../../shared/rooms/placedRoom';
 import { parseRoom, type Room } from '../../shared/rooms/room';
+import { bucket } from './bucketShapes';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { roomProjection, type Shape } from './roomShapes';
 
@@ -331,10 +333,19 @@ describe('the alarm clock', () => {
 
 describe('a reindeer in its stall', () => {
   const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
-  const stall = (nth: number, open: boolean, sign?: ObjectSign): ObjectPiece[] => {
+  const stall = (
+    nth: number,
+    open: boolean,
+    sign?: ObjectSign,
+    eaten: readonly BucketLook[] = [],
+  ): ObjectPiece[] => {
+    const id = `stall${nth}`;
     const tiles = [2 * nth, 2 * nth + 1].map((x) => ({ x, y: 0 }));
-    const object = { id: `stall${nth}`, look: 'reindeer', tiles, open } as const;
-    return standingPieces([sign === undefined ? object : { ...object, sign }], big);
+    const object = { id, look: 'reindeer', tiles, open } as const;
+    const items = eaten.map((look, i): TvItem => ({
+      ...{ look, color: null, hasLabel: false, at: { object: id, nth: i } },
+    }));
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big, items);
   };
   const shapesOf = (pieces: readonly ObjectPiece[]): Shape[] => pieces.flatMap(({ shapes }) => shapes);
   /** Only what is there because of the sign, above the reindeer. */
@@ -348,19 +359,95 @@ describe('a reindeer in its stall', () => {
   const withoutColors = (shapes: readonly Shape[]): string =>
     JSON.stringify(shapes.map(({ points }) => points));
 
+  const FEEDS: BucketLook[][] = [[], ...BUCKET_LOOKS.map((look) => [look]), ['hayBucket', 'appleBucket']];
+
   it('has one piece above each of its tiles and in its columns, with every sign, hungry and fed', () => {
     for (const sign of [undefined, ...REINDEER_SIGNS]) {
       for (const open of [false, true]) {
-        const pieces = stall(1, open, sign);
-        expect(pieces.map(({ tile }) => tile.x)).toEqual([2, 3]);
-        for (const { tile, shapes } of pieces) {
-          const { left, right, bottom } = bounds(shapes);
-          expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
-          expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
-          expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+        for (const eaten of FEEDS) {
+          const pieces = stall(1, open, sign, eaten);
+          expect(pieces.map(({ tile }) => tile.x)).toEqual([2, 3]);
+          for (const { tile, shapes } of pieces) {
+            const { left, right, bottom } = bounds(shapes);
+            expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+            expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+            expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+          }
         }
       }
     }
+  });
+
+  /** What lies in each of the two pieces of the trough, from the left. */
+  const heapsOf = (eaten: readonly BucketLook[], open = false): Shape[][] => {
+    const empty = stall(0, open, 'bell');
+    return stall(0, open, 'bell', eaten).map(({ shapes }, i) => {
+      const others = empty[i]?.shapes.map((shape) => JSON.stringify(shape)) ?? [];
+      return shapes.filter((shape) => !others.includes(JSON.stringify(shape)));
+    });
+  };
+  const fillsOf = (shapes: readonly Shape[]): Set<number> => new Set(shapes.map(({ fill }) => fill));
+
+  it('has what it has eaten in its trough, in the colors of the bucket', () => {
+    for (const look of BUCKET_LOOKS) {
+      const colors = fillsOf(bucket(look, { x: 0, y: 0 }, 27));
+      const heaps = heapsOf([look]);
+      expect(heaps).toHaveLength(2);
+      for (const heap of heaps) {
+        expect(heap.length, look).toBeGreaterThan(0);
+        for (const fill of fillsOf(heap)) expect(colors, look).toContain(fill);
+      }
+    }
+  });
+
+  it('has two kinds side by side, the first one on the left', () => {
+    const [hay, apples] = [heapsOf(['hayBucket']), heapsOf(['appleBucket'])];
+    const both = heapsOf(['hayBucket', 'appleBucket']);
+    expect(both).toEqual([hay[0], apples[1]]);
+    expect(heapsOf(['appleBucket', 'hayBucket'])).toEqual([apples[0], hay[1]]);
+    const [left, right] = both.map(bounds);
+    expect((left?.left ?? NaN) + (left?.right ?? NaN)).toBeLessThan(
+      (right?.left ?? NaN) + (right?.right ?? NaN),
+    );
+  });
+
+  it('has another shape in the trough for every kind, also without colors', () => {
+    expect(new Set(BUCKET_LOOKS.map((look) => withoutColors(heapsOf([look]).flat()))).size).toBe(7);
+  });
+
+  it('still looks hungry after the first of two buckets', () => {
+    const empty = stall(0, false, 'bell');
+    stall(0, false, 'bell', ['hayBucket']).forEach(({ shapes }, i) => {
+      const heap = (heapsOf(['hayBucket'])[i] ?? []).map((shape) => JSON.stringify(shape));
+      expect(shapes.filter((shape) => !heap.includes(JSON.stringify(shape)))).toEqual(empty[i]?.shapes);
+    });
+  });
+
+  it('has the same feed when it is full, and an empty trough when nothing is eaten', () => {
+    expect(heapsOf(['hayBucket', 'appleBucket'], true)).toEqual(heapsOf(['hayBucket', 'appleBucket']));
+    const trough = project(big, 0.675, 0.84, 11);
+    for (const open of [false, true]) {
+      const [first] = stall(0, open, 'bell');
+      const seen = first?.shapes.filter((shape) => isInside(trough.x, trough.y, shape)).at(-1);
+      // The dark inside of the trough.
+      expect(seen?.fill).toBe(0x2c190a);
+    }
+  });
+
+  it('is the same picture for the same view', () => {
+    const eaten = ['acornBucket', 'sugarBucket'] as const;
+    expect(stall(2, true, 'moon', eaten)).toEqual(stall(2, true, 'moon', eaten));
+  });
+
+  it('has nothing in the trough for a bucket that is somewhere else', () => {
+    const [object] = [{ id: 'bell', look: 'reindeer', tiles: [{ x: 0, y: 0 }], open: false }] as const;
+    const hay = { look: 'hayBucket', color: null, hasLabel: false } as const;
+    const items: TvItem[] = [
+      { ...hay, at: { elf: 'tiny' } },
+      { ...hay, at: { tile: { x: 0, y: 1 } } },
+      { ...hay, at: { object: 'star', nth: 0 } },
+    ];
+    expect(standingPieces([object], big, items)).toEqual(standingPieces([object], big));
   });
 
   it('looks different when it is fed, also without colors', () => {

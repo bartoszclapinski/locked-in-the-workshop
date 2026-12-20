@@ -40,8 +40,13 @@ export function bucket(look: BucketLook, middle: ScreenPoint, width: number): Sh
     side(0.35, 1, TIN.shadow),
     oval(top, RIM, TIN.rim),
     oval(top, { x: RIM.x - 0.05, y: RIM.y - 0.04 }, TIN.inside),
-    ...FEED[look](top, width),
+    ...feedHeap(look, top(0, 0), width),
   ];
+}
+
+/** What sticks out of a bucket of this width; `rim` is the middle of its rim. Also in the trough of a reindeer. */
+export function feedHeap(look: BucketLook, rim: ScreenPoint, width: number): Shape[] {
+  return FEED[look]((x, y) => ({ x: rim.x + x * width, y: rim.y + y * width }), width);
 }
 
 const FEED: Record<BucketLook, (at: Place, width: number) => Shape[]> = {
