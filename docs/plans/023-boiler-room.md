@@ -263,7 +263,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
       Commit: `feat(023): the adventure goes up to the Boiler Room`
 - [x] 10. **E2E** (60) — criteria 2, 20, 24, 26. First `familyFrom` with a unit test, `replay.ts` and `familyPair.ts`, then the split: move the old file with `git mv` to `adventure-start.spec.ts` and cut it, write `adventure-end.spec.ts`. In the Boiler Room: `data-dark` is there and the phone of an elf in the dark says „Ciemno tu!”; a far corner of the floor has the color of the dark (`colorsAt`) and the strip its usual one; after the steam `data-dark` is gone and the corner is the floor; „Pokój ukończony”, and on to the bedroom. Write down how long both files take. Then **all** E2E files.
       Commit: `test(023): two phones go through the Boiler Room`
-- [ ] 11. **Documents** (30) — see below.
+- [x] 11. **Documents** (30) — see below.
       Commit: `docs(023): the dark and the Boiler Room in the guides`
 
 **Documents of step 11:**
