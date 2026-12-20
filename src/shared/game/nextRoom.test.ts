@@ -7,6 +7,7 @@ import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, isWalking, type GameState } from './gameState';
 import { WALK_MS, openAfterWalk, startWalk } from './nextRoom';
 import { reduceGame, type GameAction } from './reduceGame';
+import { gameWith, itemRoom } from './testItemRoom';
 
 const text = { pl: 'Tekst', en: 'Text' };
 
@@ -140,6 +141,16 @@ describe('going on to the next room', () => {
     const next = opened({ ...over, flags: ['open', 'lightOn'], plates: inUse }, pair, 9000);
     expect(next).toMatchObject({ flags: [], plates: {} });
     expect(next.plates).toEqual({});
+  });
+
+  it('leaves nothing of the items: those of the next room lie on their tiles', () => {
+    const items = { parcelA: { elf: 'tiny' }, key: { object: 'door', nth: 0 } } as const;
+    const game = { ...over, ...gameWith(pair, { items }), completed: over.completed };
+    const rooms = onOneFloor(itemRoom, { ...itemRoom, id: 'other', items: itemRoom.items.slice(0, 2) });
+    const walk = startWalk({ ...game, handsUsedAt: { p2: 4000 } }, pair, 'p1', rooms, 5000);
+    const next = walk.ok ? openAfterWalk(walk.state, pair, rooms, 5000, 0) : null;
+    expect(next).toMatchObject({ roomId: 'other', handsUsedAt: {} });
+    expect(next?.items).toEqual({ key: { tile: { x: 3, y: 4 } }, parcelA: { tile: { x: 2, y: 4 } } });
   });
 
   it('keeps the seed of the game', () => {

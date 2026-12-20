@@ -168,6 +168,11 @@ export class Hub {
     const token = player.id === seat ? sessionToken : randomBytes(TOKEN_BYTES).toString('base64url');
     this.seats.set(token, player.id);
     this.replaceOlderPhone(player.id);
+    // An old message would appear again, because the page does not know that it has already shown it. A close-up and an
+    // item in the hands belong to the page that has opened it and picked it up. The others must see the change, too:
+    // the item may fall under another elf.
+    const clean = withoutPrivate(this.game, this.lobby, player.id, this.room);
+    if (clean !== null) this.changeGame(clean);
     this.players.set(phone, player.id);
     phone.send({
       v: PROTOCOL_VERSION,
@@ -176,19 +181,9 @@ export class Hub {
       name: player.name,
       sessionToken: token,
     });
-    // An old message would appear again, because the page does not know that it has already shown it.
-    // A close-up belongs to the page that has opened it.
-    const closed = withoutPrivate(this.game, player.id);
-    const wasLooking = closed?.inspecting !== this.game?.inspecting;
-    this.game = closed;
     // Nothing else has changed for the others when the loss of the older connection was not noticed.
-    if (state !== this.lobby) {
-      this.updateLobby(state);
-      return;
-    }
-    this.sendPhoneView(phone, player.id);
-    // Otherwise the magnifier above the elf would stay.
-    if (wasLooking) this.sendToTvs();
+    if (state === this.lobby) this.sendPhoneView(phone, player.id);
+    else this.updateLobby(state);
   }
 
   /** From now on the older connection counts as not joined, so its close and its late messages do nothing. */

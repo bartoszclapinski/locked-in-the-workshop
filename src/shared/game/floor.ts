@@ -14,12 +14,17 @@ export function isFree(tiles: GameState['tiles'], room: PlacedRoom, { x, y }: Ti
  * object does not change the number of blocked tiles.
  */
 export function nearestFreeTile(tiles: GameState['tiles'], room: PlacedRoom, wanted: Tile): Tile {
+  return nearestTile(room, wanted, (tile) => isFree(tiles, room, tile));
+}
+
+/** The wanted tile, or the one closest to it that fits, in the same order. Throws when there is none. */
+export function nearestTile(room: PlacedRoom, wanted: Tile, fits: (tile: Tile) => boolean): Tile {
   let nearest: Tile | null = null;
   let shortest = Infinity;
   for (let y = 0; y < room.rows; y++) {
     for (let x = 0; x < room.cols; x++) {
       const distance = Math.abs(x - wanted.x) + Math.abs(y - wanted.y);
-      if (distance >= shortest || !isFree(tiles, room, { x, y })) continue;
+      if (distance >= shortest || !fits({ x, y })) continue;
       nearest = { x, y };
       shortest = distance;
     }

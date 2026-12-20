@@ -5,7 +5,7 @@ import type { LobbyState, PlayerId } from '../lobby/lobby';
 import { roomNow, type MovedTiles } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { nearestFreeTile } from './floor';
-import { itemsAtStart, type ItemSpot } from './items';
+import { itemsAtStart, withItemsDropped, type ItemSpot } from './items';
 import { settlePlates, type PlatesInUse } from './plates';
 
 type ElfTiles = Partial<Record<ElfId, Tile>>;
@@ -88,7 +88,7 @@ export interface GameState {
  * The game that belongs to the lobby after its change: none before Start, and the starting tiles when a room opens
  * (`game` is `null`). The elf of an absent player leaves the floor and returns to its tile or the nearest free one, the
  * elf of an ended seat is gone, and the others stay where they are. A player who is away loses the last message and the
- * open close-up. `now` is for the opening of a room and for plates, `seed` only for the
+ * open close-up, and the item in the hands falls on the floor. `now` is for the opening of a room and for plates, `seed` only for the
  * opening. The same object when nothing changed.
  */
 export function gameAfterLobbyChange(
@@ -126,23 +126,38 @@ export function gameAfterLobbyChange(
     };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
+  const { items } = withItemsDropped(game, room, (elf) => tiles[elf] === undefined);
+  const handsUsedAt = ofConnected(game.handsUsedAt, lobby);
   const isSame =
     sameTiles(game.tiles, tiles) &&
     sameTiles(game.absentTiles, absentTiles) &&
     toasts === game.toasts &&
-    inspecting === game.inspecting;
-  return isSame ? game : settlePlates({ ...game, tiles, absentTiles, toasts, inspecting }, lobby, room, now);
+    inspecting === game.inspecting &&
+    items === game.items &&
+    handsUsedAt === game.handsUsedAt;
+  if (isSame) return game;
+  const changed = { ...game, tiles, absentTiles, toasts, inspecting, items, handsUsedAt };
+  return settlePlates(changed, lobby, room, now);
 }
 
 /**
  * For a player who comes back although the loss of the connection was not noticed: without the last message and the
- * open close-up. The same object when there is neither.
+ * open close-up, and with empty hands, because the item falls on the floor. The same object when there is nothing to
+ * take away.
  */
-export function withoutPrivate(game: GameState | null, id: PlayerId): GameState | null {
+export function withoutPrivate(
+  game: GameState | null,
+  lobby: LobbyState,
+  id: PlayerId,
+  room: Room,
+): GameState | null {
   if (game === null) return null;
-  const closed = withoutCloseUp(game, id);
+  const elf = lobby.players.find((player) => player.id === id)?.elf ?? null;
+  const closed = withItemsDropped(withoutCloseUp(game, id), room, (other) => other === elf);
   const toasts = withoutPlayer(closed.toasts, id);
-  return toasts === closed.toasts ? closed : { ...closed, toasts };
+  const handsUsedAt = withoutPlayer(closed.handsUsedAt, id);
+  const isSame = toasts === closed.toasts && handsUsedAt === closed.handsUsedAt;
+  return isSame ? closed : { ...closed, toasts, handsUsedAt };
 }
 
 /** Opens the close-up of the object for the player and forgets the wrong codes typed before. */

@@ -3,6 +3,7 @@ import type { ElfId } from '../lobby/elves';
 import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
 import type { Room } from '../rooms/room';
 import { gameAfterLobbyChange, withoutPrivate, type GameState } from './gameState';
+import { gameWith, itemRoom } from './testItemRoom';
 
 const room: Room = {
   id: 'test-room',
@@ -463,7 +464,7 @@ describe('messages and flags after a change of the lobby', () => {
 
   it('withoutPrivate takes away the message and the close-up of one player and nothing else', () => {
     const inspecting = { p1: 'table', p2: 'crate' };
-    expect(withoutPrivate({ ...game, inspecting }, 'p1')).toEqual({
+    expect(withoutPrivate({ ...game, inspecting }, lobby, 'p1', room)).toEqual({
       ...game,
       toasts: { p2: kuba },
       inspecting: { p2: 'crate' },
@@ -473,12 +474,12 @@ describe('messages and flags after a change of the lobby', () => {
 
   it('withoutPrivate takes away a close-up without a message', () => {
     const onlyLooking = { ...game, toasts: {}, inspecting: { p1: 'table' } };
-    expect(withoutPrivate(onlyLooking, 'p1')).toEqual({ ...game, toasts: {}, inspecting: {} });
+    expect(withoutPrivate(onlyLooking, lobby, 'p1', room)).toEqual({ ...game, toasts: {}, inspecting: {} });
   });
 
   it('withoutPrivate gives back the same object when there is none', () => {
-    expect(withoutPrivate(game, 'p9')).toBe(game);
-    expect(withoutPrivate(null, 'p1')).toBeNull();
+    expect(withoutPrivate(game, lobby, 'p9', room)).toBe(game);
+    expect(withoutPrivate(null, lobby, 'p1', room)).toBeNull();
   });
 });
 
@@ -555,5 +556,30 @@ describe('an open close-up after a change of the lobby', () => {
 
   it('stays in the same object when nothing changes', () => {
     expect(gameAfterLobbyChange(game, lobby, room, 0)).toBe(game);
+  });
+});
+
+describe('items after a change of the lobby', () => {
+  const lobby = playing('strongman', 'tiny');
+  const items = { key: { elf: 'strongman' }, parcelA: { elf: 'tiny' } } as const;
+  const game: GameState = { ...gameWith(lobby, { items }), handsUsedAt: { p1: 100, p2: 200 } };
+
+  it('are the same object when nothing changes, also in the hands', () => {
+    expect(gameAfterLobbyChange(game, lobby, itemRoom, 5000)).toBe(game);
+  });
+
+  it('withoutPrivate puts the item of one player under the elf and forgets the time', () => {
+    expect(withoutPrivate(game, lobby, 'p1', itemRoom)).toEqual({
+      ...game,
+      items: { ...game.items, key: { tile: game.tiles.strongman } },
+      handsUsedAt: { p2: 200 },
+    });
+  });
+
+  it('withoutPrivate forgets the time also with empty hands, and then changes nothing more', () => {
+    const empty = { ...gameWith(lobby), handsUsedAt: { p1: 100 } };
+    const after = withoutPrivate(empty, lobby, 'p1', itemRoom);
+    expect(after).toEqual({ ...empty, handsUsedAt: {} });
+    expect(withoutPrivate(after, lobby, 'p1', itemRoom)).toBe(after);
   });
 });

@@ -5,6 +5,7 @@ import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { startWalk } from './nextRoom';
 import { playAgain } from './playAgain';
+import { gameWith, itemRoom } from './testItemRoom';
 
 const corner = { x: 0, y: 0 };
 const room: Room = {
@@ -74,6 +75,18 @@ describe('playAgain', () => {
     expect(playAgain(over, without, 'p1', adventure, 9000)).toEqual(refused);
     expect(playAgain(over, without, 'p2', adventure, 9000).ok).toBe(true);
     expect(playAgain(over, markAbsent(without, 'p2', 0), undefined, adventure, 9000)).toEqual(refused);
+  });
+
+  it('leaves nothing of the items', () => {
+    const start = gameWith(lobby);
+    const used = {
+      ...{ ...over, ...gameWith(lobby, { items: { parcelA: { elf: 'tiny' } } }), handsUsedAt: { p2: 1 } },
+      completed: over.completed,
+    };
+    const result = playAgain(used, lobby, 'p1', onOneFloor(itemRoom), 9000);
+    if (!result.ok) throw new Error('refused');
+    const ended = gameAfterLobbyChange(used, result.state, itemRoom, 9000);
+    expect(gameAfterLobbyChange(ended, { ...result.state, started: true }, itemRoom, 0)).toEqual(start);
   });
 
   it('ends the game, and the next one has nothing from it', () => {

@@ -1,15 +1,16 @@
 import { DIRECTIONS, neighbour } from '../grid/direction';
 import type { Tile } from '../grid/tile';
 import type { LobbyState } from '../lobby/lobby';
-import { hasTile } from '../rooms/objects';
 import { canUse, roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { isFree } from './floor';
 import { keepCloseUps, type GameState } from './gameState';
+import { canLieOn } from './items';
 
 /**
  * Moves the object one tile away from the elf on the tile `by`, and closes the close-ups it makes impossible.
- * `null` = the way is blocked. Nothing can be pushed onto a plate, or it could never be held again.
+ * `null` = the way is blocked. Nothing can be pushed onto a plate or an item, or nobody could
+ * stand there any more.
  */
 export function pushObject(
   game: GameState,
@@ -27,7 +28,7 @@ export function pushObject(
   });
   if (from === undefined || dir === undefined) return null;
   const to = neighbour(from, dir);
-  if (!isFree(game.tiles, now, to) || room.plates.some(({ tiles }) => hasTile(tiles, to))) return null;
+  if (!isFree(game.tiles, now, to) || !canLieOn(game, room, to)) return null;
   const pushed = { ...game, movedTiles: { ...game.movedTiles, [objectId]: to } };
   return withoutUnreachable(pushed, lobby, room);
 }

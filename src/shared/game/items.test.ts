@@ -1,9 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import type { Direction } from '../grid/direction';
-import { parseRoom } from '../rooms/room';
-import type { GameState } from './gameState';
-import { DOUBLE_TAP_MS } from './items';
-import { PLATES, ROOM_DATA, act, both, gameWith, playing, tileAt } from './testItemRoom';
+import type { Tile } from '../grid/tile';
+import { ELF_IDS } from '../lobby/elves';
+import { joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lobby';
+import { roomNow } from '../rooms/placedRoom';
+import { parseRoom, type Room } from '../rooms/room';
+import { gameAfterLobbyChange, type GameState } from './gameState';
+import { DOUBLE_TAP_MS, canLieOn, itemOf, type ItemSpot } from './items';
+import { freeTiles, nameOf, reachable } from './testFloor';
+import {
+  PLATES,
+  ROOM_DATA,
+  act,
+  both,
+  gameWith,
+  itemRoom,
+  playing,
+  tileAt,
+  type Changes,
+} from './testItemRoom';
 
 // p1 is Tiny, p2 the Strongman.
 const lobby = playing('tiny', 'strongman');
@@ -177,4 +192,137 @@ describe('with an item in the hands', () => {
     expect(game.flags).toEqual(['safeOpen']);
     expect(game.items.parcelA).toEqual(held);
   });
+});
+
+describe('the item of a player who goes away', () => {
+  const lost = (state: LobbyState, ...ids: string[]): LobbyState =>
+    ids.reduce((current, id) => markAbsent(current, id, 0), state);
+  function back(state: LobbyState, seat: string): LobbyState {
+    const result = joinLobby(state, { room: 'MRÓZ', name: '', seat });
+    if (!result.ok) throw new Error(result.code);
+    return result.state;
+  }
+  function after(game: GameState, state: LobbyState, room: Room = itemRoom): GameState {
+    const next = gameAfterLobbyChange(game, state, room, 0);
+    if (next === null) throw new Error('the game has ended');
+    return next;
+  }
+  const OPEN_FLOOR = { x: 8, y: 3 };
+  const carrying = (tiny: Tile, changes: Changes['items'] = {}): GameState => ({
+    ...gameWith(lobby, { tiles: { tiny }, items: { parcelA: held, ...changes } }),
+    handsUsedAt: { p1: 100, p2: 50 },
+  });
+
+  it('lies on the tile of the elf, another one takes it, and the returning player has empty hands', () => {
+    const without = lost(lobby, 'p1');
+    let game = after(carrying(OPEN_FLOOR), without);
+    expect(game.items.parcelA).toEqual({ tile: OPEN_FLOOR });
+    expect(game.handsUsedAt).toEqual({ p2: 50 });
+    game = { ...game, tiles: { strongman: OPEN_FLOOR } };
+    game = act(game, without, 'p2', { t: 'action' }, 1000);
+    expect(game.items.parcelA).toEqual({ elf: 'strongman' });
+    game = after(game, back(without, 'p1'));
+    expect(itemOf(game, itemRoom, 'tiny')).toBeNull();
+    expect(game.items.parcelA).toEqual({ elf: 'strongman' });
+  });
+
+  it('lies under the elf that returns, and can be taken at once', () => {
+    const without = lost(lobby, 'p1');
+    const game = after(after(carrying(OPEN_FLOOR), without), back(without, 'p1'));
+    expect(game.tiles.tiny).toEqual(OPEN_FLOOR);
+    expect(press(game, 101).items.parcelA).toEqual(held);
+  });
+
+  it('also when the seat ends or the room is completed', () => {
+    expect(after(carrying(OPEN_FLOOR), leaveLobby(lobby, 'p1')).items.parcelA).toEqual({ tile: OPEN_FLOOR });
+    const completed = { durationMs: 1, title: both('Out'), walkingSince: null };
+    const done = { ...carrying(OPEN_FLOOR), completed };
+    expect(after(done, lost(lobby, 'p1')).items.parcelA).toEqual({ tile: OPEN_FLOOR });
+  });
+
+  it('lies next to a plate or another item', () => {
+    const landing = (tiny: Tile) => after(carrying(tiny), lost(lobby, 'p1')).items.parcelA;
+    expect(landing(PLATES[0])).toEqual(tileAt(1, 4));
+    // A dark plate, with a shining one next to it.
+    expect(landing(PLATES[2])).toEqual(tileAt(9, 5));
+    expect(landing({ x: 3, y: 4 })).toEqual(tileAt(3, 3));
+  });
+
+  it('can always be reached from where the elf stood', () => {
+    const now = roomNow(itemRoom, carrying(OPEN_FLOOR));
+    for (const tile of freeTiles(now)) {
+      const game = after(carrying(tile), lost(lobby, 'p1'));
+      const spot = game.items.parcelA;
+      if (spot === undefined || !('tile' in spot)) throw new Error('not on the floor');
+      const others = { ...game, items: { ...game.items, parcelA: held } };
+      expect(canLieOn(others, itemRoom, spot.tile)).toBe(true);
+      expect(reachable(now, tile)).toContain(nameOf(spot.tile));
+    }
+  });
+
+  it('lies on another tile than the item of another player who goes away at the same time', () => {
+    const start = carrying({ x: 8, y: 6 }, { presentRed: { elf: 'strongman' } });
+    const game = { ...start, tiles: { ...start.tiles, strongman: { x: 8, y: 5 } } };
+    expect(after(game, lost(lobby, 'p1', 'p2')).items).toMatchObject({
+      parcelA: tileAt(8, 5),
+      presentRed: tileAt(8, 4),
+    });
+  });
+
+  it('does not change the items in the hands of the others', () => {
+    const game = carrying(OPEN_FLOOR);
+    expect(after(game, lost(lobby, 'p2')).items).toBe(game.items);
+  });
+
+  const wall = (tiles: Tile[]) => ({ id: 'wall', look: 'table', tiles, blocks: true });
+  const parcel = (id: string, x: number, y: number) => ({
+    ...{ id, look: 'parcel', tile: { x, y }, name: both(id) },
+  });
+  const small = (objects: object[], items: object[]): Room =>
+    parseRoom('small', {
+      ...{ cols: 6, rows: 6, tileWidth: 88, objects, items },
+      startTiles: Object.fromEntries(ELF_IDS.map((elf, x) => [elf, { x, y: 5 }])),
+    });
+  const drop = (room: Room, changes: Changes): ItemSpot | undefined =>
+    after(gameWith(lobby, { ...changes, items: { mine: held } }, room), lost(lobby, 'p1'), room).items.mine;
+
+  it('does not fly over furniture to a near tile', () => {
+    const column = [0, 1, 2, 3].map((y) => ({ x: 1, y }));
+    const items = [parcel('a', 0, 0), parcel('b', 0, 1), parcel('c', 0, 2), parcel('mine', 5, 2)];
+    // (2, 1) is as near as (0, 3), but behind the wall.
+    expect(drop(small([wall(column)], items), { tiles: { tiny: { x: 0, y: 1 } } })).toEqual(tileAt(0, 3));
+  });
+
+  it('lies behind a crate when the corner is full', () => {
+    const crate = { id: 'crate', look: 'crate', tiles: [{ x: 3, y: 3 }], blocks: true };
+    const room = small([wall([{ x: 1, y: 0 }]), crate], [parcel('a', 0, 0), parcel('mine', 5, 2)]);
+    const shut = { tiles: { tiny: { x: 0, y: 0 } }, movedTiles: { crate: { x: 0, y: 1 } } };
+    expect(drop(room, shut)).toEqual(tileAt(2, 0));
+  });
+});
+
+describe('a crate next to an item', () => {
+  const strongman = playing('strongman', 'tiny');
+  it.each<[Direction, Tile, Tile]>([
+    ['se', { x: 6, y: 4 }, { x: 8, y: 4 }],
+    ['nw', { x: 8, y: 4 }, { x: 6, y: 4 }],
+    ['sw', { x: 7, y: 3 }, { x: 7, y: 5 }],
+    ['ne', { x: 7, y: 5 }, { x: 7, y: 3 }],
+  ])('is not pushed to the %s onto it', (_dir, from, to) => {
+    const on = (tile: Tile): GameState =>
+      gameWith(strongman, { tiles: { strongman: from }, items: { decoy: { tile } } });
+    const blocked = on(to);
+    expect(act(blocked, strongman, 'p1', { t: 'action' }, 1000)).toEqual({
+      ...blocked,
+      toasts: { p1: { number: 1, text: both('It does not move') } },
+    });
+    const moved = act(on({ x: 0, y: 0 }), strongman, 'p1', { t: 'action' }, 1000);
+    expect(moved.movedTiles).toEqual({ crate: to });
+  });
+});
+
+it('the state with items is the same after it is saved and read', () => {
+  const items = { parcelA: held, presentRed: { object: 'table', nth: 0 } } as const;
+  const game = { ...gameWith(lobby, { items }), handsUsedAt: { p1: 12.5 } };
+  expect(JSON.parse(JSON.stringify(game))).toEqual(game);
 });
