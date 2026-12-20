@@ -64,7 +64,7 @@ last phone is gone, or after a restart of the server; finished rooms are saved (
 **From room to room** – when a room is complete, the host taps **Następny pokój**, the TV shows the map of the factory, the elves walk on it for 6 seconds, and the next room of `content/adventure.json` opens with the same elves; after the last one the TV shows the ending of the story, and the host can play again. Today the adventure has five rooms on three floors.
 `ADVENTURE_DIR=tests/adventures/three-rooms npm run start` plays three small test rooms instead (PowerShell: see `src/server/README.md`).
 
-**A break, or a restart of the laptop** – the game saves itself after every room, and the TV says „Zapisano. To dobry moment na przerwę.” Then the laptop can be switched off. After the next `npm run start` the room code is the same, phones whose page stayed open join by themselves, and the TV says which room comes next.
+**A break, or a restart of the laptop** – the game saves itself after every room, and the TV says „Zapisano. To dobry moment na przerwę.” Then the laptop can be switched off. After the next `npm run start` the room code is the same, phones whose page stayed open join by themselves, and the TV says which room comes next. If the laptop got another address in the meantime, everybody scans the new QR code.
 The host chooses **Gramy dalej** (marked at first) or **Od początku**. Other people and other elves are fine. A room that was not finished starts again from its beginning.
 
 - The save is one file, `saves/game.json`. It has no names. Do not open it if you play, too: the codes of the rooms can be worked out from it.

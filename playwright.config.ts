@@ -5,6 +5,9 @@ import { TEST_SEED } from './src/shared/rooms/testCodes';
 // The game runs on its own port so a running `npm run dev` (port 3000) does not get in the way.
 const E2E_PORT = 3100;
 
+// The server below inherits the terminal. A folder of saves forgotten there must not be read or overwritten by the tests.
+delete process.env.SAVES_DIR;
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
