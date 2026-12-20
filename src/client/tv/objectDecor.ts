@@ -1,5 +1,5 @@
 import type { ObjectDecor, ObjectLook } from '../../shared/rooms/objects';
-import { BAUBLES, CANDLE_COLORS, FLAME, NOTE_COLORS, PRESENT_COLORS, RIBBON_COLORS } from './decorColors';
+import { BAUBLES, CANDLE_COLORS, FLAME, NOTE, PRESENT_COLORS, RIBBON_COLORS } from './decorColors';
 import { box, circle, sized, type At } from './isoBox';
 import type { Shape } from './roomShapes';
 
@@ -57,8 +57,16 @@ function gift(at: At, i: number): Shape[] {
   ];
 }
 
+/** Flat on the table: faces of 1 px would be smoothed differently in every size of the window. */
 function note(at: At): Shape[] {
-  return box(at, sized(0.55, 0.35, 0.45, 0.32, 1, TABLE_TOP), NOTE_COLORS);
+  const [x, y, right, front] = [0.55, 0.35, 1, 0.67];
+  const points = [
+    at(x, y, TABLE_TOP),
+    at(right, y, TABLE_TOP),
+    at(right, front, TABLE_TOP),
+    at(x, front, TABLE_TOP),
+  ];
+  return [{ points, fill: NOTE.paper, stroke: NOTE.edge }];
 }
 
 /** On the last tile, with its flame above it. */

@@ -21,7 +21,8 @@ export const PRESENT_COLORS: readonly DecorBox[] = [
   { left: 0x915dc5, right: 0x7945ab, top: 0xac78e3, edge: 0x571f84 },
 ];
 export const RIBBON_COLORS: DecorBox = { left: 0xe4b750, right: 0xca9d33, top: 0xffd46f, edge: 0xa37800 };
-export const NOTE_COLORS: DecorBox = { left: 0xf0ebdc, right: 0xd6d1c3, top: 0xfffff0, edge: 0xb0ab9d };
+/** A flat sheet of paper with its outline. */
+export const NOTE = { paper: 0xfffff0, edge: 0xb0ab9d } as const;
 export const CANDLE_COLORS: DecorBox = { left: 0xe7ddc8, right: 0xcdc3af, top: 0xfffbe5, edge: 0xa79d8a };
 export const FLAME = 0xffc039;
 /** The design has the colors of two elves here, which mean players, so these are a little darker. */
@@ -41,9 +42,8 @@ export const WINDOW = {
 /** Every color above, for the test that none of them is the color of an elf. */
 export const DECOR_COLORS: readonly number[] = [
   ...Object.values(SAFE_DOT),
-  ...[...PRESENT_COLORS, RIBBON_COLORS, NOTE_COLORS, CANDLE_COLORS].flatMap((colors) =>
-    Object.values(colors),
-  ),
+  ...Object.values(NOTE),
+  ...[...PRESENT_COLORS, RIBBON_COLORS, CANDLE_COLORS].flatMap((colors) => Object.values(colors)),
   FLAME,
   ...Object.values(BAUBLES),
   ...BULBS,

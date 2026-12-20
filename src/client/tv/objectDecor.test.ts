@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { elfColors } from '../common/palette';
-import { DECOR_COLORS, PRESENT_COLORS } from './decorColors';
+import { DECOR_COLORS, NOTE, PRESENT_COLORS } from './decorColors';
 import type { At } from './isoBox';
 import { decorShapes } from './objectDecor';
 
@@ -55,8 +55,12 @@ describe('the decorations of an object', () => {
 
   it('are a note on the first tile of a table and a candle on the last one', () => {
     const first = recorded();
-    expect(decorShapes('table', 'noteAndCandle', first.at, 0, 2)).toHaveLength(3);
+    expect(decorShapes('table', 'noteAndCandle', first.at, 0, 2)).toEqual([
+      { points: expect.any(Array) as unknown, fill: NOTE.paper, stroke: NOTE.edge },
+    ]);
     expectOn(first.corners, { from: 0, to: 1, above: 46 });
+    // Flat: faces of 1 px were smoothed differently after the window had changed.
+    expect(new Set(first.corners.map(({ z }) => z))).toEqual(new Set([46]));
     const last = recorded();
     expect(decorShapes('table', 'noteAndCandle', last.at, 1, 2)).toHaveLength(4);
     expectOn(last.corners, { from: 1, to: 2, above: 46 });
@@ -64,7 +68,7 @@ describe('the decorations of an object', () => {
 
   it('are both the note and the candle on a table of one tile', () => {
     const { at, corners } = recorded();
-    expect(decorShapes('table', 'noteAndCandle', at, 0, 1)).toHaveLength(7);
+    expect(decorShapes('table', 'noteAndCandle', at, 0, 1)).toHaveLength(5);
     expectOn(corners, { from: 0, to: 1, above: 46 });
   });
 
