@@ -90,6 +90,7 @@ A group with `shinesWhen` waits for another flag: until then all its plates are 
 
 **Items.** A room file can have items that elves carry (`items`, `src/shared/rooms/items.ts`), and an object can be a place that waits for some of them (`RoomObject.place`). `GameState.items` says where every item is: on a tile, in the hands of an elf, or in an object as the n-th one that came there. Nothing else remembers who carries what,
 and a place is complete when it has as many items as it waits for, because it refuses wrong ones.
+A place can also wait for a flag (`ItemPlace.waits`): before it `deedAt` answers `tooEarly` for every item. `refuseEndlessWaiting` (`src/shared/rooms/waiting.ts`) checks these places together with the groups of plates that wait: a file in which something waits for a flag that nothing sets, or in which things wait for each other, is refused.
 `deedAt` (`src/shared/game/deeds.ts`) is the only place that decides what Action does. `reduceGame` carries it out, and `viewForPhone` takes the name of the button from it, so the button cannot lie. `GameState.handsUsedAt` is the moment of the last picking up or putting down of every player, for the half second in which a second tap is ignored.
 An elf that leaves the floor drops its item in the same call (`withItemsDropped`, from `gameAfterLobbyChange` and `withoutPrivate`). The label is only in the view of the carrier, and the ids are in no view; `src/server/items.test.ts` reads every frame of a whole game on every level and looks for them.
 

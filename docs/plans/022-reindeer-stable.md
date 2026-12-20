@@ -1,7 +1,7 @@
 # Plan 022. Room 3: Reindeer Stable
 
 - Spec: `docs/specs/022-reindeer-stable.md` (story S-39)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/022-reindeer-stable`)
 
@@ -153,7 +153,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
       Commit: `feat(022): the adventure goes on in the Reindeer Stable`
 - [x] 7. **E2E** (45) — criteria 2, 20, 22. `tests/e2e/santas-bedroom.spec.ts` gets the stable between the warehouse and the bedroom: the map with four names and their states, the starting tiles, 4 buckets on Easy, the replay of the solver, „Pokój ukończony”, and on to the bedroom. Then **all** E2E files.
       Commit: `test(022): two phones feed the reindeer`
-- [ ] 8. **Documents** (30) — see below.
+- [x] 8. **Documents** (30) — see below.
       Commit: `docs(022): the Reindeer Stable in the guides`
 
 **Documents of step 8:**

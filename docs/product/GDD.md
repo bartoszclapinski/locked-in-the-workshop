@@ -56,6 +56,8 @@ a word on the TV; use a symbol, a digit or a color instead.
 | Pick up / Put down (button)    | Podnieś / Połóż           |
 | carried item                   | przenoszony przedmiot     |
 | the right place (of an item)   | właściwe miejsce          |
+| bucket of feed                 | wiadro karmy              |
+| Rudolph                        | Rudolf                    |
 
 ## 1. Game loop
 
@@ -101,6 +103,7 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
 - a code made of digits scattered across objects, each player sees one digit on their phone
 - pressure plates – several people must stand on them at once. As many plates shine as the elves on the floor need, so a dark one can be ignored. They are either held together for some seconds, or stepped on within one second;
   who is too early sees the plate go out, and steps off and on again. Once done, they stay done. A group can also wait, with all its plates dark, until something else in the room is done. Nothing can be pushed onto a plate. Recommended numbers: `content/rooms/README.md`
+- items carried to the place where they belong. A place can also wait: until something else in the room is done it refuses everything, and does not say whether the item is the right one
 - a crate pushed by the Strongman (or by two people at once)
 - a dark room, one person has the torch (the TV shows only the lit area)
 - rotating mirrors to guide a beam
@@ -147,7 +150,13 @@ Scaling: 2–3 people – two plates, middle tasks one after another (~25 min); 
 work in different places at the same time, so everybody has something to do. Easy has fewer parcels and a shorter code, Hard more of both.
 No solution here, because Bartosz plays it: it is in spec 020, which has spoilers.
 
-## 6b. Room 10 – Santa's Bedroom
+## 6b. Room 3 – Reindeer Stable
+
+14×10 tiles, 5–10 min on Normal. Four hungry reindeer and buckets of feed: everybody sees what is in a bucket, but everybody knows a different piece of what to do with it.
+There are no pressure plates. On the TV the reindeer have signs above their stalls and not names, because two languages may be used at one table. Easy has fewer buckets, a shorter code and one clearer clue; Hard has a longer code, a decoy and no names of elves.
+No solution here, because Bartosz plays it: it is in spec 022, which has spoilers.
+
+## 6c. Room 10 – Santa's Bedroom
 
 12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
 this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.
