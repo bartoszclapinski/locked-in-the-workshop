@@ -5,6 +5,7 @@ import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
 import { settlePlates } from '../shared/game/plates';
 import { playAgain } from '../shared/game/playAgain';
 import { reduceGame, type GameAction } from '../shared/game/reduceGame';
+import { offerOf, playOn, savedAfter, type SavedGame } from '../shared/game/savedGame';
 import { viewForMap } from '../shared/game/tvMap';
 import { viewForTv } from '../shared/game/tvView';
 import {
@@ -12,8 +13,10 @@ import {
   dropExpiredSeats,
   joinLobby,
   markAbsent,
+  withSavedGame,
   type LobbyState,
   type PlayerId,
+  type SavedGameOffer,
   type SeatLimits,
 } from '../shared/lobby/lobby';
 import { reduceLobby, type LobbyAction } from '../shared/lobby/reduceLobby';
@@ -28,6 +31,7 @@ import {
 } from '../shared/protocol';
 import { roomAfter, roomOf, type Adventure, type Adventures } from '../shared/rooms/adventure';
 import type { Room } from '../shared/rooms/room';
+import type { Saves } from './saves';
 
 export interface Peer<M> {
   send(msg: M): void;
@@ -53,6 +57,10 @@ export class Hub {
   private lobby: LobbyState;
   /** `null` before Start. */
   private game: GameState | null = null;
+  /** What is on the disk and can be played on; the file is never read again while the server runs. */
+  private saved: SavedGame | null;
+  /** Whether the end of the last completed room was really written. */
+  private isRoomSaved = false;
 
   constructor(
     room: string,
@@ -60,14 +68,21 @@ export class Hub {
     private readonly adventures: Adventures,
     private readonly seatLimits: SeatLimits,
     private readonly walkMs: number,
-    /** Asked once at every Start. */
+    /** Asked once at every Start of a new game. */
     private readonly newSeed: () => number,
+    private readonly saves: Saves,
   ) {
-    this.lobby = createLobby(room);
+    this.saved = saves.atStart;
+    this.lobby = createLobby(room, this.offer);
+  }
+
+  /** The names and the order of the rooms are the same on every level. */
+  private get offer(): SavedGameOffer | null {
+    return this.saved && offerOf(this.saved, this.adventures.normal);
   }
 
   /**
-   * On the chosen level. After the last seat it is Normal again while the game is being closed; that is safe, because
+   * On the chosen level. After the last seat it can be another one while the game is being closed; that is safe, because
    * every level has the same ids of rooms.
    */
   private get adventure(): Adventure {
@@ -228,6 +243,7 @@ export class Hub {
   /** Only the TVs and the phones whose view has changed get a message. */
   private changeGame(next: GameState): void {
     if (next === this.game) return;
+    if (this.game?.completed === null && next.completed !== null) this.saveRoom(next);
     // The views are built field by field in a fixed order, so an equal text means an equal view.
     const tvBefore = JSON.stringify(this.tvMessage());
     const before = new Map([...this.players.values()].map((id) => [id, JSON.stringify(this.phoneView(id))]));
@@ -236,6 +252,18 @@ export class Hub {
     for (const [other, id] of this.players) {
       if (JSON.stringify(this.phoneView(id)) !== before.get(id)) this.sendPhoneView(other, id);
     }
+  }
+
+  /**
+   * Before anybody gets the result, so that the TV never promises a save that is not there. After a failed write the
+   * one before is still on the disk and stays offered.
+   */
+  private saveRoom(game: GameState): void {
+    const next = savedAfter(game, this.lobby, this.adventure);
+    this.isRoomSaved = next !== null && this.saves.write(next);
+    if (next === null) this.saves.remove();
+    if (next === null || this.isRoomSaved) this.saved = next;
+    this.lobby = withSavedGame(this.lobby, this.offer);
   }
 
   /** Sends full snapshots to everybody, unless nothing has changed. */
@@ -250,7 +278,11 @@ export class Hub {
 
   private gameIn(lobby: LobbyState, now: number): GameState | null {
     if (!lobby.started) return null;
-    return gameAfterLobbyChange(this.game, lobby, this.room, now, this.game?.seed ?? this.newSeed());
+    if (this.game !== null) return gameAfterLobbyChange(this.game, lobby, this.room, now, this.game.seed);
+    if (lobby.savedGame?.playOn && this.saved !== null) {
+      return playOn(this.saved, lobby, this.adventure, now);
+    }
+    return gameAfterLobbyChange(null, lobby, this.room, now, this.newSeed());
   }
 
   private forgetEndedSeats(): void {
@@ -275,7 +307,7 @@ export class Hub {
     if (this.game !== null) {
       const view = isWalking(this.game)
         ? viewForMap(this.game, this.lobby, this.adventure)
-        : viewForTv(this.game, this.lobby, this.room, this.hasNextRoom);
+        : viewForTv(this.game, this.lobby, this.room, this.hasNextRoom, this.isRoomSaved);
       return { v: PROTOCOL_VERSION, t: 'tvView', ...view };
     }
     return { v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: this.joinUrl, ...lobbyForTv(this.lobby) };

@@ -334,7 +334,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - a `rename` that fails twice and then works: `true` and no line. One that always fails: `false`, one line, the old save is whole and no `.tmp` is left; also with a real folder in the place of the file (5);
     - a cut-off `.tmp` next to a good save does not matter.
   - Code: `saves.ts`.
-- [ ] 5. **The server saves and plays on** (60 min). Commit `feat(026): the server plays a saved game on`.
+- [x] 5. **The server saves and plays on** (60 min). Commit `feat(026): the server plays a saved game on`.
   - `src/server/savedGame.test.ts`, with the three test rooms and a temporary folder. A helper `restart` closes the server and starts a new one with the same folder, with the code from `chooseRoomCode`:
     - a `Hub` with fake peers: at the first frame with `roomDone` or `done` the file is already there; at the end of the last room it is already gone (1, 3);
     - Hard: after the first room and a restart the second one opens on Hard, on its tiles, and 846 opens it (6); then its end, a second restart and the third room, with the sum of all times (13);

@@ -9,6 +9,7 @@ import { startHeartbeat } from './heartbeat';
 import { Hub } from './hub';
 import { buildJoinUrl } from './joinUrl';
 import { rootRedirectTarget } from './loopback';
+import { NO_SAVES, type Saves } from './saves';
 import { randomSeed } from './seed';
 import { notFound, serveStatic } from './staticFiles';
 
@@ -35,6 +36,8 @@ export interface GameServerOptions {
   walkMs?: number;
   /** Gives the seed of every game, from which its codes are drawn; default: a random one. Known in tests. */
   newSeed?: () => number;
+  /** Where the game is saved between rooms; default: nowhere, so no test can touch the saved game of the family. */
+  saves?: Saves;
 }
 
 const MAX_PAYLOAD_BYTES = 4 * 1024;
@@ -87,6 +90,7 @@ export async function createGameServer(options: GameServerOptions): Promise<Game
     options.seatLimits ?? SEAT_LIMITS,
     options.walkMs ?? WALK_MS,
     options.newSeed ?? randomSeed,
+    options.saves ?? NO_SAVES,
   );
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
 
