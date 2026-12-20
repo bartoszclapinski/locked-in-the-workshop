@@ -9,7 +9,7 @@
  /phone/  ◄──WebSocket──►  Node server (port 3000)
                            │  serves /tv/ and /phone/
                            │  holds GameState
-                           └► saves/*.json (saved state)
+                           └► saves/game.json (saved game)
  TV = browser on the laptop, full screen, /tv/
 ```
 
@@ -20,12 +20,15 @@ Phones scan the QR code on the TV (address `http://<laptop-IP>:3000/phone/?room=
 ```ts
 // src/shared/game (contract sketch; randomness comes only from `GameState.seed`)
 reduceGame(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, action: GameAction, room: Room, now: number): GameResult
-viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvRoomView  // what may be shown to everyone
+viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false, saved = false): TvRoomView  // what may be shown to everyone
 viewForMap(game: GameState, lobby: LobbyState, adventure: Adventure): TvMapView  // the same during the walk to the next room
 viewForPhone(game: GameState | null, lobby: LobbyState, id: PlayerId, room: Room, hasNextRoom = false): PhoneView  // private: own messages, "Next to you", the open close-up; later hints
 startWalk(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, adventure: Adventure, now: number)  // everybody on the way to the next room, or a refusal
 openAfterWalk(game: GameState | null, lobby: LobbyState, adventure: Adventure, now: number, walkMs: number)  // the game in the next room once the walk is over
 playAgain(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, adventure: Adventure, now: number)  // the lobby that opens after the last room, or a refusal
+savedAfter(game: GameState, lobby: LobbyState, adventure: Adventure): SavedGame | null  // what to save now; null before the end of the room and after the last one
+readSavedGame(data: unknown, adventure: Adventure): SavedGame  // throws an Error that names the wrong field and never its value
+playOn(saved: SavedGame, lobby: LobbyState, adventure: Adventure, now: number): GameState  // the saved game in the room after the last finished one
 ```
 
 - Server: receives a message → validates it → `reduceLobby` or `reduceGame` → sends the new `TvView` to the TV
@@ -33,25 +36,25 @@ playAgain(game: GameState | null, lobby: LobbyState, id: PlayerId | undefined, a
   only the TV: a phone shows no positions, only the name of what is next to its elf.
 - The client never computes game rules. This keeps private information from leaking (a phone gets only its own view).
 - `now` is a clock in milliseconds that only goes forward (`performance.now()` in the hub). `GameState.startedAt` is the moment when the room opened, its time is fixed in `GameState.completed` at the end, and `GameState.earlierSeconds` has the times of the rooms before it.
-  It means nothing after a restart of the server, so a save (S-25) must store the time that has passed.
+  `startedAt` means nothing after a restart of the server, so a save has only the whole seconds of finished rooms. If a save ever keeps an unfinished room (S-25), it must store the time that has passed.
 - Time (the walk, plates held for 3 seconds, later hints) is looked at in the `tick` of the server, every 250 ms. It calls pure functions with `now`, e.g. `settlePlates(game, lobby, room, now)`, which return the same object when nothing has changed; then nothing is sent.
 
 ## Modules
 
-| Module                | Responsibility                                                                                                                    | May import                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `src/shared/grid`     | tile coordinates, size of a room, directions                                                                                      | –                                                                                            |
-| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                                                | grid                                                                                         |
-| `src/shared/rooms`    | room schema (JSON) with a strict check, objects, conditions, effects and close-ups; the order of rooms; what Easy and Hard change | grid, i18n, lobby (elf ids, levels)                                                          |
-| `src/shared/puzzles`  | puzzle types (scale…) as rules; planned, does not exist yet                                                                       | rooms                                                                                        |
-| `src/shared/game`     | `GameState`, `reduceGame` (movement, collisions, applying effects), `viewFor*`                                                    | all of shared                                                                                |
-| `src/shared/lobby`    | room code and name rules, joining, absence and returning, elves, ready, host, the difficulty level and Start, views of the lobby  | –                                                                                            |
-| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                                                   | –                                                                                            |
-| `src/shared/protocol` | message types + validation                                                                                                        | game, grid, i18n, lobby, rooms (types and the checks `isElfId`, `readTile`, `isObjectLook`…) |
-| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                                                | shared, `ws`                                                                                 |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                                           | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
-| `src/client/phone`    | phone DOM screens, sending actions                                                                                                | shared (game and grid types, i18n, lobby, protocol), common                                  |
-| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, names of elves and levels                | shared (i18n, lobby, protocol)                                                               |
+| Module                | Responsibility                                                                                                                                                 | May import                                                                                   |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/shared/grid`     | tile coordinates, size of a room, directions                                                                                                                   | –                                                                                            |
+| `src/shared/iso`      | isometric projection (tile ↔ pixel), depth sorting                                                                                                             | grid                                                                                         |
+| `src/shared/rooms`    | room schema (JSON) with a strict check, objects, conditions, effects and close-ups; the order of rooms; what Easy and Hard change                              | grid, i18n, lobby (elf ids, levels)                                                          |
+| `src/shared/puzzles`  | puzzle types (scale…) as rules; planned, does not exist yet                                                                                                    | rooms                                                                                        |
+| `src/shared/game`     | `GameState`, `reduceGame` (movement, collisions, applying effects), `viewFor*`                                                                                 | all of shared                                                                                |
+| `src/shared/lobby`    | room code and name rules, joining, absence and returning, elves, ready, host, the difficulty level, the choice of the saved game and Start, views of the lobby | i18n (the type `LocalizedText`)                                                              |
+| `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                                                                                | –                                                                                            |
+| `src/shared/protocol` | message types + validation                                                                                                                                     | game, grid, i18n, lobby, rooms (types and the checks `isElfId`, `readTile`, `isObjectLook`…) |
+| `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                                                                             | shared, `ws`                                                                                 |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                                                                        | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
+| `src/client/phone`    | phone DOM screens, sending actions                                                                                                                             | shared (game and grid types, i18n, lobby, protocol), common                                  |
+| `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, names of elves and levels                                             | shared (i18n, lobby, protocol)                                                               |
 
 ## Rooms as data
 
@@ -67,7 +70,7 @@ loadAdventures(dir = CONTENT_DIR): Adventures  // src/server: Record<Level, Adve
 ```
 
 The chosen level is only in `LobbyState.level`. The hub plays `adventures[lobby.level]`; `GameState`, `reduceGame` and the views of the game do not know that levels exist. A started lobby refuses to change the level, so it cannot change during a game.
-When the last seat ends, it is Normal again in the same call that closes the game; this is safe, because the three adventures have the same ids of rooms.
+When the last seat ends, it is Normal again, or the level of the saved game, in the same call that closes the game; this is safe, because the three adventures have the same ids of rooms.
 
 `content/rooms/<id>.json` describes: dimensions, starting tiles of the elves and objects (look, tiles, whether it blocks, from where it can be used, rules, name, close-ups). A rule has
 conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`, `push`, `showCloseUp`, `completeRoom`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,
@@ -108,7 +111,7 @@ of the finished room. So nothing has to be cleared, and an absent player returns
 **The way back to the lobby.** After the last room `playAgain` gives the lobby with nobody ready (`reopenLobby`), and the hub handles it like every change of the lobby:
 a lobby that has not started has no game, so flags, pushed objects, messages and the time are gone without clearing them one by one.
 
-**Drawn codes.** A room file can say that a code is drawn: how long it is, which digits it never has, and where its digits are (`drawnCodes`, `src/shared/rooms/drawnCodes.ts`). `GameState.seed` is one random number for the whole adventure, given by the hub to `gameAfterLobbyChange` at every Start and passed on by `openAfterWalk`.
+**Drawn codes.** A room file can say that a code is drawn: how long it is, which digits it never has, and where its digits are (`drawnCodes`, `src/shared/rooms/drawnCodes.ts`). `GameState.seed` is one random number for the whole adventure, given by the hub to `gameAfterLobbyChange` at every Start of a new game and passed on by `openAfterWalk` and `playOn`. The parameter has no default, so nobody can forget it.
 `roomNow` draws the codes from the seed, the id of the room and the name of the code, and puts them into the close-ups and the keypads, so a digit and the safe cannot disagree. A `Room` from the file only names its codes (`CloseUpInFile`), and code that forgets `roomNow` does not compile.
 The seed and the codes are in no message and are never printed, because Bartosz plays, too.
 
@@ -167,14 +170,24 @@ Fredoka and Rubik are files in `assets/fonts/`, with their licenses, so nothing 
   Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
 - `ADVENTURE_DIR` starts another adventure than the one in `content/`: a folder with `adventure.json` and `rooms/`. It is meant for tests; `tests/adventures/three-rooms` has three small rooms, and `tests/adventures/pressure-plates` two rooms with pressure plates: one to hold them, one to step on them together, and `tests/adventures/carried-items` one room with parcels to carry. The server then prints `Test adventure: …`.
 - `WALK_MS` changes the 6 seconds of the walk to the next room, like `LOBBY_SEAT_MS` and `GAME_SEATS_MS` the waiting seats. All three are meant for tests; the TV does not know it, so with a shorter walk the room opens while the elves are still on their way.
+- `SAVES_DIR` is the folder of the saved game, by default `saves/` in the repository; a relative one counts from the folder where the server is started. With `ADVENTURE_DIR` or `GAME_SEED` and without `SAVES_DIR` nothing is read or saved, so a test cannot overwrite the game of the family.
 - `GAME_SEED` (a whole number from 0 to 4294967295) gives every game the same codes. It is meant for tests. The server then prints `Test codes: GAME_SEED is set…`, without the value. Without it every Start takes a new seed (`src/server/seed.ts`).
 - Heartbeat: the server pings every WebSocket client every 5 s and drops clients that stop answering. Their seats wait.
 
-- At every start the server draws a room code from `content/room-codes.json` and chooses the laptop address for the QR
+- At every start the server draws a room code from `content/room-codes.json`, or takes the one of the saved game, and chooses the laptop address for the QR
   code: typical home addresses first, known virtual adapters last. `LAN_IP` overrides the choice.
 
 ## Saving state
 
-After every progress change the server writes `saves/<code>.json` (state without network sessions). After a restart
-the host can resume the game. The save contains nothing personal except the names entered in the lobby.
+There is one saved game, `saves/game.json`, and it is always a game **between two rooms**. `SavedGame` (`src/shared/game/savedGame.ts`) has the version of the format, the room code, the level, the seed, the id of the last finished room and the seconds of every finished room.
+Nothing inside a room is saved, so an unfinished room starts again from its beginning. There are no names, elves or tokens in it: after a restart the players come back through the lobby, also other ones.
+
+**When.** The hub writes it when a room is completed, before any screen gets the result (`saveRoom`), so the TV never promises a save that is not there. After the last room the file is removed. A new game replaces the old save only after its first finished room.
+
+**How.** `src/server/saves.ts` is the only place that touches the disk. It writes `game.json.tmp`, flushes it and renames it, so a power cut leaves the old save or the new one, whole. An antivirus or a backup may hold the file for a moment: the rename and the removal are tried 5 times, with 50 ms between.
+When nothing helps, the console gets one line, the TV does not say „Zapisano”, the game goes on and the previous save stays. A server that is given no folder has `NO_SAVES`: nothing is read and nothing is written.
+
+**After a restart.** The server reads the file once, at the start. A file that cannot be used (not JSON, another version, a wrong field, a room that is not in the adventure any more) costs one line in the console, and the lobby opens without it. What is in the file is never printed, because the seed gives away the codes.
+With a save the room code is the same, so pages that stayed open on the phones join again by themselves. `LobbyState.savedGame` has only what the lobby shows; the hub keeps the save itself. Start then calls `playOn`, which opens the room after the last finished one in the same way as `openAfterWalk`. When all seats end during a game, the lobby offers the last save, too.
+
 The drawn codes come from `GameState.seed`, so the seed is enough to have them again. They stay the same only while the algorithm in `drawnCodes.ts`, the id of the room and its `drawnCodes` do not change; a test with known codes protects the algorithm.

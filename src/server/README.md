@@ -1,8 +1,8 @@
 # src/server
 
 Node server: HTTP (files from `dist/` in `--prod` mode), WebSocket `/ws`, lobby and room code, player sessions,
-the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-40: static files, `/` redirect, WebSocket roles, heartbeat,
-lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, pressure plates, carried items, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
+the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-41: static files, `/` redirect, WebSocket roles, heartbeat,
+lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, pressure plates, carried items, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the saved game (`saves.ts`), the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
 
 The hub knows which connection and which `sessionToken` belong to which player; a token never leaves it except in `welcome`. When a connection ends, the player
 only becomes absent, and `tick` (every 250 ms) ends the seats that have waited too long then opens the next room after the walk of 6 seconds, and then looks at the pressure plates (`settlePlates`), so a hold ends without any request. `LOBBY_SEAT_MS`, `GAME_SEATS_MS` and `WALK_MS` change these times for tests.
@@ -38,5 +38,8 @@ Remove-Item Env:ADVENTURE_DIR   # afterwards, or the family gets the test rooms
 The server prints `Test adventure: …` when the variable is set.
 
 `GAME_SEED` (0 to 4294967295) gives every game the same codes, for tests. The server then says so, without the value. Remove it afterwards, or the family gets the same codes every time.
+
+**The saved game.** `saves.ts` reads and writes `saves/game.json`; what is in it is decided in `src/shared/game/savedGame.ts`. The hub saves in `changeGame`, before any frame is sent, and keeps the last save in memory for the lobby. `openSaves` never throws while a game is played, and it never prints what is in the file, also not the message of `JSON.parse`, which quotes it.
+`createGameServer` saves nothing (`NO_SAVES`) unless it gets `saves`, so no test can touch the game of the family. `SAVES_DIR` names another folder; with `ADVENTURE_DIR` or `GAME_SEED` nothing is saved without it. `saves.test.ts` breaks files and writes, `savedGame.test.ts` plays over real connections and restarts the server, and `main.test.ts` kills the real process right after a room; its `runMain` gives every run an empty folder.
 
 `devClientPort.ts` is a file of its own, because the Vite config imports it.

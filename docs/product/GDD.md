@@ -95,6 +95,9 @@ A player whose phone loses the connection is **napping** („Drzemie…”): dim
 the way nor holds anything. The phone returns by itself to the same elf, on the same tile or the nearest free one. Before Start the place waits 60
 seconds. After Start it waits as long as anybody is connected; 10 minutes after the last phone is gone the game ends and the lobby opens again.
 
+**Breaks.** The game saves itself after every room that is not the last one, and the card on the TV says so: „Zapisano. To dobry moment na przerwę.” Later, also after a restart of the laptop, the lobby offers the saved game, and the host chooses on their phone: „Gramy dalej”, which is marked at first, opens the next room with the same level, codes and times; „Od początku” starts a new game.
+Other people with other elves may play on. Nothing inside a room is saved, so an unfinished room starts again and its time does not count. A new game replaces the saved one after its first finished room, and after the last room of the adventure nothing is saved any more.
+
 A room is complete when one elf goes out through the open door, the last one when an elf comes to Santa, who is awake then; the TV shows the time. Nobody loses, the time only counts up. Then the host presses „Następny pokój” when everybody is ready. The TV shows the map of the factory, all elves walk on it to the next room, also the napping ones, and after 6 seconds the room opens by itself; the players and their elves stay the same.
 From the second room on the TV also shows the total of all room times. The time between rooms, with the walk, does not count, so a break does not spoil the result. The game ends after the last room of the adventure (section 10) with the ending of the story (section 8). Then the host can play again, from the first room: everybody goes back to the elf choice, with the same names and elves.
 
@@ -191,8 +194,8 @@ you can take a break for pierogi); a "time to midnight" counter.
 
 ## 8. TV screens
 
-Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level, start from the host's phone), room with HUD (room name,
-timer, safe state/progress), "Room complete" screen, map of the factory between rooms (a cross-section with floors and names of all rooms:
+Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level or, with a saved game, the next room and its level, start from the host's phone), room with HUD (room name,
+timer, safe state/progress), "Room complete" screen (it also says that the game is saved), map of the factory between rooms (a cross-section with floors and names of all rooms:
 finished ones lit with a ✓, the next one in a golden frame, later ones dark; a golden arrow above the walking elves), the ending: after the last room the sleigh with Santa flies over the snowy roofs to the moon for 8 seconds and then stands still.
 Under it are „Koniec przygody”, a few sentences of the story, the time of the room, the total, a dot for every elf, and who can play again.
 
@@ -228,7 +231,7 @@ Rules:
 - **Size.** The Packing Room stays small, as a warm-up. Later rooms grow to about 16×12 tiles, and stay readable from the sofa.
 - **Length.** 5–10 minutes per room on Normal after the warm-up, for 3–4 players. Wider, not longer: every player has something to do.
 - **Factory map** on the TV between rooms: a cross-section of the factory, finished rooms lit, the elves walk to the next one.
-- **Difficulty.** The host chooses Easy, Normal or Hard on their phone before Start, for the whole adventure; the TV and the other phones show it. It starts as Normal, stays for „Zagraj jeszcze raz”, and goes back to Normal when everybody has left. It is one room with one map and
+- **Difficulty.** The host chooses Easy, Normal or Hard on their phone before Start, for the whole adventure; the TV and the other phones show it. It starts as Normal, stays for „Zagraj jeszcze raz”, and goes back to Normal when everybody has left, or to the level of the saved game when there is one. A saved game is played on only on its own level. It is one room with one map and
   one idea; only data in the room file changes. Normal is designed first. Easy: more hints, shorter codes, fewer steps. Hard: decoys,
   longer codes, fewer hints, more at the same time. A room without Hard data plays as Normal.
 - **Random codes.** The codes of all rooms are drawn when the host presses Start, also after „Zagraj jeszcze raz”, so that a second game is not only a race. They stay the same until the end of the adventure, and every room has its own.

@@ -1,7 +1,7 @@
 # Plan 026. Saving and resuming between rooms
 
 - Spec: `docs/specs/026-saving-between-rooms.md` (story S-41)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/026-saving-between-rooms`)
 
@@ -363,7 +363,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - They take other elves. Who is the host is read from the phones, because the first page to come back is. Only the host has the choice, with „Gramy dalej” marked, the name of the room and „Trudny”, and no levels (15). „Od początku” and back: the marks, the levels, the TV and the other phone within 1 s; nobody stops being ready (16). Start opens the second room, 846 opens it, and the card has the total (6).
   - A `pageerror` or a message that a page refuses fails the test, as everywhere (`expectNoProblems`); the errors of the closed connection are expected and are filtered by their text.
   - **Proof, not committed:** `saveRoom` after the frames → step 5 must fail; `playOn` with a new seed → steps 2 and 5; the message of `JSON.parse` printed → step 4; `NO_SAVES` replaced by the real folder → step 8. Write the results in the night log.
-- [ ] 10. **Documents** (45 min). Test: `npm run check`. Commit `docs(026): …`.
+- [x] 10. **Documents** (45 min). Test: `npm run check`. Commit `docs(026): …`.
   - `PROTOCOL.md`: `chooseGame`, `savedGame` and `saved` in the tables, the order of checks, the moments of the level. `ARCHITECTURE.md`: "Saving state" written anew (one file, after a room, no names, the retries), the signatures, the lobby in the table of modules, `SAVES_DIR` in "Running", the sentence about `startedAt` and S-25.
   - `GDD.md`: sections 3, 8 and 10 (the level after everybody has left is the saved one). Main `README.md`: breaks, restart, where the save is, how to start anew, and that a restart in development keeps the code while there is a save.
   - READMEs of `src/server`, `src/client/phone`, `src/client/tv`, `tests/e2e` (port 3111); `BACKLOG.md`: S-41, and what is left of S-25. S4 in the review 017 is closed in the night log.
