@@ -4,23 +4,25 @@ import type { TvItem } from '../../shared/game/tvView';
 import { project, tileCentre } from '../../shared/iso/iso';
 import type { ElfId } from '../../shared/lobby/elves';
 import { elfColors, palette } from '../common/palette';
+import { itemPictures } from './coveredItems';
 import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
 import type { DoneView } from './doneView';
 import { drawElf, drawMagnifier } from './drawElf';
-import {
-  carriedShapes,
-  inStandingOrder,
-  itemKey,
-  magnifierShift,
-  placeOfItem,
-  standingItemShapes,
-} from './itemShapes';
+import { carriedShapes, inStandingOrder, itemKey, magnifierShift } from './itemShapes';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { PLATE_LINE, plateLineBoxes } from './plateLinesLayout';
 import { plateShapes } from './plateShapes';
 import { roomProjection, roomShapes, type Shape } from './roomShapes';
 import { NO_SLIDES, roomSlidesAfter, type RoomSlides } from './roomSlides';
-import { sameFurniture, sameLines, samePlates, sameTexts, type RoomView, type TvScreen } from './roomView';
+import {
+  sameFurniture,
+  sameItems,
+  sameLines,
+  samePlates,
+  sameTexts,
+  type RoomView,
+  type TvScreen,
+} from './roomView';
 import {
   NAPPING_ALPHA,
   addBackground,
@@ -95,7 +97,7 @@ export class RoomScene extends Phaser.Scene {
   private pictures = new Map<ElfId, ElfPicture>();
   /** Drawn together with the empty room; a pushed object only changes the position of its pictures. */
   private furniture: FurniturePicture[] = [];
-  /** By the number of the item in the room; drawn again only when it gets another place. */
+  /** By the number of the item in the room; drawn again only when it gets another place or furniture covers it. */
   private items = new Map<number, ItemPicture>();
   private slides: RoomSlides = NO_SLIDES;
   private drawn: RoomView | null = null;
@@ -149,7 +151,7 @@ export class RoomScene extends Phaser.Scene {
     if (this.drawn === null || !samePlates(this.drawn, view)) this.drawPlates(view);
     this.slides = roomSlidesAfter(this.slides, view, time);
     this.updatePictures(view);
-    this.updateItems(view);
+    if (this.drawn === null || !sameItems(this.drawn, view)) this.updateItems(view);
     // Making text textures takes time, which would be seen in the middle of a slide.
     if (this.drawn === null || !sameTexts(this.drawn, view)) this.drawTexts(view);
     if (this.drawn === null || !sameLines(this.drawn, view)) this.drawLines(view);
@@ -223,23 +225,24 @@ export class RoomScene extends Phaser.Scene {
     this.fillShapes(g, shapes);
   }
 
-  /** Makes pictures of the items that have a new place and removes those that are no longer there. */
+  /** Makes pictures of the items that have a new place or get covered, and removes those that are no longer there. */
   private updateItems({ items, objects, room }: RoomView): void {
     const before = this.items;
     this.items = new Map();
-    items.forEach((item, i) => {
-      const place = placeOfItem(item, objects);
-      if (place === null) return;
-      const key = itemKey(item, room.id);
+    itemPictures(items, objects, roomProjection(room)).forEach((drawing, i) => {
+      const item = items[i];
+      if (drawing === null || item === undefined) return;
+      const { tile, nth, shapes, isCovered } = drawing;
+      const key = JSON.stringify([itemKey(item, room.id), isCovered, tile]);
       const old = before.get(i);
       if (old?.key === key) {
         this.items.set(i, old);
         before.delete(i);
         return;
       }
-      const picture = this.drawShapes(standingItemShapes(item, place, roomProjection(room)));
+      const picture = this.drawShapes(shapes);
       this.standing.add(picture);
-      this.items.set(i, { tile: place.tile, nth: place.nth, picture, key });
+      this.items.set(i, { tile, nth, picture, key });
     });
     for (const { picture } of before.values()) picture.destroy();
   }

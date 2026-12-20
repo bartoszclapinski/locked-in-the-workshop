@@ -66,6 +66,13 @@ export function samePlates(a: RoomView, b: RoomView): boolean {
   return a.room.id === b.room.id && states(a).join() === states(b).join();
 }
 
+/** Whether every item is in the same place, and the furniture that could cover it, too. */
+export function sameItems(a: RoomView, b: RoomView): boolean {
+  const places = ({ room, items, objects }: RoomView) =>
+    JSON.stringify([room.id, items, objects.map(({ tiles }) => tiles)]);
+  return places(a) === places(b);
+}
+
 /** Whether the lines about the plates say the same. */
 export function sameLines({ plateLines: a }: RoomView, { plateLines: b }: RoomView): boolean {
   return (

@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { TvPlateGroup } from '../../shared/game/plates';
-import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvItem, TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { DoneView } from './doneView';
 import { factoryView } from './factoryView';
 import { lobbyView } from './lobbyView';
-import { sameFurniture, sameLines, samePlates, sameTexts, tvScreen, type RoomView } from './roomView';
+import {
+  sameFurniture,
+  sameItems,
+  sameLines,
+  samePlates,
+  sameTexts,
+  tvScreen,
+  type RoomView,
+} from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel } from './tvModel';
 
@@ -236,6 +244,24 @@ describe('samePlates', () => {
     const released = { plates: [first, { ...second, state: 'shining' as const }], progress: null };
     expect(samePlates(view, { ...view, plates: [released] })).toBe(false);
     expect(samePlates(view, { ...view, room: { ...room, id: 'other' } })).toBe(false);
+  });
+});
+
+describe('sameItems', () => {
+  const parcel: TvItem = { look: 'parcel', color: null, hasLabel: false, at: { tile: { x: 1, y: 1 } } };
+  const view: RoomView = { ...ROOM_VIEW, items: [parcel] };
+
+  it('is true for a moved elf and an opened object', () => {
+    const opened = objects.map((object) => ({ ...object, open: true }));
+    expect(sameItems(view, { ...view, players: [], objects: opened, items: [{ ...parcel }] })).toBe(true);
+  });
+
+  it('is false for a moved item, pushed furniture and another room', () => {
+    const inHands = [{ ...parcel, at: { elf: 'tiny' as const } }];
+    const pushed = objects.map((object) => ({ ...object, tiles: [{ x: 3, y: 5 }] }));
+    expect(sameItems(view, { ...view, items: inHands })).toBe(false);
+    expect(sameItems(view, { ...view, objects: pushed })).toBe(false);
+    expect(sameItems(view, { ...view, room: { ...room, id: 'other' } })).toBe(false);
   });
 });
 
