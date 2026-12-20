@@ -67,8 +67,8 @@
           "lines": [
             {
               "text": {
-                "pl": "Leżą tu same ogryzione marchewki.",
-                "en": "There are only nibbled carrots here."
+                "pl": "Same ogryzione marchewki! To jego ulubione jedzenie.",
+                "en": "Nothing but nibbled carrots! They are its favorite food."
               }
             }
           ]
@@ -79,8 +79,8 @@
           "lines": [
             {
               "text": {
-                "pl": "Pod żłobem leżą jakieś resztki. Wejdzie tam tylko Żółty, czyli Mały.",
-                "en": "There are some leftovers under the trough. Only Yellow, Tiny, can get in there."
+                "pl": "Co on lubi jeść? Resztki pod żłobem sprawdzi tylko Żółty, czyli Mały.",
+                "en": "What does it like to eat? Only Yellow, Tiny, can check the leftovers under the trough."
               }
             }
           ],

@@ -41,6 +41,13 @@ const CLUES: readonly Clue[] = [
     eats: { bell: ['hayBucket', 'appleBucket'] },
   },
   {
+    text: {
+      pl: 'Same ogryzione marchewki! To jego ulubione jedzenie.',
+      en: 'Nothing but nibbled carrots! They are its favorite food.',
+    },
+    eats: { star: ['carrotBucket'] },
+  },
+  {
     text: { pl: 'Leżą tu same ogryzione marchewki.', en: 'There are only nibbled carrots here.' },
     eats: { star: ['carrotBucket'] },
   },

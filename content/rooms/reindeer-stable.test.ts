@@ -332,7 +332,13 @@ function statesOn(level: Level): State[] {
     ...{ id: 'star', skilled: 'tiny' },
     seen: [
       ['Pod żłobem', 'Under the trough'],
-      ['Leżą tu same ogryzione marchewki.', 'There are only nibbled carrots here.'],
+      onHard(
+        ['Leżą tu same ogryzione marchewki.', 'There are only nibbled carrots here.'],
+        [
+          'Same ogryzione marchewki! To jego ulubione jedzenie.',
+          'Nothing but nibbled carrots! They are its favorite food.',
+        ],
+      ),
     ],
     others: [
       HUNGRY,
@@ -342,8 +348,8 @@ function statesOn(level: Level): State[] {
           'There are some leftovers under the trough. Somebody has to squeeze in.',
         ],
         [
-          'Pod żłobem leżą jakieś resztki. Wejdzie tam tylko Żółty, czyli Mały.',
-          'There are some leftovers under the trough. Only Yellow, Tiny, can get in there.',
+          'Co on lubi jeść? Resztki pod żłobem sprawdzi tylko Żółty, czyli Mały.',
+          'What does it like to eat? Only Yellow, Tiny, can check the leftovers under the trough.',
         ],
       ),
     ],

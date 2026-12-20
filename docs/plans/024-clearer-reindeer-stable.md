@@ -1,7 +1,7 @@
 # Plan 024. Clearer Reindeer Stable
 
 - Spec: `docs/specs/024-clearer-reindeer-stable.md` (story S-48)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/024-clearer-reindeer-stable`)
 
@@ -138,7 +138,7 @@ Not changed: `src/server/`, `src/client/phone/`, `src/shared/game/`, `docs/archi
 
 Each step: test first, then code, `npm run check`, commit.
 
-- [ ] 1. **The clue.** The two texts from the spec in the base of `star`.
+- [x] 1. **The clue.** The two texts from the spec in the base of `star`.
   - Test: `content/rooms/reindeer-stable.test.ts`, `hungryStar`: both `seen` and `others` now use `onHard(old, new)`, so Hard must still have the old texts, and the others still see the picture of Tiny below Hard (the existing table). The existing test „never names an elf or a color…" holds the rest of criterion 2.
   - `CLUES` in `testReindeerStable.ts`: the old entry stays for Hard, a new one for the other levels. Without it the solver does not know what the star eats, and the playthroughs fail.
   - `src/server/reindeerStable.test.ts` does not change: its parts „ogryzione marchewki" and "nibbled carrots" are in the new texts, too.
