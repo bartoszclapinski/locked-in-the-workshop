@@ -246,7 +246,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Code: `wallDecor.ts`, `isoBox.ts`, `RoomScene.ts` (only in `drawRoom`).
 - [x] 9. **The shadow** (15 min). Commit `feat(027): a wider shadow in a room`.
   - `room.spec.ts`: a point that only the wider shadow reaches is darker than the floor. The lobby test of `elf-choice.spec.ts` stays as it is.
-- [ ] 10. **E2E** (60 min). Commit `test(027): the hud and the decorations with a tv and two phones`. Run the file, then the whole suite.
+- [x] 10. **E2E** (60 min). Commit `test(027): the hud and the decorations with a tv and two phones`. Run the file, then the whole suite.
   - `hud.spec.ts`, port 3112, 1 TV and 2 phones, the family adventure:
     - the first two rooms have their number and name; `L` changes number, name and safe, and the timer does not go back (1, 2);
     - 5 s without an action: the timer has gone on by 5 ± 1, and the page got no frame (`page.on('websocket')`) (3);

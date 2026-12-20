@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { palette } from '../../src/client/common/palette';
 import { doneLayout } from '../../src/client/tv/doneLayout';
 import { doneView } from '../../src/client/tv/doneView';
@@ -10,14 +10,10 @@ import { packingRoomOnly } from '../../src/server/testServer';
 import type { PhoneView } from '../../src/shared/game/phoneView';
 import { Play } from '../../src/shared/game/testPlay';
 import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
-import { viewForTv, type TvRoomView, type TvView } from '../../src/shared/game/tvView';
-import { ELF_IDS } from '../../src/shared/lobby/elves';
-import {
-  PROTOCOL_VERSION,
-  type ServerToPhoneMessage,
-  type ServerToTvMessage,
-} from '../../src/shared/protocol';
+import { viewForTv, type TvRoomView } from '../../src/shared/game/tvView';
+import { PROTOCOL_VERSION, type ServerToPhoneMessage } from '../../src/shared/protocol';
 import { CHECKED_LETTERS } from '../tooling/gameLetters';
+import { drawnTexts, lobbyWith, openFakeTv, recordTexts, type DrawnText } from './fakeTv';
 import { playOnOwnServer } from './ownServer';
 import {
   drawn,
@@ -45,68 +41,11 @@ test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });
 
-/** One text drawn on a canvas of the TV; `at` is `Date.now()`. */
-interface DrawnText {
-  readonly text: string;
-  readonly font: string;
-  readonly at: number;
-}
-
-/** From now on the page remembers every text it draws. Phaser draws each new one twice, which does not matter here. */
-const recordTexts = (page: Page): Promise<unknown> =>
-  page.addInitScript(() => {
-    const texts: object[] = [];
-    Object.assign(window, { drawnTexts: texts });
-    const draw = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'fillText')?.value as (
-      this: CanvasRenderingContext2D,
-      ...args: unknown[]
-    ) => void;
-    CanvasRenderingContext2D.prototype.fillText = function (text: string, ...rest: unknown[]) {
-      // A line that was wrapped ends with a space.
-      texts.push({ text: text.trim(), font: this.font, at: Date.now() });
-      draw.call(this, text, ...rest);
-    };
-  });
-
-const drawnTexts = (tv: Page): Promise<DrawnText[]> =>
-  tv.evaluate(() => (window as unknown as { drawnTexts: DrawnText[] }).drawnTexts);
-
 const withoutSize = (font: string): string => font.replace(/[\d.]+px /, '');
 const isBold = (font: string): boolean => font.startsWith('600 ');
 /** As the canvas writes them: without the weight 400. */
 const BOLD = withoutSize(canvasFont(24, true));
 const NORMAL = withoutSize(canvasFont(24, false)).replace('400 ', '');
-
-/** A TV with a fake server behind it, which starts with this message. */
-async function openFakeTv(browser: Browser, first: ServerToTvMessage) {
-  let socket: WebSocketRoute | undefined;
-  const send = (msg: ServerToTvMessage): void => socket?.send(JSON.stringify(msg));
-  const tv = await openTvPage(browser, {}, async (page) => {
-    await recordTexts(page);
-    await page.routeWebSocket(/\/ws/, (route) => {
-      socket = route;
-      send(first);
-    });
-  });
-  const show = async (view: TvView): Promise<void> => {
-    send({ v: PROTOCOL_VERSION, t: 'tvView', ...view });
-    await expect(tv.getByTestId(SCENE_MARKS[view.scene])).toBeAttached();
-    await drawn(tv);
-  };
-  return { tv, show };
-}
-
-const SCENE_MARKS = { room: 'tv-room', roomDone: 'tv-done-title', map: 'tv-map-title' } as const;
-
-/** Six players with these names, all ready with their elves, or without one. */
-const lobbyWith = (names: readonly string[], withElves = true): ServerToTvMessage => ({
-  ...{ v: PROTOCOL_VERSION, t: 'lobbyInfo', joinUrl: 'http://192.168.178.120:3000/phone/?room=X' },
-  ...{ room: 'ŻÓŚĆ', hostId: 'p0', canStart: withElves, level: 'normal' },
-  players: names.map((name, i) => ({
-    ...{ id: `p${i}`, name, ready: withElves, connected: true },
-    elf: withElves ? (ELF_IDS[i] ?? null) : null,
-  })),
-});
 
 const stable = loadRoom('reindeer-stable', ROOMS_DIR);
 const inStable = (): TvRoomView => {
