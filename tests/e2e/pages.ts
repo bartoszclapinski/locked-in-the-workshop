@@ -365,8 +365,22 @@ export async function picture(tv: Page, part: Part): Promise<string> {
 
 /** How many pixels of this part look different now than in the earlier `picture` of the same part. */
 export async function changedPixels(tv: Page, before: string, part: Part): Promise<number> {
+  return changedPixelsBut(tv, before, part, null);
+}
+
+/** The pill of the timer in a room, the only thing that changes by itself every second. */
+export const TIMER_PILL: Part = { x: 1103, y: 34, width: 137, height: 52 };
+
+/** As `changedPixels` of the whole canvas, but without one part of it, e.g. `TIMER_PILL`. */
+export async function changedOutside(tv: Page, before: string, part: Part): Promise<number> {
+  return changedPixelsBut(tv, before, CANVAS, part);
+}
+
+/** `but` is in the coordinates of the layout and must be inside `part`. */
+async function changedPixelsBut(tv: Page, before: string, part: Part, but: Part | null): Promise<number> {
+  const skipped = but && { ...but, x: but.x - part.x, y: but.y - part.y };
   return tv.evaluate(
-    async ({ pngs, tolerance }) => {
+    async ({ pngs, tolerance, skipped, part }) => {
       const [a, b] = await Promise.all(
         pngs.map(async (png) => {
           const image = new Image();
@@ -382,14 +396,22 @@ export async function changedPixels(tv: Page, before: string, part: Part): Promi
         }),
       );
       if (!a || a.length !== b?.length) throw new Error('the pictures have different sizes');
+      const width = part.width;
+      const isSkipped = (i: number): boolean => {
+        if (skipped === null) return false;
+        const [x, y] = [(i / 4) % width, Math.floor(i / 4 / width)];
+        const { x: left, y: top, width: w, height: h } = skipped;
+        return x >= left && x < left + w && y >= top && y < top + h;
+      };
       let count = 0;
       for (let i = 0; i < a.length; i += 4) {
+        if (isSkipped(i)) continue;
         if ([0, 1, 2].some((channel) => Math.abs((a[i + channel] ?? 0) - (b[i + channel] ?? 0)) > tolerance))
           count++;
       }
       return count;
     },
-    { pngs: [before, await picture(tv, part)], tolerance: COLOR_TOLERANCE },
+    { pngs: [before, await picture(tv, part)], tolerance: COLOR_TOLERANCE, skipped, part },
   );
 }
 

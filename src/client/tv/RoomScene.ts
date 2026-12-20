@@ -16,8 +16,11 @@ import {
   type Darkness,
 } from './darkness';
 import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
-import type { DoneView } from './doneView';
+import { timeText, type DoneView } from './doneView';
 import { drawElf, drawMagnifier } from './drawElf';
+import { TimerDrawing, drawHud } from './hudDrawing';
+import { LABEL, hudLayout, timerLayout } from './hudLayout';
+import { clockSeconds } from './hudView';
 import { carriedShapes, inStandingOrder, itemKey, magnifierShift } from './itemShapes';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { PLATE_LINE, plateLineBoxes } from './plateLinesLayout';
@@ -114,6 +117,13 @@ export class RoomScene extends Phaser.Scene {
   private standing!: Phaser.GameObjects.Container;
   /** Who has just been fed, and how the holding of plates goes; apart from the other texts, because it changes every second. */
   private lines!: Phaser.GameObjects.Container;
+  /** Number, name and safe at the top; above the darkness, and under the card at the end. */
+  private hud!: Phaser.GameObjects.Container;
+  /** The pill of the time, on its own, because it changes every second. */
+  private timer!: Phaser.GameObjects.Container;
+  private timerDrawing!: TimerDrawing;
+  /** What `hud` shows now; empty = nothing yet. */
+  private drawnHud = '';
   /** The strip, the card at the end, the language label and the status. */
   private texts!: Phaser.GameObjects.Container;
   /** One for every elf in the room, drawn again only when its close-up or the item in its hands changes. */
@@ -132,6 +142,8 @@ export class RoomScene extends Phaser.Scene {
   constructor(
     private readonly currentView: () => TvScreen,
     private readonly onSwitchLanguage: () => void,
+    /** With every new text of the timer, for the mirror; not in every frame. */
+    private readonly onTime: (time: string) => void,
   ) {
     super('room');
   }
@@ -145,6 +157,10 @@ export class RoomScene extends Phaser.Scene {
     this.plates = this.add.container();
     this.standing = this.add.container();
     this.lines = this.add.container();
+    this.hud = this.add.container();
+    this.timer = this.add.container();
+    this.timerDrawing = new TimerDrawing(this, this.timer);
+    this.drawnHud = '';
     this.texts = this.add.container();
     this.pictures = new Map();
     this.furniture = [];
@@ -170,9 +186,12 @@ export class RoomScene extends Phaser.Scene {
       if (this.drawn !== null) {
         this.drawTexts(this.drawn);
         this.drawLines(this.drawn);
+        this.timerDrawing.build(this.timerDrawing.time);
+        this.drawHud(this.drawn, true);
       }
     }
     if (view !== this.drawn) this.show(view, time);
+    this.updateTimer(view);
     this.placeStanding(view, time);
     if (this.dark !== null) this.placeLight(view, this.dark, time);
   }
@@ -187,7 +206,29 @@ export class RoomScene extends Phaser.Scene {
     // Making text textures takes time, which would be seen in the middle of a slide.
     if (this.drawn === null || !sameTexts(this.drawn, view)) this.drawTexts(view);
     if (this.drawn === null || !sameLines(this.drawn, view)) this.drawLines(view);
+    this.drawHud(view, false);
     this.drawn = view;
+  }
+
+  /** From the clock of the page, not from the frames of Phaser: right also after a tab in the background. */
+  private updateTimer(view: RoomView): void {
+    const time = timeText(clockSeconds(view.clock, performance.now()));
+    if (time === this.timerDrawing.time) return;
+    if (this.timerDrawing.time === '') this.timerDrawing.build(time);
+    else this.timerDrawing.show(time);
+    this.onTime(time);
+    // A wider timer pushes the safe to the left.
+    this.drawHud(view, false);
+  }
+
+  /** Only when its texts, the status or the width of the timer change, or `always` for another scale. */
+  private drawHud(view: RoomView, always: boolean): void {
+    const time = this.timerDrawing.time || timeText(clockSeconds(view.clock, performance.now()));
+    const timerLeft = timerLayout(time).pill.x;
+    const key = JSON.stringify([view.hud, view.status !== '', timerLeft]);
+    if (!always && key === this.drawnHud) return;
+    this.drawnHud = key;
+    drawHud(this, this.hud, hudLayout(view.hud, timerLeft, view.status !== '', measureText));
   }
 
   private drawRoom({ room, objects, items }: RoomView): void {
@@ -384,7 +425,8 @@ export class RoomScene extends Phaser.Scene {
     this.texts.removeAll(true);
     this.drawStrip(view);
     if (view.done !== null) this.drawDone(view.done);
-    this.texts.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
+    const label = strings[view.language].switchLanguage;
+    this.texts.add(addLanguageLabel(this, label, this.onSwitchLanguage, LABEL));
     if (view.status !== '') this.texts.add(addStatusPill(this, view.status));
   }
 

@@ -2,20 +2,22 @@ import { expect, test, type Page } from '@playwright/test';
 import { elfColors } from '../../src/client/common/palette';
 import {
   CANVAS,
-  KEEN_EAR_PLACE,
-  ROOM,
-  SEAT_ENDS,
-  STRONGMAN_PLACE,
-  TINY_PLACE,
+  changedOutside,
   changedPixels,
   countPixels,
   elfPlace,
   expectNoProblems,
+  KEEN_EAR_PLACE,
   openTv,
   picture,
   readyPair,
+  ROOM,
   roomCode,
+  SEAT_ENDS,
   startedPair,
+  STRONGMAN_PLACE,
+  TIMER_PILL,
+  TINY_PLACE,
 } from './pages';
 
 // The server is shared: a phone left open would stay in the game of the next test.
@@ -93,7 +95,7 @@ test('the furniture stands among the elves, and Action changes nothing on the tv
   await kuba.getByTestId('action-button').tap();
   await expect(kuba.getByTestId('toast')).not.toBeEmpty();
   await tv.waitForTimeout(300);
-  expect(await changedPixels(tv, before, CANVAS)).toBe(0);
+  expect(await changedOutside(tv, before, TIMER_PILL)).toBe(0);
 
   // On the other side of the crate Tiny is in front of it.
   for (const dir of ['sw', 'nw']) await kuba.getByTestId(`arrow-${dir}`).tap();

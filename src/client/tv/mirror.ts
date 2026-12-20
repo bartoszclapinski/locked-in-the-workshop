@@ -2,9 +2,10 @@ import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvItem, TvObject } from '../../shared/game/tvView';
 import type { Tile } from '../../shared/grid/tile';
 import type { ElfId } from '../../shared/lobby/elves';
-import type { DoneView } from './doneView';
+import { timeText, type DoneView } from './doneView';
 import type { EndingView } from './endingView';
 import type { FactoryView } from './factoryView';
+import { clockSeconds } from './hudView';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
 import { secondLine } from './secondLine';
@@ -95,12 +96,23 @@ function doneElements({ heading, title, result, total, saved, again, elves }: Do
   ];
 }
 
+/** As the canvas: number, name and safe are not there while the status is. Nothing reads out the timer every second. */
+function hudElements({ hud, clock, status }: RoomView): HTMLElement[] {
+  const timer = textElement('tv-timer', timeText(clockSeconds(clock, performance.now())));
+  timer.ariaLive = 'off';
+  if (status !== '') return [timer];
+  const safe = hud.safe === null ? [] : [textElement('tv-safe', hud.safe.text)];
+  for (const el of safe) el.dataset.safe = hud.safe?.open ? 'open' : 'locked';
+  return [textElement('tv-room-number', hud.number), textElement('tv-room-name', hud.name), ...safe, timer];
+}
+
 function roomElements(view: RoomView): HTMLElement[] {
   const room = textElement('tv-room', '');
   room.dataset.room = view.room.id;
   if (view.dark) room.dataset.dark = 'true';
   return [
     room,
+    ...hudElements(view),
     ...view.objects.map(objectElement),
     ...view.plates.flatMap(plateElements),
     ...view.items.map(itemElement),

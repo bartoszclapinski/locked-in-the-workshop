@@ -4,13 +4,12 @@ import { elfColors } from '../../src/client/common/palette';
 import { TEST_ADVENTURE_DIR } from '../../src/server/testServer';
 import {
   CANVAS,
-  NO_HURRY,
-  WITHIN_A_SECOND,
-  changedPixels,
+  changedOutside,
   countAllPixels,
   drawn,
   expectNoProblems,
   finish,
+  NO_HURRY,
   openTab,
   openTv,
   picture,
@@ -18,8 +17,10 @@ import {
   startedPair,
   takesTaps,
   tapReady,
-  walk,
+  TIMER_PILL,
   type Part,
+  walk,
+  WITHIN_A_SECOND,
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
@@ -151,7 +152,7 @@ test('the host opens the second room, and nothing is left of the first one', asy
     await tv.reload();
     await roomOnTv(tv, 'test-hall');
     await drawn(tv);
-    await expect.poll(() => changedPixels(tv, before, CANVAS)).toBe(0);
+    await expect.poll(() => changedOutside(tv, before, TIMER_PILL)).toBe(0);
   });
 
   await test.step('both can play', async () => {

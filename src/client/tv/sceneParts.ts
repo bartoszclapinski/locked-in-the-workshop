@@ -90,13 +90,17 @@ export function addBackground(scene: Phaser.Scene, glow: { key: string; x: numbe
   scene.add.image(0, 0, glow.key).setOrigin(0);
 }
 
-/** Quiet, in the top right corner; the status pill in the middle does not reach it. */
+/** Where the language label is on the screens without a timer. */
+const LABEL_PLACE = { right: WIDTH - PADDING, top: 34 };
+
+/** Quiet, in the top right corner; the status pill in the middle does not reach it. In a room it is under the timer. */
 export function addLanguageLabel(
   scene: Phaser.Scene,
   content: string,
   onSwitchLanguage: () => void,
+  { right, top } = LABEL_PLACE,
 ): Phaser.GameObjects.Text {
-  const label = addText(scene, WIDTH - PADDING, 34, content, SMALL, palette.muted.css).setOrigin(1, 0);
+  const label = addText(scene, right, top, content, SMALL, palette.muted.css).setOrigin(1, 0);
   return label.setInteractive({ useHandCursor: true }).on('pointerdown', onSwitchLanguage);
 }
 

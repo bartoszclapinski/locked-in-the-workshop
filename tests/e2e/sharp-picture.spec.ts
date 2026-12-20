@@ -4,33 +4,34 @@ import { qrMatrix } from '../../src/client/tv/qrMatrix';
 import { PILL_TEXT_X } from '../../src/client/tv/stripLayout';
 import { packingRoomOnly } from '../../src/server/testServer';
 import {
-  CANVAS,
-  CODE,
-  KEEN_EAR_PLACE,
-  STRIP,
-  WITHIN_A_SECOND,
   blurredPixels,
-  changedPixels,
+  CANVAS,
+  changedOutside,
+  CODE,
   colorsAt,
   drawingSize,
   drawn,
   edgesOf,
   expectNoProblems,
   finish,
+  KEEN_EAR_PLACE,
   openKeypad,
   openTv,
   openTvPage,
   picture,
   socketActivity,
   startedPlayers,
-  tapReady,
+  STRIP,
   takesTaps,
   tapKeys,
-  walk,
-  walkOlaToTheSafe,
+  tapReady,
+  TIMER_PILL,
   type Edges,
   type Part,
   type Player,
+  walk,
+  walkOlaToTheSafe,
+  WITHIN_A_SECOND,
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
@@ -203,7 +204,7 @@ test('a window that changes in the middle of a game changes only the number of p
     await expect(tv.getByTestId('tv-skill').nth(2)).toHaveText('Drzemie…');
     await expect(tv.locator('[data-id="safe"]')).toHaveAttribute('data-open', 'true');
     // Two equal pictures in a row: nobody slides any more.
-    await expect.poll(async () => changedPixels(tv, await picture(tv, CANVAS), CANVAS)).toBe(0);
+    await expect.poll(async () => changedOutside(tv, await picture(tv, CANVAS), TIMER_PILL)).toBe(0);
   });
 
   const players = tv.getByTestId('tv-player');
@@ -234,7 +235,7 @@ test('a window that changes in the middle of a game changes only the number of p
   await test.step('and back', async () => {
     await resize(tv, HD);
     await drawn(tv);
-    expect(await changedPixels(tv, before.picture, CANVAS)).toBe(0);
+    expect(await changedOutside(tv, before.picture, TIMER_PILL)).toBe(0);
     expect(await tiles()).toEqual(before.tiles);
   });
   expect(socketActivity(tv).opened).toBe(1);

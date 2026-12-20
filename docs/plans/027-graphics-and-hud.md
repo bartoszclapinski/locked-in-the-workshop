@@ -229,7 +229,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - all ten names keep 36 px; a longer one gets smaller, but not below 24 px;
     - the status in both languages and all its texts: what stays visible is not under it (9);
     - the cells of `11:11` and `20:58` are in the same places, and every digit is narrower than its cell (10).
-- [ ] 6. **The HUD is drawn** (60 min). Commit `feat(027): room, time and safe on the tv`.
+- [x] 6. **The HUD is drawn** (60 min). Commit `feat(027): room, time and safe on the tv`.
   - First the three E2E comparisons with `changedOutside`; run them on the old code, where they must pass.
   - `fonts.spec.ts` pattern (`recordTexts`): the real browser measures the names, and they are as wide as in the table of step 5 (±1 px), so the table cannot become old.
   - Code: `RoomScene.ts`, `sceneParts.ts`, `mirror.ts`, `strings.ts`, `main.ts`. Run the E2E files of the table above, and look at the pictures of all rooms.

@@ -46,6 +46,12 @@ function waitForFeedings(): void {
   }, end - performance.now());
 }
 
+/** The timer of the mirror follows the canvas; the rest of the mirror is made again only by `refresh`. */
+function showTime(time: string): void {
+  const timer = mirror.querySelector('[data-testid="tv-timer"]');
+  if (timer !== null) timer.textContent = time;
+}
+
 function switchLanguage(): void {
   language.toggle();
   refresh();
@@ -89,7 +95,7 @@ function startPicture(): void {
     // The first one starts by itself; each scene switches to another when the view says so.
     scene: [
       new LobbyScene(() => view, switchLanguage),
-      new RoomScene(() => view, switchLanguage),
+      new RoomScene(() => view, switchLanguage, showTime),
       new FactoryScene(() => view, switchLanguage),
       new EndingScene(() => view, switchLanguage),
     ],

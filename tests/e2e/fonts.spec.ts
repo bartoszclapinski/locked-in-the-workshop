@@ -4,6 +4,7 @@ import { doneLayout } from '../../src/client/tv/doneLayout';
 import { doneView } from '../../src/client/tv/doneView';
 import { canvasFont } from '../../src/client/tv/fonts';
 import { GDD_FLOORS, mapOf } from '../../src/client/tv/testFactory';
+import { HUD_WIDTHS } from '../../src/client/tv/testHudWidths';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { packingRoomOnly } from '../../src/server/testServer';
 import type { PhoneView } from '../../src/shared/game/phoneView';
@@ -461,6 +462,39 @@ test('the texts of the lobby stay in their places with the longest names', async
       expect(edges.right, `${what}, ${language}`).toBeLessThanOrEqual(632);
     }
     await tv.keyboard.press('l');
+  }
+  expectNoProblems(tv);
+});
+
+test('the texts of the hud are as wide as the layout of the hud expects', async ({ browser }) => {
+  const name = { pl: 'Stajnia reniferów', en: 'Reindeer Stable' };
+  const view = inStable();
+  const { tv, show } = await openFakeTv(browser, lobbyWith(['Ola']));
+  await show({ ...view, room: { ...view.room, number: 3, name } });
+  const named = (await drawnTexts(tv)).filter(({ text }) => text === name.pl);
+  expect(named.length).toBeGreaterThan(0);
+  const fonts = Object.fromEntries(
+    [24, 26, 36].flatMap((size) => [true, false].map((bold) => [`${size} ${bold}`, canvasFont(size, bold)])),
+  );
+  const measured = await tv.evaluate(
+    ({ table, fonts, named }) => {
+      const context = document.createElement('canvas').getContext('2d');
+      if (!context) throw new Error('no 2d context');
+      const width = (text: string, font: string): number => {
+        context.font = font;
+        return context.measureText(text).width;
+      };
+      return [
+        ...named.map(({ text, font }) => [text, width(text, font)] as const),
+        ...Object.entries(table).map(
+          ([text, [size, bold]]) => [text, width(text, fonts[`${size} ${bold}`] ?? '')] as const,
+        ),
+      ];
+    },
+    { table: HUD_WIDTHS, fonts, named },
+  );
+  for (const [text, width] of measured) {
+    expect(Math.abs(width - (HUD_WIDTHS[text]?.[2] ?? NaN)), text).toBeLessThanOrEqual(1);
   }
   expectNoProblems(tv);
 });
