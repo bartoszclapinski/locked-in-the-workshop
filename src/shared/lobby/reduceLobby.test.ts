@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { ELF_IDS, type ElfId } from './elves';
 import { LEVELS, type Level } from './level';
-import { canStart, createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from './lobby';
+import {
+  canStart,
+  createLobby,
+  joinLobby,
+  leaveLobby,
+  markAbsent,
+  type LobbyState,
+  type SavedGameOffer,
+} from './lobby';
 import { reduceLobby, type LobbyAction } from './reduceLobby';
 
 const room = 'MRÓZ';
@@ -19,6 +27,8 @@ const choose = (elf: ElfId): LobbyAction => ({ t: 'chooseElf', elf });
 const ready: LobbyAction = { t: 'ready', ready: true };
 const notReady: LobbyAction = { t: 'ready', ready: false };
 const start: LobbyAction = { t: 'start' };
+const playOn: LobbyAction = { t: 'chooseGame', playOn: true };
+const fromStart: LobbyAction = { t: 'chooseGame', playOn: false };
 const level = (chosen: Level): LobbyAction => ({ t: 'chooseLevel', level: chosen });
 
 /** Runs the actions one after another; every one must be accepted. */
@@ -47,6 +57,14 @@ const bothReady = (): LobbyState =>
     ['p2', ready],
   );
 const started = (): LobbyState => run(bothReady(), ['p1', start]);
+
+const offer: SavedGameOffer = {
+  nextRoom: { pl: 'Kotłownia', en: 'Boiler Room' },
+  level: 'hard',
+  playOn: true,
+};
+/** The same two, with a game on Hard that can be played on. */
+const withSave = (): LobbyState => ({ ...bothReady(), level: 'hard', savedGame: offer });
 
 describe('chooseElf', () => {
   it('gives a free elf', () => {
@@ -160,6 +178,33 @@ describe('chooseLevel', () => {
   });
 });
 
+describe('chooseGame', () => {
+  it('from the start is on Normal, and nobody stops being ready', () => {
+    const after = run(withSave(), ['p1', fromStart]);
+    expect(after).toEqual({ ...withSave(), level: 'normal', savedGame: { ...offer, playOn: false } });
+    expect(canStart(after)).toBe(true);
+    expect(run(after, ['p1', level('easy')], ['p1', start])).toMatchObject({ started: true, level: 'easy' });
+  });
+
+  it('back to playing on has the saved level, and forgets the one chosen meanwhile', () => {
+    const back = run(withSave(), ['p1', fromStart], ['p1', level('easy')], ['p1', playOn]);
+    expect(back).toEqual(withSave());
+    expect(run(back, ['p1', fromStart]).level).toBe('normal');
+  });
+
+  it('belongs to the next host when the first one is lost', () => {
+    const without = markAbsent(run(withSave(), ['p1', fromStart]), 'p1', 0);
+    expect(code(without, 'p1', playOn)).toBe('notAllowed');
+    expect(run(without, ['p2', playOn])).toMatchObject({ level: 'hard', savedGame: offer });
+  });
+
+  it('leaves no other level while the saved game is played on, also not the same one', () => {
+    for (const chosen of LEVELS) {
+      expect(reduceLobby(withSave(), 'p1', level(chosen))).toEqual({ ok: false, code: 'notAllowed' });
+    }
+  });
+});
+
 describe('the order of checks', () => {
   const alone = run(lobbyOf('Ola'), ['p1', choose('strongman')], ['p1', ready]);
 
@@ -184,6 +229,14 @@ describe('the order of checks', () => {
     ['chooseLevel: started before not the host', started(), 'p2', level('hard'), 'gameStarted'],
     ['chooseLevel: not the host', bothReady(), 'p2', level('hard'), 'notAllowed'],
     ['chooseLevel: not the host, the same level', bothReady(), 'p2', level('normal'), 'notAllowed'],
+    ['chooseGame: not joined', withSave(), undefined, fromStart, 'notAllowed'],
+    ['chooseGame: not joined, also after start', started(), undefined, fromStart, 'notAllowed'],
+    ['chooseGame: started, also without a saved game', started(), 'p1', fromStart, 'gameStarted'],
+    ['chooseGame: started before not the host', started(), 'p2', playOn, 'gameStarted'],
+    ['chooseGame: not the host', withSave(), 'p2', fromStart, 'notAllowed'],
+    ['chooseGame: not the host, the same choice', withSave(), 'p2', playOn, 'notAllowed'],
+    ['chooseGame: no saved game', bothReady(), 'p1', playOn, 'notAllowed'],
+    ['chooseGame: no saved game, from the start', bothReady(), 'p1', fromStart, 'notAllowed'],
     ['start: alone', alone, 'p1', start, 'cannotStart'],
     ['start: nobody ready', lobbyOf('Ola', 'Kuba'), 'p1', start, 'cannotStart'],
   ])('%s', (_case, state, id, action, expected) => {
@@ -197,6 +250,8 @@ describe('the state object', () => {
     ['ready', bothReady(), ready],
     ['not ready', lobbyOf('Ola'), notReady],
     ['the level', bothReady(), level('normal')],
+    ['playing on', withSave(), playOn],
+    ['the start', run(withSave(), ['p1', fromStart], ['p1', level('easy')]), fromStart],
   ])('is the same after repeating %s', (_case, state, action) => {
     const result = reduceLobby(state, 'p1', action);
     expect(result.ok && result.state).toBe(state);

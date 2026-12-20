@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ElfId } from './elves';
-import { createLobby, leaveLobby, markAbsent, type LobbyState } from './lobby';
+import { createLobby, leaveLobby, markAbsent, type LobbyState, type SavedGameOffer } from './lobby';
 import { lobbyForTv, viewForPlayer } from './views';
 
 /** Players p1, p2, … with a given elf and ready state. */
@@ -19,6 +19,29 @@ function lobby(...players: [name: string, elf: ElfId | null, ready: boolean][]):
 
 const three = lobby(['Ola', 'strongman', true], ['Kuba', null, false], ['Ala', 'tiny', false]);
 const pair = lobby(['Ola', 'strongman', true], ['Kuba', 'keenEar', true]);
+
+describe('a saved game', () => {
+  const nextRoom = { pl: 'Kotłownia', en: 'Boiler Room' };
+  const offer: SavedGameOffer = { nextRoom, level: 'hard', playOn: true };
+
+  it.each([true, false])(
+    'is for the tv and every phone only the next room and the choice (%j), and the level is the chosen one',
+    (playOn) => {
+      const state: LobbyState = { ...three, level: 'easy', savedGame: { ...offer, playOn } };
+      const views = [lobbyForTv(state), ...['p1', 'p2', 'p3'].map((id) => viewForPlayer(state, id))];
+      for (const view of views) {
+        expect(view).toMatchObject({ level: 'easy' });
+        expect(view.savedGame).toEqual({ nextRoom, playOn });
+      }
+    },
+  );
+
+  it('is left out when there is none, and on the phones after Start', () => {
+    expect(lobbyForTv(pair)).not.toHaveProperty('savedGame');
+    expect(viewForPlayer(pair, 'p1')).not.toHaveProperty('savedGame');
+    expect(viewForPlayer({ ...pair, savedGame: offer, started: true }, 'p1')).not.toHaveProperty('savedGame');
+  });
+});
 
 describe('viewForPlayer', () => {
   it('shows the whole view of a player', () => {

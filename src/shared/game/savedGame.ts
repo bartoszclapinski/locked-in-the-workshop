@@ -1,5 +1,5 @@
 import { isLevel, type Level } from '../lobby/level';
-import type { LobbyState } from '../lobby/lobby';
+import type { LobbyState, SavedGameOffer } from '../lobby/lobby';
 import { roomAfter, type Adventure } from '../rooms/adventure';
 import { MAX_SEED } from '../rooms/drawnCodes';
 import { isFields } from '../rooms/fields';
@@ -59,6 +59,14 @@ export function readSavedGame(data: unknown, adventure: Adventure): SavedGame {
 
 function isWholeFromZero(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) >= 0;
+}
+
+/** What the lobby shows of it, with playing on chosen. */
+export function offerOf({ lastRoomId, level }: SavedGame, adventure: Adventure): SavedGameOffer {
+  const next = roomAfter(adventure, lastRoomId);
+  const named = adventure.floors.flatMap(({ rooms }) => rooms).find(({ id }) => id === next?.id);
+  if (named === undefined) throw new Error('there is nothing to play on');
+  return { nextRoom: named.name, level, playOn: true };
 }
 
 /** The game of the save in the room after the last finished one, for the players of this lobby, which has started. */

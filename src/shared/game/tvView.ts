@@ -80,6 +80,8 @@ export type TvRoomView =
       readonly totalSeconds: number | null;
       /** The sentences with which the story ends; `null` = only the result, also whenever there is a next room. */
       readonly ending: readonly LocalizedText[] | null;
+      /** A break is safe now; left out = the game was not saved, also after the last room. */
+      readonly saved?: true;
     } & TvRoomParts);
 
 /** Everything the TV shows after Start. */
@@ -87,9 +89,15 @@ export type TvView = TvRoomView | TvMapView;
 
 /**
  * Picks the fields of the room and the objects one by one, so that nothing secret from its file gets to the TV. Without
- * `hasNextRoom` this room is the last one.
+ * `hasNextRoom` this room is the last one. `saved` = the end of this room is in the saved game.
  */
-export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNextRoom = false): TvRoomView {
+export function viewForTv(
+  game: GameState,
+  lobby: LobbyState,
+  room: Room,
+  hasNextRoom = false,
+  saved = false,
+): TvRoomView {
   const { id, cols, rows, tileWidth } = room;
   const dark = isDark(game, room);
   const parts: TvRoomParts = {
@@ -113,7 +121,8 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, hasNex
   const totalSeconds =
     earlierSeconds.length === 0 ? null : earlierSeconds.reduce((sum, one) => sum + one, seconds);
   const hostId = hostOf(lobby)?.id ?? null;
-  return { scene: 'roomDone', ...parts, title, seconds, hostId, hasNextRoom, totalSeconds, ending };
+  const end = { title, seconds, hostId, hasNextRoom, totalSeconds, ending };
+  return { scene: 'roomDone', ...parts, ...end, ...(saved && hasNextRoom ? { saved } : {}) };
 }
 
 function tvObject({ id, look, sign, tiles, isOpen }: PlacedObject): TvObject {

@@ -7,7 +7,7 @@ import { onOneFloor } from '../rooms/testAdventure';
 import { codeIn } from '../rooms/testCodes';
 import { gameAfterLobbyChange, type GameState } from './gameState';
 import { openAfterWalk, startWalk } from './nextRoom';
-import { playOn, readSavedGame, savedAfter, type SavedGame } from './savedGame';
+import { offerOf, playOn, readSavedGame, savedAfter, type SavedGame } from './savedGame';
 import { finished, playing, room, text } from './testKeypadRoom';
 import { viewForMap } from './tvMap';
 import { viewForTv } from './tvView';
@@ -72,6 +72,18 @@ describe('a saved game', () => {
 });
 
 const everyTile = Array.from({ length: 54 }, (_, i) => ({ x: i % 9, y: Math.floor(i / 9) }));
+
+describe('the offer in the lobby', () => {
+  it('has the name of the room that opens and the saved level, and plays on', () => {
+    const nextRoom = { pl: 'Pokój second', en: 'Room second' };
+    expect(offerOf(SAVED, adventure)).toEqual({ nextRoom, level: 'hard', playOn: true });
+  });
+
+  it('names a room that was added after the last finished one', () => {
+    const { nextRoom } = offerOf(SAVED, onOneFloor(first, third, second));
+    expect(nextRoom).toEqual({ pl: 'Pokój third', en: 'Room third' });
+  });
+});
 
 describe('playing on', () => {
   it('opens the same room as the walk, with the same codes', () => {

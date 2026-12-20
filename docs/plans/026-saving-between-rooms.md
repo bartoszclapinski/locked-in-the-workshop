@@ -301,7 +301,7 @@ No test is removed, and none expects another text, code, tile or message.
 | Step | Test                                      | Why                                                    |
 | ---- | ----------------------------------------- | ------------------------------------------------------ |
 | 1    | 15 files that call `gameAfterLobbyChange` | the seed is written down: `0` where it was the default |
-| 3    | `lobby.test.ts` ("starts empty")          | `savedGame: null` in the whole state                   |
+| 3    | `lobby.test.ts` (four whole states)       | `savedGame: null` in the whole state                   |
 | 7    | `doneView.test.ts`, `endingView.test.ts`  | `saved: ''` in whole views                             |
 | 8    | `config.test.ts`, `main.test.ts`          | `savesDir` in the whole config; a temporary folder     |
 
@@ -321,7 +321,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - every row of the table of checks with its exact reason, for every field: missing, `null`, another type, a wrong value, e.g. `seed: -1`, `1.5`, 2³², `seconds: []`, `[1, -1]`, `["1"]`; the reasons do not have the value (24).
   - `roomCode.test.ts`: the saved code, one that is not on the list, none (23).
   - Code: `savedGame.ts`, `nextRoom.ts`, `roomCode.ts`, `index.ts`. `offerOf` comes in step 3, with its type.
-- [ ] 3. **The choice in the lobby and in the messages** (60 min). Together, because the fields do not compile without the views and the parser. Commit `feat(026): the host chooses between playing on and a new game`.
+- [x] 3. **The choice in the lobby and in the messages** (60 min). Together, because the fields do not compile without the views and the parser. Commit `feat(026): the host chooses between playing on and a new game`.
   - `savedGame.test.ts`: `offerOf` has the name of the room that opens, also of the new room B (12), and the saved level.
   - `lobby.test.ts`: a lobby with an offer opens on its level; `markAbsent`, a new host and one ended seat keep the choice (21); after the last seat it is „Gramy dalej” and the saved level again, before and after Start; `withSavedGame` keeps the level; without an offer everything is as today.
   - `reduceLobby.test.ts`: every row of the table of the level; nobody stops being ready, and `canStart` stays (16); the same choice gives the same object; every refusal and their order (19); another level and the same level with „Gramy dalej” → `notAllowed` and the same state (20).

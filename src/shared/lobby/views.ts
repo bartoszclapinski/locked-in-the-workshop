@@ -1,3 +1,4 @@
+import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from './elves';
 import type { Level } from './level';
 import { canStart, hostOf, type LobbyState, type PlayerId } from './lobby';
@@ -11,6 +12,12 @@ export interface TvLobbyPlayer {
   readonly connected: boolean;
 }
 
+/** The saved game as the screens show it. Its level is the one of the lobby while it is played on. */
+export interface SavedGameView {
+  readonly nextRoom: LocalizedText;
+  readonly playOn: boolean;
+}
+
 /** The lobby as the TV shows it. */
 export interface TvLobby {
   readonly room: string;
@@ -20,6 +27,8 @@ export interface TvLobby {
   readonly hostId: PlayerId | null;
   readonly canStart: boolean;
   readonly level: Level;
+  /** Left out = there is none. */
+  readonly savedGame?: SavedGameView;
 }
 
 export interface TakenElf {
@@ -39,6 +48,8 @@ export interface LobbyPhoneView {
   /** Players who are not ready, in joining order; empty and `!canStart` = fewer than `MIN_PLAYERS`. */
   readonly waitingFor: readonly string[];
   readonly level: Level;
+  /** Left out = there is none, or the game is on. */
+  readonly savedGame?: SavedGameView;
 }
 
 /** Picks the fields of the players one by one, so that nothing else from the state gets to the TV. */
@@ -55,6 +66,7 @@ export function lobbyForTv(state: LobbyState): TvLobby {
     hostId: hostOf(state)?.id ?? null,
     canStart: canStart(state),
     level: state.level,
+    ...savedGameOf(state),
   };
 }
 
@@ -74,5 +86,12 @@ export function viewForPlayer(state: LobbyState, id: PlayerId): LobbyPhoneView {
     canStart: canStart(state),
     waitingFor: state.players.filter(({ ready }) => !ready).map(({ name }) => name),
     level: state.level,
+    ...(state.started ? {} : savedGameOf(state)),
   };
+}
+
+function savedGameOf({ savedGame }: LobbyState): { savedGame?: SavedGameView } {
+  if (savedGame === null) return {};
+  const { nextRoom, playOn } = savedGame;
+  return { savedGame: { nextRoom, playOn } };
 }

@@ -1,3 +1,4 @@
+import type { LocalizedText } from '../i18n/localizedText';
 import type { ElfId } from './elves';
 import type { Level } from './level';
 import { normalizePlayerName, uniquePlayerName } from './playerName';
@@ -31,6 +32,15 @@ export interface SeatLimits {
 
 export const SEAT_LIMITS: SeatLimits = { lobbyMs: 60_000, gameMs: 600_000 };
 
+/** A game between two rooms that can be played on, as the lobby needs it. The save itself stays on the server. */
+export interface SavedGameOffer {
+  /** The name of the room that opens. */
+  readonly nextRoom: LocalizedText;
+  readonly level: Level;
+  /** Whether Start plays it on; `false` = a new game. */
+  readonly playOn: boolean;
+}
+
 export interface LobbyState {
   /** Room code with diacritics, as shown on the TV. */
   readonly room: string;
@@ -39,16 +49,29 @@ export interface LobbyState {
   readonly nextPlayerNumber: number;
   /** The game is on: nobody new can join until all seats end. */
   readonly started: boolean;
-  /** Of the whole adventure; nobody can change it after Start. */
+  /** Of the whole adventure; nobody can change it after Start. With a saved game that is played on it is the saved one. */
   readonly level: Level;
+  /** `null` = there is nothing to play on. */
+  readonly savedGame: SavedGameOffer | null;
 }
 
 export type JoinResult =
   | { ok: true; state: LobbyState; player: LobbyPlayer }
   | { ok: false; code: 'wrongRoom' | 'gameStarted' | 'badName' | 'roomFull' };
 
-export function createLobby(room: string): LobbyState {
-  return { room, players: [], nextPlayerNumber: 1, started: false, level: 'normal' };
+export function createLobby(room: string, savedGame: SavedGameOffer | null = null): LobbyState {
+  return { room, players: [], nextPlayerNumber: 1, started: false, ...choicesAtFirst(savedGame) };
+}
+
+/** What is chosen in a lobby that has just opened: to play on, or a new game on Normal. */
+function choicesAtFirst(savedGame: SavedGameOffer | null): Pick<LobbyState, 'level' | 'savedGame'> {
+  if (savedGame === null) return { level: 'normal', savedGame };
+  return { level: savedGame.level, savedGame: { ...savedGame, playOn: true } };
+}
+
+/** During a game, after a room has ended. The level stays. */
+export function withSavedGame(state: LobbyState, savedGame: SavedGameOffer | null): LobbyState {
+  return { ...state, savedGame };
 }
 
 /** A known `seat` is given back whatever the name is, also after Start; an unknown one is ignored. */
@@ -109,11 +132,13 @@ export function dropExpiredSeats(state: LobbyState, now: number, limits: SeatLim
   return players.filter(isOver).reduce((left, { id }) => leaveLobby(left, id), state);
 }
 
-/** The seat ends. An unknown id gives back the same state object. After the last seat the lobby opens again, on Normal. */
+/** The seat ends. An unknown id gives back the same state object. After the last seat the lobby opens again. */
 export function leaveLobby(state: LobbyState, id: PlayerId): LobbyState {
   const players = state.players.filter((player) => player.id !== id);
   if (players.length === state.players.length) return state;
-  if (players.length === 0) return { ...state, players, started: false, level: 'normal' };
+  if (players.length === 0) {
+    return { ...state, players, started: false, ...choicesAtFirst(state.savedGame) };
+  }
   return { ...state, players };
 }
 

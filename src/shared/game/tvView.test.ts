@@ -223,6 +223,14 @@ describe('viewForTv', () => {
       expect(viewForTv(overAfter(1000), lobby, room, false)).toMatchObject({ hasNextRoom: false });
     });
 
+    it('says that the game is saved only when it is and there is a next room', () => {
+      const over = overAfter(1000);
+      expect(viewForTv(over, lobby, room, true, true)).toMatchObject({ saved: true });
+      expect(viewForTv(over, lobby, room, true)).not.toHaveProperty('saved');
+      expect(viewForTv(over, lobby, room, false, true)).not.toHaveProperty('saved');
+      expect(viewForTv(game, lobby, room, true, true)).not.toHaveProperty('saved');
+    });
+
     it.each([
       ['in the first room', [], 200_999, null],
       ['after a room before it', [161], 200_999, 361],

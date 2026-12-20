@@ -22,7 +22,7 @@ import { isElfId } from './lobby/elves';
 import { isLevel } from './lobby/level';
 import type { PlayerId } from './lobby/lobby';
 import type { LobbyAction } from './lobby/reduceLobby';
-import type { TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
+import type { SavedGameView, TakenElf, TvLobby, TvLobbyPlayer } from './lobby/views';
 import { digitProblem, type CloseUpLine, type CodeDigit } from './rooms/closeUps';
 import { MAX_CODE_LENGTH, isDigits } from './rooms/keypad';
 import { isItemColor, isItemLook, isRadius } from './rooms/items';
@@ -244,6 +244,15 @@ function readOptionalText(value: unknown): LocalizedText | null | undefined {
   return localizedTextProblem(value) === null ? (value as LocalizedText) : undefined;
 }
 
+/** `undefined` = not valid; without a saved game the field is left out. */
+function readSavedGameField(value: unknown): { savedGame?: SavedGameView } | undefined {
+  if (value === undefined) return {};
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { nextRoom, playOn } = value as Fields;
+  if (localizedTextProblem(nextRoom) !== null || typeof playOn !== 'boolean') return undefined;
+  return { savedGame: { nextRoom: nextRoom as LocalizedText, playOn } };
+}
+
 function readCloseUpLine({ text, crossedOut }: Fields): CloseUpLine | null {
   if (localizedTextProblem(text) !== null || typeof crossedOut !== 'boolean') return null;
   return { text: text as LocalizedText, crossedOut };
@@ -303,6 +312,8 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
     return invalidField(m.t, 'waitingFor');
   }
   if (!isLevel(level)) return invalidField(m.t, 'level');
+  const savedGame = readSavedGameField(m.savedGame);
+  if (savedGame === undefined) return invalidField(m.t, 'savedGame');
   const toast = readToast(m.toast);
   if (toast === undefined) return invalidField(m.t, 'toast');
   const nearby = readOptionalText(m.nearby);
@@ -340,6 +351,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       action: m.action as ActionName,
       hasNextRoom: m.hasNextRoom,
       ...(m.inDark === undefined ? {} : { inDark: m.inDark }),
+      ...savedGame,
     },
   };
 }
@@ -405,8 +417,10 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   }
   const ending = readEnding(m.ending);
   if (ending === undefined) return invalidField(m.t, 'ending');
+  if (m.saved !== undefined && m.saved !== true) return invalidField(m.t, 'saved');
   const end = { title: title as LocalizedText, seconds, hostId, hasNextRoom, totalSeconds, ending };
-  return { ok: true, msg: { ...view, scene, ...end } };
+  const saved = m.saved === undefined ? {} : ({ saved: true } as const);
+  return { ok: true, msg: { ...view, scene, ...end, ...saved } };
 }
 
 function readEnvelope(raw: string): ParseResult<Fields & { t: string }> {
@@ -463,6 +477,9 @@ export function parsePhoneMessage(raw: string): ParseResult<PhoneMessage> {
     case 'chooseLevel':
       if (!isLevel(m.level)) return invalidField(m.t, 'level');
       return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'chooseLevel', level: m.level } };
+    case 'chooseGame':
+      if (typeof m.playOn !== 'boolean') return invalidField(m.t, 'playOn');
+      return { ok: true, msg: { v: PROTOCOL_VERSION, t: 'chooseGame', playOn: m.playOn } };
     case 'start':
     case 'nextRoom':
     case 'playAgain':
@@ -508,8 +525,11 @@ export function parseServerMessage(raw: string): ParseResult<ServerMessage> {
       if (m.hostId !== null && !isNonEmptyString(m.hostId)) return invalidField(m.t, 'hostId');
       if (typeof m.canStart !== 'boolean') return invalidField(m.t, 'canStart');
       if (!isLevel(m.level)) return invalidField(m.t, 'level');
+      const savedGame = readSavedGameField(m.savedGame);
+      if (savedGame === undefined) return invalidField(m.t, 'savedGame');
       const { room, joinUrl, hostId, canStart, level } = m;
-      return { ok: true, msg: { v, t: 'lobbyInfo', room, joinUrl, players, hostId, canStart, level } };
+      const lobby = { room, joinUrl, players, hostId, canStart, level, ...savedGame };
+      return { ok: true, msg: { v, t: 'lobbyInfo', ...lobby } };
     }
     case 'phoneView':
       return readPhoneView(m);

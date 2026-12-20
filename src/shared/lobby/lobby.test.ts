@@ -10,7 +10,9 @@ import {
   leaveLobby,
   markAbsent,
   reopenLobby,
+  withSavedGame,
   type LobbyState,
+  type SavedGameOffer,
 } from './lobby';
 
 const room = 'MRÓZ';
@@ -32,7 +34,7 @@ const names = (state: LobbyState) => state.players.map((p) => p.name);
 describe('joinLobby', () => {
   it('starts empty', () => {
     expect(createLobby(room)).toEqual({
-      ...{ room, players: [], nextPlayerNumber: 1, started: false, level: 'normal' },
+      ...{ room, players: [], nextPlayerNumber: 1, started: false, level: 'normal', savedGame: null },
     });
   });
 
@@ -96,7 +98,9 @@ describe('leaveLobby', () => {
     const one = leaveLobby(started(lobbyOf('Ola', 'Kuba')), 'p1');
     expect(one.started).toBe(true);
     const empty = leaveLobby(one, 'p2');
-    expect(empty).toEqual({ room, players: [], nextPlayerNumber: 3, started: false, level: 'normal' });
+    expect(empty).toEqual({
+      ...{ room, players: [], nextPlayerNumber: 3, started: false, level: 'normal', savedGame: null },
+    });
     expect(names(join(empty, 'Ala'))).toEqual(['Ala']);
   });
 });
@@ -215,6 +219,7 @@ describe('dropExpiredSeats', () => {
       nextPlayerNumber: 3,
       started: false,
       level: 'normal',
+      savedGame: null,
     });
   });
 });
@@ -230,7 +235,7 @@ describe('reopenLobby', () => {
 
   it('keeps the players with their elves in the same order, but nobody is ready', () => {
     expect(reopenLobby(played(), NOW)).toEqual({
-      ...{ room, nextPlayerNumber: 4, started: false, level: 'normal' },
+      ...{ room, nextPlayerNumber: 4, started: false, level: 'normal', savedGame: null },
       players: [
         { id: 'p1', name: 'Ola', elf: 'strongman', ready: false, absentSince: null },
         { id: 'p2', name: 'Kuba', elf: 'tiny', ready: false, absentSince: null },
@@ -284,6 +289,45 @@ describe('the level', () => {
   ])('is Normal again after the last seat has ended %s', (_case, state, wait) => {
     const empty = dropExpiredSeats(absent(absent(onHard(state), 'p1'), 'p2'), LOST_AT + wait, SEAT_LIMITS);
     expect(empty).toMatchObject({ players: [], started: false, level: 'normal' });
+  });
+});
+
+describe('a saved game', () => {
+  const offer: SavedGameOffer = {
+    nextRoom: { pl: 'Kotłownia', en: 'Boiler Room' },
+    level: 'hard',
+    playOn: true,
+  };
+  const [fromStart, opened] = [{ ...offer, playOn: false }, createLobby(room, offer)];
+  const pair = ['Ola', 'Kuba'].reduce(join, opened);
+  /** The host has chosen a new game on Easy. */
+  const newGame: LobbyState = { ...pair, level: 'easy', savedGame: fromStart };
+
+  it('is played on by a new lobby, on its level', () => {
+    expect(opened).toEqual({ ...createLobby(room), level: 'hard', savedGame: offer });
+  });
+
+  it('keeps the choice when somebody is lost, comes back, joins or leaves, and the host is another one', () => {
+    const without = absent(newGame, 'p1');
+    expect(hostOf(without)?.name).toBe('Kuba');
+    for (const state of [without, back(without, 'p1'), join(newGame, 'Ala'), leaveLobby(newGame, 'p1')]) {
+      expect(state).toMatchObject({ level: 'easy', savedGame: fromStart });
+    }
+  });
+
+  it.each([
+    ['in the lobby', newGame, MINUTE],
+    ['in the game', started(newGame), 10 * MINUTE],
+  ])('is played on again after the last seat has ended %s', (_case, state, wait) => {
+    const empty = dropExpiredSeats(absent(absent(state, 'p1'), 'p2'), LOST_AT + wait, SEAT_LIMITS);
+    expect(empty).toEqual({ ...opened, nextPlayerNumber: 3 });
+  });
+
+  it('can be another one or none after a room, and the level of the game stays', () => {
+    const playing = started(newGame);
+    const easier: SavedGameOffer = { ...offer, level: 'easy' };
+    expect(withSavedGame(playing, easier)).toEqual({ ...playing, savedGame: easier });
+    expect(withSavedGame(playing, null)).toEqual({ ...playing, savedGame: null });
   });
 });
 

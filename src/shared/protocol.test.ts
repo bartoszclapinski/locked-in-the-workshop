@@ -87,6 +87,8 @@ const carrying = {
 };
 const phonePlate = { occupied: 1, needed: 2, goneOut: false };
 
+const savedGame = { nextRoom: { pl: 'Kotłownia', en: 'Boiler Room' }, playOn: true };
+
 const roomDone = {
   ...tvView,
   scene: 'roomDone',
@@ -131,6 +133,8 @@ describe('parsePhoneMessage', () => {
     { v: 0, t: 'chooseLevel', level: 'easy' },
     { v: 0, t: 'chooseLevel', level: 'normal' },
     { v: 0, t: 'chooseLevel', level: 'hard' },
+    { v: 0, t: 'chooseGame', playOn: true },
+    { v: 0, t: 'chooseGame', playOn: false },
     { v: 0, t: 'move', dir: 'ne' },
     { v: 0, t: 'move', dir: 'se' },
     { v: 0, t: 'move', dir: 'sw' },
@@ -161,6 +165,13 @@ describe('parsePhoneMessage', () => {
     expect(parsePhoneMessage(JSON.stringify({ v: 0, t: 'chooseLevel', level }))).toEqual({
       ok: false,
       reason: 'invalid field level in chooseLevel',
+    });
+  });
+
+  it.each([undefined, null, '', 'true', 0, 1, [true]])('rejects the choice of a game %j', (playOn) => {
+    expect(parsePhoneMessage(JSON.stringify({ v: 0, t: 'chooseGame', playOn }))).toEqual({
+      ok: false,
+      reason: 'invalid field playOn in chooseGame',
     });
   });
 
@@ -236,6 +247,10 @@ describe('parseServerMessage', () => {
       ...{ hostId: null, canStart: false, level: 'normal' },
     },
     {
+      ...{ v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [] },
+      ...{ hostId: null, canStart: false, level: 'normal', savedGame },
+    },
+    {
       v: 0,
       t: 'lobbyInfo',
       room: 'MRÓZ',
@@ -250,6 +265,8 @@ describe('parseServerMessage', () => {
     },
     phoneView,
     { ...phoneView, level: 'easy' },
+    { ...phoneView, savedGame },
+    { ...phoneView, savedGame: { ...savedGame, playOn: false } },
     {
       ...phoneView,
       screen: 'lobby',
@@ -299,6 +316,7 @@ describe('parseServerMessage', () => {
     roomDone,
     { ...roomDone, seconds: 0, hostId: null },
     { ...roomDone, hasNextRoom: true, totalSeconds: 361 },
+    { ...roomDone, hasNextRoom: true, saved: true },
     { ...roomDone, totalSeconds: 0 },
     { ...roomDone, ending: [roomDone.title] },
     { ...roomDone, ending: [roomDone.title, roomDone.title, roomDone.title] },
@@ -538,6 +556,43 @@ describe('phoneView', () => {
     { level: null },
   ])('is rejected with %o', (changed) => {
     expect(parseChanged(phoneView, changed).ok).toBe(false);
+  });
+});
+
+describe('the saved game in the lobby', () => {
+  const lobbyInfo = {
+    ...{ v: 0, t: 'lobbyInfo', room: 'MRÓZ', joinUrl: null, players: [] },
+    ...{ hostId: null, canStart: false, level: 'normal' },
+  };
+
+  describe.each([
+    ['lobbyInfo', lobbyInfo],
+    ['phoneView', phoneView],
+  ])('of %s', (t, msg) => {
+    it('loses extra fields', () => {
+      expect(parseChanged(msg, { savedGame: { ...savedGame, seed: 2026 } })).toEqual({
+        ok: true,
+        msg: { ...msg, savedGame },
+      });
+    });
+
+    it.each([
+      [null],
+      [true],
+      [[]],
+      [{}],
+      [{ playOn: true }],
+      [{ ...savedGame, nextRoom: null }],
+      [{ ...savedGame, nextRoom: 'Kotłownia' }],
+      [{ ...savedGame, nextRoom: { pl: 'Kotłownia' } }],
+      [{ ...savedGame, playOn: null }],
+      [{ ...savedGame, playOn: 'yes' }],
+    ])('is rejected when it is %j', (wrong) => {
+      expect(parseChanged(msg, { savedGame: wrong })).toEqual({
+        ok: false,
+        reason: `invalid field savedGame in ${t}`,
+      });
+    });
   });
 });
 
@@ -882,6 +937,9 @@ describe('tvView of a completed room', () => {
     ['ending', ['Koniec']],
     ['ending', [{ pl: 'Koniec' }]],
     ['ending', Array.from({ length: 4 }, () => roomDone.title)],
+    ['saved', false],
+    ['saved', null],
+    ['saved', 1],
     ['players', undefined],
     ['objects', undefined],
   ])('is rejected with the %s %o', (field, value) => {
