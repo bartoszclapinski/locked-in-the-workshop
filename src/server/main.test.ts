@@ -1,5 +1,15 @@
 import { spawn } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer, type Server } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -10,6 +20,7 @@ import { MAX_SEED } from '../shared/rooms/drawnCodes';
 import { codeIn } from '../shared/rooms/testCodes';
 import { loadRoomCodes } from './roomCodesFile';
 import { ROOMS_DIR, loadRoom } from './roomFile';
+import { SAVES_DIR } from './saves';
 import { choose, ready, receive, send, start } from './testPlayers';
 import { connect, type TestClient } from './wsTestClient';
 
@@ -38,10 +49,19 @@ function packingRoomFolder(): string {
   return dir;
 }
 
-/** Runs the real entry point with `tsx`; resolves on exit or once stdout matches `until`. */
-function runMain(env: Record<string, string>, until?: RegExp): Promise<Run> {
+function emptyFolder(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'saves-'));
+  folders.push(dir);
+  return dir;
+}
+
+/**
+ * Never with the saves of the family: every run has its own empty folder, unless `env` has another one or `undefined`.
+ * Runs the real entry point with `tsx`; resolves on exit or once stdout matches `until`.
+ */
+function runMain(env: Record<string, string | undefined>, until?: RegExp): Promise<Run> {
   const child = spawn(process.execPath, ['--import', 'tsx', 'src/server/main.ts'], {
-    env: { ...process.env, ...env },
+    env: { ...process.env, SAVES_DIR: emptyFolder(), ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   children.push(child);
@@ -65,6 +85,99 @@ function occupyPort(): Promise<Server> {
     server.listen(0, '0.0.0.0', () => resolve(server));
   });
 }
+
+const THREE_ROOMS = 'tests/adventures/three-rooms';
+const STARTED = /listening on port \d+[^]*Room code/;
+const portOf = ({ stdout }: Run): number => Number(/listening on port (\d+)/.exec(stdout)?.[1]);
+
+/** Two players complete the first of the test rooms; `onResult` is called at once with the frame of the result. */
+async function completeCellar(port: number, onResult: (raw: string) => void): Promise<void> {
+  const tv = await connect(port, '/ws?role=tv');
+  const { room } = await receive(tv, 'lobbyInfo');
+  const phones: TestClient[] = [];
+  for (const [name, elf] of [
+    ['Ola', 'strongman'],
+    ['Kuba', 'tiny'],
+  ] as const) {
+    const phone = await connect(port, '/ws?role=phone');
+    send(phone, { t: 'join', room: normalizeRoomCode(room), name });
+    choose(phone, elf);
+    ready(phone);
+    phones.push(phone);
+  }
+  const [ola] = phones;
+  if (!ola) throw new Error('no players');
+  await receive(ola, 'phoneView', ({ canStart }) => canStart);
+  start(ola);
+  await receive(ola, 'phoneView', ({ screen }) => screen === 'pad');
+  const result = new Promise<void>((resolve) => {
+    tv.socket.on('message', (data) => {
+      if (!String(data).includes('"roomDone"')) return;
+      onResult(String(data));
+      resolve();
+    });
+  });
+  for (const step of [{ t: 'action' }, { t: 'keypad', digits: '38' }, { t: 'action' }]) send(ola, step);
+  await result;
+  for (const { socket } of [tv, ...phones]) socket.terminate();
+}
+
+describe('the saved game', () => {
+  it('survives a process that is killed at the first frame with the result', async () => {
+    const saves = emptyFolder();
+    const env = { PORT: '0', ADVENTURE_DIR: THREE_ROOMS, SAVES_DIR: saves };
+    const first = await runMain(env, STARTED);
+    const child = children.at(-1);
+    await completeCellar(portOf(first), () => child?.kill('SIGKILL'));
+    await expect
+      .poll(() => child?.killed === true && (child.exitCode ?? child.signalCode) !== null)
+      .toBe(true);
+    const { room, seed } = JSON.parse(readFileSync(join(saves, 'game.json'), 'utf8')) as {
+      room: string;
+      seed: number;
+    };
+
+    const second = await runMain(env, STARTED);
+    const tv = await connect(portOf(second), '/ws?role=tv');
+    expect(await tv.next()).toMatchObject({
+      ...{ t: 'lobbyInfo', room, level: 'normal' },
+      savedGame: { nextRoom: { pl: 'Testowy korytarz', en: 'Test hall' }, playOn: true },
+    });
+    tv.socket.close();
+    expect(second.stdout).toContain(room);
+    const printed = [first, second].flatMap(({ stdout, stderr }) => [stdout, stderr]).join('\n');
+    expect(printed).not.toContain(String(seed));
+  }, 30_000);
+
+  it('that is damaged is explained in one line, and the server runs', async () => {
+    const saves = emptyFolder();
+    writeFileSync(join(saves, 'game.json'), '{"version":1,"seed":4123456789');
+    const run = await runMain({ PORT: '0', SAVES_DIR: saves }, STARTED);
+    expect(run.code).toBeNull();
+    await expect.poll(() => run.stderr).toContain('cannot be played on: it is not JSON.');
+    expect(run.stderr.match(/saved game/g)).toHaveLength(1);
+    expect(run.stdout + run.stderr).not.toContain('4123456789');
+  }, 15_000);
+
+  it('of the family is not touched by a test adventure without its own folder', async () => {
+    const family = () =>
+      existsSync(SAVES_DIR)
+        ? readdirSync(SAVES_DIR).map((name) => {
+            const { size, mtimeMs } = statSync(join(SAVES_DIR, name));
+            return { name, size, mtimeMs };
+          })
+        : null;
+    const before = family();
+    const env = { PORT: '0', ADVENTURE_DIR: THREE_ROOMS, SAVES_DIR: undefined };
+    const run = await runMain(env, STARTED);
+    let result = '';
+    await completeCellar(portOf(run), (raw) => (result = raw));
+    const view = JSON.parse(result) as object;
+    expect(view).toMatchObject({ hasNextRoom: true });
+    expect(view).not.toHaveProperty('saved');
+    expect(family()).toEqual(before);
+  }, 15_000);
+});
 
 describe('main', () => {
   it('starts with another adventure and says so', async () => {

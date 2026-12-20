@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseConfig } from './config';
+import { SAVES_DIR } from './saves';
 
 describe('parseConfig', () => {
   it('defaults to dev mode on 0.0.0.0:3000', () => {
@@ -12,6 +13,7 @@ describe('parseConfig', () => {
       seatLimits: { lobbyMs: 60_000, gameMs: 600_000 },
       walkMs: 6000,
       seed: null,
+      savesDir: SAVES_DIR,
     });
   });
 
@@ -67,6 +69,21 @@ describe('parseConfig', () => {
 
   it.each(['', ' '])('rejects ADVENTURE_DIR="%s" with a readable error', (dir) => {
     expect(() => parseConfig([], { ADVENTURE_DIR: dir })).toThrow(/ADVENTURE_DIR/);
+  });
+
+  it('saves in the folder of the family only when nothing is set for tests', () => {
+    expect(SAVES_DIR).toMatch(/[\\/]saves$/);
+    expect(parseConfig(['--prod'], { PORT: '3100', WALK_MS: '600' }).savesDir).toBe(SAVES_DIR);
+    expect(parseConfig([], { ADVENTURE_DIR: 'x' }).savesDir).toBeNull();
+    expect(parseConfig([], { GAME_SEED: '0' }).savesDir).toBeNull();
+  });
+
+  it.each([{}, { ADVENTURE_DIR: 'x' }, { GAME_SEED: '5' }])('saves in SAVES_DIR, also with %o', (env) => {
+    expect(parseConfig([], { ...env, SAVES_DIR: 'other/saves' }).savesDir).toBe('other/saves');
+  });
+
+  it.each(['', ' '])('rejects SAVES_DIR="%s" with a readable error', (dir) => {
+    expect(() => parseConfig([], { SAVES_DIR: dir })).toThrow(/SAVES_DIR/);
   });
 
   it('reads LAN_IP', () => {

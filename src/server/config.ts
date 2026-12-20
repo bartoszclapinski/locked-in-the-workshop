@@ -2,6 +2,7 @@ import { isIPv4 } from 'node:net';
 import { WALK_MS } from '../shared/game/nextRoom';
 import { SEAT_LIMITS, type SeatLimits } from '../shared/lobby/lobby';
 import { MAX_SEED } from '../shared/rooms/drawnCodes';
+import { SAVES_DIR } from './saves';
 
 export interface ServerConfig {
   /** Serve the built clients from `dist/` (family night). Without it only `/ws` is served (dev). */
@@ -21,6 +22,12 @@ export interface ServerConfig {
   walkMs: number;
   /** The seed of every game, set in `GAME_SEED` for tests and never printed; `null` = a new one at every Start. */
   seed: number | null;
+  /**
+   * Where the game is saved between rooms. `SAVES_DIR` in the environment, otherwise the folder of the family; `null` =
+   * nowhere, when the adventure or the seed is one for tests and no folder is given. A relative one counts from the
+   * folder where the server is started.
+   */
+  savesDir: string | null;
 }
 
 const DEFAULT_PORT = 3000;
@@ -41,6 +48,7 @@ export function parseConfig(
     },
     walkMs: parseMs('WALK_MS', env.WALK_MS, WALK_MS),
     seed: parseSeed(env.GAME_SEED),
+    savesDir: parseSavesDir(env),
   };
 }
 
@@ -74,6 +82,15 @@ function parseSeed(raw: string | undefined): number | null {
 function parseAdventureDir(raw: string | undefined): string | null {
   if (raw === undefined) return null;
   if (raw.trim() === '') throw new Error(`ADVENTURE_DIR must be a folder with adventure.json, got "${raw}".`);
+  return raw;
+}
+
+function parseSavesDir(env: Readonly<Record<string, string | undefined>>): string | null {
+  const raw = env.SAVES_DIR;
+  if (raw === undefined) {
+    return env.ADVENTURE_DIR === undefined && env.GAME_SEED === undefined ? SAVES_DIR : null;
+  }
+  if (raw.trim() === '') throw new Error(`SAVES_DIR must be a folder for the saved game, got "${raw}".`);
   return raw;
 }
 

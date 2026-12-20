@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { pickRoomCode } from '../shared/lobby/roomCode';
+import { chooseRoomCode } from '../shared/lobby/roomCode';
 import type { Adventures } from '../shared/rooms/adventure';
 import { CONTENT_DIR, loadAdventures } from './adventureFile';
 import { parseConfig, type ServerConfig } from './config';
@@ -10,6 +10,7 @@ import { createGameServer, type GameServer } from './gameServer';
 import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
 import { describeListenError } from './listenError';
 import { loadRoomCodes } from './roomCodesFile';
+import { NO_SAVES, openSaves, type Saves } from './saves';
 
 const DIST_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 
@@ -17,10 +18,13 @@ async function main(): Promise<void> {
   let config: ServerConfig;
   let room: string;
   let adventures: Adventures;
+  let saves: Saves;
   try {
     config = parseConfig(process.argv.slice(2), process.env);
-    room = pickRoomCode(loadRoomCodes(), Math.random);
     adventures = loadAdventures(config.adventureDir ?? CONTENT_DIR);
+    saves = config.savesDir === null ? NO_SAVES : openSaves(config.savesDir, adventures.normal);
+    // The same code lets the pages that stayed open on the phones join again by themselves.
+    room = chooseRoomCode(loadRoomCodes(), saves.atStart?.room ?? null, Math.random);
   } catch (err) {
     fail((err as Error).message);
   }
@@ -44,6 +48,7 @@ async function main(): Promise<void> {
       lanAddress: qrAddress,
       seatLimits: config.seatLimits,
       walkMs: config.walkMs,
+      saves,
       ...(seed === null ? {} : { newSeed: () => seed }),
       ...(config.prod ? { distDir: DIST_DIR } : { clientPort: DEV_CLIENT_PORT }),
     });

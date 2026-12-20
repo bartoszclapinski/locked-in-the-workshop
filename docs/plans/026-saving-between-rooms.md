@@ -353,7 +353,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `lobbyView.test.ts`: the three lines in both languages. `doneView.test.ts`: the line only with `saved`; 200 and 361 seconds are `03:20` and `06:01` (7); `sameDone` notices the new line. `doneLayout.test.ts`: the card with all seven rows, the longest name, 2 and 6 elves, both languages, letters of 0.6 (29).
   - `lobby.spec.ts`, the test under the hint: also with every room of `content/adventure.json` and every level, so a longer name of a later room is noticed (29). Run this file.
   - Code: the files of the TV. Look at the pictures of the lobby and the card.
-- [ ] 8. **Switched on** (45 min). Commit `feat(026): the game of the family is saved`.
+- [x] 8. **Switched on** (45 min). Commit `feat(026): the game of the family is saved`.
   - `config.test.ts`: the three rules of the setting, and an empty folder (25).
   - `main.test.ts`, with the three test rooms and `SAVES_DIR`: the first room is completed, the process is killed at the first frame with the result, and a new one has the same code and offers the second room (1, 22); nothing printed has the seed (26). A damaged file: one line, and the server runs (24). `ADVENTURE_DIR` without `SAVES_DIR`: the first room is completed, `tvView` has no `saved`, and the list, sizes and dates of the files in `saves/` are as before (25).
   - Code: `config.ts`, `main.ts` (first the rooms, then `openSaves`, then the code), `runMain`.
