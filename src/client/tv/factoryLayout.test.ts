@@ -44,7 +44,8 @@ const MAPS = [
   ['the rooms of the family on the way to the second', familyMap(1)],
   ['the rooms of the family on the way to the stable', familyMap(2)],
   ['the rooms of the family on the way to the Boiler Room', familyMap(3)],
-  ['the rooms of the family on the way to the attic', familyMap(4)],
+  ['the rooms of the family on the way to the Letter Sorting Room', familyMap(4)],
+  ['the rooms of the family on the way to the attic', familyMap(5)],
 ] as const;
 const CASES = MAPS.flatMap(([name, map]) =>
   (['pl', 'en'] as const).map((language) => ({ name, map, language })),

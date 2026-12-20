@@ -32,7 +32,7 @@ test('two players go through the ground floor and up to the Boiler Room', async 
 
   await test.step('the Reindeer Stable, where all reindeer are fed', async () => {
     await pair.goOn('reindeer-stable');
-    await pair.expectAtStart();
+    await pair.expectAtStart('reindeer-stable');
     await expect(tv.getByTestId('tv-item')).toHaveCount(4);
     const fed = tv.locator('[data-testid="tv-object"][data-look="reindeer"][data-open="true"]');
     await expect(fed).toHaveCount(0);
@@ -45,7 +45,7 @@ test('two players go through the ground floor and up to the Boiler Room', async 
 
   await test.step('up to the Boiler Room, which is dark', async () => {
     await pair.goOn('boiler-room');
-    await pair.expectAtStart();
+    await pair.expectAtStart('boiler-room');
     await expect(tv.getByTestId('tv-room')).toHaveAttribute('data-dark', 'true');
     await expect(tv.getByTestId('tv-item')).toHaveCount(1);
     // The lantern shines as far as on Easy: the lit tile is 2.8 tiles away, and on Normal it would be dark.

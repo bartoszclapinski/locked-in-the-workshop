@@ -51,7 +51,7 @@ test('two players go from the Boiler Room to the end of the story, and start aga
   };
 
   await test.step('the Boiler Room is dark, and an elf away from the lantern can only walk', async () => {
-    await pair.expectAtStart();
+    await pair.expectAtStart('boiler-room');
     await expect(room).toHaveAttribute('data-dark', 'true');
     await expect.poll(seen).toEqual({ dark: wholeCorner, floor: 0, moon: false, strip: true });
     await expect(kuba.getByTestId('dark')).toBeHidden();
@@ -80,7 +80,7 @@ test('two players go from the Boiler Room to the end of the story, and start aga
 
   await test.step("up to the attic and through Santa's Bedroom", async () => {
     await pair.goOn('santas-bedroom');
-    await pair.expectAtStart();
+    await pair.expectAtStart('santas-bedroom');
     await expect(room).not.toHaveAttribute('data-dark');
     await expect(tv.getByTestId('tv-item')).toHaveCount(4);
     const bedroom = pair.recorded('santas-bedroom');

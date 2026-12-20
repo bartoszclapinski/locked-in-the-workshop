@@ -26,6 +26,7 @@ const ROOMS = [
   { id: 'parcel-warehouse', name: 'Magazyn paczek' },
   { id: 'reindeer-stable', name: 'Stajnia reniferów' },
   { id: 'boiler-room', name: 'Kotłownia' },
+  { id: 'letter-sorting-room', name: 'Sortownia listów' },
   { id: 'santas-bedroom', name: 'Sypialnia Mikołaja' },
 ] as const;
 
@@ -64,10 +65,13 @@ export class FamilyPair {
     await expect(tv.getByTestId('tv-room')).toHaveAttribute('data-room', id);
   }
 
-  /** In the rooms after the first one everybody has the same starting tile. */
-  async expectAtStart(): Promise<void> {
-    await expect(this.tv.locator('[data-elf="keenEar"]')).toHaveAttribute('data-tile', '6,8');
-    await expect(this.tv.locator('[data-elf="handyman"]')).toHaveAttribute('data-tile', '5,7');
+  /** Both elves on the starting tiles of the room file. */
+  async expectAtStart(id: (typeof ROOMS)[number]['id']): Promise<void> {
+    const { startTiles } = loadRoom(id, ROOMS_DIR, 'easy');
+    for (const { elf } of PLAYERS) {
+      const { x, y } = startTiles[elf];
+      await expect(this.tv.locator(`[data-elf="${elf}"]`)).toHaveAttribute('data-tile', `${x},${y}`);
+    }
   }
 
   /** The same game by its rules, for a solver. */

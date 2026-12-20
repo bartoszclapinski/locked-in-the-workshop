@@ -192,7 +192,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - `card-layout.spec.ts`: `drawers` has the digit `rgb(31, 78, 140)`.
   - Then `wallDecor.ts` and `styles.css`. Run `card-layout.spec.ts`: every close-up and the keypad fit 360×640 in both languages. **Look at screenshots** of the room in both languages, with the snowflake drawer closed and open.
   - Commit: `feat(028): the letter sorting room on the tv and the letter on the phone`
-- [ ] 6. **On the list** (60) — criteria 1–3. First the tests of the table above for step 6, then `content/adventure.json`: `letter-sorting-room`, „Sortownia listów”, "Letter Sorting Room", after `boiler-room` on the first floor.
+- [x] 6. **On the list** (60) — criteria 1–3. First the tests of the table above for step 6, then `content/adventure.json`: `letter-sorting-room`, „Sortownia listów”, "Letter Sorting Room", after `boiler-room` on the first floor.
   - `familyAdventure.test.ts`: the map with six names on three floors, the room with the same elves and level (items and plates), its solver; new `describe('a saved game of the family')` with `loadAdventures()`: after the Boiler Room `offerOf` names „Sortownia listów” and `playOn` opens `letter-sorting-room`; after it the bedroom; both on every level (3).
   - `familyPair.ts` and `adventure-start.spec.ts`; run `adventure-start.spec.ts` (the map with six names on the way to the Boiler Room).
   - `adventure-end.spec.ts` is red until step 7 (it is not part of `npm run check`); step 7 follows directly.

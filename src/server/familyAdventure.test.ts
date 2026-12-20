@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Solver as BoilerSolver } from '../../content/rooms/testBoilerRoom';
+import { Solver as LetterSolver } from '../../content/rooms/testLetterSortingRoom';
 import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehouse';
 import { Solver as StableSolver } from '../../content/rooms/testReindeerStable';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
+import { offerOf, playOn, readSavedGame, type SavedGame } from '../shared/game/savedGame';
 import { Play, RecordedPlay } from '../shared/game/testPlay';
 import { TEST_ROOM_INFO } from '../shared/game/testTvInfo';
 import { viewForTv } from '../shared/game/tvView';
 import { ELF_IDS } from '../shared/lobby/elves';
+import type { LobbyState } from '../shared/lobby/lobby';
 import { LEVELS, type Level } from '../shared/lobby/level';
 import { placeOf } from '../shared/rooms/adventure';
 import { TEST_SEED } from '../shared/rooms/testCodes';
@@ -31,20 +34,28 @@ const FLOORS = [
       { pl: 'Stajnia reniferów', en: 'Reindeer Stable' },
     ],
   },
-  { name: { pl: 'Pierwsze piętro', en: 'First floor' }, rooms: [{ pl: 'Kotłownia', en: 'Boiler Room' }] },
+  {
+    name: { pl: 'Pierwsze piętro', en: 'First floor' },
+    rooms: [
+      { pl: 'Kotłownia', en: 'Boiler Room' },
+      { pl: 'Sortownia listów', en: 'Letter Sorting Room' },
+    ],
+  },
   { name: { pl: 'Strych', en: 'Attic' }, rooms: [{ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" }] },
 ];
 const ROOMS = [
   { id: 'parcel-warehouse', Solver: WarehouseSolver },
   { id: 'reindeer-stable', Solver: StableSolver },
   { id: 'boiler-room', Solver: BoilerSolver },
+  { id: 'letter-sorting-room', Solver: LetterSolver },
   { id: 'santas-bedroom', Solver: BedroomSolver },
 ];
 
-/** The items that the TV shows when the room opens. */
-function itemsAtStart(id: string, level: Level) {
+/** The items and the plates that the TV shows when the room opens with six elves. */
+function startOf(id: string, level: Level) {
   const { room, game, lobby } = new Play(loadRoom(id, ROOMS_DIR, level), ELF_IDS);
-  return viewForTv(game, lobby, room, TEST_ROOM_INFO).items;
+  const { items, plates } = viewForTv(game, lobby, room, TEST_ROOM_INFO);
+  return { items, plates };
 }
 
 describe('the adventure of the family', () => {
@@ -69,9 +80,10 @@ describe('the adventure of the family', () => {
       expect(opened.players.map(({ name, elf, tile }) => [name, elf, tile])).toEqual(
         ELF_IDS.map((elf) => [elf, elf, room.startTiles[elf]]),
       );
-      // The same level: these items are only on Easy, and the code below is the one of Easy.
-      expect(opened.items).toEqual(itemsAtStart(id, 'easy'));
-      expect(opened.items).not.toEqual(itemsAtStart(id, 'normal'));
+      // The same level: these items or plates are only on Easy, and the code below is the one of Easy.
+      const seen = { items: opened.items, plates: opened.plates };
+      expect(seen).toEqual(startOf(id, 'easy'));
+      expect(seen).not.toEqual(startOf(id, 'normal'));
 
       const play = new RecordedPlay(room, ELF_IDS, TEST_SEED);
       new Solver(play).solve();
@@ -105,5 +117,29 @@ describe('the places of the rooms of the family', () => {
     const adventure = loadAdventures()[level];
     const places = adventure.rooms.map(({ id }) => placeOf(adventure, id));
     expect(places).toEqual(FLOORS.flatMap(({ rooms }) => rooms).map((name, i) => ({ number: i + 1, name })));
+  });
+});
+
+describe('a saved game of the family', () => {
+  const lobbyOf = (level: Level): LobbyState => ({
+    ...new Play(loadRoom('packing-room-v1', ROOMS_DIR, level), 2).lobby,
+    level,
+  });
+  const savedAfterRoom = (lastRoomId: string, level: Level): SavedGame => ({
+    ...{ version: 1, room: 'MRÓZ', level, seed: TEST_SEED, lastRoomId, seconds: [60, 60, 60, 60, 60] },
+  });
+
+  it.each(LEVELS)('plays on in the Letter Sorting Room after the Boiler Room, on %s', (level) => {
+    const adventure = loadAdventures()[level];
+    const saved = readSavedGame(savedAfterRoom('boiler-room', level), adventure);
+    expect(offerOf(saved, adventure).nextRoom).toEqual({ pl: 'Sortownia listów', en: 'Letter Sorting Room' });
+    expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('letter-sorting-room');
+  });
+
+  it.each(LEVELS)("plays on in Santa's Bedroom after the Letter Sorting Room, on %s", (level) => {
+    const adventure = loadAdventures()[level];
+    const saved = readSavedGame(savedAfterRoom('letter-sorting-room', level), adventure);
+    expect(offerOf(saved, adventure).nextRoom).toEqual({ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" });
+    expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('santas-bedroom');
   });
 });
