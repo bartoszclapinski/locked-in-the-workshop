@@ -1,0 +1,2282 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": {
+      "x": 2,
+      "y": 7
+    },
+    "handyman": {
+      "x": 3,
+      "y": 7
+    },
+    "tiny": {
+      "x": 4,
+      "y": 7
+    },
+    "uvTorch": {
+      "x": 2,
+      "y": 8
+    },
+    "runeReader": {
+      "x": 3,
+      "y": 8
+    },
+    "keenEar": {
+      "x": 4,
+      "y": 8
+    }
+  },
+  "drawnCodes": {
+    "lock": {
+      "length": 4
+    }
+  },
+  "plates": [
+    {
+      "id": "pedals",
+      "tiles": [
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 9,
+          "y": 5
+        },
+        {
+          "x": 8,
+          "y": 7
+        }
+      ],
+      "needed": {
+        "2": 2,
+        "3": 2,
+        "4": 3,
+        "5": 3,
+        "6": 3
+      },
+      "way": {
+        "holdSeconds": 3
+      },
+      "flag": "machineOn",
+      "message": {
+        "pl": "Sortownica ruszyła! Drzwi działają.",
+        "en": "The sorting machine is running! The door works."
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        {
+          "x": 10,
+          "y": 0
+        },
+        {
+          "x": 11,
+          "y": 0
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "doorOpen"
+            }
+          ],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Listy posortowane, Mikołaj je przeczyta!",
+                "en": "Letters sorted, Santa will read them!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "machineOn"
+            }
+          ],
+          "effects": [
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi są częścią sortownicy. Najpierw pedały!",
+                "en": "The door is part of the machine. Pedals first!"
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Drzwi sortowni",
+        "en": "Sorting room door"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "doorOpen"
+            }
+          ],
+          "title": {
+            "pl": "Drzwi otwarte",
+            "en": "The door is open"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z sortowni.",
+                "en": "Press Action to leave the sorting room."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "machineOn"
+            }
+          ],
+          "title": {
+            "pl": "Drzwi sortowni",
+            "en": "Sorting room door"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wpisz 4 cyfry i naciśnij OK.",
+                "en": "Type 4 digits and press OK."
+              }
+            }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": {
+              "pl": "Klik! Drzwi otwarte!",
+              "en": "Click! The door is open!"
+            }
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Drzwi sortowni",
+            "en": "Sorting room door"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Drzwi stoją.",
+                "en": "The door does not move."
+              }
+            },
+            {
+              "text": {
+                "pl": "Najpierw musi ruszyć sortownica.",
+                "en": "The sorting machine has to start first."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "blocks": false,
+      "useFrom": [
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "name": {
+        "pl": "Ściana z runami",
+        "en": "Wall with runes"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "runeReader"
+            }
+          ],
+          "title": {
+            "pl": "Runy elfów",
+            "en": "Elf runes"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Szukaj gwiazdki, księżyca,",
+                "en": "“Look for the star, the moon,"
+              }
+            },
+            {
+              "text": {
+                "pl": "śnieżynki albo słońca.”",
+                "en": "the snowflake or the sun.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Dziwne znaki",
+            "en": "Strange signs"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "star",
+      "look": "drawers",
+      "sign": "star",
+      "tiles": [
+        {
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada z gwiazdką",
+        "en": "Drawer with the star"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada z gwiazdką",
+            "en": "Drawer with the star"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "look": "drawers",
+      "sign": "bell",
+      "tiles": [
+        {
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada z dzwonkiem",
+        "en": "Drawer with the bell"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada z dzwonkiem",
+            "en": "Drawer with the bell"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heart",
+      "look": "drawers",
+      "sign": "heart",
+      "tiles": [
+        {
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada z sercem",
+        "en": "Drawer with the heart"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada z sercem",
+            "en": "Drawer with the heart"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon",
+      "look": "drawers",
+      "sign": "moon",
+      "tiles": [
+        {
+          "x": 5,
+          "y": 0
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 5,
+          "y": 1
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada z księżycem",
+        "en": "Drawer with the moon"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada z księżycem",
+            "en": "Drawer with the moon"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mitten",
+      "look": "drawers",
+      "sign": "mitten",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 4
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada z rękawiczką",
+        "en": "Drawer with the mitten"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada z rękawiczką",
+            "en": "Drawer with the mitten"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snowflake",
+      "look": "drawers",
+      "sign": "snowflake",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 5
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 1,
+          "y": 5
+        }
+      ],
+      "openWhen": "letterFound",
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "setFlag",
+              "flag": "letterFound"
+            },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jest! List do Mikołaja!",
+                "en": "Here it is! The letter to Santa!"
+              }
+            },
+            {
+              "type": "showCloseUp"
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada ze śnieżynką",
+        "en": "Drawer with the snowflake"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "title": {
+            "pl": "List do Mikołaja",
+            "en": "Letter to Santa"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Kochany Mikołaju!",
+                "en": "“Dear Santa!"
+              }
+            },
+            {
+              "text": {
+                "pl": "Proszę o sanki.”",
+                "en": "Please bring me a sledge.”"
+              }
+            },
+            {
+              "text": {
+                "pl": "Pod spodem jest cyfra",
+                "en": "Below it there is a digit"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 1
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada ze śnieżynką",
+            "en": "Drawer with the snowflake"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "look": "drawers",
+      "sign": "sun",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 6
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 1,
+          "y": 6
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada ze słońcem",
+        "en": "Drawer with the sun"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada ze słońcem",
+            "en": "Drawer with the sun"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drop",
+      "look": "drawers",
+      "sign": "drop",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 7
+        }
+      ],
+      "blocks": true,
+      "useFrom": [
+        {
+          "x": 1,
+          "y": 7
+        }
+      ],
+      "rules": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "letterFound"
+            }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "List już znaleziony. Teraz drzwi!",
+                "en": "The letter is found. Now the door!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Same rysunki bałwanków. To nie ta szuflada.",
+                "en": "Only drawings of snowmen. Not this drawer."
+              }
+            }
+          ]
+        }
+      ],
+      "name": {
+        "pl": "Szuflada z kroplą",
+        "en": "Drawer with the drop"
+      },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Szuflada z kroplą",
+            "en": "Drawer with the drop"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pełna listów.",
+                "en": "Full of letters."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja ją otworzy.",
+                "en": "Action opens it."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "machine",
+      "look": "conveyor",
+      "tiles": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Sortownica",
+        "en": "Sorting machine"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "machineOn"
+            },
+            {
+              "type": "skill",
+              "elf": "handyman"
+            }
+          ],
+          "title": {
+            "pl": "Licznik listów",
+            "en": "Letter counter"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Licznik pokazuje cyfrę",
+                "en": "The counter shows a digit"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 4
+          }
+        },
+        {
+          "conditions": [
+            {
+              "type": "flag",
+              "flag": "machineOn"
+            }
+          ],
+          "title": {
+            "pl": "Sortownica",
+            "en": "Sorting machine"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Licznik się zaciął. Naprawi go tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "The counter is stuck. Only Orange, the Handyman, can fix it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Sortownica",
+            "en": "Sorting machine"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Maszyna stoi.",
+                "en": "The machine is still."
+              }
+            },
+            {
+              "text": {
+                "pl": "Ruszy, gdy elfy nacisną pedały.",
+                "en": "It starts when elves press the pedals."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "look": "tree",
+      "tiles": [
+        {
+          "x": 12,
+          "y": 3
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Choinka z wróbelkiem",
+        "en": "Tree with a sparrow"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "keenEar"
+            }
+          ],
+          "title": {
+            "pl": "Wróbelek",
+            "en": "The sparrow"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wróbel ćwierka:",
+                "en": "The sparrow chirps:"
+              }
+            },
+            {
+              "text": {
+                "pl": "„Nie na ścianie z drzwiami!”",
+                "en": "“Not on the wall with the door!”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Choinka",
+            "en": "The tree"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Ktoś tu ćwierka. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                "en": "Something is chirping. Only Purple, the Keen Ear, can make it out."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        {
+          "x": 11,
+          "y": 7
+        },
+        {
+          "x": 12,
+          "y": 7
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Stół z kopertami",
+        "en": "Table with envelopes"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "uvTorch"
+            }
+          ],
+          "title": {
+            "pl": "Latarka UV",
+            "en": "UV Torch"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Świeci napis:",
+                "en": "A sign glows:"
+              }
+            },
+            {
+              "text": {
+                "pl": "„Nie słońce, nie serce, nie dzwonek.”",
+                "en": "“Not the sun, not the heart, not the bell.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Stół z kopertami",
+            "en": "Table with envelopes"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Jest tu niewidzialny napis. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                "en": "There is an invisible sign here. Only Green, the UV Torch, can read it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "chute",
+      "look": "shaft",
+      "tiles": [
+        {
+          "x": 13,
+          "y": 9
+        }
+      ],
+      "blocks": false,
+      "useFrom": [
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 12,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 8
+        }
+      ],
+      "name": {
+        "pl": "Zsyp na listy",
+        "en": "Letter chute"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "tiny"
+            }
+          ],
+          "title": {
+            "pl": "W zsypie",
+            "en": "In the chute"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na ściance zsypu jest cyfra",
+                "en": "There is a digit on the wall of the chute"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 3
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Za wąsko",
+            "en": "Too narrow"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [
+        {
+          "x": 6,
+          "y": 9
+        }
+      ],
+      "blocks": true,
+      "name": {
+        "pl": "Skrzynia z listami",
+        "en": "Crate of letters"
+      },
+      "closeUps": [
+        {
+          "conditions": [
+            {
+              "type": "skill",
+              "elf": "strongman"
+            }
+          ],
+          "title": {
+            "pl": "Pod skrzynią",
+            "en": "Under the crate"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na podłodze ktoś zgubił cyfrę",
+                "en": "Somebody has lost a digit on the floor"
+              }
+            }
+          ],
+          "digit": {
+            "drawnCode": "lock",
+            "place": 2
+          }
+        },
+        {
+          "conditions": [],
+          "title": {
+            "pl": "Ciężka skrzynia",
+            "en": "Heavy crate"
+          },
+          "lines": [
+            {
+              "text": {
+                "pl": "Podniesie ją tylko Czerwony, czyli Siłacz.",
+                "en": "Only Red, the Strongman, can lift it."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": {
+        "lock": {
+          "length": 3
+        }
+      },
+      "plates": {
+        "pedals": {
+          "needed": {
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          },
+          "way": {
+            "holdSeconds": 2
+          }
+        }
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Runy elfów",
+              "en": "Elf runes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„List leży w szufladzie",
+                  "en": "“The letter is in the drawer"
+                }
+              },
+              {
+                "text": {
+                  "pl": "ze śnieżynką.”",
+                  "en": "with the snowflake.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Dziwne znaki",
+              "en": "Strange signs"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "star": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "bell": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "heart": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "moon": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "mitten": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "sun": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "drop": {
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "List już znaleziony. Teraz drzwi!",
+                  "en": "The letter is found. Now the door!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "To nie ta. Runy wiedzą, która szuflada.",
+                  "en": "Not this one. The runes know which drawer."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "machine": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "machineOn"
+              }
+            ],
+            "title": {
+              "pl": "Sortownica",
+              "en": "Sorting machine"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Maszyna szumi.",
+                  "en": "The machine is humming."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Drzwi już działają.",
+                  "en": "The door works now."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Sortownica",
+              "en": "Sorting machine"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Maszyna stoi.",
+                  "en": "The machine is still."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Ruszy, gdy elfy nacisną pedały.",
+                  "en": "It starts when elves press the pedals."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "tree": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "keenEar"
+              }
+            ],
+            "title": {
+              "pl": "Wróbelek",
+              "en": "The sparrow"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wróbel ćwierka:",
+                  "en": "The sparrow chirps:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "„Na ścianie z runami!”",
+                  "en": "“On the wall with the runes!”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Choinka",
+              "en": "The tree"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś tu ćwierka. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                  "en": "Something is chirping. Only Purple, the Keen Ear, can make it out."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "uvTorch"
+              }
+            ],
+            "title": {
+              "pl": "Latarka UV",
+              "en": "UV Torch"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Świeci napis:",
+                  "en": "A sign glows:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "„Nie słońce.”",
+                  "en": "“Not the sun.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Stół z kopertami",
+              "en": "Table with envelopes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Jest tu niewidzialny napis. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                  "en": "There is an invisible sign here. Only Green, the UV Torch, can read it."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "doorOpen"
+              }
+            ],
+            "title": {
+              "pl": "Drzwi otwarte",
+              "en": "The door is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z sortowni.",
+                  "en": "Press Action to leave the sorting room."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "machineOn"
+              }
+            ],
+            "title": {
+              "pl": "Drzwi sortowni",
+              "en": "Sorting room door"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 3 cyfry i naciśnij OK.",
+                  "en": "Type 3 digits and press OK."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Są w liście, pod skrzynią i w zsypie.",
+                  "en": "They are in the letter, under the crate and in the chute."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": {
+                "pl": "Klik! Drzwi otwarte!",
+                "en": "Click! The door is open!"
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Drzwi sortowni",
+              "en": "Sorting room door"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Drzwi stoją.",
+                  "en": "The door does not move."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Najpierw musi ruszyć sortownica.",
+                  "en": "The sorting machine has to start first."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": {
+        "lock": {
+          "length": 5,
+          "without": [7]
+        }
+      },
+      "plates": {
+        "pedals": {
+          "way": {
+            "sameTime": true
+          }
+        }
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              },
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Nowe runy",
+              "en": "New runes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy się zmieniły:",
+                  "en": "The runes have changed:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "teraz to cyfra",
+                  "en": "now they are a digit"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 5
+            }
+          },
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "runeReader"
+              }
+            ],
+            "title": {
+              "pl": "Runy elfów",
+              "en": "Elf runes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Wisi tuż obok słońca",
+                  "en": "“It hangs right next to the sun"
+                }
+              },
+              {
+                "text": {
+                  "pl": "albo tuż obok serca.”",
+                  "en": "or right next to the heart.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Dziwne znaki",
+              "en": "Strange signs"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "snowflake": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "letterFound"
+              }
+            ],
+            "title": {
+              "pl": "List do Mikołaja",
+              "en": "Letter to Santa"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Kochany Mikołaju! Mam 7 lat.",
+                  "en": "“Dear Santa! I am 7 years old."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Proszę o sanki.”",
+                  "en": "Please bring me a sledge.”"
+                }
+              },
+              {
+                "text": {
+                  "pl": "Pod spodem jest cyfra",
+                  "en": "Below it there is a digit"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 1
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Szuflada ze śnieżynką",
+              "en": "Drawer with the snowflake"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Pełna listów.",
+                  "en": "Full of letters."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Akcja ją otworzy.",
+                  "en": "Action opens it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "machine": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "machineOn"
+              },
+              {
+                "type": "skill",
+                "elf": "handyman"
+              }
+            ],
+            "title": {
+              "pl": "Licznik listów",
+              "en": "Letter counter"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Licznik pokazuje cyfrę",
+                  "en": "The counter shows a digit"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 4
+            }
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "machineOn"
+              }
+            ],
+            "title": {
+              "pl": "Sortownica",
+              "en": "Sorting machine"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Licznik się zaciął. Musi go obejrzeć ktoś, kto umie naprawiać.",
+                  "en": "The counter is stuck. Somebody who can repair things must look."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Sortownica",
+              "en": "Sorting machine"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Maszyna stoi.",
+                  "en": "The machine is still."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Ruszy, gdy elfy nacisną pedały.",
+                  "en": "It starts when elves press the pedals."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "tree": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "keenEar"
+              }
+            ],
+            "title": {
+              "pl": "Wróbelek",
+              "en": "The sparrow"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wróbel ćwierka:",
+                  "en": "The sparrow chirps:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "„Nie na ścianie z drzwiami!”",
+                  "en": "“Not on the wall with the door!”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Choinka",
+              "en": "The tree"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś tu ćwierka. Trzeba bardzo dobrego ucha.",
+                  "en": "Something is chirping. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "uvTorch"
+              }
+            ],
+            "title": {
+              "pl": "Latarka UV",
+              "en": "UV Torch"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Świeci napis:",
+                  "en": "A sign glows:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "„Nie na końcu rzędu.”",
+                  "en": "“Not at the end of a row.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Stół z kopertami",
+              "en": "Table with envelopes"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś tu napisano, ale w zwykłym świetle tego nie widać.",
+                  "en": "Something is written here, but ordinary light does not show it."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "chute": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "tiny"
+              }
+            ],
+            "title": {
+              "pl": "W zsypie",
+              "en": "In the chute"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na ściance zsypu jest cyfra",
+                  "en": "There is a digit on the wall of the chute"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 3
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Za wąsko",
+              "en": "Too narrow"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Trzeba się tam wcisnąć.",
+                  "en": "Somebody has to squeeze in."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "skill",
+                "elf": "strongman"
+              }
+            ],
+            "title": {
+              "pl": "Pod skrzynią",
+              "en": "Under the crate"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na podłodze ktoś zgubił cyfrę",
+                  "en": "Somebody has lost a digit on the floor"
+                }
+              }
+            ],
+            "digit": {
+              "drawnCode": "lock",
+              "place": 2
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Ciężka skrzynia",
+              "en": "Heavy crate"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Trzeba kogoś naprawdę silnego.",
+                  "en": "It takes somebody really strong."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "doorOpen"
+              }
+            ],
+            "title": {
+              "pl": "Drzwi otwarte",
+              "en": "The door is open"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z sortowni.",
+                  "en": "Press Action to leave the sorting room."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              {
+                "type": "flag",
+                "flag": "machineOn"
+              }
+            ],
+            "title": {
+              "pl": "Drzwi sortowni",
+              "en": "Sorting room door"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wpisz 5 cyfr i naciśnij OK.",
+                  "en": "Type 5 digits and press OK."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": {
+                "pl": "Klik! Drzwi otwarte!",
+                "en": "Click! The door is open!"
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": {
+              "pl": "Drzwi sortowni",
+              "en": "Sorting room door"
+            },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Drzwi stoją.",
+                  "en": "The door does not move."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Najpierw musi ruszyć sortownica.",
+                  "en": "The sorting machine has to start first."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
