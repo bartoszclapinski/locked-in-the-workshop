@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { Solver as BoilerSolver } from '../../content/rooms/testBoilerRoom';
+import { Solver as LetterSolver } from '../../content/rooms/testLetterSortingRoom';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { elfColors, palette } from '../../src/client/common/palette';
 
@@ -8,7 +9,8 @@ import { FLOOR_COLOR, FamilyPair, middleOf } from './familyPair';
 import { playOnOwnServer } from './ownServer';
 import { STRIP, WITHIN_A_SECOND, countAllPixels, expectNoProblems, playAgain } from './pages';
 
-// The second half of the adventure of the family on Easy: the Boiler Room, Santa's Bedroom and the end of the story.
+// The second half of the adventure of the family on Easy: the Boiler Room, the Letter Sorting Room, Santa's Bedroom and
+// the end of the story.
 // The rooms before them are only doors, because `adventure-start.spec.ts` plays them.
 playOnOwnServer(3108, familyFrom('boiler-room'));
 
@@ -76,6 +78,29 @@ test('two players go from the Boiler Room to the end of the story, and start aga
     await expect.poll(seen).toEqual({ dark: 0, floor: wholeCorner, moon: true, strip: true });
     await pair.replay(play, steam);
     await pair.expectRoomDone('Para bucha, kotłownia działa!');
+  });
+
+  await test.step('the Letter Sorting Room, where the letter is in the drawer with the snowflake', async () => {
+    await pair.goOn('letter-sorting-room');
+    await pair.expectAtStart('letter-sorting-room');
+    const drawers = tv.locator('[data-testid="tv-object"][data-look="drawers"]');
+    await expect(drawers).toHaveCount(8);
+    await expect(drawers.and(tv.locator('[data-open="true"]'))).toHaveCount(0);
+    const letters = pair.recorded('letter-sorting-room');
+    new LetterSolver(letters).solve();
+    const found = letters.steps.findIndex(({ game }) => game.flags.includes('letterFound')) + 1;
+    expect(found).toBeGreaterThan(0);
+    const { room: lettersRoom, lobby, steps } = letters;
+    await pair.replay({ room: lettersRoom, lobby, steps: steps.slice(0, found) });
+    await expect(tv.locator('[data-testid="tv-object"][data-id="snowflake"]')).toHaveAttribute(
+      'data-open',
+      'true',
+    );
+    const opener = steps[found - 1]?.by?.elf === 'keenEar' ? ola : kuba;
+    await expect(opener.getByTestId('close-up-title')).toHaveText('List do Mikołaja');
+    await expect(opener.getByTestId('close-up-digit')).toHaveCSS('color', 'rgb(31, 78, 140)');
+    await pair.replay(letters, found);
+    await pair.expectRoomDone('Listy posortowane, Mikołaj je przeczyta!');
   });
 
   await test.step("up to the attic and through Santa's Bedroom", async () => {
