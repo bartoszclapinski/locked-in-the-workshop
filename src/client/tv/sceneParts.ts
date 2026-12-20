@@ -1,10 +1,10 @@
 import type * as Phaser from 'phaser';
 import { palette } from '../common/palette';
+import { canvasFont, textFont } from './fonts';
 import { HEIGHT, WIDTH } from './screen';
 
 // Drawing shared by the scenes of the TV.
 
-const FONT = 'system-ui, sans-serif';
 /** Distance of the content from the edges of the screen. */
 export const PADDING = 72;
 
@@ -32,10 +32,11 @@ export function addText(
   color: string,
   bold = false,
 ): Phaser.GameObjects.Text {
+  const { family, weight } = textFont(bold);
   return scene.add.text(x, y, content, {
-    fontFamily: FONT,
+    fontFamily: family,
     fontSize: `${size}px`,
-    fontStyle: bold ? 'bold' : 'normal',
+    fontStyle: weight,
     color,
     // Keeps the accents of Ż, Ó and Ś inside the text canvas.
     padding: { top: 4 },
@@ -47,7 +48,7 @@ const measureContext = document.createElement('canvas').getContext('2d');
 
 export function measureText(text: string, size: number, bold: boolean): number {
   if (!measureContext) return 0;
-  measureContext.font = `${bold ? 'bold ' : ''}${size}px ${FONT}`;
+  measureContext.font = canvasFont(size, bold);
   return measureContext.measureText(text).width;
 }
 

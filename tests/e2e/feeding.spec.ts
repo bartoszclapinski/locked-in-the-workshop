@@ -1,6 +1,7 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { palette } from '../../src/client/common/palette';
 import { feedLines } from '../../src/client/tv/feedLines';
+import { canvasFont } from '../../src/client/tv/fonts';
 import type { Feeding } from '../../src/client/tv/feedings';
 import { PLATE_LINE, plateLineBoxes } from '../../src/client/tv/plateLinesLayout';
 import { roomProjection } from '../../src/client/tv/roomShapes';
@@ -185,13 +186,13 @@ for (const language of ['pl', 'en'] as const) {
 
     const lines = feedLines(WIDEST[language], language);
     const widths = await tv.evaluate(
-      ({ texts, size }) => {
+      ({ texts, font }) => {
         const context = document.createElement('canvas').getContext('2d');
         if (!context) throw new Error('no 2d context');
-        context.font = `${size}px system-ui, sans-serif`;
+        context.font = font;
         return texts.map((text) => [text, context.measureText(text).width] as const);
       },
-      { size: PLATE_LINE.textSize, texts: lines.map(({ label }) => label) },
+      { font: canvasFont(PLATE_LINE.textSize, false), texts: lines.map(({ label }) => label) },
     );
     const boxes = plateLineBoxes(lines, (text) => new Map(widths).get(text) ?? NaN);
     expect(boxes).toHaveLength(3);

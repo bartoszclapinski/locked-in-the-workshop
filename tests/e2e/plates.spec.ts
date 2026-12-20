@@ -1,5 +1,6 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { elfColors, palette } from '../../src/client/common/palette';
+import { canvasFont } from '../../src/client/tv/fonts';
 import { plateLines } from '../../src/client/tv/plateLines';
 import { PLATE_LINE, plateLineBoxes } from '../../src/client/tv/plateLinesLayout';
 import { loadAdventures } from '../../src/server/adventureFile';
@@ -186,21 +187,18 @@ for (const language of ['pl', 'en'] as const) {
 
     // Where the layout puts them with the real font of this browser, and where they are drawn.
     const widths = await tv.evaluate(
-      ({ texts, size }) => {
+      (texts) => {
         const context = document.createElement('canvas').getContext('2d');
         if (!context) throw new Error('no 2d context');
-        return texts.map(({ text, bold }) => {
-          context.font = `${bold ? 'bold ' : ''}${size}px system-ui, sans-serif`;
+        return texts.map(({ text, font }) => {
+          context.font = font;
           return [text, context.measureText(text).width] as const;
         });
       },
-      {
-        size: PLATE_LINE.textSize,
-        texts: lines.flatMap(({ label, value }) => [
-          { text: label, bold: false },
-          { text: value, bold: true },
-        ]),
-      },
+      lines.flatMap(({ label, value }) => [
+        { text: label, font: canvasFont(PLATE_LINE.textSize, false) },
+        { text: value, font: canvasFont(PLATE_LINE.textSize, true) },
+      ]),
     );
     const boxes = plateLineBoxes(lines, (text) => new Map(widths).get(text) ?? NaN);
     expect(boxes).toHaveLength(4);
