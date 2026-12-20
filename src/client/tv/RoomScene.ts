@@ -1,11 +1,20 @@
 import * as Phaser from 'phaser';
 import type { Tile } from '../../shared/grid/tile';
-import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
+import type { TvItem } from '../../shared/game/tvView';
+import { project, tileCentre } from '../../shared/iso/iso';
 import type { ElfId } from '../../shared/lobby/elves';
 import { elfColors, palette } from '../common/palette';
 import { CARD, DOT_RADIUS, doneLayout, type DoneText } from './doneLayout';
 import type { DoneView } from './doneView';
 import { drawElf, drawMagnifier } from './drawElf';
+import {
+  carriedShapes,
+  inStandingOrder,
+  itemKey,
+  magnifierShift,
+  placeOfItem,
+  standingItemShapes,
+} from './itemShapes';
 import { flatShapes, pieceTile, standingPieces, type ObjectPiece } from './objectShapes';
 import { PLATE_LINE, plateLineBoxes } from './plateLinesLayout';
 import { plateShapes } from './plateShapes';
@@ -47,7 +56,7 @@ const DONE_TEXT: Record<DoneText['part'], string> = {
 /** Behind the seconds, from file 02, converted once from oklch; the number of plates is on gold. */
 const QUIET_VALUE = 0x2b3342;
 
-/** Something that stands on the floor: an elf or a piece of furniture. */
+/** Something that stands on the floor: an elf, a piece of furniture or an item. */
 interface Standing {
   readonly tile: Tile;
   readonly picture: Phaser.GameObjects.Graphics;
@@ -60,8 +69,14 @@ interface FurniturePicture {
 
 interface ElfPicture {
   readonly graphics: Phaser.GameObjects.Graphics;
-  /** Whether it is drawn with the magnifier. */
-  readonly looking: boolean;
+  /** What is drawn with the elf: the magnifier and the carried item. */
+  readonly key: string;
+}
+
+/** An item on the floor or on furniture. */
+interface ItemPicture extends Standing {
+  readonly nth: number;
+  readonly key: string;
 }
 
 /** The room with the elves. Elves and furniture are moved in every frame, the rest is drawn again only when it changes. */
@@ -70,16 +85,18 @@ export class RoomScene extends Phaser.Scene {
   private empty!: Phaser.GameObjects.Container;
   /** The pressure plates, under everything that stands; drawn again only when one of them changes. */
   private plates!: Phaser.GameObjects.Container;
-  /** The elves and the furniture among them. */
+  /** The elves, and the furniture and the items among them. */
   private standing!: Phaser.GameObjects.Container;
   /** How the holding of plates goes; apart from the other texts, because it changes every second. */
   private lines!: Phaser.GameObjects.Container;
   /** The strip, the card at the end, the language label and the status. */
   private texts!: Phaser.GameObjects.Container;
-  /** One for every elf in the room, drawn again only when its player opens or closes a close-up. */
+  /** One for every elf in the room, drawn again only when its close-up or the item in its hands changes. */
   private pictures = new Map<ElfId, ElfPicture>();
   /** Drawn together with the empty room; a pushed object only changes the position of its pictures. */
   private furniture: FurniturePicture[] = [];
+  /** By the number of the item in the room; drawn again only when it gets another place. */
+  private items = new Map<number, ItemPicture>();
   private slides: RoomSlides = NO_SLIDES;
   private drawn: RoomView | null = null;
   private drawnScale = 0;
@@ -101,6 +118,7 @@ export class RoomScene extends Phaser.Scene {
     this.texts = this.add.container();
     this.pictures = new Map();
     this.furniture = [];
+    this.items = new Map();
     this.slides = NO_SLIDES;
     this.drawn = null;
     this.drawnScale = 0;
@@ -131,6 +149,7 @@ export class RoomScene extends Phaser.Scene {
     if (this.drawn === null || !samePlates(this.drawn, view)) this.drawPlates(view);
     this.slides = roomSlidesAfter(this.slides, view, time);
     this.updatePictures(view);
+    this.updateItems(view);
     // Making text textures takes time, which would be seen in the middle of a slide.
     if (this.drawn === null || !sameTexts(this.drawn, view)) this.drawTexts(view);
     if (this.drawn === null || !sameLines(this.drawn, view)) this.drawLines(view);
@@ -156,16 +175,20 @@ export class RoomScene extends Phaser.Scene {
 
   private drawShapes(shapes: readonly Shape[]): Phaser.GameObjects.Graphics {
     const g = this.add.graphics();
+    this.fillShapes(g, shapes);
+    return g;
+  }
+
+  private fillShapes(g: Phaser.GameObjects.Graphics, shapes: readonly Shape[]): void {
     for (const { points, fill, stroke, alpha } of shapes) {
       const corners = points.map(({ x, y }) => new Phaser.Math.Vector2(x, y));
       g.fillStyle(fill, alpha).fillPoints(corners, true);
       if (stroke !== undefined) g.lineStyle(1, stroke).strokePoints(corners, true);
     }
-    return g;
   }
 
   /** Makes pictures of new elves and removes those of elves that are gone. */
-  private updatePictures({ players }: RoomView): void {
+  private updatePictures({ players, items, room }: RoomView): void {
     for (const [elf, { graphics }] of this.pictures) {
       if (this.slides.elves.has(elf)) continue;
       graphics.destroy();
@@ -173,14 +196,52 @@ export class RoomScene extends Phaser.Scene {
     }
     for (const elf of this.slides.elves.keys()) {
       const looking = players.some((player) => player.elf === elf && player.looking);
+      const item = items.find(({ at }) => 'elf' in at && at.elf === elf) ?? null;
+      const { tileWidth } = room;
+      const key = JSON.stringify([looking, item, item && tileWidth]);
       const picture = this.pictures.get(elf);
-      if (picture?.looking === looking) continue;
+      if (picture?.key === key) continue;
       const graphics = picture?.graphics.clear() ?? this.add.graphics().setScale(ELF.scale);
       drawElf(graphics, 0, 0, elfColors[elf].hex);
-      if (looking) drawMagnifier(graphics, ELF.feetX, ELF.feetY, 1 / ELF.scale);
+      if (item !== null) this.drawCarried(graphics, item, tileWidth);
+      const middle = ELF.feetX + magnifierShift(item, tileWidth) / ELF.scale;
+      if (looking) drawMagnifier(graphics, middle, ELF.feetY, 1 / ELF.scale);
       if (!picture) this.standing.add(graphics);
-      this.pictures.set(elf, { graphics, looking });
+      this.pictures.set(elf, { graphics, key });
     }
+  }
+
+  /** Into the picture of the elf, so that both slide and are sorted together. */
+  private drawCarried(g: Phaser.GameObjects.Graphics, item: TvItem, tileWidth: number): void {
+    const shapes = carriedShapes(item, tileWidth).map((shape) => ({
+      ...shape,
+      points: shape.points.map(({ x, y }) => ({
+        x: ELF.feetX + x / ELF.scale,
+        y: ELF.feetY + y / ELF.scale,
+      })),
+    }));
+    this.fillShapes(g, shapes);
+  }
+
+  /** Makes pictures of the items that have a new place and removes those that are no longer there. */
+  private updateItems({ items, objects, room }: RoomView): void {
+    const before = this.items;
+    this.items = new Map();
+    items.forEach((item, i) => {
+      const place = placeOfItem(item, objects);
+      if (place === null) return;
+      const key = itemKey(item, room.id);
+      const old = before.get(i);
+      if (old?.key === key) {
+        this.items.set(i, old);
+        before.delete(i);
+        return;
+      }
+      const picture = this.drawShapes(standingItemShapes(item, place, roomProjection(room)));
+      this.standing.add(picture);
+      this.items.set(i, { tile: place.tile, nth: place.nth, picture, key });
+    });
+    for (const { picture } of before.values()) picture.destroy();
   }
 
   /** Puts everything where it is at this moment; elves and furniture closer to the viewer cover the others. */
@@ -203,7 +264,9 @@ export class RoomScene extends Phaser.Scene {
       graphics.setPosition(to.x - from.x, to.y - from.y);
       return { tile, picture: graphics };
     });
-    for (const { picture } of inDrawingOrder([...furniture, ...elves])) this.standing.bringToTop(picture);
+    for (const { picture } of inStandingOrder(furniture, [...this.items.values()], elves)) {
+      this.standing.bringToTop(picture);
+    }
   }
 
   /** One dark pill per line above the strip, with its value in a smaller pill. */

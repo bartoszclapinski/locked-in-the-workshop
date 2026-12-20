@@ -34,7 +34,7 @@ const DONE: DoneView = {
 
 const ROOM_VIEW: RoomView = {
   ...{ scene: 'room', language: 'pl', status: '' },
-  ...{ room, players, objects, plates: [], plateLines: [], done: null },
+  ...{ room, players, objects, plates: [], items: [], plateLines: [], done: null },
 };
 
 const inLobby = applyMessage(applyStatus(initialTvModel, 'connected'), {
@@ -94,9 +94,17 @@ describe('tvScreen', () => {
       players,
       objects,
       plates: [],
+      items: [],
       plateLines: [],
       done: null,
     });
+  });
+
+  it('has the items of the room', () => {
+    const items = [{ look: 'parcel', color: null, hasLabel: true, at: { tile: { x: 1, y: 1 } } }] as const;
+    const { game } = playing;
+    if (game?.scene !== 'room') throw new Error('not in the room');
+    expect(tvScreen({ ...playing, game: { ...game, items } }, 'pl')).toMatchObject({ items });
   });
 
   it('keeps the room under the status message while disconnected', () => {
@@ -108,6 +116,7 @@ describe('tvScreen', () => {
       players,
       objects,
       plates: [],
+      items: [],
       plateLines: [],
       done: null,
     });

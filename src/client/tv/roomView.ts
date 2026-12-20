@@ -1,5 +1,5 @@
 import type { TvPlateGroup } from '../../shared/game/plates';
-import type { TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
+import type { TvItem, TvObject, TvPlayer, TvRoom } from '../../shared/game/tvView';
 import type { Language } from '../../shared/i18n/language';
 import { doneView, sameDone, type DoneView } from './doneView';
 import { factoryView, type FactoryView } from './factoryView';
@@ -19,6 +19,7 @@ export interface RoomView {
   readonly players: readonly TvPlayer[];
   readonly objects: readonly TvObject[];
   readonly plates: readonly TvPlateGroup[];
+  readonly items: readonly TvItem[];
   /** Above the strip, while plates are held. */
   readonly plateLines: readonly PlateLine[];
   /** The card over the room; `null` before the end. */
@@ -41,6 +42,7 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
     players: game.players,
     objects: game.objects,
     plates: game.plates,
+    items: game.items,
     plateLines: plateLines(game.plates, language),
     done: doneView(game, language),
   };
@@ -71,7 +73,7 @@ export function sameLines({ plateLines: a }: RoomView, { plateLines: b }: RoomVi
   );
 }
 
-/** Whether the strip, the card at the end, the language label and the status look the same; the tiles, the objects and the plates do not matter. */
+/** Whether the strip, the card at the end, the language label and the status look the same; the tiles, the objects, the plates and the items do not matter. */
 export function sameTexts(a: RoomView, b: RoomView): boolean {
   return (
     a.language === b.language &&

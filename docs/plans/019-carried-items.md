@@ -276,7 +276,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `tvView.test.ts`, `phoneView.test.ts`: the fields in every situation, also `done` and `onTheWay`; the card data of 21–23. `protocol.test.ts`: both messages go through unchanged; every wrong value of "What is sent" is refused.
   - `src/server/items.test.ts`: the connection is lost and the player returns (11); a loss that was not noticed, with another elf on the tile where the item lands: its phone gets the new button, a third one nothing; a reloaded TV shows the same items (26). A whole game on every level, all frames: a label only to the phone that carried it at that moment, no id, no `waitsFor`, no flag, no „decoy” anywhere; the same search finds the label where it should be (25).
   - Code: `tvView.ts`, `phoneView.ts`, `protocol.ts`.
-- [ ] 5. **The TV draws items** (60 min). Commit `feat(019): the tv shows the items`.
+- [x] 5. **The TV draws items** (60 min). Commit `feat(019): the tv shows the items`.
   - `itemShapes.test.ts`: for 44, 72 and 96 px: a lying item inside its tile (all its floor corners), the carried one smaller and above 70 px, two on a tile of a table that do not touch, none in a safe; looks and colors differ; the „?” exactly with a label and only in hands; the boxes of the item and of the magnifier do not overlap (20); the order furniture, items, elves on equal and neighbouring tiles (19); the key changes only with look, color, place and room.
   - `roomView.test.ts`: the items are in the view. `roomSlides.test.ts` does not change.
   - Code: `itemShapes.ts`, `drawElf.ts`, `roomView.ts`, `RoomScene.ts`, `mirror.ts`. Look at it once in the browser with a temporary adventure outside the repo and compare with file 02.
