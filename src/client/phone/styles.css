@@ -14,11 +14,19 @@
   --dpad-middle: #222938;
   --card: #192133;
   --card-border: #343d50;
+  /* See common/fonts.css. Every text with a weight has the font of the headings. */
+  --text: Rubik, system-ui, sans-serif;
+  --heading: Fredoka, Rubik, system-ui, sans-serif;
   color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
+}
+
+h1 {
+  font-family: var(--heading);
+  font-weight: 600;
 }
 
 [hidden] {
@@ -31,7 +39,7 @@ body {
   height: 100%;
   background: var(--night);
   color: var(--cream);
-  font-family: system-ui, sans-serif;
+  font-family: var(--text);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
@@ -111,6 +119,7 @@ body {
 
 .label {
   font-size: 18px;
+  font-family: var(--heading);
   font-weight: 600;
 }
 
@@ -162,7 +171,8 @@ body {
   color: var(--night);
   font: inherit;
   font-size: 24px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -231,8 +241,8 @@ body {
   height: 100vh;
   height: 100dvh;
   gap: 8px;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding-left: 12px;
+  padding-right: 12px;
 }
 
 .choose {
@@ -242,6 +252,8 @@ body {
 
 .choose .text {
   font-size: 16px;
+  /* One line in English, too, so that the last elf looks out from below and shows that the list goes on. */
+  letter-spacing: -0.02em;
 }
 
 .elf-list {
@@ -290,6 +302,7 @@ body {
 
 .elf-name {
   font-size: 18px;
+  font-family: var(--heading);
   font-weight: 600;
 }
 
@@ -315,7 +328,8 @@ body {
 }
 
 .elf[data-state='mine'] .elf-owner {
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
 }
 
 .elf-button {
@@ -361,6 +375,7 @@ body {
 .levels-title {
   margin: 0 0 4px;
   font-size: 16px;
+  font-family: var(--heading);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -393,7 +408,8 @@ body {
   border-color: var(--gold);
   background: var(--row-mine);
   color: var(--gold);
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
 }
 
 .level-button[aria-pressed='true']::before {
@@ -407,6 +423,7 @@ body {
 .elf-label {
   margin: 0;
   font-size: 22px;
+  font-family: var(--heading);
   font-weight: 600;
   color: var(--elf);
 }
@@ -475,6 +492,7 @@ body {
 .card-heading {
   margin: 0;
   font-size: 16px;
+  font-family: var(--heading);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.08em;
@@ -558,13 +576,15 @@ body {
   background: var(--cream);
   color: var(--tile);
   font-size: 20px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .card-text.item-nearby {
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -727,6 +747,7 @@ s.close-up-line {
 .digit {
   margin: 0;
   font-size: 64px;
+  font-family: var(--heading);
   font-weight: 700;
   line-height: 1;
   color: var(--digit);
@@ -766,7 +787,8 @@ s.close-up-line {
   background: var(--night);
   color: var(--elf);
   font-size: 16px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
 }
 
 .helper .elf-picture {
@@ -785,6 +807,7 @@ s.close-up-line {
   color: var(--cream);
   font: inherit;
   font-size: 16px;
+  font-family: var(--heading);
   font-weight: 600;
   touch-action: manipulation;
 }
@@ -885,7 +908,8 @@ s.close-up-line {
   background: #0c121a;
   color: var(--gold);
   font-size: 34px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
 }
 
 .slot[data-next] {
@@ -902,6 +926,7 @@ s.close-up-line {
   min-height: 22px;
   margin: 0;
   font-size: 16px;
+  font-family: var(--heading);
   font-weight: 600;
   line-height: 22px;
   text-align: center;
@@ -924,7 +949,8 @@ s.close-up-line {
   color: var(--cream);
   font: inherit;
   font-size: 26px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
   touch-action: manipulation;
 }
 
@@ -973,7 +999,8 @@ s.close-up-line {
   background: var(--cream);
   color: var(--night);
   font-size: 20px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
 }
@@ -1015,6 +1042,7 @@ s.close-up-line {
   color: var(--night);
   font: inherit;
   font-size: 16px;
+  font-family: var(--heading);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -1052,7 +1080,8 @@ s.close-up-line {
   color: var(--night);
   font: inherit;
   font-size: 22px;
-  font-weight: 700;
+  font-family: var(--heading);
+  font-weight: 600;
   line-height: 1.1;
   touch-action: none;
 }

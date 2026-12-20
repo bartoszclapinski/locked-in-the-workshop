@@ -58,6 +58,16 @@ test('on a small phone everything is big enough to tap and "Gotowe" is always vi
 
   for (const language of ['pl', 'en']) {
     await expect(phone.locator('html')).toHaveAttribute('lang', language);
+    // The sixth elf looks out from below, so everybody sees that the list goes on.
+    const sentence = phone.locator('#choose-text');
+    const lineHeight = await sentence.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
+    expect((await boxOf(sentence)).height).toBeLessThan(1.5 * lineHeight);
+    const list = phone.locator('#elf-list');
+    // The round in the other language has scrolled it.
+    await list.evaluate((el) => (el.scrollTop = 0));
+    const { y, height: listHeight } = await boxOf(list);
+    expect((await boxOf(phone.getByTestId('elf-keenEar'))).y).toBeLessThan(y + listHeight - 10);
+
     for (const elf of ELF_IDS) {
       const { height } = await boxOf(phone.getByTestId(`elf-${elf}`));
       expect(height).toBeGreaterThanOrEqual(MIN_TAP_HEIGHT);

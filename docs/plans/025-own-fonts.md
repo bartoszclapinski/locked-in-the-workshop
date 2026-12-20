@@ -241,7 +241,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   - Look at the lobby, a room, the card, the map and the ending in `npm run dev` (criterion 6, by hand).
   - E2E: `feeding`, `plates`, `lobby`, `language`, `ending`, `sharp-picture`, `tv-scale`.
   - Commit: `feat(025): the TV writes in Fredoka and Rubik`
-- [ ] 6. **The phone has the new fonts.** The link in `phone/index.html`, `styles.css` as in "Which font where" and "The other places".
+- [x] 6. **The phone has the new fonts.** The link in `phone/index.html`, `styles.css` as in "Which font where" and "The other places".
   - Test `tests/tooling/phoneFonts.test.ts` reads the CSS files: every rule of `styles.css` with a `font-weight` has `font-family: var(--heading)` after any `font: inherit`, and the other way round; the weight is 600, only `.digit` has 700; there is a rule for `h1`; both `@font-face` have `font-display: block`; no `index.html` has a preload of a font (with the reason in a comment, because somebody will want to add it).
   - E2E `elf-choice.spec.ts`, the test of the small phone: in both languages the sentence under the title has one line, and the top of the sixth elf is inside the list before any scrolling.
   - Look at the phone page in `npm run dev`, too (criterion 6).
