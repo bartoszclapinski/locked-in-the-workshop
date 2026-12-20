@@ -1,7 +1,7 @@
 # src/server
 
 Node server: HTTP (files from `dist/` in `--prod` mode), WebSocket `/ws`, lobby and room code, player sessions,
-the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-38: static files, `/` redirect, WebSocket roles, heartbeat,
+the `tick` loop, saving to `saves/`. It calls the game rules from `src/shared/` and contains none itself. After S-40: static files, `/` redirect, WebSocket roles, heartbeat,
 lobby, elf choice, the difficulty level, the game state, moves, Action, the Magnifier, skills, the keypad, pressure plates, carried items, the end and playing again, secret tokens and returning players (`hub.ts`), the walk to the next room, room code, the adventure (`adventureFile.ts`) and its rooms (`roomFile.ts`) from `content/`, laptop address for the QR code (`lanAddresses.ts`), startup banner.
 
 The hub knows which connection and which `sessionToken` belong to which player; a token never leaves it except in `welcome`. When a connection ends, the player
@@ -20,7 +20,8 @@ The hub asks for a new seed at every Start (`newSeed`, by default `seed.ts`); th
 
 `items.test.ts` carries items over real connections: the lost player, the half second, and that a label goes only to the phone of the carrier, on every level. `itemRooms.test.ts` plays the room of `tests/adventures/carried-items` on every level with 2 to 6 players, without a network, and checks the name of the button before every press.
 
-`warehouse.test.ts`, `reindeerStable.test.ts` and `santasBedroom.test.ts` play the Packing Room and then their own room, as the last one, on every level over real connections, and search every message for secrets. `familyRooms(...ids)` of `testServer.ts` gives them the real adventure with only these rooms, so a new room does not change them.
+`warehouse.test.ts`, `reindeerStable.test.ts`, `boilerRoom.test.ts` and `santasBedroom.test.ts` play the Packing Room and then their own room, as the last one, on every level over real connections, and search every message for secrets. `familyRooms(...ids)` of `testServer.ts` gives them the real adventure with only these rooms, so a new room does not change them.
+`boilerRoom.test.ts` also checks that a phone in the dark gets no name, and loses the phone of the elf with the lantern. `familyFrom(id)` gives the real floors and names, but every room before `id` is completed by one Action; `adventure-end.spec.ts` uses it.
 `familyAdventure.test.ts` plays the whole real list, only on Easy; a new room has to be added there. `FamilyGame` (`testFamily.ts`) has the six phones, and `replay` (`testReplay.ts`) repeats the steps of `RecordedPlay` (`src/shared/game/testPlay.ts`), which plays the same game without a network and finds the ways itself. A step that changes nothing on the TV, such as a code that only unlocks something, is followed on the phone of the player. Tests about the Packing Room or the end of the game take `packingRoomOnly()` of `testServer.ts`, so a new room does not change them.
 
 `ADVENTURE_DIR` starts another adventure, e.g. the three small rooms for tests and playtests (their codes are on the phones). In PowerShell:

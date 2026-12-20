@@ -58,6 +58,9 @@ a word on the TV; use a symbol, a digit or a color instead.
 | the right place (of an item)   | właściwe miejsce          |
 | bucket of feed                 | wiadro karmy              |
 | Rudolph                        | Rudolf                    |
+| lantern                        | Lampa                     |
+| valve                          | zawór                     |
+| boiler                         | kocioł                    |
 
 ## 1. Game loop
 
@@ -105,7 +108,9 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
   who is too early sees the plate go out, and steps off and on again. Once done, they stay done. A group can also wait, with all its plates dark, until something else in the room is done. Nothing can be pushed onto a plate. Recommended numbers: `content/rooms/README.md`
 - items carried to the place where they belong. A place can also wait: until something else in the room is done it refuses everything, and does not say whether the item is the right one
 - a crate pushed by the Strongman (or by two people at once)
-- a dark room, one person has the torch (the TV shows only the lit area)
+- a dark room, one person has the lantern. The TV shows only what it lights, and of the elves in the dark only the caps and the eyes. In the dark an elf can only walk: Action and the Magnifier say „Za ciemno!”, and the phone names nothing.
+  The lantern is carried like any other item and shines on the floor, too. It is called „Lampa”, because „Latarka UV” is the skill of the green elf. Something in the room turns the light on, and from then on the room is an ordinary one. No pressure plates in a dark room yet
+- things that can be taken back, such as a valve that Action opens and closes again. What a code, plates or a full place have done always stays done
 - rotating mirrors to guide a beam
 - a color/sound sequence split between players
 - symbols on the wall readable only by the Rune Reader
@@ -156,7 +161,13 @@ No solution here, because Bartosz plays it: it is in spec 020, which has spoiler
 There are no pressure plates. On the TV the reindeer have signs above their stalls and not names, because two languages may be used at one table. Easy has fewer buckets, a shorter code and one clearer clue; Hard has a longer code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 022, which has spoilers.
 
-## 6c. Room 10 – Santa's Bedroom
+## 6c. Room 4 – Boiler Room
+
+14×10 tiles, 5–10 min on Normal. The first room of the first floor, and it is dark: the group has to stay close to the elf with the lantern and agree where to go. There are valves that can be opened and closed again, and everybody knows a different piece of how they should be set.
+On the TV the valves have signs and not names. Easy has a bigger light, a shorter code and clearer clues; Hard has a smaller light, a longer code, a decoy and no names of elves.
+No solution here, because Bartosz plays it: it is in spec 023, which has spoilers.
+
+## 6d. Room 10 – Santa's Bedroom
 
 12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
 this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.
