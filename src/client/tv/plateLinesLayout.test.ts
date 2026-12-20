@@ -35,17 +35,17 @@ describe('plateLineBoxes', () => {
   });
 
   it('stands on the strip, with more space between two groups', () => {
-    expect(boxes('pl').map(({ top }) => top)).toEqual([464, 504, 548, 588]);
+    expect(boxes('pl').map(({ top }) => top)).toEqual([472, 510, 552, 590]);
     const [first] = boxes('pl');
     const alone = plateLineBoxes(plateLines(groups, 'pl').slice(0, 1), measure);
-    expect(alone).toEqual([{ ...first, top: 588 }]);
+    expect(alone).toEqual([{ ...first, top: 590 }]);
   });
 
   it('has the label and the value next to each other, and all lines end in one place', () => {
     const [number, hold, , together] = boxes('pl');
-    expect(number).toEqual({ x: 1082, top: 464, width: 158, labelX: 1096, value: { x: 1158, width: 76 } });
-    expect(hold).toMatchObject({ width: 209, value: { width: 69 } });
-    expect(together).toEqual({ x: 1046, top: 588, width: 194, labelX: 1060, value: null });
+    expect(number).toEqual({ x: 1084, top: 472, width: 156, labelX: 1096, value: { x: 1158, width: 76 } });
+    expect(hold).toMatchObject({ width: 207, value: { width: 69 } });
+    expect(together).toEqual({ x: 1050, top: 590, width: 190, labelX: 1062, value: null });
     for (const { x, width } of boxes('en')) expect(x + width).toBe(1240);
   });
 

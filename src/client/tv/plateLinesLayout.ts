@@ -13,7 +13,7 @@ export interface PlateLineBox {
 
 /** Inside, from left to right: `start`, the label, `gap`, the pill of the value, `valueEnd`. */
 export const PLATE_LINE = {
-  ...{ height: 36, start: 14, gap: 10, valuePadding: 12, valueEnd: 6, valueHeight: 28 },
+  ...{ height: 34, start: 12, gap: 10, valuePadding: 12, valueEnd: 6, valueHeight: 28 },
   /** The smallest one readable from the sofa. */
   textSize: 24,
 };

@@ -230,7 +230,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   - Test `fonts.test.ts`: the text for a canvas and for Phaser in both weights.
   - E2E: `feeding`, `plates`.
   - Commit: `refactor(025): one place says which font the TV has`
-- [ ] 4. **Space for wider letters.** `PLATE_LINE.start` 12 and `height` 34. With the old, narrower font there is only more space.
+- [x] 4. **Space for wider letters.** `PLATE_LINE.start` 12 and `height` 34. With the old, narrower font there is only more space.
   - Test `plateLinesLayout.test.ts`: the tops 472, 510, 552 and 590, and the new numbers of the boxes, still with the old widths.
   - Test `roomPictures.test.ts`: the widths of the new table, and at least 8 px between the top pill and the floor instead of „right of it”. Before the change of `PLATE_LINE` this test must be red.
   - E2E: `feeding`, `plates`.

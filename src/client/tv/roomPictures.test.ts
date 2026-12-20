@@ -102,19 +102,19 @@ describe('the sentences about feedings in the stable', () => {
   const room = parseRoom('reindeer-stable', stable);
   const projection = roomProjection(room);
 
-  /** Measured in Chromium at 24 px, not bold, rounded up, in the order of `BUCKET_LOOKS`; see the table of plan 024. */
+  /** Rubik 400 at 24 px, measured in Chromium, rounded up, in the order of `BUCKET_LOOKS`; see the table of plan 025. */
   const WIDTHS: Record<'pl' | 'en', Record<ReindeerSign, readonly number[]>> = {
     pl: {
-      star: [220, 227, 278, 252, 228, 222, 242],
-      moon: [195, 202, 253, 227, 203, 197, 217],
-      bell: [216, 223, 274, 248, 224, 218, 238],
-      nose: [189, 196, 246, 220, 196, 191, 211],
+      star: [232, 238, 294, 264, 241, 235, 253],
+      moon: [208, 214, 271, 240, 217, 211, 230],
+      bell: [226, 232, 288, 258, 235, 229, 248],
+      nose: [198, 204, 260, 230, 206, 201, 219],
     },
     en: {
-      star: [170, 201, 205, 202, 191, 188, 262],
-      moon: [192, 224, 227, 225, 214, 210, 285],
-      bell: [167, 199, 202, 199, 188, 185, 260],
-      nose: [174, 205, 209, 206, 195, 191, 266],
+      star: [183, 216, 222, 218, 206, 202, 278],
+      moon: [198, 230, 236, 233, 220, 216, 292],
+      bell: [178, 210, 216, 213, 200, 196, 272],
+      nose: [182, 215, 221, 217, 205, 201, 277],
     },
   };
   const front = project(projection, room.cols, room.rows);
@@ -151,7 +151,7 @@ describe('the sentences about feedings in the stable', () => {
       const boxes = boxesOf(language);
       expect(boxes).toHaveLength(3);
       for (const { x, top, width } of boxes) {
-        expect(x).toBeGreaterThan(floorEndsAt(top));
+        expect(x).toBeGreaterThanOrEqual(floorEndsAt(top) + 8);
         expect(x).toBeGreaterThan(stalls.right);
         expect(x + width).toBeLessThan(WIDTH);
         expect(top + PLATE_LINE.height).toBeLessThanOrEqual(PILL.top - 8);

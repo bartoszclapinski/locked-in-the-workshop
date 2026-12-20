@@ -172,7 +172,7 @@ for (const language of ['pl', 'en'] as const) {
     await expect(tv.locator('html')).toHaveAttribute('lang', language);
     await expectLines(tv, []);
     await drawn(tv);
-    const beside: Part = { x: 0, y: 0, width: floorEndsAt(464), height: STRIP.y };
+    const beside: Part = { x: 0, y: 0, width: floorEndsAt(472), height: STRIP.y };
     const [strip, floor] = [await picture(tv, STRIP), await picture(tv, beside)];
 
     show(bigRoom(inProgress));
