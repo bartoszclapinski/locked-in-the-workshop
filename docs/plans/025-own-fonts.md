@@ -1,7 +1,7 @@
 # Plan 025. Own fonts
 
 - Spec: `docs/specs/025-own-fonts.md` (story S-49)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/025-own-fonts`)
 
@@ -219,7 +219,7 @@ Not changed: `src/server/`, `src/shared/`, `content/`, `vite.config.ts`, `packag
 
 Each step: test first, then code, `npm run check`, commit. The whole E2E suite takes about 22 minutes, so it runs once, in step 8; the other steps name the files to run.
 
-- [ ] 1. **The font files.** Make them as in "The font files", with `make_fonts.py` from Appendix A, the two licenses and the README. Nothing uses them yet.
+- [x] 1. **The font files.** Make them as in "The font files", with `make_fonts.py` from Appendix A, the two licenses and the README. Nothing uses them yet.
   - Test `tests/tooling/fontFiles.test.ts`: both files begin with `wOF2`; all `.woff2` files together, which is what one page loads, have at most 300 KB; next to each font is its license with the copyright line and "SIL OPEN FONT LICENSE Version 1.1".
   - Compare the SHA-256 with the table once, by hand.
   - Commit: `feat(025): Fredoka and Rubik as files of the game`
