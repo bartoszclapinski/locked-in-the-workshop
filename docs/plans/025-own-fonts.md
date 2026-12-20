@@ -255,7 +255,7 @@ Each step: test first, then code, `npm run check`, commit. The whole E2E suite t
   4. _Nothing is cut off._ A fake lobby with the code „ŻÓŚĆ” and the names from "Nothing is cut off", and a card with the title „ŻÓŚĆ Źdźbło ąęgj”: the height of the ink, found with `edgesOf`, is the one of `actualBoundingBoxAscent` and `Descent` within 1 px. The same lobby: the title has two lines (two `fillText` of 88 px), and every name and skill is at most 133 px wide, in both languages.
   - E2E: `fonts`.
   - Commit: `test(025): own fonts on a real TV page and phones`
-- [ ] 8. **E2E: fonts that are late or do not come**, in the same file.
+- [x] 8. **E2E: fonts that are late or do not come**, in the same file.
   - **How it holds a font:** a route for `**/*.woff2` waits for a promise of the test. `page.goto` waits for the event `load`, and that one waits for the fonts (_measured_: 5.1 s with a font of 5 s). So the test takes the page from the `prepare` function of `openTvPage` or `openPhone`, and waits for the opening only after it has let the fonts go. A picture of a page that waits for its fonts must come from CDP (`Page.captureScreenshot`), because `page.screenshot` waits for fonts, too.
   5. _Late._ The fonts are held for 1 second. Meanwhile the hidden `tv-counter` says „0 / 6”, no `fillText` has happened, and on the phone the form is there and its title has no bright pixel. Then the first `fillText` has Fredoka, and the title can be seen.
   6. _Too late._ Held for 5 seconds: after about 3 the TV draws in `system-ui`, and the phone shows its title. After the fonts come and the language changes, every new text of the TV still has `system-ui`.

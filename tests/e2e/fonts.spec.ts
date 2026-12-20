@@ -21,10 +21,17 @@ import {
   drawn,
   edgesOf,
   expectNoProblems,
+  finish,
+  joinAs,
   joinPath,
   openPhone,
   openTv,
   openTvPage,
+  SEAT_ENDS,
+  takeElf,
+  takesTaps,
+  tapReady,
+  walkOlaToTheSafe,
   type Part,
 } from './pages';
 
@@ -443,4 +450,146 @@ test('the texts of the lobby stay in their places with the longest names', async
     await tv.keyboard.press('l');
   }
   expectNoProblems(tv);
+});
+
+// Fonts that come late or not at all.
+
+/** Without the names of the own fonts; canvases write 700 as "bold". */
+const isOfDevice = ({ font }: DrawnText): boolean =>
+  !/Fredoka|Rubik/.test(font) && font.includes('system-ui');
+
+interface HeldPage {
+  readonly page: Page;
+  /** When the page began to load. */
+  readonly start: number;
+  /** Lets the fonts go and waits until the page has loaded. */
+  readonly letGo: () => Promise<void>;
+}
+
+/** `page.goto` waits for the fonts, too, so the page comes from `prepare`, before it is open. */
+async function openWithHeldFonts(
+  open: (prepare: (page: Page) => Promise<void>) => Promise<Page>,
+): Promise<HeldPage> {
+  let release = (): void => undefined;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  let opening: Promise<Page> | undefined;
+  const page = await new Promise<Page>((resolve, reject) => {
+    opening = open(async (page) => {
+      await recordTexts(page);
+      await page.route('**/*.woff2', async (route) => {
+        await released;
+        await route.continue();
+      });
+      resolve(page);
+    });
+    opening.catch(reject);
+  });
+  const start = Date.now();
+  return {
+    page,
+    start,
+    letGo: async () => {
+      release();
+      await opening;
+    },
+  };
+}
+
+/** Bright pixels in the place of the title of the form. Not `page.screenshot`, which waits for the fonts. */
+async function brightInTitle(phone: Page): Promise<number> {
+  const box = await phone.locator('#title').boundingBox();
+  if (!box) throw new Error('no title');
+  const session = await phone.context().newCDPSession(phone);
+  const { data } = await session.send('Page.captureScreenshot', { clip: { ...box, scale: 1 } });
+  await session.detach();
+  return phone.evaluate(async (png) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${png}`;
+    await image.decode();
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    if (!context) throw new Error('no 2d context');
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    return pixels.filter((value, i) => i % 4 === 0 && value > 200).length;
+  }, data);
+}
+
+test('a font that is a second late: no text in another one before', async ({ browser }) => {
+  const tv = await openWithHeldFonts((prepare) => openTvPage(browser, {}, prepare));
+  const phone = await openWithHeldFonts((prepare) => openPhone(browser, '/phone/', undefined, prepare));
+  // The TV is already connected, and the form is there, without letters.
+  await expect(tv.page.getByTestId('tv-counter')).toHaveText('0 / 6');
+  await expect(phone.page.getByTestId('join-form')).toBeVisible();
+  expect(await brightInTitle(phone.page)).toBe(0);
+  await tv.page.waitForTimeout(Math.max(0, tv.start + 1000 - Date.now()));
+  expect(await drawnTexts(tv.page)).toEqual([]);
+
+  const released = Date.now();
+  // Otherwise the limit of 3 seconds could have passed on a slow computer, and this test would say nothing.
+  expect(released - tv.start).toBeLessThan(2500);
+  await Promise.all([tv.letGo(), phone.letGo()]);
+  await expect.poll(async () => (await drawnTexts(tv.page)).length).toBeGreaterThan(0);
+  const texts = await drawnTexts(tv.page);
+  expect(withoutSize(texts[0]?.font ?? '')).toBe(BOLD);
+  expect(texts.filter(isOfDevice)).toEqual([]);
+  await expect.poll(() => brightInTitle(phone.page)).toBeGreaterThan(100);
+  for (const { page } of [tv, phone]) expectNoProblems(page);
+});
+
+test('fonts later than 3 seconds: the TV keeps the font of the device', async ({ browser }) => {
+  const tv = await openWithHeldFonts((prepare) => openTvPage(browser, {}, prepare));
+  const phone = await openWithHeldFonts((prepare) => openPhone(browser, '/phone/', undefined, prepare));
+  await expect.poll(async () => (await drawnTexts(tv.page)).length, { timeout: 4500 }).toBeGreaterThan(0);
+  const [first] = await drawnTexts(tv.page);
+  expect((first?.at ?? 0) - tv.start).toBeGreaterThan(2900);
+  await expect.poll(() => brightInTitle(phone.page), { timeout: 4500 }).toBeGreaterThan(100);
+  await tv.page.waitForTimeout(Math.max(0, phone.start + 5000 - Date.now()));
+
+  await Promise.all([tv.letGo(), phone.letGo()]);
+  await tv.page.evaluate(() => document.fonts.ready);
+  const before = (await drawnTexts(tv.page)).length;
+  await tv.page.keyboard.press('l');
+  await expect(tv.page.getByTestId('tv-title')).toHaveText('Locked in the Workshop');
+  await expect.poll(async () => (await drawnTexts(tv.page)).length).toBeGreaterThan(before);
+  await drawn(tv.page);
+  const texts = await drawnTexts(tv.page);
+  expect(texts.filter((one) => !isOfDevice(one))).toEqual([]);
+  for (const { page } of [tv, phone]) expectNoProblems(page);
+});
+
+test('without the fonts the game can be played to the end', async ({ browser }) => {
+  test.setTimeout(60_000);
+  // No `expectNoProblems` here, because the browser reports the missing files.
+  const block = async (page: Page): Promise<void> => {
+    await recordTexts(page);
+    await page.route('**/*.woff2', (route) => route.abort());
+  };
+  const tv = await openTvPage(browser, {}, block);
+  await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', SEAT_ENDS);
+  const path = await joinPath(tv);
+  const open = async (name: string, elf: 'keenEar' | 'handyman'): Promise<Page> => {
+    const phone = await openPhone(browser, path, undefined, block);
+    await joinAs(phone, name);
+    await takeElf(phone, elf);
+    await tapReady(phone);
+    return phone;
+  };
+  const [ola, kuba] = [await open('Ola', 'keenEar'), await open('Kuba', 'handyman')];
+  await ola.getByTestId('start-button').tap();
+  for (const phone of [ola, kuba]) await takesTaps(phone, 'pad', {});
+  await walkOlaToTheSafe(ola);
+  await finish(ola);
+  await expect(kuba.getByTestId('done')).toBeVisible();
+  await expect(tv.getByTestId('tv-done-heading')).toHaveText('Pokój ukończony');
+  await drawn(tv);
+
+  const texts = await drawnTexts(tv);
+  expect(texts.map(({ text }) => text)).toContain('Pokój ukończony');
+  expect(texts.filter((one) => !isOfDevice(one))).toEqual([]);
+  for (const page of [tv, ola, kuba]) {
+    const loaded = await page.evaluate(
+      () => [...document.fonts].filter(({ status }) => status === 'loaded').length,
+    );
+    expect(loaded).toBe(0);
+  }
 });
