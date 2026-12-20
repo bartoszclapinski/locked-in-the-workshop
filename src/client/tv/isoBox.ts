@@ -76,7 +76,7 @@ export function round(
   return { points, fill };
 }
 
-/** Round on the screen, whatever it is on. */
-export function circle(centre: ScreenPoint, radius: number, fill: number): Shape {
-  return round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill);
+/** Round on the screen, whatever it is on. A small one far away needs fewer `corners`. */
+export function circle(centre: ScreenPoint, radius: number, fill: number, corners = CIRCLE_CORNERS): Shape {
+  return round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill, corners);
 }

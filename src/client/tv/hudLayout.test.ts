@@ -20,7 +20,8 @@ import { flatShapes, standingPieces } from './objectShapes';
 import { roomProjection, roomShapes } from './roomShapes';
 import { strings } from './strings';
 import { HUD_WIDTHS } from './testHudWidths';
-import { boxPolygon, circlePolygon, distance, type Polygon } from './testGeometry';
+import { distance, type Polygon } from './screenGeometry';
+import { boxPolygon, circlePolygon } from './testGeometry';
 
 /** A text of the table at another size is as much wider as its letters are bigger. */
 function measure(text: string, size: number, bold: boolean): number {

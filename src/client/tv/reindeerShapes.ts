@@ -20,8 +20,11 @@ const FACE = {
 const RED_NOSE = { dull: 0x8c3a35, shining: 0xf0363a, light: 0xff7a5c, spark: 0xffd9cf };
 const CHAIN = 0x8b6b4c;
 
-/** Higher than the posts of the next stall, which is drawn later. */
-const SIGN_HEIGHT = 104;
+/**
+ * The sign hangs at the back edge between the two tiles, higher than the posts of the next stall, which is drawn later.
+ * Its chains go up to `chainTop` above its middle. The garland on the wall keeps away from it.
+ */
+export const REINDEER_SIGN = { along: 1, height: 104, chainTop: SIGN_RADIUS + 8 } as const;
 
 /** Of a heap of feed in the trough, in tiles: as wide as a carried bucket. */
 const HEAP_WIDTH = 0.375;
@@ -121,11 +124,11 @@ function nose(centre: ScreenPoint, fed: boolean, isRudolph: boolean): Shape[] {
 }
 
 function hangingSign(at: At, sign: ObjectSign): Shape[] {
-  const centre = at(1, 0, SIGN_HEIGHT);
+  const centre = at(REINDEER_SIGN.along, 0, REINDEER_SIGN.height);
   const onWall = (side: -1 | 1): Shape =>
     line(
       { x: centre.x + side * 12, y: centre.y - 14 },
-      { x: centre.x + side * 5, y: centre.y - SIGN_RADIUS - 8 },
+      { x: centre.x + side * 5, y: centre.y - REINDEER_SIGN.chainTop },
       2,
       CHAIN,
     );

@@ -82,7 +82,7 @@ function cloud({ x, y }: ScreenPoint, size: number): Shape[] {
 }
 
 /** How high the middle of the sign is: above the caps of elves that stand in front of the valve. */
-const SIGN_HEIGHT = 76;
+export const VALVE_SIGN_HEIGHT = 76;
 const WHEEL_HEIGHT = 27;
 
 /** A short pipe with a wheel, and behind it a post with the sign. The wheel of an `open` one is turned and golden. */
@@ -107,7 +107,7 @@ export function valve(at: At, _i: number, _count: number, open: boolean, sign?: 
       end(middle.y - z - height, COPPER.top),
     ];
   };
-  const top = at(0.5, 0.5, SIGN_HEIGHT);
+  const top = at(0.5, 0.5, VALVE_SIGN_HEIGHT);
   return [
     ...(sign === undefined ? [] : [line(at(0.4, 0.4, 0), { x: top.x, y: top.y + 10 }, 5, IRON.left)]),
     ...pipe(0, 17, 6),

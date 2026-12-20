@@ -51,6 +51,7 @@ import { HEIGHT, WIDTH } from './screen';
 import { positionAt } from './slide';
 import { strings } from './strings';
 import { PILL, PILL_TEXT_X, stripPills } from './stripLayout';
+import { wallDecorShapes } from './wallDecor';
 
 /** The feet of the 60×78 drawing, which stand in the middle of a tile. */
 const ELF = { scale: 0.95, feetX: 30, feetY: 73 };
@@ -235,6 +236,7 @@ export class RoomScene extends Phaser.Scene {
     const projection = roomProjection(room);
     this.empty.removeAll(true);
     this.empty.add(this.drawShapes(roomShapes(room)));
+    this.empty.add(this.drawShapes(wallDecorShapes(room, objects)));
     this.flat.removeAll(true);
     this.flatPictures = objects.flatMap((object) => {
       const shapes = flatShapes([object], projection);

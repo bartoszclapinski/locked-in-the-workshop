@@ -237,7 +237,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `objectDecor.test.ts`: four presents on a conveyor of four tiles, each in the piece of its tile; note and candle on a table of two tiles and of one; nothing without `decor`; five baubles on every tree; everything lies above the top of its object and inside its tiles.
   - The same file: every color of `decorColors.ts` against every elf color (14).
   - `objectShapes.test.ts`, `roomPictures.test.ts` keep their expectations.
-- [ ] 8. **The garland and the window** (60 min). Commit `feat(027): lights and a winter window on the walls`.
+- [x] 8. **The garland and the window** (60 min). Commit `feat(027): lights and a winter window on the walls`.
   - `wallDecor.test.ts`:
     - every room of the family: no bulb, piece of wire or part of the window touches a polygon of `wallSigns`, and everything is between the top of the wall and the floor (13); the number of bulbs is as in the table above, so a garland cannot vanish unnoticed;
     - `wallSigns` covers what is really drawn: every corner of the lamp, the board and the signs from `objectShapes` is inside its polygon;
