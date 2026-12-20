@@ -1,0 +1,907 @@
+{
+  "cols": 12,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": { "x": 4, "y": 7 },
+    "handyman": { "x": 5, "y": 7 },
+    "tiny": { "x": 6, "y": 7 },
+    "uvTorch": { "x": 4, "y": 8 },
+    "runeReader": { "x": 5, "y": 8 },
+    "keenEar": { "x": 6, "y": 8 }
+  },
+  "drawnCodes": { "alarm": { "length": 4 } },
+  "plates": [
+    {
+      "id": "wake",
+      "tiles": [
+        { "x": 4, "y": 6 },
+        { "x": 6, "y": 6 },
+        { "x": 8, "y": 4 },
+        { "x": 2, "y": 4 },
+        { "x": 4, "y": 2 },
+        { "x": 6, "y": 2 }
+      ],
+      "needed": { "2": 2, "3": 3, "4": 4, "5": 5, "6": 6 },
+      "way": { "holdSeconds": 3 },
+      "shinesWhen": "clockOn",
+      "flag": "awake",
+      "message": {
+        "pl": "Mikołaj otwiera oczy! Podejdź do łóżka.",
+        "en": "Santa opens his eyes! Go to his bed."
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": "bed",
+      "look": "bed",
+      "tiles": [
+        { "x": 4, "y": 4 },
+        { "x": 5, "y": 4 },
+        { "x": 6, "y": 4 }
+      ],
+      "blocks": true,
+      "openWhen": "awake",
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "awake" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": { "pl": "Mikołaj wstał!", "en": "Santa is up!" },
+              "ending": [
+                {
+                  "pl": "Sanie już lecą, a worek jest pełen prezentów.",
+                  "en": "The sleigh is on its way with a sack full of presents."
+                },
+                {
+                  "pl": "„Dziękuję, elfy! Bez was przespałbym święta!”",
+                  "en": "“Thank you, elves! I would have slept through it all!”"
+                },
+                { "pl": "Wesołych Świąt!", "en": "Merry Christmas!" }
+              ]
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "clockOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeden elf nie wystarczy. Stańcie wszyscy na płytach!",
+                "en": "One elf is not enough. All of you, onto the plates!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Chrrr… Mikołaj przewrócił się na drugi bok.",
+                "en": "Zzz… Santa has turned over."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Łóżko Mikołaja", "en": "Santa's bed" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "awake" }],
+          "title": { "pl": "Mikołaj nie śpi!", "en": "Santa is awake!" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby powiedzieć mu „dzień dobry”.",
+                "en": "Press Action to say good morning."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "clockOn" }],
+          "title": { "pl": "Mikołaj śpi dalej", "en": "Santa sleeps on" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Obudzicie go tylko wszyscy razem.",
+                "en": "Only all of you together can wake him."
+              }
+            },
+            {
+              "text": {
+                "pl": "Stańcie na świecących płytach wokół łóżka.",
+                "en": "Stand on the shining plates around the bed."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "keenEar" }],
+          "title": { "pl": "Mikołaj mamrocze", "en": "Santa is mumbling" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Moje kakao… w czerwonym prezencie…”",
+                "en": "“My cocoa… in the red present…”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Mikołaj śpi", "en": "Santa is asleep" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś mamrocze przez sen. Zrozumie to tylko Fioletowy, czyli Słuch.",
+                "en": "He mumbles in his sleep. Only Purple, the Keen Ear, can make it out."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "look": "clock",
+      "tiles": [{ "x": 11, "y": 0 }],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Wielki budzik", "en": "Big alarm clock" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "clockOn" }],
+          "title": { "pl": "Budzik dzwoni", "en": "The clock is ringing" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Mikołaj go nie słyszy. Stańcie wszyscy wokół łóżka.",
+                "en": "Santa does not hear it. All of you, stand around the bed."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "nightstandFull" },
+            { "type": "flag", "flag": "wardrobeFull" },
+            { "type": "flag", "flag": "treeFull" }
+          ],
+          "title": { "pl": "Wielki budzik", "en": "Big alarm clock" },
+          "lines": [
+            { "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." } }
+          ],
+          "keypad": {
+            "drawnCode": "alarm",
+            "flag": "clockOn",
+            "message": {
+              "pl": "Drrryń! Budzik dzwoni, a Mikołaj śpi dalej.",
+              "en": "Rrring! The clock rings, but Santa sleeps on."
+            }
+          }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Budzik stoi", "en": "The clock has stopped" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Najpierw przygotujcie wszystko dla Mikołaja:",
+                "en": "First get everything ready for Santa:"
+              }
+            },
+            {
+              "text": {
+                "pl": "szafkę nocną, półkę na ubrania i choinkę.",
+                "en": "the nightstand, the shelf for clothes and the tree."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nightstand",
+      "look": "table",
+      "tiles": [{ "x": 3, "y": 0 }],
+      "blocks": true,
+      "waitsFor": ["glasses", "cocoa"],
+      "completeFlag": "nightstandFull",
+      "completeMessage": {
+        "pl": "Okulary i kakao czekają. Ale lampka nie świeci…",
+        "en": "Glasses and cocoa are ready. But the lamp is off…"
+      },
+      "wrongMessage": {
+        "pl": "To nie tutaj. Kto wie, co jest w środku?",
+        "en": "Not here. Who knows what is inside?"
+      },
+      "name": { "pl": "Szafka nocna", "en": "Nightstand" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "nightstandFull" },
+            { "type": "skill", "elf": "handyman" }
+          ],
+          "title": { "pl": "Naprawiona lampka", "en": "Lamp repaired" },
+          "lines": [
+            { "text": { "pl": "Na abażurze świeci cyfra", "en": "A digit shines on the lampshade" } }
+          ],
+          "digit": { "drawnCode": "alarm", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "nightstandFull" }],
+          "title": { "pl": "Zepsuta lampka", "en": "Broken lamp" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naprawi ją tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "Only Orange, the Handyman, can repair it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Karteczka od Mikołaja", "en": "A note from Santa" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Tu mają leżeć okulary i kakao.”",
+                "en": "“My glasses and cocoa belong here.”"
+              }
+            },
+            {
+              "text": {
+                "pl": "Ktoś zapakował je w prezenty!",
+                "en": "Somebody has wrapped them as presents!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "look": "shelf",
+      "tiles": [
+        { "x": 6, "y": 0 },
+        { "x": 7, "y": 0 }
+      ],
+      "blocks": true,
+      "waitsFor": ["hat", "belt"],
+      "completeFlag": "wardrobeFull",
+      "completeMessage": { "pl": "Ubranie Mikołaja czeka.", "en": "Santa's clothes are ready." },
+      "wrongMessage": {
+        "pl": "To nie tutaj. Kto wie, co jest w środku?",
+        "en": "Not here. Who knows what is inside?"
+      },
+      "name": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "wardrobeFull" }],
+          "title": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+          "lines": [{ "text": { "pl": "Wszystko wisi na miejscu.", "en": "Everything is in its place." } }]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [
+            { "text": { "pl": "Na desce świeci napis:", "en": "A sign glows on the board:" } },
+            {
+              "text": {
+                "pl": "„Czapka: zielony prezent. Pas: fioletowy.”",
+                "en": "“Hat: green present. Belt: purple.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Brakuje ubrania Mikołaja. Niewidzialny napis przeczyta tylko Zielony, czyli Latarka UV.",
+                "en": "Santa's clothes are missing. Only Green, the UV Torch, can read the invisible sign."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "look": "tree",
+      "tiles": [{ "x": 0, "y": 0 }],
+      "blocks": true,
+      "waitsFor": ["gift"],
+      "completeFlag": "treeFull",
+      "completeMessage": {
+        "pl": "Niespodzianka dla Mikołaja czeka. Spójrz na gwiazdę!",
+        "en": "The surprise for Santa is ready. Look at the star!"
+      },
+      "wrongMessage": {
+        "pl": "To nie tutaj. Kto wie, co jest w środku?",
+        "en": "Not here. Who knows what is inside?"
+      },
+      "name": { "pl": "Choinka Mikołaja", "en": "Santa's Christmas tree" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "treeFull" }],
+          "title": { "pl": "Gwiazda się zapaliła", "en": "The star has lit up" },
+          "lines": [
+            { "text": { "pl": "W środku gwiazdy widać cyfrę", "en": "There is a digit inside the star" } }
+          ],
+          "digit": { "drawnCode": "alarm", "place": 4 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Pusto pod choinką", "en": "Nothing under the tree" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Tu ma leżeć niespodzianka od was dla Mikołaja.",
+                "en": "Your surprise for Santa belongs here."
+              }
+            },
+            { "text": { "pl": "Nikt nie pamięta, jaki ma kolor.", "en": "Nobody remembers its color." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 4 },
+        { "x": 0, "y": 5 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 4 },
+        { "x": 0, "y": 5 }
+      ],
+      "name": { "pl": "Ściana z runami", "en": "Wall with runes" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "runeReader" }],
+          "title": { "pl": "Runy elfów", "en": "Elf runes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Okulary śpią w niebieskim prezencie.”",
+                "en": "“The glasses sleep in the blue present.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "chest",
+      "look": "crate",
+      "tiles": [{ "x": 1, "y": 8 }],
+      "blocks": true,
+      "name": { "pl": "Ciężki kufer", "en": "Heavy chest" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "Pod wiekiem", "en": "Under the lid" },
+          "lines": [
+            {
+              "text": { "pl": "Na wieku ktoś wyrzeźbił cyfrę", "en": "Somebody carved a digit into the lid" }
+            }
+          ],
+          "digit": { "drawnCode": "alarm", "place": 1 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ani drgnie", "en": "It won't budge" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wieko podniesie tylko Czerwony, czyli Siłacz.",
+                "en": "Only Red, the Strongman, can lift the lid."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "vent",
+      "look": "shaft",
+      "tiles": [{ "x": 9, "y": 8 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 9, "y": 8 },
+        { "x": 9, "y": 7 },
+        { "x": 10, "y": 8 },
+        { "x": 9, "y": 9 },
+        { "x": 8, "y": 8 }
+      ],
+      "name": { "pl": "Wąski szyb", "en": "Narrow shaft" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "title": { "pl": "W szybie", "en": "In the shaft" },
+          "lines": [
+            { "text": { "pl": "Ktoś narysował cyfrę w kurzu", "en": "Somebody drew a digit in the dust" } }
+          ],
+          "digit": { "drawnCode": "alarm", "place": 2 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wejdzie tam tylko Żółty, czyli Mały.",
+                "en": "Only Yellow, Tiny, can get in there."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "cocoa",
+      "look": "present",
+      "color": "red",
+      "tile": { "x": 10, "y": 6 },
+      "name": { "pl": "Czerwony prezent", "en": "Red present" }
+    },
+    {
+      "id": "glasses",
+      "look": "present",
+      "color": "blue",
+      "tile": { "x": 2, "y": 7 },
+      "name": { "pl": "Niebieski prezent", "en": "Blue present" }
+    },
+    {
+      "id": "hat",
+      "look": "present",
+      "color": "green",
+      "tile": { "x": 10, "y": 4 },
+      "name": { "pl": "Zielony prezent", "en": "Green present" }
+    },
+    {
+      "id": "belt",
+      "look": "present",
+      "color": "purple",
+      "tile": { "x": 8, "y": 6 },
+      "name": { "pl": "Fioletowy prezent", "en": "Purple present" }
+    },
+    {
+      "id": "gift",
+      "look": "present",
+      "color": "gold",
+      "tile": { "x": 11, "y": 9 },
+      "name": { "pl": "Złoty prezent", "en": "Gold present" }
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "alarm": { "length": 3 } },
+      "plates": { "wake": { "way": { "holdSeconds": 2 } } },
+      "items": { "belt": { "inRoom": false } },
+      "clock": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "clockOn" }],
+            "title": { "pl": "Budzik dzwoni", "en": "The clock is ringing" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Mikołaj go nie słyszy. Stańcie wszyscy wokół łóżka.",
+                  "en": "Santa does not hear it. All of you, stand around the bed."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "nightstandFull" },
+              { "type": "flag", "flag": "wardrobeFull" },
+              { "type": "flag", "flag": "treeFull" }
+            ],
+            "title": { "pl": "Wielki budzik", "en": "Big alarm clock" },
+            "lines": [
+              { "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." } },
+              {
+                "text": {
+                  "pl": "Szukajcie ich w kufrze, w szybie i na szafce nocnej.",
+                  "en": "Look in the chest, in the shaft and on the nightstand."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "alarm",
+              "flag": "clockOn",
+              "message": {
+                "pl": "Drrryń! Budzik dzwoni, a Mikołaj śpi dalej.",
+                "en": "Rrring! The clock rings, but Santa sleeps on."
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Budzik stoi", "en": "The clock has stopped" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Najpierw przygotujcie wszystko dla Mikołaja:",
+                  "en": "First get everything ready for Santa:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "szafkę nocną, półkę na ubrania i choinkę.",
+                  "en": "the nightstand, the shelf for clothes and the tree."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "wardrobe": {
+        "waitsFor": ["hat"],
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "wardrobeFull" }],
+            "title": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+            "lines": [{ "text": { "pl": "Wszystko wisi na miejscu.", "en": "Everything is in its place." } }]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Na desce świeci napis:", "en": "A sign glows on the board:" } },
+              { "text": { "pl": "„Czapka: zielony prezent.”", "en": "“Hat: green present.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Brakuje ubrania Mikołaja. Niewidzialny napis przeczyta tylko Zielony, czyli Latarka UV.",
+                  "en": "Santa's clothes are missing. Only Green, the UV Torch, can read the invisible sign."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      },
+      "tree": {
+        "completeMessage": {
+          "pl": "Niespodzianka dla Mikołaja czeka.",
+          "en": "The surprise for Santa is ready."
+        },
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "treeFull" }],
+            "title": { "pl": "Gwiazda się zapaliła", "en": "The star has lit up" },
+            "lines": [{ "text": { "pl": "Mikołaj się ucieszy!", "en": "Santa will be happy!" } }]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusto pod choinką", "en": "Nothing under the tree" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Tu ma leżeć niespodzianka od was dla Mikołaja.",
+                  "en": "Your surprise for Santa belongs here."
+                }
+              },
+              { "text": { "pl": "Nikt nie pamięta, jaki ma kolor.", "en": "Nobody remembers its color." } }
+            ]
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "alarm": { "length": 5, "without": [7] } },
+      "plates": { "wake": { "way": { "sameTime": true } } },
+      "bed": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "awake" }],
+            "title": { "pl": "Mikołaj nie śpi!", "en": "Santa is awake!" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby powiedzieć mu „dzień dobry”.",
+                  "en": "Press Action to say good morning."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "clockOn" }],
+            "title": { "pl": "Mikołaj śpi dalej", "en": "Santa sleeps on" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Obudzicie go tylko wszyscy razem.",
+                  "en": "Only all of you together can wake him."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Stańcie na świecących płytach wokół łóżka.",
+                  "en": "Stand on the shining plates around the bed."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "nightstandFull" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Mikołaj chrapie", "en": "Santa is snoring" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Chrapie tyle razy, ile wynosi cyfra",
+                  "en": "He snores a digit, over and over"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "alarm", "place": 5 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Mikołaj mamrocze", "en": "Santa is mumbling" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Moje kakao… w czerwonym prezencie… Jeszcze 7 minut…”",
+                  "en": "“My cocoa… in the red present… 7 more minutes…”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Mikołaj śpi", "en": "Santa is asleep" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś mamrocze przez sen. Trzeba bardzo dobrego ucha.",
+                  "en": "He mumbles in his sleep. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "clock": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "clockOn" }],
+            "title": { "pl": "Budzik dzwoni", "en": "The clock is ringing" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Mikołaj go nie słyszy. Stańcie wszyscy wokół łóżka.",
+                  "en": "Santa does not hear it. All of you, stand around the bed."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "nightstandFull" },
+              { "type": "flag", "flag": "wardrobeFull" },
+              { "type": "flag", "flag": "treeFull" }
+            ],
+            "title": { "pl": "Wielki budzik", "en": "Big alarm clock" },
+            "lines": [
+              { "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." } }
+            ],
+            "keypad": {
+              "drawnCode": "alarm",
+              "flag": "clockOn",
+              "message": {
+                "pl": "Drrryń! Budzik dzwoni, a Mikołaj śpi dalej.",
+                "en": "Rrring! The clock rings, but Santa sleeps on."
+              }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Budzik stoi", "en": "The clock has stopped" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Najpierw przygotujcie wszystko dla Mikołaja:",
+                  "en": "First get everything ready for Santa:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "szafkę nocną, półkę na ubrania i choinkę.",
+                  "en": "the nightstand, the shelf for clothes and the tree."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nightstand": {
+        "wrongMessage": { "pl": "To nie tutaj.", "en": "Not here." },
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "nightstandFull" },
+              { "type": "skill", "elf": "handyman" }
+            ],
+            "title": { "pl": "Naprawiona lampka", "en": "Lamp repaired" },
+            "lines": [
+              { "text": { "pl": "Na abażurze świeci cyfra", "en": "A digit shines on the lampshade" } }
+            ],
+            "digit": { "drawnCode": "alarm", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "nightstandFull" }],
+            "title": { "pl": "Zepsuta lampka", "en": "Broken lamp" },
+            "lines": [{ "text": { "pl": "Ktoś musi ją naprawić.", "en": "Somebody has to repair it." } }]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Karteczka od Mikołaja", "en": "A note from Santa" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Tu mają leżeć okulary i kakao.”",
+                  "en": "“My glasses and cocoa belong here.”"
+                }
+              },
+              {
+                "text": {
+                  "pl": "Ktoś zapakował je w prezenty!",
+                  "en": "Somebody has wrapped them as presents!"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "wardrobe": {
+        "wrongMessage": { "pl": "To nie tutaj.", "en": "Not here." },
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "wardrobeFull" }],
+            "title": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+            "lines": [{ "text": { "pl": "Wszystko wisi na miejscu.", "en": "Everything is in its place." } }]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Na desce świeci napis:", "en": "A sign glows on the board:" } },
+              {
+                "text": {
+                  "pl": "„Czapka: zielony prezent. Pas: fioletowy.”",
+                  "en": "“Hat: green present. Belt: purple.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Półka na ubrania", "en": "Shelf for clothes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Brakuje ubrania Mikołaja. W zwykłym świetle napisu nie widać.",
+                  "en": "Santa's clothes are missing. Ordinary light does not show the sign."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "tree": { "wrongMessage": { "pl": "To nie tutaj.", "en": "Not here." } },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Okulary śpią w niebieskim prezencie.”",
+                  "en": "“The glasses sleep in the blue present.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "chest": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "Pod wiekiem", "en": "Under the lid" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na wieku ktoś wyrzeźbił cyfrę",
+                  "en": "Somebody carved a digit into the lid"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "alarm", "place": 1 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ani drgnie", "en": "It won't budge" },
+            "lines": [
+              { "text": { "pl": "Trzeba kogoś naprawdę silnego.", "en": "It takes somebody really strong." } }
+            ]
+          }
+        ]
+      },
+      "vent": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "tiny" }],
+            "title": { "pl": "W szybie", "en": "In the shaft" },
+            "lines": [
+              { "text": { "pl": "Ktoś narysował cyfrę w kurzu", "en": "Somebody drew a digit in the dust" } }
+            ],
+            "digit": { "drawnCode": "alarm", "place": 2 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [{ "text": { "pl": "Trzeba się tam wcisnąć.", "en": "Somebody has to squeeze in." } }]
+          }
+        ]
+      }
+    }
+  }
+}

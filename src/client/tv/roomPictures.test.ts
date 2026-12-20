@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import data from '../../../content/rooms/parcel-warehouse.json';
+import warehouse from '../../../content/rooms/parcel-warehouse.json';
+import bedroom from '../../../content/rooms/santas-bedroom.json';
 import type { TvPlateGroup } from '../../shared/game/plates';
 import { project } from '../../shared/iso/iso';
 import { LEVELS } from '../../shared/lobby/level';
@@ -11,10 +12,12 @@ import { roomProjection, roomShapes, type Shape } from './roomShapes';
 import { HEIGHT, WIDTH } from './screen';
 import { PILL } from './stripLayout';
 
-// The Parcel Warehouse is the biggest room of the family so far: does its picture fit the screen?
+// The bigger rooms of the family: do their pictures fit the screen?
 
-const room = parseRoom('parcel-warehouse', data);
-const projection = roomProjection(room);
+const ROOMS = [
+  ['parcel-warehouse', warehouse],
+  ['santas-bedroom', bedroom],
+] as const;
 
 function bounds(shapes: readonly Shape[]) {
   const points = shapes.flatMap((shape) => shape.points);
@@ -22,7 +25,10 @@ function bounds(shapes: readonly Shape[]) {
   return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
 
-describe('the picture of the Parcel Warehouse', () => {
+describe.each(ROOMS)('the picture of %s', (id, data) => {
+  const room = parseRoom(id, data);
+  const projection = roomProjection(room);
+
   it('has the walls inside the screen, and the floor ends above the strip with the players', () => {
     const { left, right, top, bottom } = bounds(roomShapes(room));
     expect(left).toBeGreaterThan(0);

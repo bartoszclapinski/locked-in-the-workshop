@@ -9,7 +9,7 @@ in which the elves walk among the furniture and push the crate, with a magnifier
   both have unit tests.
 - `objectShapes.ts` (with `isoBox.ts`) has the shapes of every look. Things on the walls and on the floor are drawn once with the empty room. Standing ones are cut into one piece for every tile, so
   `RoomScene` can sort them together with the elves (`inDrawingOrder`); one key for a whole table would be wrong at one of its ends. Cut objects have no outline.
-  The next piece is drawn later and covers what sticks out of the one before it, so the toys of the `shelf` stay in the left part of their piece. `warehouseLayout.test.ts` checks that the Parcel Warehouse fits the screen.
+  The next piece is drawn later and covers what sticks out of the one before it, so the toys of the `shelf` stay in the left part of their piece. `roomPictures.test.ts` checks that the bigger rooms fit the screen.
   Shapes are drawn once for a room, and again when something opens (`sameFurniture`); `safe` and `door` have an open shape. A pushed object only gets another position: `pieceTile` says on which tile every piece is.
 - `plateShapes.ts` draws the pressure plates flat on the floor: under all standing objects and elves, over the empty room. `RoomScene` draws them again only when a plate changes (`samePlates`).
   `plateLines.ts` makes the lines „Płyty 1 / 2”, „Trzymajcie 3 s” and „Wejdźcie razem”, and `plateLinesLayout.ts` places them above the strip on the right, beside the floor of even a 16×12 room. There is place for two groups. The seconds come from the server; the TV counts nothing itself.
