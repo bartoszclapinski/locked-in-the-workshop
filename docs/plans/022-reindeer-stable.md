@@ -151,7 +151,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
       Commit: `test(022): the Reindeer Stable can be completed by every group`
 - [x] 6. **On the list, over real connections** (60) — criteria 1, 2, 21. First `adventure.test.ts`, `adventureFile.test.ts`, `familyAdventure.test.ts`, `factoryLayout.test.ts`, and the change of `testReplay.ts`, which must keep the older tests green. New `src/server/reindeerStable.test.ts`: `familyRooms('packing-room-v1', 'reindeer-stable')` on every level with the recorded steps of the solver; every frame of the TV searched for clues, names and ids of items, digits, the code, flags and the new fields of the file; each phone only with its own clues, digits and the names of buckets it carried or stood on. Then `content/adventure.json`: `reindeer-stable`, „Stajnia reniferów”, "Reindeer Stable", after the warehouse.
       Commit: `feat(022): the adventure goes on in the Reindeer Stable`
-- [ ] 7. **E2E** (45) — criteria 2, 20, 22. `tests/e2e/santas-bedroom.spec.ts` gets the stable between the warehouse and the bedroom: the map with four names and their states, the starting tiles, 4 buckets on Easy, the replay of the solver, „Pokój ukończony”, and on to the bedroom. Then **all** E2E files.
+- [x] 7. **E2E** (45) — criteria 2, 20, 22. `tests/e2e/santas-bedroom.spec.ts` gets the stable between the warehouse and the bedroom: the map with four names and their states, the starting tiles, 4 buckets on Easy, the replay of the solver, „Pokój ukończony”, and on to the bedroom. Then **all** E2E files.
       Commit: `test(022): two phones feed the reindeer`
 - [ ] 8. **Documents** (30) — see below.
       Commit: `docs(022): the Reindeer Stable in the guides`

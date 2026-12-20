@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehouse';
+import { Solver as StableSolver } from '../../content/rooms/testReindeerStable';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { RecordedPlay } from '../../src/shared/game/testPlay';
@@ -55,7 +56,12 @@ test('two players go through the whole adventure, see its end, and start again',
     await expect(tv.getByTestId('tv-map-next')).toHaveText(`Następny pokój: ${name}`);
     await expect(tv.getByTestId('tv-map-floor')).toHaveText(['Parter', 'Strych']);
     const rooms = tv.getByTestId('tv-map-room');
-    await expect(rooms).toHaveText(['Pakowalnia', 'Magazyn paczek', 'Sypialnia Mikołaja']);
+    await expect(rooms).toHaveText([
+      'Pakowalnia',
+      'Magazyn paczek',
+      'Stajnia reniferów',
+      'Sypialnia Mikołaja',
+    ]);
     for (const [i, state] of states.entries()) {
       await expect(rooms.nth(i)).toHaveAttribute('data-state', state);
     }
@@ -75,7 +81,7 @@ test('two players go through the whole adventure, see its end, and start again',
   });
 
   await test.step('the Parcel Warehouse, which is not the end', async () => {
-    await goOn('parcel-warehouse', 'Magazyn paczek', ['finished', 'next', 'later']);
+    await goOn('parcel-warehouse', 'Magazyn paczek', ['finished', 'next', 'later', 'later']);
     const play = recorded('parcel-warehouse');
     new WarehouseSolver(play).solve();
     await replay(play, tv, phones);
@@ -83,8 +89,24 @@ test('two players go through the whole adventure, see its end, and start again',
     await expect(tv.getByTestId('tv-ending-line')).toHaveCount(0);
   });
 
+  await test.step('the Reindeer Stable, where all reindeer are fed', async () => {
+    await goOn('reindeer-stable', 'Stajnia reniferów', ['finished', 'finished', 'next', 'later']);
+    await expect(tv.locator('[data-elf="keenEar"]')).toHaveAttribute('data-tile', '6,8');
+    await expect(tv.locator('[data-elf="handyman"]')).toHaveAttribute('data-tile', '5,7');
+    await expect(tv.getByTestId('tv-item')).toHaveCount(4);
+    const fed = tv.locator('[data-testid="tv-object"][data-look="reindeer"][data-open="true"]');
+    await expect(fed).toHaveCount(0);
+    const play = recorded('reindeer-stable');
+    new StableSolver(play).solve();
+    await replay(play, tv, phones);
+    await expect(fed).toHaveCount(4);
+    await expect(tv.getByTestId('tv-done-heading')).toHaveText('Pokój ukończony');
+    await expect(tv.getByTestId('tv-done-title')).toHaveText('Renifery najedzone!');
+    await expect(tv.getByTestId('tv-ending-line')).toHaveCount(0);
+  });
+
   await test.step("up to the attic and through Santa's Bedroom", async () => {
-    await goOn('santas-bedroom', 'Sypialnia Mikołaja', ['finished', 'finished', 'next']);
+    await goOn('santas-bedroom', 'Sypialnia Mikołaja', ['finished', 'finished', 'finished', 'next']);
     await expect(tv.locator('[data-elf="keenEar"]')).toHaveAttribute('data-tile', '6,8');
     await expect(tv.locator('[data-elf="handyman"]')).toHaveAttribute('data-tile', '5,7');
     await expect(tv.getByTestId('tv-item')).toHaveCount(4);
