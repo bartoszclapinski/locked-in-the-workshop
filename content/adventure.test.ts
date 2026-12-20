@@ -12,6 +12,10 @@ describe('content/adventure.json', () => {
           { id: 'parcel-warehouse', name: { pl: 'Magazyn paczek', en: 'Parcel Warehouse' } },
         ],
       },
+      {
+        name: { pl: 'Strych', en: 'Attic' },
+        rooms: [{ id: 'santas-bedroom', name: { pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" } }],
+      },
     ]);
   });
 });

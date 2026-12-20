@@ -6,10 +6,10 @@ import { LEVELS } from '../shared/lobby/level';
 import { TEST_SEED, codeIn } from '../shared/rooms/testCodes';
 import type { GameServer } from './gameServer';
 import { ROOMS_DIR, loadRoom } from './roomFile';
-import { openTv, rawFrames, ready, readyPlayer, receive, receiveMap, send, start } from './testPlayers';
-import { carriedBy, carriedIn, replay, type PhoneFrames } from './testReplay';
-import { closeAll, familyRooms, startTestServer } from './testServer';
-import type { TestClient } from './wsTestClient';
+import { FamilyGame, type Frames } from './testFamily';
+import { receive, receiveMap, send } from './testPlayers';
+import { carriedBy, carriedIn } from './testReplay';
+import { closeAll, familyRooms } from './testServer';
 
 // Two rooms of the family over real connections: the Packing Room, the map and the Parcel Warehouse as the last room.
 
@@ -28,35 +28,11 @@ describe('the adventure up to the Parcel Warehouse', () => {
   it.each(LEVELS)(
     'goes from the Packing Room to the warehouse and to its end, and tells no secrets: %s',
     async (level) => {
-      // Without the address, which could have the digits of a code.
-      const server = await startTestServer(running, {
-        ...{ walkMs: 100, lanAddress: null },
-        adventures: familyRooms('packing-room-v1', 'parcel-warehouse'),
-      });
-      const tv = await openTv(server);
-      const phones = new Map<ElfId, TestClient>();
-      for (const elf of ELF_IDS) phones.set(elf, await readyPlayer(server, elf, elf));
-      const phoneOf = (elf: ElfId): TestClient => phones.get(elf) as TestClient;
-      const host = phoneOf('strongman');
-      const everyPhone = async (screen: string): Promise<void> => {
-        for (const phone of phones.values())
-          await receive(phone, 'phoneView', (view) => view.screen === screen);
-      };
-      send(host, { t: 'chooseLevel', level });
-      start(host);
-      await everyPhone('pad');
-
-      // The Keen Ear starts one step from the tile of both the safe and the door.
-      const ear = phoneOf('keenEar');
-      send(ear, { t: 'move', dir: 'ne' });
-      send(ear, { t: 'action' });
-      send(ear, { t: 'keypad', digits: codeIn(loadRoom('packing-room-v1', ROOMS_DIR, level)) });
-      await receive(ear, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-      send(ear, { t: 'action' });
-      const first = await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
-      if (first.scene !== 'roomDone') throw new Error('not the end');
+      const adventures = familyRooms('packing-room-v1', 'parcel-warehouse');
+      const family = await FamilyGame.start(running, adventures, level);
+      const { tv, phones, host } = family;
+      const first = await family.leavePackingRoom();
       expect(first).toMatchObject({ room: { id: 'packing-room-v1' }, hasNextRoom: true, totalSeconds: null });
-      await everyPhone('done');
 
       send(host, { t: 'nextRoom' });
       expect(await receiveMap(tv)).toMatchObject({
@@ -72,12 +48,9 @@ describe('the adventure up to the Parcel Warehouse', () => {
         ],
         players: ELF_IDS.map((elf) => ({ elf, connected: true })),
       });
-      const frames = {
-        tv: rawFrames(tv),
-        phones: ELF_IDS.map((elf) => [elf, rawFrames(phoneOf(elf))] as const),
-      };
+      const frames = family.frames();
       const room = loadRoom('parcel-warehouse', ROOMS_DIR, level);
-      const opened = await receive(tv, 'tvView', ({ scene }) => scene === 'room');
+      const opened = await family.nextRoom();
       expect(opened.room).toEqual({ id: 'parcel-warehouse', cols: 14, rows: 10, tileWidth: 72 });
       const { players } = opened;
       expect(players.map(({ name, elf, tile }) => [name, elf, tile])).toEqual(
@@ -85,14 +58,12 @@ describe('the adventure up to the Parcel Warehouse', () => {
       );
       // The same level: the items are the ones of this level, and so is the code below.
       expect(opened.items).toHaveLength(room.items.length);
-      await everyPhone('pad');
 
       const play = new RecordedPlay(room, ELF_IDS, TEST_SEED);
       new Solver(play).solve();
-      await replay(phones, frames.phones, tv, play);
+      await family.replay(frames, play);
 
-      const end = await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
-      if (end.scene !== 'roomDone') throw new Error('not the end');
+      const end = await family.roomDone();
       expect(end).toMatchObject({
         ...{ title: { pl: 'Magazyn otwarty!', en: 'The warehouse is open!' }, hostId: 'p1' },
         ...{ hasNextRoom: false, totalSeconds: first.seconds + end.seconds },
@@ -105,24 +76,14 @@ describe('the adventure up to the Parcel Warehouse', () => {
 
       checkSecrets(frames, play, codeIn(room));
 
+      const ear = family.phoneOf('keenEar');
       send(ear, { t: 'playAgain' });
       expect(await receive(ear, 'error')).toMatchObject({ code: 'notAllowed' });
-      send(host, { t: 'playAgain' });
-      await everyPhone('chooseElf');
-      for (const phone of phones.values()) ready(phone);
-      await receive(host, 'phoneView', ({ canStart }) => canStart);
-      start(host);
-      const again = await receive(tv, 'tvView');
-      expect(again).toMatchObject({ scene: 'room', room: { id: 'packing-room-v1' } });
+      expect(await family.playAgain()).toMatchObject({ scene: 'room', room: { id: 'packing-room-v1' } });
     },
     60_000,
   );
 });
-
-interface Frames {
-  readonly tv: readonly string[];
-  readonly phones: PhoneFrames;
-}
 
 /** What was sent in the warehouse; `play` knows who carried what. */
 function checkSecrets(frames: Frames, play: RecordedPlay, code: string): void {

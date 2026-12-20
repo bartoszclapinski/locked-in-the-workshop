@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import adventure from '../../../content/adventure.json';
+import type { TvMapView } from '../../shared/game/tvMap';
 import type { Language } from '../../shared/i18n/language';
+import { readFloors } from '../../shared/rooms/adventure';
 import {
   GROUP,
   TICK_RADIUS,
@@ -31,13 +34,27 @@ const isApart = (a: Box, b: Box): boolean =>
 
 const SCREEN: Box = { x: 0, y: 0, width: 1280, height: 720 };
 
-describe.each(['pl', 'en'] as const)('the ten rooms of the GDD in %s', (language) => {
-  const layout = layoutOf(GDD_FLOORS, language, 5);
+/** The rooms that can be played today, on the way to this one. */
+const familyMap = (next: number): TvMapView => ({
+  ...mapOf([], next),
+  floors: readFloors(adventure).map(({ name, rooms }) => ({ name, rooms: rooms.map((room) => room.name) })),
+});
+const MAPS = [
+  ['the ten rooms of the GDD', mapOf(GDD_FLOORS, 5)],
+  ['the rooms of the family on the way to the second', familyMap(1)],
+  ['the rooms of the family on the way to the attic', familyMap(2)],
+] as const;
+const CASES = MAPS.flatMap(([name, map]) =>
+  (['pl', 'en'] as const).map((language) => ({ name, map, language })),
+);
+
+describe.each(CASES)('$name in $language', ({ map, language }) => {
+  const view = factoryView(map, language, '');
+  const layout = factoryLayout(view, measured);
   const { rooms, floors, title, sentence } = layout;
   const texts = [title, sentence, ...floors.map(({ name }) => name), ...rooms.map(({ name }) => name)];
 
   it('have whole names of at least 24 px, each in its place', () => {
-    const view = factoryView(mapOf(GDD_FLOORS, 5), language, '');
     expect(rooms.map(({ name }) => name.text)).toEqual(
       view.floors.flatMap((floor) => floor.rooms.map(({ name }) => name)),
     );
