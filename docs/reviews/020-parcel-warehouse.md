@@ -80,3 +80,18 @@ All are open. All four are small and in scope, so the fix phase should take them
 - No existing test is skipped or weakened. Tests that need the end after one room use the real Packing Room alone, and SRV and E2E cover the real list.
 - No new dependency, message or rule of the engine. The place of the magnifier and the colors of digits go beyond the spec, but the plan and the night log say so.
 - Not checked: the results of the deliberate breakages in the night log. The reviewer ran no tests.
+
+## Fixes (2026-12-20, round 1)
+
+The verdict above is from before these fixes.
+
+- **B1** (`8549699`): an item on the floor of which furniture leaves less than 40% in sight is drawn over the furniture, half transparent and with a light outline (`src/client/tv/coveredItems.ts`). Elves in front of the furniture still stand before it. Only the drawing of the TV changed.
+  In this room these are exactly the three tiles of the review. `content/rooms/itemsInSight.test.ts` checks every free tile of every room with items, on every level, also with full places; it failed on (11, 1) before the fix. Two new tests in `items.spec.ts` check it in the real Phaser picture; they fail when the new drawing is switched off.
+- **S1** (`a0a55e4`): the English rules are compared, too, and the players of the playthrough accept a rule only if it is right in both languages. A wrong number in one English rule now fails the tests.
+- **S2** (`a0a55e4`): after every step every phone must have exactly the label that its elf carries, and the order of labels is compared at the end. With a server that kept the label on purpose the test fails. A label that stays for only one message more is not noticed.
+- **S3** (`a145a98`): the three guides say "brown cards" instead of the names of the furniture.
+- **S4** (`a0a55e4`): a carrier is lost on a plate; the parcel lands on the tile next to it, and the others complete the room. When parcels may lie on plates, the test fails.
+
+Results: `npm run check` green (118 files / 3923 tests), the full `npm run test:e2e` 111 of 111 (14.6 minutes).
+
+Still open: whether a child understands from the sofa that the outlined parcel lies behind the furniture and not on it (playtest).
