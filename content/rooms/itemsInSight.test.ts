@@ -19,6 +19,9 @@ import { roomProjection, type Shape } from '../../src/client/tv/roomShapes';
 
 // Can everybody see on the TV where an item lies, also behind furniture? A new room is checked without any change here.
 
+/** Painting every item on every tile takes seconds, and more when the other tests run at the same time. */
+const SLOW_TEST_MS = 30_000;
+
 /** Every room with items, on every level. */
 const ROOMS = [loadAdventures(), loadAdventures(ITEMS_ADVENTURE_DIR)].flatMap((adventures) =>
   LEVELS.flatMap((level) =>
@@ -109,5 +112,6 @@ describe.each(ROOMS)('an item in $name', ({ room }) => {
       }
       expect(tried).toBeGreaterThan(50);
     },
+    SLOW_TEST_MS,
   );
 });
