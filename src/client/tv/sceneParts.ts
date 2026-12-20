@@ -1,6 +1,7 @@
 import type * as Phaser from 'phaser';
 import { palette } from '../common/palette';
 import { canvasFont, textFont, textPadding } from './fonts';
+import { STATUS } from './hudLayout';
 import { HEIGHT, WIDTH } from './screen';
 
 // Drawing shared by the scenes of the TV.
@@ -106,9 +107,12 @@ export function addLanguageLabel(
 
 /** The connection status at the top of the screen. */
 export function addStatusPill(scene: Phaser.Scene, status: string): Phaser.GameObjects.GameObject[] {
-  const label = addText(scene, WIDTH / 2, 34, status, 26, palette.night.css, true).setOrigin(0.5);
-  const width = label.width + 56;
+  const { top, height, size, extra } = STATUS;
+  const label = addText(scene, WIDTH / 2, top + height / 2, status, size, palette.night.css, true).setOrigin(
+    0.5,
+  );
+  const width = label.width + extra;
   const pill = scene.add.graphics().fillStyle(palette.gold.hex);
-  pill.fillRoundedRect((WIDTH - width) / 2, 10, width, 48, 24);
+  pill.fillRoundedRect((WIDTH - width) / 2, top, width, height, height / 2);
   return [pill, label];
 }
