@@ -211,7 +211,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `adventure.test.ts`: `placeOf` for every room, also on the second floor; an unknown id throws. `familyAdventure.test.ts`: every room of `content/adventure.json` gives its number and both names (1).
   - `tvView.test.ts`: both fields in `room` and `roomDone`, and nothing about other rooms. `protocol.test.ts`: 0, 1.5, a missing language are refused. `savedGame.test.ts` (shared): a game played on has the number of its room.
   - Code: `TvRoomInfo` still without `now`, which comes in step 3; the hub.
-- [ ] 3. **The time in the view** (60 min). Commit `feat(027): the tv gets the time since the room has opened`.
+- [x] 3. **The time in the view** (60 min). Commit `feat(027): the tv gets the time since the room has opened`.
   - `tvView.test.ts`: 0, 65 000 and 65 000.9 ms; never below 0; no field with `roomDone`.
   - `src/server/roomTime.test.ts` (new), a `Hub` with fake peers and `performance.now` replaced by a clock of the test:
     - 5 s of ticks, and an action that changes nothing on the TV: no message (3);

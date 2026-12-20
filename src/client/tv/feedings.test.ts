@@ -24,7 +24,7 @@ const parts = (items: readonly TvItem[]) => ({
   room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72, ...TEST_PLACE },
   ...{ players: [], objects, plates: [], items },
 });
-const room = (...items: TvItem[]): TvRoomView => ({ scene: 'room', ...parts(items) });
+const room = (...items: TvItem[]): TvRoomView => ({ scene: 'room', elapsedMs: 0, ...parts(items) });
 const inOtherRoom = (view: TvRoomView): TvRoomView => ({ ...view, room: { ...view.room, id: 'depot' } });
 const done = (...items: TvItem[]): TvRoomView => ({
   ...{ scene: 'roomDone', ...parts(items), title: { pl: 'Koniec', en: 'The end' }, seconds: 1 },

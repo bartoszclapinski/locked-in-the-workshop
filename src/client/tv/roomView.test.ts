@@ -71,6 +71,7 @@ const playing = applyMessage(
     v: 0,
     t: 'tvView',
     scene: 'room',
+    elapsedMs: 0,
     room,
     players,
     objects,
@@ -91,7 +92,7 @@ describe('tvScreen', () => {
     const dark = applyMessage(
       inLobby,
       {
-        ...{ v: 0, t: 'tvView', scene: 'room', room, players, objects, plates: [] },
+        ...{ v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, room, players, objects, plates: [] },
         ...{ dark: true, items: [{ ...lantern, radius: 2 }] },
       },
       NOW,
@@ -225,8 +226,16 @@ describe('the sentences about feedings', () => {
   const bell: TvObject = { id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 2, y: 0 }], open: false };
   const hay: TvItem = { look: 'hayBucket', color: null, hasLabel: false, at: { object: 'bell', nth: 0 } };
   const parts = { room, players, objects: [bell], plates: [] } as const;
-  const hungry = applyMessage(inLobby, { v: 0, t: 'tvView', scene: 'room', ...parts, items: [] }, NOW);
-  const fed = applyMessage(hungry, { v: 0, t: 'tvView', scene: 'room', ...parts, items: [hay] }, NOW);
+  const hungry = applyMessage(
+    inLobby,
+    { v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, ...parts, items: [] },
+    NOW,
+  );
+  const fed = applyMessage(
+    hungry,
+    { v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, ...parts, items: [hay] },
+    NOW,
+  );
 
   it('are in the language of the TV, also when it is switched', () => {
     const line = { value: '', isNumber: false };

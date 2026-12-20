@@ -15,6 +15,7 @@ import {
   send,
   startedPair,
   watchingTv,
+  withoutTime,
 } from './testPlayers';
 import { closeAll, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -120,7 +121,9 @@ describe('the Magnifier', () => {
     inspect(ola);
     await receive(ola, 'phoneView', ({ closeUp }) => closeUp !== null);
     const [olaBefore, kubaBefore] = before.players;
-    expect(await tv.next()).toEqual({ ...before, players: [{ ...olaBefore, looking: true }, kubaBefore] });
+    expect(withoutTime(await tv.next())).toEqual(
+      withoutTime({ ...before, players: [{ ...olaBefore, looking: true }, kubaBefore] }),
+    );
     await tv.silence(SILENCE_MS);
     await kuba.silence(0);
 

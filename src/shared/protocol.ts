@@ -410,7 +410,11 @@ function readTvView(m: Fields & { t: string }): ParseResult<ServerToTvMessage> {
   if (items === null || !fitsTheDark(items, m.dark === true)) return invalidField(m.t, 'items');
   const parts = { room, players, objects, plates, items, ...dark };
   const view = { v: PROTOCOL_VERSION, t: 'tvView', ...parts } as const;
-  if (scene === 'room') return { ok: true, msg: { ...view, scene } };
+  if (scene === 'room') {
+    const { elapsedMs } = m;
+    if (elapsedMs !== 0 && !isPositiveInteger(elapsedMs)) return invalidField(m.t, 'elapsedMs');
+    return { ok: true, msg: { ...view, scene, elapsedMs } };
+  }
   if (localizedTextProblem(title) !== null) return invalidField(m.t, 'title');
   if (seconds !== 0 && !isPositiveInteger(seconds)) return invalidField(m.t, 'seconds');
   if (hostId !== null && !isNonEmptyString(hostId)) return invalidField(m.t, 'hostId');

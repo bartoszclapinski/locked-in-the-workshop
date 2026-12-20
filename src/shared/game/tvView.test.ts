@@ -51,13 +51,14 @@ const game: GameState = {
 };
 
 /** The place of the room on the list of the adventure. */
-const info: TvRoomInfo = { number: 3, name: { pl: 'Pokój testowy', en: 'Test room' } };
+const info: TvRoomInfo = { number: 3, name: { pl: 'Pokój testowy', en: 'Test room' }, now: 0 };
 
 describe('viewForTv', () => {
   it('has the size of the room and the players on their current tiles in joining order, and nothing else', () => {
     expect(viewForTv(game, lobby, room, info)).toEqual({
       scene: 'room',
-      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...info },
+      elapsedMs: 0,
+      room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, number: 3, name: info.name },
       players: [
         { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 }, looking: false },
         { id: 'p3', name: 'Ola', elf: 'strongman', connected: true, tile: { x: 0, y: 2 }, looking: false },
@@ -111,7 +112,9 @@ describe('viewForTv', () => {
         open: false,
       },
     ]);
-    expect(Object.keys(view).sort()).toEqual(['items', 'objects', 'plates', 'players', 'room', 'scene']);
+    expect(Object.keys(view).sort()).toEqual([
+      ...['elapsedMs', 'items', 'objects', 'plates', 'players', 'room', 'scene'],
+    ]);
     const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, {
       ...info,
       hasNextRoom: true,
@@ -213,7 +216,7 @@ describe('viewForTv', () => {
   });
 
   it('has the number and the name of the room while it is played and after its end, and of no other room', () => {
-    const second = { number: 2, name: { pl: 'Drugi', en: 'Second' } };
+    const second = { number: 2, name: { pl: 'Drugi', en: 'Second' }, now: 0 };
     const playing = viewForTv(game, lobby, room, second);
     const done = viewForTv(
       { ...game, completed: { durationMs: 1, title: info.name, walkingSince: null } },
@@ -237,6 +240,25 @@ describe('viewForTv', () => {
     expect(JSON.stringify(playing).match(/"pl"/g)).toHaveLength(1);
   });
 
+  it.each([
+    [0, 0],
+    [65_000, 65_000],
+    [65_000.9, 65_000],
+    [-5, 0],
+  ])('has the time since the opening of the room at %d ms: %d ms', (now, elapsedMs) => {
+    expect(viewForTv(game, lobby, room, { ...info, now })).toMatchObject({ scene: 'room', elapsedMs });
+    const later = { ...game, startedAt: 1000 };
+    expect(viewForTv(later, lobby, room, { ...info, now: now + 1000 })).toMatchObject({ elapsedMs });
+  });
+
+  it('has no time after the end, because the card has its own', () => {
+    const over: GameState = {
+      ...game,
+      completed: { durationMs: 5000, title: info.name, walkingSince: null },
+    };
+    expect(viewForTv(over, lobby, room, { ...info, now: 9000 })).not.toHaveProperty('elapsedMs');
+  });
+
   describe('of a completed room', () => {
     const title = { pl: 'Otwarte!', en: 'It is open!' };
     const overAfter = (durationMs: number): GameState => ({
@@ -247,6 +269,8 @@ describe('viewForTv', () => {
     it('is the room with the title, the time and the host', () => {
       expect(viewForTv(overAfter(161_999), lobby, room, info)).toEqual({
         ...viewForTv(game, lobby, room, info),
+        // `toEqual` takes a field that is `undefined` as missing: the card has no time of its own.
+        elapsedMs: undefined,
         ...{ scene: 'roomDone', title, seconds: 161, hostId: 'p2' },
         ...{ hasNextRoom: false, totalSeconds: null, ending: null },
       });

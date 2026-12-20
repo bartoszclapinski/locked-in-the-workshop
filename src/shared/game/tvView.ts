@@ -40,6 +40,8 @@ export interface TvOpenRoom extends TvRoom {
 export interface TvRoomInfo {
   readonly number: number;
   readonly name: LocalizedText;
+  /** On the clock of `GameState.startedAt`: the moment of sending. */
+  readonly now: number;
   /** Left out = this room is the last one. */
   readonly hasNextRoom?: boolean;
   /** The end of this room is in the saved game; left out = it is not. */
@@ -85,7 +87,11 @@ interface TvRoomParts {
 
 /** The room, and after the end the room with the result. */
 export type TvRoomView =
-  | ({ readonly scene: 'room' } & TvRoomParts)
+  | ({
+      readonly scene: 'room';
+      /** Whole milliseconds since the opening, at the moment of sending; the TV counts on by itself. */
+      readonly elapsedMs: number;
+    } & TvRoomParts)
   | ({
       readonly scene: 'roomDone';
       readonly title: LocalizedText;
@@ -124,7 +130,9 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, info: 
     items: room.items.flatMap((item) => tvItem(item, game.items[item.id], dark)),
     ...(dark ? { dark } : {}),
   };
-  if (game.completed === null) return { scene: 'room', ...parts };
+  if (game.completed === null) {
+    return { scene: 'room', elapsedMs: Math.max(0, Math.floor(info.now - game.startedAt)), ...parts };
+  }
   const { title } = game.completed;
   const ending = hasNextRoom ? null : (game.completed.ending ?? null);
   const seconds = secondsOf(game.completed);

@@ -22,6 +22,7 @@ import {
   start,
   startedPair,
   watchingTv,
+  withoutTime,
 } from './testPlayers';
 import { TEST_ADVENTURE_DIR, closeAll, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -287,7 +288,7 @@ describe('coming back', () => {
     const room = await receive(tv, 'tvView');
     expect(room).toMatchObject(opened(hall));
     const before = await receive(kuba, 'phoneView', ({ screen }) => screen === 'pad');
-    expect(await (await openTv(server)).next()).toEqual(room);
+    expect(withoutTime(await (await openTv(server)).next())).toEqual(withoutTime(room));
     kuba = await returning(server, pair.kuba);
     expect(await receive(kuba, 'phoneView')).toEqual(before);
   });

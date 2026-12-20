@@ -25,6 +25,7 @@ import {
   send,
   start,
   watchingTv,
+  withoutTime,
 } from './testPlayers';
 import { TEST_ADVENTURE_DIR, closeAll, packingRoomOnly, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -156,7 +157,7 @@ describe('the Packing Room on the chosen level', () => {
     const before = await receive(kuba, 'phoneView', ({ screen }) => screen === 'pad');
     // Only Hard has something to look at there.
     expect(before.nearby).toEqual({ pl: 'Taśma', en: 'Conveyor' });
-    expect(await (await openTv(server)).next()).toEqual(room);
+    expect(withoutTime(await (await openTv(server)).next())).toEqual(withoutTime(room));
     const back = await returning(server, kuba);
     expect(await receive(back, 'phoneView')).toEqual(before);
     send(back, { t: 'inspect' });

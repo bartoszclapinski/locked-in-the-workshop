@@ -18,6 +18,7 @@ import {
   start,
   startedPair,
   watchingTv,
+  withoutTime,
 } from './testPlayers';
 import { closeAll, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -149,7 +150,7 @@ describe('start', () => {
     for (const { name, elf } of players) phones.push(await readyPlayer(server, name, elf));
 
     start(phones[0] as TestClient);
-    expect(await receive(tv, 'tvView')).toEqual({
+    expect(withoutTime(await receive(tv, 'tvView'))).toEqual({
       v: 0,
       t: 'tvView',
       scene: 'room',

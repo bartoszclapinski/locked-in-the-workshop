@@ -18,6 +18,7 @@ import {
   start,
   startedPlayers,
   watchingTv,
+  withoutTime,
 } from './testPlayers';
 import { closeAll, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -186,7 +187,7 @@ it('a reloaded tv shows every item where it was', async () => {
   const last = await receive(tv, 'tvView');
   expect(last.items).toEqual(items);
   tv.socket.close();
-  expect(await receive(await openTv(server), 'tvView')).toEqual(last);
+  expect(withoutTime(await receive(await openTv(server), 'tvView'))).toEqual(withoutTime(last));
 });
 
 describe('everything that is sent in a whole game with items', () => {

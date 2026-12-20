@@ -145,9 +145,21 @@ export async function watchingTv(server: GameServer): Promise<TestClient> {
   return tv;
 }
 
-/** Everything this client gets from now on, as it came. */
+/**
+ * Everything this client gets from now on, as it came, except the time of the TV, which is always 0 here: its digits
+ * could match a secret code by chance. Every test that searches frames for a secret must read them here.
+ */
 export function rawFrames(client: TestClient): string[] {
   const frames: string[] = [];
-  client.socket.on('message', (data) => frames.push(String(data)));
+  client.socket.on('message', (data) =>
+    frames.push(String(data).replace(/"elapsedMs":\d+/g, '"elapsedMs":0')),
+  );
   return frames;
+}
+
+/** For views of different moments: checks that the time since the opening is a whole number from 0, and leaves it out. */
+export function withoutTime<V extends object>(view: V): Omit<V, 'elapsedMs'> {
+  const { elapsedMs, ...rest } = view as V & { elapsedMs?: unknown };
+  if (elapsedMs !== undefined) expect(Number.isInteger(elapsedMs) && (elapsedMs as number) >= 0).toBe(true);
+  return rest;
 }

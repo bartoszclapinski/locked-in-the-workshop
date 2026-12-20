@@ -100,7 +100,7 @@ export class Hub {
 
   addTv(tv: TvPeer): void {
     this.tvs.add(tv);
-    tv.send(this.tvMessage());
+    tv.send(this.tvMessage(performance.now()));
   }
 
   removeTv(tv: TvPeer): void {
@@ -244,11 +244,13 @@ export class Hub {
   private changeGame(next: GameState): void {
     if (next === this.game) return;
     if (this.game?.completed === null && next.completed !== null) this.saveRoom(next);
-    // The views are built field by field in a fixed order, so an equal text means an equal view.
-    const tvBefore = JSON.stringify(this.tvMessage());
+    // The views are built field by field in a fixed order, so an equal text means an equal view. Both views of the TV
+    // have the same moment, so a time that has only gone on is no change.
+    const now = performance.now();
+    const tvBefore = JSON.stringify(this.tvMessage(now));
     const before = new Map([...this.players.values()].map((id) => [id, JSON.stringify(this.phoneView(id))]));
     this.game = next;
-    if (JSON.stringify(this.tvMessage()) !== tvBefore) this.sendToTvs();
+    if (JSON.stringify(this.tvMessage(now)) !== tvBefore) this.sendToTvs(now);
     for (const [other, id] of this.players) {
       if (JSON.stringify(this.phoneView(id)) !== before.get(id)) this.sendPhoneView(other, id);
     }
@@ -270,10 +272,11 @@ export class Hub {
   private updateLobby(next: LobbyState): void {
     if (next === this.lobby) return;
     this.lobby = next;
-    this.game = this.gameIn(next, performance.now());
+    const now = performance.now();
+    this.game = this.gameIn(next, now);
     this.forgetEndedSeats();
     for (const [phone, id] of this.players) this.sendPhoneView(phone, id);
-    this.sendToTvs();
+    this.sendToTvs(now);
   }
 
   private gameIn(lobby: LobbyState, now: number): GameState | null {
@@ -298,18 +301,19 @@ export class Hub {
     return viewForPhone(this.game, this.lobby, id, this.room, this.hasNextRoom);
   }
 
-  private sendToTvs(): void {
-    const message = this.tvMessage();
+  private sendToTvs(now: number): void {
+    const message = this.tvMessage(now);
     for (const tv of this.tvs) tv.send(message);
   }
 
-  private tvMessage(): ServerToTvMessage {
+  /** `now` is on the clock of `GameState.startedAt`. */
+  private tvMessage(now: number): ServerToTvMessage {
     if (this.game !== null) {
       const view = isWalking(this.game)
         ? viewForMap(this.game, this.lobby, this.adventure)
         : viewForTv(this.game, this.lobby, this.room, {
             ...placeOf(this.adventure, this.room.id),
-            ...{ hasNextRoom: this.hasNextRoom, saved: this.isRoomSaved },
+            ...{ now, hasNextRoom: this.hasNextRoom, saved: this.isRoomSaved },
           });
       return { v: PROTOCOL_VERSION, t: 'tvView', ...view };
     }
