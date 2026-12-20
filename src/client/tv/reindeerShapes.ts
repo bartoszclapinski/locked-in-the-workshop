@@ -25,26 +25,24 @@ const SIGN_RADIUS = 22;
 
 /** Two tiles long: the head and the sign are whole in the second piece. A `fed` one has a full trough. */
 export function reindeer(at: At, i: number, count: number, fed: boolean, sign?: ReindeerSign): Shape[] {
-  const part = (x: number, y: number, width: number, depth: number, height: number, from: number) =>
-    sized(x, y, width, depth, height, from);
   const isLast = i === count - 1;
   const posts = (y: number, height: number): Shape[] =>
     [0.02, count - 0.1].flatMap((x) =>
-      Math.floor(x) === i ? cut(at, part(x, y, 0.08, 0.08, height, 0), i, i + 1, WOOD) : [],
+      Math.floor(x) === i ? cut(at, sized(x, y, 0.08, 0.08, height, 0), i, i + 1, WOOD) : [],
     );
   const legs = [0.42, 1.06].flatMap((x) =>
     [0.26, 0.52].flatMap((y) =>
-      Math.floor(x) === i ? cut(at, part(x, y, 0.1, 0.1, 14, 0), i, i + 1, FUR) : [],
+      Math.floor(x) === i ? cut(at, sized(x, y, 0.1, 0.1, 14, 0), i, i + 1, FUR) : [],
     ),
   );
   return [
     ...posts(0.04, 60),
-    ...cut(at, part(0.02, 0.06, count - 0.04, 0.05, 8, 30), i, count, WOOD),
+    ...cut(at, sized(0.02, 0.06, count - 0.04, 0.05, 8, 30), i, count, WOOD),
     ...legs,
-    ...cut(at, part(0.36, 0.24, 0.86, 0.4, 20, 14), i, 2, FUR),
-    ...(i === 0 ? cut(at, part(0.5, 0.22, 0.5, 0.44, 13, 22), i, 1, BLANKET) : []),
-    ...cut(at, part(0.3, 0.74, count - 0.6, 0.2, 11, 0), i, count, TROUGH),
-    ...(fed ? cut(at, part(0.35, 0.77, count - 0.7, 0.14, 5, 11), i, count, FEED) : []),
+    ...cut(at, sized(0.36, 0.24, 0.86, 0.4, 20, 14), i, 2, FUR),
+    ...(i === 0 ? cut(at, sized(0.5, 0.22, 0.5, 0.44, 13, 22), i, 1, BLANKET) : []),
+    ...cut(at, sized(0.3, 0.74, count - 0.6, 0.2, 11, 0), i, count, TROUGH),
+    ...(fed ? cut(at, sized(0.35, 0.77, count - 0.7, 0.14, 5, 11), i, count, FEED) : []),
     ...(isLast ? [...head(at, fed, sign === 'nose'), ...posts(0.9, 24)] : posts(0.9, 24)),
     ...(isLast && sign !== undefined ? hangingSign(at, sign) : []),
   ];
