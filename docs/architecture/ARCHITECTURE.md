@@ -86,6 +86,7 @@ A close-up is what the Magnifier shows; it is chosen by the same conditions. `Ga
 **Plates.** A room file can have groups of pressure plates (`plates`, `src/shared/rooms/plates.ts`): where they are, how many are needed with 2 to 6 elves, and whether they are held for some seconds or stepped on together. They are not objects: nothing is used there, and they block nobody; only `pushObject` refuses their tiles.
 `settlePlates` (`src/shared/game/plates.ts`) compares the plates with the tiles of the elves and the time. It runs after every accepted action (`reduceGame`), after every loss and return of a player (`gameAfterLobbyChange`) and in the `tick`; whoever adds another way to move an elf must call it, too. `GameState.plates` has only the groups with an elf on a shining plate:
 since when each plate counts, or that it has gone out, and the seconds that are left. So the views need no clock. A group is done when its flag is set, and nothing else remembers it; another effect that sets this flag therefore finishes the group, without its message.
+A group with `shinesWhen` waits for another flag: until then all its plates are dark and nothing about it is remembered. When one action sets that flag, the plates are compared again in the same call, so the hold of elves who already stand there starts at this moment.
 
 **Items.** A room file can have items that elves carry (`items`, `src/shared/rooms/items.ts`), and an object can be a place that waits for some of them (`RoomObject.place`). `GameState.items` says where every item is: on a tile, in the hands of an elf, or in an object as the n-th one that came there. Nothing else remembers who carries what,
 and a place is complete when it has as many items as it waits for, because it refuses wrong ones.
@@ -95,6 +96,8 @@ An elf that leaves the floor drops its item in the same call (`withItemsDropped`
 **The way to the next room.** `completeRoom` fills `GameState.completed`; from then on no request of the game changes anything. `startWalk` only writes the time into `Completed.walkingSince`: during the walk the game is still the finished room, so lost and returning players and late requests
 are handled as before. The `tick` of the hub asks `openAfterWalk` whether `WALK_MS` has passed, after it has ended the old seats. There is no timer of its own, so nothing has to be cancelled. `openAfterWalk` makes a new game in the next room with the function that Start uses (`gameAfterLobbyChange` without a game) with the same seed, and adds only the time
 of the finished room. So nothing has to be cleared, and an absent player returns to a tile of the new room. The lobby does not change.
+
+**The ending.** `completeRoom` may have the sentences with which the story ends. They are fixed in `Completed.ending`, and only `viewForTv` decides about them: it sends them when there is no next room. On the TV they open a scene of its own (`EndingScene`); without them the card over the room comes, as after every other room.
 
 **The way back to the lobby.** After the last room `playAgain` gives the lobby with nobody ready (`reopenLobby`), and the hub handles it like every change of the lobby:
 a lobby that has not started has no game, so flags, pushed objects, messages and the time are gone without clearing them one by one.

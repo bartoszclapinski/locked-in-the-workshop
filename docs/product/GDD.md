@@ -60,7 +60,7 @@ a word on the TV; use a symbol, a digit or a color instead.
 ## 1. Game loop
 
 Lobby (QR + code) → elf choice → room (solving puzzles) → completion screen → map of the factory →
-next room → finale: everyone holds a lever and the sleigh takes off.
+next room → finale: everybody wakes Santa together, and the sleigh takes off.
 
 ## 2. Controls (phone)
 
@@ -68,7 +68,7 @@ next room → finale: everyone holds a lever and the sleigh takes off.
   holding an arrow does not walk on. Elves block each other: two of them never stand on one tile.
 - **Action** – contextual: push, feed, pick up, put down, shine, start. The button is called what it will do: „Podnieś” on an item, „Połóż” with an item in the hands, otherwise „Akcja”. At a door or a safe it is „Akcja” also with full hands.
 - **Magnifier** – close-up of the object next to the elf, visible only on that phone.
-- Special screens: safe/lock keypad (opened with the Magnifier or Action; digits, C = clear, OK; everybody types on their own phone), a huge lever button (finale), "Next to you" with the name of the one object that the Magnifier would show.
+- Special screens: safe/lock keypad (opened with the Magnifier or Action; digits, C = clear, OK; everybody types on their own phone), a huge lever button (finale of the large level, section 7), "Next to you" with the name of the one object that the Magnifier would show.
 - Dev: keyboard (arrows, space = Action, Enter = Magnifier, Escape = close; at the safe digits, Backspace = C, Enter = OK).
 
 ## 3. Elves and skills
@@ -90,8 +90,8 @@ A player whose phone loses the connection is **napping** („Drzemie…”): dim
 the way nor holds anything. The phone returns by itself to the same elf, on the same tile or the nearest free one. Before Start the place waits 60
 seconds. After Start it waits as long as anybody is connected; 10 minutes after the last phone is gone the game ends and the lobby opens again.
 
-A room is complete when one elf goes out through the open door, and the TV shows the time. Nobody loses, the time only counts up. Then the host presses „Następny pokój” when everybody is ready. The TV shows the map of the factory, all elves walk on it to the next room, also the napping ones, and after 6 seconds the room opens by itself; the players and their elves stay the same.
-From the second room on the TV also shows the total of all room times. The time between rooms, with the walk, does not count, so a break does not spoil the result. The game ends after the last room of the adventure (section 10). Then the host can play again, from the first room: everybody goes back to the elf choice, with the same names and elves.
+A room is complete when one elf goes out through the open door, the last one when an elf comes to Santa, who is awake then; the TV shows the time. Nobody loses, the time only counts up. Then the host presses „Następny pokój” when everybody is ready. The TV shows the map of the factory, all elves walk on it to the next room, also the napping ones, and after 6 seconds the room opens by itself; the players and their elves stay the same.
+From the second room on the TV also shows the total of all room times. The time between rooms, with the walk, does not count, so a break does not spoil the result. The game ends after the last room of the adventure (section 10) with the ending of the story (section 8). Then the host can play again, from the first room: everybody goes back to the elf choice, with the same names and elves.
 
 A skill whose elf is not on the floor belongs to **everybody**: nobody has chosen this elf, or its player is napping. When the player returns, the skill is only theirs again. So any 2–6 elves can finish a room,
 and on Easy and Normal "not for you" always names an elf who is really there. On Hard it says only what kind of skill is needed, without the elf, the color or a picture. (Decided in night mode in spec 010, to be confirmed by Bartosz; S-18 may replace it with something finer.)
@@ -100,7 +100,7 @@ and on Easy and Normal "not for you" always names an elf who is really there. On
 
 - a code made of digits scattered across objects, each player sees one digit on their phone
 - pressure plates – several people must stand on them at once. As many plates shine as the elves on the floor need, so a dark one can be ignored. They are either held together for some seconds, or stepped on within one second;
-  who is too early sees the plate go out, and steps off and on again. Once done, they stay done. Nothing can be pushed onto a plate. Recommended numbers: `content/rooms/README.md`
+  who is too early sees the plate go out, and steps off and on again. Once done, they stay done. A group can also wait, with all its plates dark, until something else in the room is done. Nothing can be pushed onto a plate. Recommended numbers: `content/rooms/README.md`
 - a crate pushed by the Strongman (or by two people at once)
 - a dark room, one person has the torch (the TV shows only the lit area)
 - rotating mirrors to guide a beam
@@ -147,6 +147,12 @@ Scaling: 2–3 people – two plates, middle tasks one after another (~25 min); 
 work in different places at the same time, so everybody has something to do. Easy has fewer parcels and a shorter code, Hard more of both.
 No solution here, because Bartosz plays it: it is in spec 020, which has spoilers.
 
+## 6b. Room 10 – Santa's Bedroom
+
+12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
+this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.
+After it comes the ending of the story (section 8). No solution here, because Bartosz plays it: it is in spec 021, which has spoilers.
+
 ## 7. Large level "The Night Before Christmas Eve" (file 03)
 
 A 30×20 tile map on one screen (44 px tiles), the hall with the sleigh in the middle, four wings.
@@ -167,7 +173,8 @@ you can take a break for pierogi); a "time to midnight" counter.
 
 Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level, start from the host's phone), room with HUD (room name,
 timer, safe state/progress), "Room complete" screen, map of the factory between rooms (a cross-section with floors and names of all rooms:
-finished ones lit with a ✓, the next one in a golden frame, later ones dark; a golden arrow above the walking elves), finale.
+finished ones lit with a ✓, the next one in a golden frame, later ones dark; a golden arrow above the walking elves), the ending: after the last room the sleigh with Santa flies over the snowy roofs to the moon for 8 seconds and then stands still.
+Under it are „Koniec przygody”, a few sentences of the story, the time of the room, the total, a dot for every elf, and who can play again.
 
 ## 9. Open questions
 

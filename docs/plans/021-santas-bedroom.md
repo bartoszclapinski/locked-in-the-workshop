@@ -1,7 +1,7 @@
 # Plan 021. Room 10: Santa's Bedroom and the ending of the story
 
 - Spec: `docs/specs/021-santas-bedroom.md` (story S-38)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `night/2026-12-19` (night mode, rule 1; otherwise `feat/021-santas-bedroom`)
 
@@ -24,7 +24,7 @@ Answered by Claude in night mode on 2026-12-20, to be confirmed by Bartosz. The 
 - [x] **1. The alarm clock stood at (10, 0) in the spec, and the checks of all rooms refuse this.** _Measured_: `rooms.test.ts` fails on all three levels with "is not cut in two by one elf standing still", tile (11, 1). The free corner (11, 0) beside the clock has only one way in, so one elf could lock another one there.
       **Recommended: (11, 0), in the corner.** _Measured_: every check then passes. Other option: leave it and weaken the check (no).
       **Answer: (11, 0).** A check is never weakened for one room.
-- [ ] **2. With six players Rune Reader cannot take the first step until a neighbour has moved.** In the spec the starting tiles were in the last two rows, and (5, 9) is closed in by (4, 9), (6, 9) and (5, 8). No check looks at this.
+- [x] **2. With six players Rune Reader cannot take the first step until a neighbour has moved.** In the spec the starting tiles were in the last two rows, and (5, 9) is closed in by (4, 9), (6, 9) and (5, 8). No check looks at this.
       **Recommended: all six starting tiles one row up**, to y 7 and 8, as in the Parcel Warehouse. _Measured_: everything passes. Other option: leave it, because somebody moves at once anyway.
       **Answer: one row up.** A child whose elf does not move at the start thinks that the phone is broken.
 
@@ -149,7 +149,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
       Commit: `feat(021): the adventure ends in Santa's Bedroom`
 - [x] 9. **E2E** (60) — criteria 2, 18, 19, 21, 23, 27, 29. New `tests/e2e/santas-bedroom.spec.ts` on the shared server with the real list: 1 TV and 2 phones on Easy through all three rooms, the map with both floors, the ending, the golden screens, and again in the Packing Room. New `tests/e2e/ending.spec.ts` with a fake server behind the TV page: the texts in both languages; the picture changes in the first seconds and not after 8 s (`changedPixels`); the flight does not start again with another language; after a reload the ending is there. Then **all** E2E files.
       Commit: `test(021): two phones play the story to its end`
-- [ ] 10. **Documents** (30) — see below.
+- [x] 10. **Documents** (30) — see below.
       Commit: `docs(021): Santa's Bedroom and the ending in the guides`
 
 **Documents of step 10:**

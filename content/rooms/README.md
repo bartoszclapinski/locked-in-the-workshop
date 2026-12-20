@@ -1,7 +1,7 @@
 # content/rooms
 
 Rooms as JSON (ADR 0004). The name of the file without `.json` is the id of the room.
-Today: `packing-room-v1.json` (prototype, the first room of the adventure) and `parcel-warehouse.json` (the second one). Planned: `packing-room.json` (final),
+Today: `packing-room-v1.json` (prototype, the first room of the adventure), `parcel-warehouse.json` (the second one) and `santas-bedroom.json` (the last one; new rooms go before it). Planned: `packing-room.json` (final),
 `night-before-christmas-eve.json`. Every room has a playthrough test next to it (`<id>.test.ts`).
 
 ## The adventure
@@ -17,6 +17,10 @@ Today: `packing-room-v1.json` (prototype, the first room of the adventure) and `
         { "id": "packing-room-v1", "name": { "pl": "Pakowalnia", "en": "Packing Room" } },
         { "id": "parcel-warehouse", "name": { "pl": "Magazyn paczek", "en": "Parcel Warehouse" } }
       ]
+    },
+    {
+      "name": { "pl": "Strych", "en": "Attic" },
+      "rooms": [{ "id": "santas-bedroom", "name": { "pl": "Sypialnia Mikołaja", "en": "Santa's Bedroom" } }]
     }
   ]
 }
@@ -85,19 +89,20 @@ every room of the adventure: with a wrong file it does not start and prints the 
 | Field                                                         | Required | Meaning                                                                                                                                                       |
 | ------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                                                          | yes      | not empty, unique in the room, and none of `drawnCodes`, `plates` and `items`                                                                                 |
-| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`, `crate` or `shelf`; a new one needs a shape in `src/client/tv/objectShapes.ts`  |
+| `look`                                                        | yes      | `tree`, `conveyor`, `table`, `runeBoard`, `present`, `shaft`, `safe`, `door`, `crate`, `shelf`, `bed` or `clock`; a new one needs a shape in `src/client/tv/objectShapes.ts`  |
 | `tiles`                                                       | yes      | at least one; the shape is drawn from the first one                                                                                                           |
 | `blocks`                                                      | yes      | whether elves are kept away from `tiles`                                                                                                                      |
 | `useFrom`                                                     | no       | the tiles from which it can be used; without it: one step from `tiles`, not diagonally                                                                        |
-| `openWhen`                                                    | no       | a flag; while it is set, the object has its open shape. Only for `safe` and `door`, because only they have one                                                |
+| `openWhen`                                                    | no       | a flag; while it is set, the object has its open shape. Only for `safe`, `door` and `bed` (open = awake), because only they have one                                                |
 | `lastWhen`                                                    | no       | a flag; while it is set, the object is at the end of the list, so another one on the same tile goes first, e.g. the door before the safe that is already open |
 | `rules`                                                       | no       | what Action does; without it Action passes over the object                                                                                                    |
 | `name`, `closeUps`                                            | no       | what the Magnifier shows, see below; without them the Magnifier passes over the object                                                                        |
 | `waitsFor`, `completeFlag`, `completeMessage`, `wrongMessage` | no       | make the object a place for items, see "Items and places"; all four or none                                                                                   |
 
-- **Long objects** (`conveyor`, `table`, `shelf`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
+- **Long objects** (`conveyor`, `table`, `shelf`, `bed`): write the tiles along `x`, one after another. **On a wall**: `runeBoard` hangs on the left wall (`x` = 0) and `door` is in the right one (`y` = 0);
   their `tiles` are the floor in front of them, `blocks` is `false` and `useFrom` has the same tiles. Nothing checks this, but a mistake is seen on the TV at once.
 - **The toys on a `shelf`** belong to its drawing. They are not items, and nobody can take them. They are never brown, so that they do not look like parcels. An elf beside the end of a shelf is half hidden behind it.
+- **A `bed`** has Santa in it, so there is only one, three tiles long.
 - `shaft` is flat on the floor, so another object can stand on it.
 - An object is **covered** while other blocking objects stand on all its tiles. It can then be neither used nor looked at, and its name is on no phone. An object on two tiles with only one of them covered still works.
 
@@ -114,8 +119,11 @@ order. It does not go on to the next object, so the last rule usually has `"cond
 | `message`      | `text`        | shows the text for 4 seconds, only on the phone that pressed Action. **At most 70 characters** in each language (checked by a test), so that it fits on a small phone                                               |
 | `push`         | `blockedText` | moves the object of the rule one tile away from the elf, which stays. When an elf, a blocking object or the edge of the room is in the way, nothing moves and the phone shows `blockedText` (at most 70 characters) |
 | `showCloseUp`  | –             | opens the close-up of the object, as the Magnifier does; the object must have one                                                                                                                                   |
-| `completeRoom` | `title`       | ends the room; the TV shows the title and the time, and the host goes on to the next room. Put it last: the effects after it are not applied                                                                        |
+| `completeRoom` | `title`, `ending` | ends the room; the TV shows the title and the time, and the host goes on to the next room. Put it last: the effects after it are not applied. `ending` is optional, see below                                                                        |
 | `setFlag`      | `flag`        | sets the flag until the next room opens                                                                                                                                                                             |
+
+**The ending of the story** is a list of 1 to 3 sentences, each `{ "pl", "en" }` with at most 60 characters in each language: `"ending": [{ "pl": "Wesołych Świąt!", "en": "Merry Christmas!" }]`. The TV shows them with the picture of the sleigh instead of the card, but only when this room is the last one on the list.
+So a room that gets another one after it keeps its `ending`, and nobody sees it. A list that is empty or too long and a sentence that is too long are refused with the place.
 
 **Pushing**
 
@@ -205,8 +213,8 @@ shows. The colors of the card and the signs on the rune board come from `look` (
 every close-up fits on a 360×640 phone.
 A look whose close-up has a `digit` needs a color for it that can be read on its card: `--digit` in `styles.css`, as the brown cards have.
 
-Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen` or `lastWhen` that no effect, no keypad, no group of plates and no place for items in the room sets. The tests of this folder check
-that every elf can walk to every object and that one elf standing still never cuts the floor in two.
+Also refused: a tile outside the room, two blocking objects on one tile, a blocking object on a starting tile, and a flag in a condition, `openWhen`, `lastWhen` or `shinesWhen` that no effect, no keypad, no group of plates and no place for items in the room sets. The tests of this folder check
+that every elf can walk to every object and that one elf standing still never cuts the floor in two. So every corner of the floor needs two ways in: an object one tile away from a corner, on the wall, closes one of them.
 
 ## Drawn codes
 
@@ -284,6 +292,7 @@ Plates on the floor that several elves occupy at once. They are done once and st
 | `way`     | `{ "holdSeconds": 3 }`: all are occupied for so many seconds without a break, a whole number from 1 to 10; or `{ "sameTime": true }`: stepped on within 1 second |
 | `flag`    | set when the group is done; a door uses it in `openWhen` and in its rules                                                                                        |
 | `message` | for the players whose elves are on the shining plates at that moment; at most 70 characters in each language                                                     |
+| `shinesWhen` | optional: a flag without which all plates of the group are dark and count nobody; left out = they shine from the beginning |
 
 Recommended numbers:
 
@@ -300,8 +309,9 @@ A finale in which everybody is needed writes 2, 3, 4, 5 and 6.
 - **Not next to an object with a close-up**, if possible: the phone then shows „Obok ciebie” instead of the card about the plate, and „Za wcześnie!” is seen only as a gray plate on the TV. It may also be meant: who holds the plate reads a clue to the others.
 - **At most two groups at once in a big room.** Each has two lines on the TV above the strip; for three there is no place next to a 16×12 floor. In a wider room look at the TV: the lines in the bottom right corner can cover the floor.
 - **The flag belongs to the group.** Another effect or keypad that sets the same flag finishes the group, without its message.
+- **A group that waits** (`shinesWhen`) says nothing on the phones before its flag is set. Elves who already stand there count from that moment. The flag must come from something else in the room, not only from the group itself; it is the same on every level.
 - Nothing can be pushed onto a plate, also a dark one. Check that a crate has enough other tiles.
-- **On a level** `plates` stands next to the ids of the objects, with the id of the group as the key: `{ "hard": { "plates": { "power": { "way": { "sameTime": true } } } } }`. Every field replaces the whole field of the group. `needed`, `way` and `message` may differ; `id`, `tiles`, `flag` and the number of groups may not.
+- **On a level** `plates` stands next to the ids of the objects, with the id of the group as the key: `{ "hard": { "plates": { "power": { "way": { "sameTime": true } } } } }`. Every field replaces the whole field of the group. `needed`, `way` and `message` may differ; `id`, `tiles`, `flag`, `shinesWhen` and the number of groups may not.
 
 | Error                                                            | Meaning                                            |
 | ---------------------------------------------------------------- | -------------------------------------------------- |
@@ -449,7 +459,7 @@ An error without a level is a mistake of Normal. It is always reported first.
 | Who can help ("not for you") | names the elf, with picture | as on Easy | says only what kind of skill is needed |
 | Decoys                       | none                        | none       | a few, always fair                     |
 
-3. Add a playthrough of both levels with 2 and with 6 players (`packing-room-v1.levels.test.ts` is the pattern; `testPackingRoom.ts` has its helpers). For a room with items, plates and a code see `testParcelWarehouse.ts`: its `Solver` plays by the rules of the game and finds the ways itself, so it works for every group and level.
+3. Add a playthrough of both levels with 2 and with 6 players (`packing-room-v1.levels.test.ts` is the pattern; `testPackingRoom.ts` has its helpers). For a room with items, plates and a code see `testParcelWarehouse.ts`: its `Solver` plays by the rules of the game and finds the ways itself, so it works for every group and level. `testSantasBedroom.ts` does the same for a room with a group of plates that waits.
 
 - **A fair decoy** can be told from a real clue by a careful player. A real digit is always a `digit` with its place („cyfra 2 z 5”); a decoy is only a number in a sentence, and it is not a digit of the code (put it in `without`).
 - **The digits** of a fixed code need the right `of` on every level, also in objects where nothing else changes. A drawn code knows its length itself.
