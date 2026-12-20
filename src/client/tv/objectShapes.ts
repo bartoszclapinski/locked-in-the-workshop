@@ -30,6 +30,15 @@ const CONVEYOR = { left: 0x414f5d, right: 0x2c3947, top: 0x596877 };
 const BELT = { left: 0x202429, right: 0x0e1216, top: 0x373b40 };
 const TABLE_LEG = { left: 0x774826, right: 0x5f330f, top: 0x936240, edge: 0x3d1300 };
 const TABLE_TOP = { left: 0x9a633b, right: 0x814c24, top: 0xb77d56 };
+const SHELF = { left: 0x82583b, right: 0x6a4225, top: 0x9e7255 };
+const SHELF_BACK = { left: 0x66442c, right: 0x502f17, top: 0x815d44 };
+/** Never brown like a parcel, or children would try to take them. */
+const TOYS = [
+  { left: 0xc74b47, right: 0xac3031, top: 0xe76761 },
+  { left: 0xe4b750, right: 0xca9d33, top: 0xffd46f },
+  { left: 0x009342, right: 0x007b2a, top: 0x37b05d },
+  { left: 0x0080d1, right: 0x0067b7, top: 0x1e9cf0 },
+];
 const PRESENT = { left: 0xc74b47, right: 0xac3031, top: 0xe76761, edge: 0x83000d };
 const RIBBON = { left: 0xe4b750, right: 0xca9d33, top: 0xffd46f, edge: 0xa37800 };
 const SAFE = { left: 0x414853, right: 0x2c333d, top: 0x59616c, edge: 0x10171f };
@@ -79,6 +88,7 @@ const STANDING: Record<StandingLook, (at: At, i: number, count: number, open: bo
   tree,
   conveyor,
   table,
+  shelf,
   present,
   safe,
   crate,
@@ -118,6 +128,32 @@ function table(at: At, i: number, count: number): Shape[] {
     ...legs.flatMap((x) => [0.15, 0.75].flatMap((y) => box(at, sized(x, y, 0.1, 0.1, 40, 0), TABLE_LEG))),
     ...cut(at, sized(0.05, 0.1, count - 0.1, 0.8, 6, 40), i, count, TABLE_TOP),
   ];
+}
+
+/** Open at the front: a back, two sides and boards with toys. */
+function shelf(at: At, i: number, count: number): Shape[] {
+  const [from, width] = [0.05, count - 0.1];
+  const side = (x: number): Shape[] => box(at, sized(x, 0.05, 0.08, 0.9, 92, 0), SHELF);
+  const board = (z: number): Shape[] => cut(at, sized(from, 0.05, width, 0.9, 3, z), i, count, SHELF);
+  return [
+    ...cut(at, sized(from, 0.05, width, 0.1, 92, 0), i, count, SHELF_BACK),
+    ...(i === 0 ? side(from) : []),
+    ...[0, 24, 48, 72].flatMap((z, k) => [...board(z), ...toy(at, i, k, z + 3)]),
+    ...(i === count - 1 ? side(from + width - 0.08) : []),
+    ...board(92),
+  ];
+}
+
+/** On the board number `k` of the piece `i`, in its left part: the next piece is drawn over what sticks out. */
+function toy(at: At, i: number, k: number, z: number): Shape[] {
+  const colors = TOYS[(i + 3 * k) % TOYS.length];
+  if (colors === undefined) return [];
+  if ((i + k) % 2 === 0) {
+    const height = k % 2 === 0 ? 14 : 10;
+    return box(at, sized(i + 0.17, 0.5, 0.36, 0.36, height, z), colors);
+  }
+  const middle = at(i + 0.32, 0.65, z + 8);
+  return [circle(middle, 8, colors.left), circle({ x: middle.x - 2, y: middle.y - 3 }, 3, colors.top)];
 }
 
 function present(at: At): Shape[] {

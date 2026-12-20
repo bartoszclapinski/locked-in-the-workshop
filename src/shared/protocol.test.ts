@@ -552,6 +552,11 @@ describe('tvView', () => {
     expect(parseChanged(tvView, looking)).toEqual({ ok: true, msg: { ...tvView, ...looking } });
   });
 
+  it('can have a shelf', () => {
+    const objects = [{ ...table, id: 'shelf', look: 'shelf' }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
   it('loses extra fields, also in the room, the tile and the object', () => {
     const changed = {
       room: { ...room, startTiles: {}, code: '4719' },

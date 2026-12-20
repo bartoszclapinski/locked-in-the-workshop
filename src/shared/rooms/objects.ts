@@ -19,6 +19,7 @@ export const OBJECT_LOOKS = [
   'tree',
   'conveyor',
   'table',
+  'shelf',
   'runeBoard',
   'present',
   'shaft',

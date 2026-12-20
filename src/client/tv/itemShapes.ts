@@ -81,9 +81,12 @@ export function carriedShapes(item: TvItem, tileWidth: number): Shape[] {
   return [...shapes, ...questionMark({ x: 0, y: middle.y - (HEIGHT[item.look] * width) / 2 }, width)];
 }
 
-/** How far to the right of the elf the magnifier is, so that it does not cover the item. */
+/**
+ * How far to the side of the elf the magnifier is, so that it does not cover the item. To the left, because furniture
+ * on the next tile to the right is drawn later than the elf and would cover it.
+ */
 export function magnifierShift(item: TvItem | null, tileWidth: number): number {
-  return item === null ? 0 : carriedWidth(tileWidth) / 2 + BESIDE;
+  return item === null ? 0 : -(carriedWidth(tileWidth) / 2 + BESIDE);
 }
 
 /** Everything that stands, from the farthest. On one tile items lie on the furniture, and elves stand over both. */

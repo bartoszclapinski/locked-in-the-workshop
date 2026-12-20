@@ -158,6 +158,65 @@ describe('an elf among the furniture', () => {
   });
 });
 
+describe('the shelf', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tiles = [3, 4, 5].map((x) => ({ x, y: 0 }));
+  const pieces = standingPieces([{ id: 'shelf', look: 'shelf', tiles, open: false }], big);
+  const shelf = bounds(pieces.flatMap(({ shapes }) => shapes));
+  /** The wood of the shelf; everything else on it is a toy. */
+  const WOOD = [0x82583b, 0x6a4225, 0x9e7255, 0x66442c, 0x502f17, 0x815d44];
+  const toysOf = ({ shapes }: ObjectPiece): Shape[] => shapes.filter(({ fill }) => !WOOD.includes(fill));
+
+  /** Whether the point is inside the polygon, by the number of its edges to the right of the point. */
+  const isInside = (x: number, y: number, { points }: Shape): boolean =>
+    points.filter((a, i) => {
+      const b = points[(i + 1) % points.length] ?? a;
+      return a.y > y !== b.y > y && x < a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y);
+    }).length %
+      2 ===
+    1;
+
+  it('has one piece above each of its tiles', () => {
+    expect(pieces.map(({ tile }) => tile)).toEqual(tiles);
+    for (const { tile, shapes } of pieces) {
+      const { left, right, bottom } = bounds(shapes);
+      expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+      expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+      expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+    }
+  });
+
+  it('is lower than the door and does not cover it', () => {
+    expect(shelf.top).toBeGreaterThan(project(big, 3, 0, 120).y);
+    const door: TvObject = { id: 'door', look: 'door', tiles: [{ x: 10, y: 0 }], open: false };
+    expect(shelf.right).toBeLessThan(bounds(flatShapes([door], big)).left);
+  });
+
+  it('has toys in every piece, and the next piece, which is drawn later, does not cut them', () => {
+    pieces.forEach((piece, i) => {
+      const toys = toysOf(piece);
+      expect(new Set(toys.map(({ fill }) => fill)).size).toBeGreaterThan(4);
+      const next = pieces[i + 1]?.shapes ?? [];
+      const corners = toys.flatMap(({ points }) => points);
+      const covered = corners.filter(({ x, y }) => next.some((shape) => isInside(x, y, shape)));
+      expect(covered, `piece ${i}`).toEqual([]);
+    });
+  });
+
+  it('is covered by an elf in front of it', () => {
+    for (const { x } of tiles) {
+      const tile = { x, y: 1 };
+      const elf = { tile };
+      const drawn = inDrawingOrder<{ tile: Tile }>([elf, ...pieces]);
+      const { x: middle, y: feet } = tileCentre(big, tile);
+      const place = { left: middle - 20, right: middle + 20, top: feet - 70, bottom: feet };
+      const behind = pieces.filter(({ shapes }) => overlap(place, bounds(shapes)));
+      expect(behind.length).toBeGreaterThan(0);
+      for (const piece of behind) expect(drawn.indexOf(elf)).toBeGreaterThan(drawn.indexOf(piece));
+    }
+  });
+});
+
 describe('the tile of a piece', () => {
   const pieces = standingPieces(
     [{ id: 'bench', look: 'table', tiles: [5, 6].map((x) => ({ x, y: 2 })), open: false }],

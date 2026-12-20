@@ -69,8 +69,9 @@ describe.each(TILE_WIDTHS)('an item in a room with tiles of %i px', (tileWidth) 
 
   it('leaves room for the magnifier of the same elf', () => {
     for (const item of [parcel, present]) {
-      const { right } = bounds(carriedShapes({ ...item, hasLabel: true }, tileWidth));
-      expect(magnifierShift(item, tileWidth) - MAGNIFIER_WIDTH / 2).toBeGreaterThan(right);
+      const { left } = bounds(carriedShapes({ ...item, hasLabel: true }, tileWidth));
+      // On the left, because furniture on the next tile to the right is drawn later and would cut it.
+      expect(magnifierShift(item, tileWidth) + MAGNIFIER_WIDTH / 2).toBeLessThan(left);
     }
     expect(magnifierShift(null, tileWidth)).toBe(0);
   });

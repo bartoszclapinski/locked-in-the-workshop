@@ -646,8 +646,16 @@ body {
   color: var(--night);
 }
 
+/* The usual red digit could not be read on this brown and on the one of the shelf. */
 .card[data-look='crate'] {
+  --digit: var(--gold);
   background: #83592e;
+}
+
+/* The back of the shelf on the TV. */
+.card[data-look='shelf'] {
+  --digit: var(--gold);
+  background: #66442c;
 }
 
 .runes {
