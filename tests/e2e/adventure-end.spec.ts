@@ -33,20 +33,27 @@ test('two players go from the Boiler Room to the end of the story, and start aga
   /** A corner of the room where nobody goes. */
   const corner = middleOf({ x: 13, y: 0 });
   const wholeCorner = corner.width * corner.height;
-  /** How many pixels of the corner are dark and how many are floor, and whether the strip has the color of Ola. */
+  const farTile = middleOf({ x: 12, y: 3 });
+  /** The sign of the valve with the moon, far from the lantern at the start. */
+  const moon = { x: farTile.x - 10, y: farTile.y - 89, width: 32, height: 32 };
+  /**
+   * How many pixels of the corner are dark and how many are floor, whether the moon can be seen, and whether the strip has
+   * the color of Ola.
+   */
   const seen = async () => {
-    const [dark, floor, strip = 0] = await countAllPixels(tv, [
+    const [dark, floor, sign = 0, strip = 0] = await countAllPixels(tv, [
       { part: corner, color: palette.edge.css },
       { part: corner, color: FLOOR_COLOR },
+      { part: moon, color: palette.cream.css },
       { part: STRIP, color: elfColors.keenEar.css },
     ]);
-    return { dark, floor, strip: strip > 400 };
+    return { dark, floor, moon: sign > 0, strip: strip > 400 };
   };
 
   await test.step('the Boiler Room is dark, and an elf away from the lantern can only walk', async () => {
     await pair.expectAtStart();
     await expect(room).toHaveAttribute('data-dark', 'true');
-    await expect.poll(seen).toEqual({ dark: wholeCorner, floor: 0, strip: true });
+    await expect.poll(seen).toEqual({ dark: wholeCorner, floor: 0, moon: false, strip: true });
     await expect(kuba.getByTestId('dark')).toBeHidden();
   });
 
@@ -66,7 +73,7 @@ test('two players go from the Boiler Room to the end of the story, and start aga
     const { room: boilerRoom, lobby, steps } = play;
     await pair.replay({ room: boilerRoom, lobby, steps: steps.slice(0, steam) }, before);
     await expect(room).not.toHaveAttribute('data-dark');
-    await expect.poll(seen).toEqual({ dark: 0, floor: wholeCorner, strip: true });
+    await expect.poll(seen).toEqual({ dark: 0, floor: wholeCorner, moon: true, strip: true });
     await pair.replay(play, steam);
     await pair.expectRoomDone('Para bucha, kotłownia działa!');
   });
