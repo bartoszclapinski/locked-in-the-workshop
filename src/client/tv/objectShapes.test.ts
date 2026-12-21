@@ -5,6 +5,7 @@ import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
+import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import { isFree } from '../../shared/game/floor';
 import { allTiles } from '../../shared/game/testFloor';
 import type { TvItem, TvObject } from '../../shared/game/tvView';
@@ -45,6 +46,7 @@ const SCENES = [
   sceneOf(parseRoom('reindeer-stable', stable)),
   sceneOf(parseRoom('boiler-room', boilerRoom)),
   sceneOf(parseRoom('letter-sorting-room', letterSortingRoom)),
+  sceneOf(parseRoom('toy-workshop', toyWorkshop)),
   sceneOf(parseRoom('santas-bedroom', bedroom)),
 ].map((scene) => [scene.room.id, scene] as const);
 const { room, projection, furniture, tiles: roomTiles } = packing;
@@ -824,6 +826,33 @@ describe('a toy', () => {
         }
       }
     }
+  });
+});
+
+describe('the toys of the Toy Workshop', () => {
+  const { projection, furniture } = sceneOf(parseRoom('toy-workshop', toyWorkshop));
+  const toys = furniture.filter(({ look }) => look === 'toy');
+  const isIn = (x: number, y: number, shapes: readonly Shape[]): boolean =>
+    shapes.some((shape) => isInside(x, y, shape));
+
+  it.each(TOY_SIGNS)('do not hide each other when the others play: %s', (id) => {
+    const pieces = standingPieces(
+      toys.map((toy) => ({ ...toy, open: toy.id !== id })),
+      projection,
+    );
+    const drawn = inDrawingOrder(pieces);
+    const own = drawn.findIndex((piece) => piece.id === id);
+    const shapes = drawn[own]?.shapes ?? [];
+    const inFront = drawn.slice(own + 1).flatMap((piece) => piece.shapes);
+    const { left, right, top, bottom } = bounds(shapes);
+    const pixels = Array.from({ length: Math.ceil(bottom - top) }, (_, y) =>
+      Array.from({ length: Math.ceil(right - left) }, (_, x) => ({ x: left + x + 0.5, y: top + y + 0.5 })),
+    )
+      .flat()
+      .filter(({ x, y }) => isIn(x, y, shapes));
+    expect(pixels.length).toBeGreaterThan(1000);
+    const seen = pixels.filter(({ x, y }) => !isIn(x, y, inFront));
+    expect(seen.length / pixels.length).toBeGreaterThanOrEqual(0.75);
   });
 });
 

@@ -4,6 +4,7 @@ import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
+import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import type { TvPlateGroup } from '../../shared/game/plates';
 import { project } from '../../shared/iso/iso';
 import { LEVELS } from '../../shared/lobby/level';
@@ -25,6 +26,7 @@ const ROOMS = [
   ['reindeer-stable', stable],
   ['boiler-room', boilerRoom],
   ['letter-sorting-room', letterSortingRoom],
+  ['toy-workshop', toyWorkshop],
   ['santas-bedroom', bedroom],
 ] as const;
 const ROOMS_WITH_PLATES = ROOMS.filter(([id, data]) => parseRoom(id, data).plates.length > 0);

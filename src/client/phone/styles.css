@@ -722,6 +722,16 @@ body {
   background: #2b3a44;
 }
 
+/* A dark teal that no other card has. The usual red digit could not be read on it, and on the usual card neither. */
+.card[data-look='toy'] {
+  --digit: var(--gold);
+  background: #1f4f5a;
+}
+
+.card[data-look='clock'] {
+  --digit: var(--gold);
+}
+
 /* The paper of the letter, as the table; gold could not be read on it, so the digit is ink blue. */
 .card[data-look='drawers'] {
   --line: #1b2130;

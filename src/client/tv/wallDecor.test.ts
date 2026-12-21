@@ -5,6 +5,7 @@ import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
+import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import type { TvObject } from '../../shared/game/tvView';
 import { project, type ScreenPoint } from '../../shared/iso/iso';
 import { parseRoom, type Room } from '../../shared/rooms/room';
@@ -25,6 +26,7 @@ const ROOMS: readonly [Room, number, boolean][] = [
   [parseRoom('reindeer-stable', stable), 36, true],
   [parseRoom('boiler-room', boilerRoom), 51, true],
   [parseRoom('letter-sorting-room', letterSortingRoom), 51, false],
+  [parseRoom('toy-workshop', toyWorkshop), 51, true],
   [parseRoom('santas-bedroom', bedroom), 46, true],
 ];
 const WALL_HEIGHT = 150;

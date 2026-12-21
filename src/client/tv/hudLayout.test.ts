@@ -5,6 +5,7 @@ import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
+import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import { parseRoom } from '../../shared/rooms/room';
 import type { HudView } from './hudView';
 import {
@@ -53,6 +54,7 @@ const ROOMS = [
   parseRoom('reindeer-stable', stable),
   parseRoom('boiler-room', boilerRoom),
   parseRoom('letter-sorting-room', letterSortingRoom),
+  parseRoom('toy-workshop', toyWorkshop),
   parseRoom('santas-bedroom', bedroom),
 ];
 const LANGUAGES = ['pl', 'en'] as const;
