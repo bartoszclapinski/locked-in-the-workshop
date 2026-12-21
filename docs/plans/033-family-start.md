@@ -207,7 +207,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `openBrowser.test.ts`: the exact command for `win32`, `darwin` and `linux`. `runOpener` with real processes: a command that does not exist and `node -e "process.exit(3)"` → `onFailure` exactly once; exit code 0 → never.
   - `startGame.test.ts`: with `--prod` the fake opener gets exactly one address, `http://localhost:<port>/tv/`, and a request made **inside** the opener is already answered with 200 (1); without `--prod`, also with `OPEN_BROWSER=1` (2), with `OPEN_BROWSER=0` (3) and with a busy port (6): never. An opener whose command does not exist: one line, and afterwards `/tv/` still gives 200 and `close()` ends (4).
   - `lanAddresses.test.ts`: `hostLines` with and without the first line (5). The existing tests of `startupBanner` stay.
-- [ ] 4. **The file to double-click** (45 min). Commit `feat(033): the game starts with a double click on Windows`.
+- [x] 4. **The file to double-click** (45 min). Commit `feat(033): the game starts with a double click on Windows`.
   - `tests/tooling/familyNight.test.ts`: every line ends with CRLF, no BOM; `chcp 65001` stands before the first letter outside ASCII; `call npm run start <nul` and `cd /d "%~dp0"` are there; the oldest Node in it is the one of `engines` in `package.json`.
   - By hand on this computer, always with `OPEN_BROWSER=0`, `PORT=3190` and `SAVES_DIR` in a temporary folder, so that no browser opens and the saved game stays. The path of this repository already has spaces.
     - `cmd /d /c ".\family-night.cmd" <nul`: the game starts, and `http://localhost:3190/tv/` answers; end it. `<nul` lets `pause` go on; write `.\`, because some terminals do not look in the current folder;
