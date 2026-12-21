@@ -219,7 +219,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `fullScreen.test.ts`: `localhost` and `127.0.0.1` need it, `192.168.1.20` never (11); with a fake query: one call at once, then one for each change.
   - `lobbyView.test.ts`: the text in both languages, with and without a network, with a saved game; empty in full screen (10). `tvModel.test.ts`: a message and a lost connection keep the field. `roomView.test.ts`: a room, the map and the ending have no `fullScreen` (12).
   - Code: the files of the TV and the part in `sharp-picture.spec.ts`. Run `lobby`, `language`, `elf-choice` and `sharp-picture` of the E2E tests.
-- [ ] 6. **The screen stays on** (30 min). Commit `feat(033): the tv page keeps the screen on`.
+- [x] 6. **The screen stays on** (30 min). Commit `feat(033): the tv page keeps the screen on`.
   - `wakeLock.test.ts`, with a fake: a visible page asks once; hidden → nothing, visible → again (13); a page that opens hidden asks only when it is seen; without `wakeLock`, and with a refusal every time, nothing is thrown and there is no unhandled rejection (14).
 - [ ] 7. **E2E** (60 min). Commit `test(033): full screen and the reminder on a real page`. Run the file, then the whole suite.
   - `full-screen.spec.ts`, **real full screen without a window:** the test starts its own browser, `chromium.launch({ channel: 'chromium' })` (the new headless mode, which `npx playwright install chromium` installs), with `viewport: null` and `deviceScaleFactor: undefined`, and changes the window with CDP: `Browser.getWindowForTarget`, then `Browser.setWindowBounds` with `windowState`. The shared headless shell cannot do this (_measured_).

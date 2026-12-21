@@ -16,6 +16,7 @@ import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize
 import { tvScreen } from './roomView';
 import { strings } from './strings';
 import { applyMessage, applyStatus, initialTvModel, withoutOldFeedings } from './tvModel';
+import { keepScreenOn } from './wakeLock';
 
 const mirror = document.createElement('div');
 mirror.className = 'mirror';
@@ -63,6 +64,9 @@ watchFullScreen(location.hostname, matchMedia('(display-mode: fullscreen)'), (ne
   model = { ...model, remindsOfFullScreen: needed };
   refresh();
 });
+
+// Only secure pages have it: on the laptop itself, but not at the address of the network.
+keepScreenOn('wakeLock' in navigator ? navigator.wakeLock : undefined, document);
 
 // On the window, not in a scene, so it works on every screen of the TV.
 window.addEventListener('keydown', (event) => {
