@@ -249,3 +249,126 @@ describe('the choice of a game', () => {
     expect(choices()).toHaveLength(2);
   });
 });
+
+describe('a held arrow', () => {
+  const moves = (): unknown[] =>
+    sockets.flatMap(({ sent }) => sent as { t: string }[]).filter(({ t }) => t === 'move');
+  const sentTypes = (): string[] => sockets.flatMap(({ sent }) => sent as { t: string }[]).map(({ t }) => t);
+  const step = { v: 0, t: 'move', dir: 'ne' };
+  /** A new socket, the seat again and the pad on the screen. */
+  const comeBack = (): void => {
+    vi.advanceTimersByTime(10_000);
+    last().open();
+    welcome();
+    receiveView(null);
+  };
+  /** Nothing more is sent, also after the pad comes back. */
+  const expectEnded = (count: number): void => {
+    vi.advanceTimersByTime(5000);
+    expect(moves()).toHaveLength(count);
+  };
+
+  it('sends a step at once, after 400 ms and every 250 ms, until its own release', () => {
+    session.pressArrow('ne', 'pointer 1');
+    expect(moves()).toEqual([step]);
+    vi.advanceTimersByTime(650);
+    expect(moves()).toEqual([step, step, step]);
+    session.releaseArrow('pointer 2');
+    vi.advanceTimersByTime(250);
+    expect(moves()).toHaveLength(4);
+    session.releaseArrow('pointer 1');
+    expectEnded(4);
+  });
+
+  it('keeps trying when the server shows no change', () => {
+    session.pressArrow('ne', 'pointer 1');
+    vi.advanceTimersByTime(400);
+    receiveView(null);
+    vi.advanceTimersByTime(750);
+    expect(moves()).toHaveLength(5);
+  });
+
+  it('ends when the socket closes', () => {
+    session.pressArrow('ne', 'pointer 1');
+    last().close();
+    comeBack();
+    expectEnded(1);
+  });
+
+  it('ends when the network is gone', () => {
+    session.pressArrow('ne', 'pointer 1');
+    session.networkGone();
+    comeBack();
+    expectEnded(1);
+  });
+
+  it('ends when the socket is renewed', () => {
+    session.pressArrow('ne', 'pointer 1');
+    session.networkBack();
+    last().open();
+    welcome();
+    receiveView(null);
+    expectEnded(1);
+  });
+
+  it('ends when the keypad opens', () => {
+    const lines = [{ text, crossedOut: false }];
+    const keypad = { length: 2, wrongCodes: 0 };
+    session.pressArrow('ne', 'pointer 1');
+    receiveView(null, { look: 'safe', open: false, title: text, lines, digit: null, helper: null, keypad });
+    receiveView(null);
+    expectEnded(1);
+  });
+
+  it('ends at the end of the room', () => {
+    session.pressArrow('ne', 'pointer 1');
+    receiveView(null, null, 'done');
+    receiveView(null);
+    expectEnded(1);
+  });
+
+  it('ends when another page takes the seat', () => {
+    session.pressArrow('ne', 'pointer 1');
+    last().receive({ v: 0, t: 'error', code: 'replaced', message: 'replaced' });
+    session.playHere();
+    welcome();
+    receiveView(null);
+    expectEnded(1);
+  });
+
+  it('ends when the page is left', () => {
+    session.pressArrow('ne', 'pointer 1');
+    session.stopWalk();
+    expectEnded(1);
+  });
+
+  it('ends at Action, which is sent after the last step', () => {
+    session.pressArrow('ne', 'pointer 1');
+    vi.advanceTimersByTime(400);
+    session.pressAction();
+    expectEnded(2);
+    expect(sentTypes().slice(-3)).toEqual(['move', 'move', 'action']);
+  });
+
+  it('ends at the Magnifier, which is sent after the last step', () => {
+    session.pressArrow('ne', 'pointer 1');
+    vi.advanceTimersByTime(400);
+    session.pressMagnifier();
+    expectEnded(2);
+    expect(sentTypes().slice(-3)).toEqual(['move', 'move', 'inspect']);
+  });
+
+  it('ends at a single step, which is one step', () => {
+    session.pressArrow('ne', 'pointer 1');
+    session.move('sw');
+    expectEnded(2);
+    expect(moves().at(-1)).toEqual({ v: 0, t: 'move', dir: 'sw' });
+  });
+
+  it('ends when the session closes, without a timer', () => {
+    session.pressArrow('ne', 'pointer 1');
+    session.close();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(moves()).toHaveLength(1);
+  });
+});

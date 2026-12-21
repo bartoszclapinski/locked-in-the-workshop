@@ -208,6 +208,11 @@ export function canAct(model: PhoneModel): boolean {
   return status === 'connected' && !joining && cover === null && joinedName !== null && view !== null;
 }
 
+/** Whether a held arrow may go on: the phone could take one more step now. */
+export function canWalk(model: PhoneModel): boolean {
+  return screenOf(model) === 'pad' && canAct(model);
+}
+
 export function chooseElf(model: PhoneModel, elf: ElfId): PhoneStep {
   return act(model, { t: 'chooseElf', elf });
 }

@@ -2,10 +2,12 @@ import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
 import type { Level } from '../../shared/lobby/level';
 import { createConnection, type SocketLike } from '../common/connection';
+import { createArrowWalk } from './arrowWalk';
 import type { KeypadKey } from './keypad';
 import {
   applyMessage,
   applyStatus,
+  canWalk,
   chooseElf,
   chooseGame,
   chooseLevel,
@@ -59,8 +61,17 @@ export interface PhoneSession {
   nextRoom(): void;
   /** The host, after the last room. */
   playAgain(): void;
+  /** Exactly one step, also for a click without a pointer; ends a walk. */
   move(dir: Direction): void;
+  /** A finger or a key on an arrow: one step at once, and more while it is held. `holder` names the finger or key. */
+  pressArrow(dir: Direction, holder: string): void;
+  /** Ends the walk only when `holder` started it. */
+  releaseArrow(holder: string): void;
+  /** The page is hidden or has lost the focus. */
+  stopWalk(): void;
+  /** Ends a walk first: the player means the place where the elf is now. */
   pressAction(): void;
+  /** Ends a walk first, as Action does. */
   pressMagnifier(): void;
   closeCloseUp(): void;
   pressKey(key: KeypadKey): void;
@@ -92,12 +103,16 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
       if (next.toast !== null) hiding = setTimeout(() => update(hideToast(model)), TOAST_MS);
     }
     model = next;
+    if (!canWalk(model)) walk.end();
     options.onChange(model);
   };
   const take = (step: PhoneStep): void => {
     update(step.model);
     if (step.send !== null) connection.send(step.send);
   };
+
+  // Before the connection: its first status already comes through `update`.
+  const walk = createArrowWalk((dir) => take(move(model, dir)));
 
   // The newest page gets the seat.
   claimSeat(model);
@@ -124,14 +139,27 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     start: () => take(start(model)),
     nextRoom: () => take(nextRoom(model)),
     playAgain: () => take(playAgain(model)),
-    move: (dir) => take(move(model, dir)),
-    pressAction: () => take(pressAction(model)),
-    pressMagnifier: () => take(pressMagnifier(model)),
+    move: (dir) => {
+      walk.end();
+      take(move(model, dir));
+    },
+    pressArrow: (dir, holder) => walk.press(dir, holder),
+    releaseArrow: (holder) => walk.release(holder),
+    stopWalk: () => walk.end(),
+    pressAction: () => {
+      walk.end();
+      take(pressAction(model));
+    },
+    pressMagnifier: () => {
+      walk.end();
+      take(pressMagnifier(model));
+    },
     closeCloseUp: () => take(closeCloseUp(model)),
     pressKey: (key) => take(pressKey(model, key)),
     networkGone: () => connection.drop(),
     networkBack: () => connection.renew(),
     close: () => {
+      walk.end();
       clearTimeout(hiding);
       connection.close();
     },

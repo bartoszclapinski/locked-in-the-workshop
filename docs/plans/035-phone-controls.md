@@ -213,7 +213,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - `release` of an unknown holder and `end()` without a walk do nothing; after `end()` the same holder's release does nothing and nothing starts again;
     - a `step` that calls `end()` itself: no step after it (the order rule).
   - Not used by anything yet.
-- [ ] 2. **The session walks** (45) — criteria 11, 12, 15–18, 20 (unit). Commit `feat(035): the phone session walks while an arrow is held`.
+- [x] 2. **The session walks** (45) — criteria 11, 12, 15–18, 20 (unit). Commit `feat(035): the phone session walks while an arrow is held`.
   - `phoneModel.test.ts`: `canWalk` is true only on the pad, connected and joined; false on the keypad, `done`, `onTheWay`, `lobby`, `chooseElf`, `returning`, `replaced`, the form, `disconnected`, `connecting` and while `joining`.
   - `phoneSession.test.ts` (fake socket, fake timers): `pressArrow('ne', 'pointer 1')` sends `move ne` at once and again at 400 and 650 ms; `releaseArrow('pointer 1')` stops it; `releaseArrow('pointer 2')` does not.
   - The same file, one test for each end, each also checking that nothing is sent for 5 s after the return (a new socket opened and a new `phoneView` of the pad): the socket closes; `networkGone()`; `networkBack()` (renews the socket); a view with a keypad; a view with `screen: 'done'`; an `error` with `replaced`; `stopWalk()`; `pressAction()` and `pressMagnifier()` (each sends its own message once, after the last step); `move()` (one step, then nothing); `close()`.

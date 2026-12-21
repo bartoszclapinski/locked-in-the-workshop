@@ -8,6 +8,7 @@ import {
   applyStatus,
   canAct,
   canSubmit,
+  canWalk,
   chooseElf,
   chooseGame,
   chooseLevel,
@@ -724,5 +725,32 @@ describe('a page whose seat was taken by a newer one', () => {
     ['on the form', ready()],
   ])('"play here" does nothing %s', (_case, model) => {
     expect(playHere(model, null)).toEqual({ model, send: null });
+  });
+});
+
+describe('a walk', () => {
+  const onPad = (): PhoneModel => applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }));
+  const keypad = { length: 2, wrongCodes: 0 };
+  const text = { pl: 'Sejf.', en: 'Safe.' };
+  const closeUp = { look: 'safe', open: false, title: text, lines: [], digit: null, helper: null, keypad } as const;
+
+  it('is possible on the pad of a joined, connected phone', () => {
+    expect(canWalk(onPad())).toBe(true);
+  });
+
+  it.each([
+    ['on the keypad', applyMessage(onPad(), phoneView({ screen: 'pad', elf: 'tiny', closeUp }))],
+    ['at the end of the room', applyMessage(onPad(), phoneView({ screen: 'done', elf: 'tiny' }))],
+    ['on the way to the next room', applyMessage(onPad(), phoneView({ screen: 'onTheWay', elf: 'tiny' }))],
+    ['in the lobby', applyMessage(onPad(), phoneView({ screen: 'lobby', elf: 'tiny' }))],
+    ['on the choice', joined()],
+    ['while returning', initialPhoneModel('?room=MROZ', { token: TOKEN, room: 'MROZ' })],
+    ['when replaced', applyMessage(onPad(), error('replaced'))],
+    ['on the form', ready()],
+    ['while disconnected', applyStatus(onPad(), 'disconnected').model],
+    ['while connecting', { ...onPad(), status: 'connecting' as const }],
+    ['while joining again', rejoining(onPad())],
+  ])('is not possible %s', (_case, model) => {
+    expect(canWalk(model)).toBe(false);
   });
 });
