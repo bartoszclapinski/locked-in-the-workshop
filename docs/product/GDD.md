@@ -207,7 +207,7 @@ No solution here, because Bartosz plays it: it is in spec 029, which has spoiler
 
 ## 6f. Room 7 – Gingerbread Kitchen
 
-14×10 tiles, 5–10 min on Normal. The first room of the second floor: twelve big gingerbread cookies lie on the floor, the elves put icing on them by walking on them, and everybody knows a different piece of the recipe. The picture grows on the TV, and everybody can work on it at the same time.
+14×10 tiles, 5–10 min on Normal. The first room of the second floor: twelve big gingerbread cookies lie on the floor, the elves stand on them and put icing on with Action, and everybody knows a different piece of the recipe. The picture grows on the TV, and everybody can work on it at the same time.
 A mistake costs nothing here. There are no pressure plates and nothing is carried.
 On the TV the cookies have no names, only shapes: a star, a heart and a moon. Easy has a shorter code, clearer clues and an oven that helps a little; Hard has a longer code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 030, which has spoilers.
