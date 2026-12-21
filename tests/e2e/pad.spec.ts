@@ -295,15 +295,32 @@ test('one press is exactly one step, with fingers and with keys', async ({ brows
     await expectSteps(['se'], '7,4');
   });
 
-  await test.step('a finger held for 3 seconds', async () => {
-    await touch('touchStart', [{ ...(await centreOf(ola, 'sw')), id: 1 }]);
+  /** Checks that a hold sent at least `min` steps, all in its direction, and nothing after the release. */
+  const expectHeld = async (dir: Direction, min: number, expected: string): Promise<void> => {
+    await ola.waitForTimeout(100);
+    const held = stepsSent(ola).slice(before);
+    expect(held.length).toBeGreaterThanOrEqual(min);
+    expect(new Set(held)).toEqual(new Set([dir]));
+    before += held.length;
+    await ola.waitForTimeout(1000);
+    await expectSteps([], expected);
+  };
+
+  await test.step('a finger held toward the wall walks and stops at the release', async () => {
+    await touch('touchStart', [{ ...(await centreOf(ola, 'se')), id: 1 }]);
     await ola.waitForTimeout(3000);
     await touch('touchEnd', []);
+    await expectHeld('se', 10, '7,4');
+    await ola.getByTestId('arrow-sw').tap();
     await expectSteps(['sw'], '7,5');
   });
 
   await test.step('arrow keys, also held', async () => {
-    // Every further `down` of the same key is a repeat.
+    await ola.keyboard.down('ArrowRight');
+    await ola.waitForTimeout(1000);
+    await ola.keyboard.up('ArrowRight');
+    await expectHeld('se', 4, '7,5');
+    // Every further `down` of the same key is a repeat; together they are shorter than the delay of a walk.
     for (let i = 0; i < 5; i++) await ola.keyboard.down('ArrowUp');
     await ola.keyboard.up('ArrowUp');
     await expectSteps(['ne'], '7,4');

@@ -227,7 +227,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `card-layout.spec.ts`: `MIN_MAGNIFIER` becomes 84 (stronger, criterion 5). New test "on low and wide screens the height decides": with the fake server, at 412×640, 600×640 and 844×390 the arrows are 100 px and `scrollHeight` is at most 640; at 360×600 it is exactly 640 (as today); at 360×701 and 412×701 the card is at least 300 px high.
   - The existing tests of `card-layout.spec.ts` (every card of every room at 360×640, the keypad, the end screen with "its button is not where Action was", the walk, the lobby) run unchanged and must stay green (criteria 6, 9, 10).
   - Test: `npm run check`; then `npx playwright test pad card-layout return close-up action`.
-- [ ] 5. **Holding walks** (60) — criteria 2, 11, 14–17, 19–21. Commit `feat(035): holding an arrow keeps walking`.
+- [x] 5. **Holding walks** (60) — criteria 2, 11, 14–17, 19–21. Commit `feat(035): holding an arrow keeps walking`.
   - `pressButton.test.ts` with a fake button: `pointerdown` → capture, then `down(id)`; a disabled button or `button: 1` → nothing; a capture that throws → no `down`; `lostpointercapture` → `up(id)`, and `data-pressed` goes only with the newest pointer; `click` with `detail` 0 → `click()`, with `detail` 1 → nothing.
   - Code: `onHold`, `dpad.ts`, `main.ts` (`createDpad` with `pressArrow`/`releaseArrow`/`move`; arrow keys `pressArrow(dir, 'key ' + event.code)`; `keyup` → `releaseArrow`; `watchLeaving(…, () => session.stopWalk())`).
   - `pad.spec.ts`, "one press is exactly one step", **the two parts the spec allows**:

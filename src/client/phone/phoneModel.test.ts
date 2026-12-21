@@ -732,7 +732,15 @@ describe('a walk', () => {
   const onPad = (): PhoneModel => applyMessage(joined(), phoneView({ screen: 'pad', elf: 'tiny' }));
   const keypad = { length: 2, wrongCodes: 0 };
   const text = { pl: 'Sejf.', en: 'Safe.' };
-  const closeUp = { look: 'safe', open: false, title: text, lines: [], digit: null, helper: null, keypad } as const;
+  const closeUp = {
+    look: 'safe',
+    open: false,
+    title: text,
+    lines: [],
+    digit: null,
+    helper: null,
+    keypad,
+  } as const;
 
   it('is possible on the pad of a joined, connected phone', () => {
     expect(canWalk(onPad())).toBe(true);

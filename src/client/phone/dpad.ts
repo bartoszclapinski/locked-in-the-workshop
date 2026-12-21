@@ -1,12 +1,12 @@
 import { DIRECTIONS, type Direction } from '../../shared/grid/direction';
 import type { Language } from '../../shared/i18n/language';
-import { onPress, setEnabled } from './pressButton';
+import { onHold, setEnabled } from './pressButton';
 import { strings } from './strings';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
 /**
- * Points up; the button is rotated by the CSS. It has a shaft, because a rotated triangle alone seems to point
+ * Points up; the CSS turns it to the corner of its arrow. It has a shaft, because a turned triangle alone seems to point
  * in any of three directions.
  */
 function arrowIcon(): SVGElement {
@@ -20,23 +20,35 @@ function arrowIcon(): SVGElement {
   return svg;
 }
 
-function createArrow(dir: Direction, onMove: (dir: Direction) => void): HTMLButtonElement {
+export interface ArrowHandlers {
+  /** A finger or the mouse on an arrow: it walks while held. `holder` names the pointer. */
+  press(dir: Direction, holder: string): void;
+  release(holder: string): void;
+  /** A click without a pointer (Enter, a screen reader): exactly one step. */
+  step(dir: Direction): void;
+}
+
+function createArrow(dir: Direction, on: ArrowHandlers): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'arrow';
   button.dataset.testid = `arrow-${dir}`;
   button.dataset.dir = dir;
   button.append(arrowIcon());
-  onPress(button, () => onMove(dir));
+  onHold(button, {
+    down: (pointerId) => on.press(dir, `pointer ${pointerId}`),
+    up: (pointerId) => on.release(`pointer ${pointerId}`),
+    click: () => on.step(dir),
+  });
   return button;
 }
 
 /** Fills `container` with the four arrows and returns a function that updates them; they are made only once. */
 export function createDpad(
   container: Element,
-  onMove: (dir: Direction) => void,
+  on: ArrowHandlers,
 ): (language: Language, enabled: boolean) => void {
-  const arrows = DIRECTIONS.map((dir) => ({ dir, button: createArrow(dir, onMove) }));
+  const arrows = DIRECTIONS.map((dir) => ({ dir, button: createArrow(dir, on) }));
   container.append(...arrows.map(({ button }) => button));
 
   return (language, enabled) => {

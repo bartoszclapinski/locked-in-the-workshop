@@ -12,6 +12,7 @@ import { createCard } from './card';
 import { createDpad } from './dpad';
 import { createElfList } from './elfList';
 import { watchNetwork } from './networkEvents';
+import { watchLeaving } from './pageEvents';
 import { createKeypadScreen } from './keypadScreen';
 import { directionOfKey, isActionKey, isCloseKey, isMagnifierKey, keypadKeyOf } from './padKeys';
 import { canAct, canSubmit, screenOf, type PhoneModel, type PhoneScreen } from './phoneModel';
@@ -259,7 +260,11 @@ function toastIn({ text }: Toast, language: Language): string {
 
 const updateElfList = createElfList(find('#elf-list'), (elf) => session.chooseElf(elf));
 const updateCard = createCard(find('#card'), () => session.closeCloseUp());
-const updateDpad = createDpad(find('#dpad'), (dir) => session.move(dir));
+const updateDpad = createDpad(find('#dpad'), {
+  press: (dir, holder) => session.pressArrow(dir, holder),
+  release: (holder) => session.releaseArrow(holder),
+  step: (dir) => session.move(dir),
+});
 const updateKeypad = createKeypadScreen(
   keypad,
   (key) => session.pressKey(key),
@@ -280,6 +285,8 @@ const session = createPhoneSession({
 });
 
 watchNetwork({ window, document }, { gone: () => session.networkGone(), back: () => session.networkBack() });
+// A finger or a key held there will not be released on this page.
+watchLeaving({ window, document }, () => session.stopWalk());
 languageButton.addEventListener('click', () => {
   language.toggle();
   render(shown, language.current);
@@ -313,7 +320,7 @@ const keepsEnter = (): boolean => document.activeElement?.matches('[data-keeps-e
 /** What the key does on the pad; `null` = it belongs to the browser. */
 function pressOfKey(event: KeyboardEvent): (() => void) | null {
   const dir = directionOfKey(event);
-  if (dir !== null) return () => session.move(dir);
+  if (dir !== null) return () => session.pressArrow(dir, `key ${event.code}`);
   if (isActionKey(event)) return () => session.pressAction();
   if (isCloseKey(event)) return () => session.closeCloseUp();
   if (isMagnifierKey(event) && !keepsEnter()) return () => session.pressMagnifier();
@@ -346,7 +353,9 @@ window.addEventListener('keydown', (event) => {
   if (event.repeat || sections[shownScreen].inert) return;
   press();
 });
-// Some browsers click the focused button at the release of Space, although its `keydown` was cancelled.
 window.addEventListener('keyup', (event) => {
+  // Every key, also with a modifier and on any screen: a walk must end at its release.
+  session.releaseArrow(`key ${event.code}`);
+  // Some browsers click the focused button at the release of Space, although its `keydown` was cancelled.
   if (keysOfScreen.has(shownScreen) && isActionKey(event)) event.preventDefault();
 });

@@ -84,7 +84,12 @@ export interface TouchPoint {
 /** Fingers that can stay on the screen; `touchscreen.tap` lifts them at once. */
 export async function fingersOf(
   phone: Page,
-): Promise<(type: 'touchStart' | 'touchEnd', touchPoints: TouchPoint[]) => Promise<unknown>> {
+): Promise<
+  (
+    type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+    touchPoints: TouchPoint[],
+  ) => Promise<unknown>
+> {
   const session = await phone.context().newCDPSession(phone);
   return (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
 }
