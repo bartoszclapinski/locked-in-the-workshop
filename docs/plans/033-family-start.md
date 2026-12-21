@@ -221,7 +221,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Code: the files of the TV and the part in `sharp-picture.spec.ts`. Run `lobby`, `language`, `elf-choice` and `sharp-picture` of the E2E tests.
 - [x] 6. **The screen stays on** (30 min). Commit `feat(033): the tv page keeps the screen on`.
   - `wakeLock.test.ts`, with a fake: a visible page asks once; hidden → nothing, visible → again (13); a page that opens hidden asks only when it is seen; without `wakeLock`, and with a refusal every time, nothing is thrown and there is no unhandled rejection (14).
-- [ ] 7. **E2E** (60 min). Commit `test(033): full screen and the reminder on a real page`. Run the file, then the whole suite.
+- [x] 7. **E2E** (60 min). Commit `test(033): full screen and the reminder on a real page`. Run the file, then the whole suite.
   - `full-screen.spec.ts`, **real full screen without a window:** the test starts its own browser, `chromium.launch({ channel: 'chromium' })` (the new headless mode, which `npx playwright install chromium` installs), with `viewport: null` and `deviceScaleFactor: undefined`, and changes the window with CDP: `Browser.getWindowForTarget`, then `Browser.setWindowBounds` with `windowState`. The shared headless shell cannot do this (_measured_).
     - normal and maximized: the reminder is there; full screen: gone within 1 s; normal: back within 1 s (10);
     - the page has asked for the screen and got it, and asks again after a `visibilitychange` (13). An init script counts the requests; no page error.
