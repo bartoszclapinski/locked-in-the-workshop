@@ -226,7 +226,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Also there, on an empty floor: an elf on each of the four tiles beside the book and on the four diagonal ones, with and without the magnifier bubble, covers no point of a rune. Use the boxes of the elf (`elfBox`) and of the bubble (34×28 px, 86 to 114 px above the feet), and only elves drawn after the book.
   - `roomView.test.ts`: `sameFurniture` is false when a sign changes, appears or goes away.
   - Commit: `feat(031): a big book with a rune on the tv`
-- [ ] 3. **The room file, not yet on the list** (60) — criteria 6–9, 11–15. First `content/rooms/rune-library.test.ts`, with tables written by hand from the spec for all levels:
+- [x] 3. **The room file, not yet on the list** (60) — criteria 6–9, 11–15. First `content/rooms/rune-library.test.ts`, with tables written by hand from the spec for all levels:
   - the floor: size, tiles, looks, `signWhen`, `useFrom`, `openWhen`, starting tiles, names, no items and no plates; never two objects in reach of one tile; every elf has a first step.
   - **the pages:** each book on each level, five presses: the message, the sign on the TV, exactly one flag of this book, no other book changed; the same with the other books open; after `spellDone` nothing changes, at each rune (6).
   - **the third book:** before the repair every other elf leaves it closed; the Handyman repairs it and then turns pages; it stays repaired; everybody repairs when the Handyman is not on the floor (7).

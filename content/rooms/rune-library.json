@@ -1,0 +1,1538 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": { "x": 1, "y": 7 },
+    "handyman": { "x": 2, "y": 7 },
+    "tiny": { "x": 3, "y": 7 },
+    "uvTorch": { "x": 1, "y": 8 },
+    "runeReader": { "x": 2, "y": 8 },
+    "keenEar": { "x": 3, "y": 8 }
+  },
+  "drawnCodes": { "lock": { "length": 4 } },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!",
+                "en": "Shhh! The library is open. Santa is getting closer!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "effects": [{ "type": "showCloseUp" }]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "book1Moon" },
+            { "type": "flag", "flag": "book2Star" },
+            { "type": "flag", "flag": "book3Moon" },
+            { "type": "flag", "flag": "book4Drop" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "spellDone" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Hu! Drzwi się obudziły, a jedna z ksiąg zaczęła świecić!",
+                "en": "The door is awake, and one of the books has begun to glow!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwi milczą. W księgach stoi inne zaklęcie niż na tablicy.",
+                "en": "Silence. The books show a different spell than the board."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Drzwi biblioteki", "en": "Library door" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z biblioteki.",
+                "en": "Press Action to leave the library."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "title": { "pl": "Drzwi biblioteki", "en": "Library door" },
+          "lines": [
+            {
+              "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." }
+            }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+          }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Drzwi biblioteki", "en": "Library door" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Te drzwi czekają na zaklęcie.",
+                "en": "This door is waiting for the spell."
+              }
+            },
+            {
+              "text": {
+                "pl": "Ustawcie je w księgach, od pierwszej do czwartej.",
+                "en": "Set it in the books, from the first to the fourth."
+              }
+            },
+            { "text": { "pl": "Akcja je wypowie.", "en": "Action says it." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Tablica z runami", "en": "Board with runes" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "spellDone" },
+            { "type": "skill", "elf": "runeReader" }
+          ],
+          "title": { "pl": "Nowe runy", "en": "New runes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Napis się zmienił. Teraz to cyfra",
+                "en": "The writing has changed. Now it is a digit"
+              }
+            }
+          ],
+          "digit": { "drawnCode": "lock", "place": 4 }
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "runeReader" }],
+          "title": { "pl": "Zaklęcie", "en": "The spell" },
+          "lines": [
+            {
+              "text": { "pl": "„Śnieg, ogień, śnieg, pieśń.”", "en": "“Snow, fire, snow, song.”" }
+            },
+            {
+              "text": {
+                "pl": "Są cztery runy: śnieg, ogień, pieśń i sen.",
+                "en": "Four runes: snow, fire, song, sleep."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "book1",
+      "look": "book",
+      "signWhen": { "star": "book1Star", "moon": "book1Moon", "heart": "book1Heart", "drop": "book1Drop" },
+      "tiles": [{ "x": 2, "y": 4 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zaklęcie działa! Tych ksiąg już nie ruszamy.",
+                "en": "The spell works! We leave these books alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Star" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book1Star" },
+            { "type": "setFlag", "flag": "book1Moon" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: księżyc.",
+                "en": "The page rustles… This is the rune: moon."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Moon" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book1Moon" },
+            { "type": "setFlag", "flag": "book1Heart" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: serce.",
+                "en": "The page rustles… This is the rune: heart."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Heart" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book1Heart" },
+            { "type": "setFlag", "flag": "book1Drop" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: kropla.",
+                "en": "The page rustles… This is the rune: drop."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Drop" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book1Drop" },
+            { "type": "setFlag", "flag": "book1Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "book1Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Pierwsza księga", "en": "First book" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "title": { "pl": "Pierwsza księga", "en": "First book" },
+          "lines": [
+            { "text": { "pl": "Zaklęcie działa.", "en": "The spell works." } },
+            { "text": { "pl": "Ta księga już odpoczywa.", "en": "This book is resting now." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Star" }],
+          "title": { "pl": "Pierwsza księga", "en": "First book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: gwiazda.", "en": "Open at the rune: star." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Moon" }],
+          "title": { "pl": "Pierwsza księga", "en": "First book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: księżyc.", "en": "Open at the rune: moon." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Heart" }],
+          "title": { "pl": "Pierwsza księga", "en": "First book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: serce.", "en": "Open at the rune: heart." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book1Drop" }],
+          "title": { "pl": "Pierwsza księga", "en": "First book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: kropla.", "en": "Open at the rune: drop." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Pierwsza księga", "en": "First book" },
+          "lines": [{ "text": { "pl": "Zamknięta. Akcja ją otworzy.", "en": "Closed. Action opens it." } }]
+        }
+      ]
+    },
+    {
+      "id": "book2",
+      "look": "book",
+      "signWhen": { "star": "book2Star", "moon": "book2Moon", "heart": "book2Heart", "drop": "book2Drop" },
+      "tiles": [{ "x": 5, "y": 4 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zaklęcie działa! Tych ksiąg już nie ruszamy.",
+                "en": "The spell works! We leave these books alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Star" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book2Star" },
+            { "type": "setFlag", "flag": "book2Moon" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: księżyc.",
+                "en": "The page rustles… This is the rune: moon."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Moon" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book2Moon" },
+            { "type": "setFlag", "flag": "book2Heart" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: serce.",
+                "en": "The page rustles… This is the rune: heart."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Heart" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book2Heart" },
+            { "type": "setFlag", "flag": "book2Drop" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: kropla.",
+                "en": "The page rustles… This is the rune: drop."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Drop" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book2Drop" },
+            { "type": "setFlag", "flag": "book2Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "book2Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Druga księga", "en": "Second book" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "title": { "pl": "Druga księga", "en": "Second book" },
+          "lines": [
+            { "text": { "pl": "Zaklęcie działa.", "en": "The spell works." } },
+            { "text": { "pl": "Ta księga już odpoczywa.", "en": "This book is resting now." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Star" }],
+          "title": { "pl": "Druga księga", "en": "Second book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: gwiazda.", "en": "Open at the rune: star." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Moon" }],
+          "title": { "pl": "Druga księga", "en": "Second book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: księżyc.", "en": "Open at the rune: moon." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Heart" }],
+          "title": { "pl": "Druga księga", "en": "Second book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: serce.", "en": "Open at the rune: heart." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book2Drop" }],
+          "title": { "pl": "Druga księga", "en": "Second book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: kropla.", "en": "Open at the rune: drop." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Druga księga", "en": "Second book" },
+          "lines": [{ "text": { "pl": "Zamknięta. Akcja ją otworzy.", "en": "Closed. Action opens it." } }]
+        }
+      ]
+    },
+    {
+      "id": "book3",
+      "look": "book",
+      "signWhen": { "star": "book3Star", "moon": "book3Moon", "heart": "book3Heart", "drop": "book3Drop" },
+      "tiles": [{ "x": 8, "y": 4 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "effects": [{ "type": "showCloseUp" }]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Star" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book3Star" },
+            { "type": "setFlag", "flag": "book3Moon" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: księżyc.",
+                "en": "The page rustles… This is the rune: moon."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Moon" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book3Moon" },
+            { "type": "setFlag", "flag": "book3Heart" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: serce.",
+                "en": "The page rustles… This is the rune: heart."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Heart" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book3Heart" },
+            { "type": "setFlag", "flag": "book3Drop" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: kropla.",
+                "en": "The page rustles… This is the rune: drop."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Drop" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book3Drop" },
+            { "type": "setFlag", "flag": "book3Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "thirdReady" }],
+          "effects": [
+            { "type": "setFlag", "flag": "book3Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "effects": [
+            { "type": "setFlag", "flag": "thirdReady" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Pulpit naprawiony! Trzecia księga znowu się otwiera.",
+                "en": "The stand is fixed! The third book opens again."
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Trzecia księga", "en": "Third book" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "title": { "pl": "Świecąca księga", "en": "Glowing book" },
+          "lines": [{ "text": { "pl": "Obok runy świeci cyfra", "en": "A digit glows beside the rune" } }],
+          "digit": { "drawnCode": "lock", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Star" }],
+          "title": { "pl": "Trzecia księga", "en": "Third book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: gwiazda.", "en": "Open at the rune: star." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Moon" }],
+          "title": { "pl": "Trzecia księga", "en": "Third book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: księżyc.", "en": "Open at the rune: moon." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Heart" }],
+          "title": { "pl": "Trzecia księga", "en": "Third book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: serce.", "en": "Open at the rune: heart." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book3Drop" }],
+          "title": { "pl": "Trzecia księga", "en": "Third book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: kropla.", "en": "Open at the rune: drop." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "thirdReady" }],
+          "title": { "pl": "Trzecia księga", "en": "Third book" },
+          "lines": [{ "text": { "pl": "Zamknięta. Akcja ją otworzy.", "en": "Closed. Action opens it." } }]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "title": { "pl": "Zepsuty pulpit", "en": "Broken stand" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pulpit się zaciął i trzyma księgę.",
+                "en": "The stand is jammed and holds the book shut."
+              }
+            },
+            { "text": { "pl": "Akcja go naprawi.", "en": "Action fixes it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zepsuty pulpit", "en": "Broken stand" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pulpit się zaciął i trzyma księgę. Naprawi go tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "The stand is jammed and holds the book shut. Only Orange, the Handyman, can fix it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        }
+      ]
+    },
+    {
+      "id": "book4",
+      "look": "book",
+      "signWhen": { "star": "book4Star", "moon": "book4Moon", "heart": "book4Heart", "drop": "book4Drop" },
+      "tiles": [{ "x": 11, "y": 4 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zaklęcie działa! Tych ksiąg już nie ruszamy.",
+                "en": "The spell works! We leave these books alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Star" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book4Star" },
+            { "type": "setFlag", "flag": "book4Moon" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: księżyc.",
+                "en": "The page rustles… This is the rune: moon."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Moon" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book4Moon" },
+            { "type": "setFlag", "flag": "book4Heart" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: serce.",
+                "en": "The page rustles… This is the rune: heart."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Heart" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book4Heart" },
+            { "type": "setFlag", "flag": "book4Drop" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: kropla.",
+                "en": "The page rustles… This is the rune: drop."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Drop" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "book4Drop" },
+            { "type": "setFlag", "flag": "book4Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "book4Star" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Szeleści kartka… To runa: gwiazda.",
+                "en": "The page rustles… This is the rune: star."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Czwarta księga", "en": "Fourth book" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "title": { "pl": "Czwarta księga", "en": "Fourth book" },
+          "lines": [
+            { "text": { "pl": "Zaklęcie działa.", "en": "The spell works." } },
+            { "text": { "pl": "Ta księga już odpoczywa.", "en": "This book is resting now." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Star" }],
+          "title": { "pl": "Czwarta księga", "en": "Fourth book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: gwiazda.", "en": "Open at the rune: star." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Moon" }],
+          "title": { "pl": "Czwarta księga", "en": "Fourth book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: księżyc.", "en": "Open at the rune: moon." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Heart" }],
+          "title": { "pl": "Czwarta księga", "en": "Fourth book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: serce.", "en": "Open at the rune: heart." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "book4Drop" }],
+          "title": { "pl": "Czwarta księga", "en": "Fourth book" },
+          "lines": [
+            { "text": { "pl": "Otwarta na runie: kropla.", "en": "Open at the rune: drop." } },
+            { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Czwarta księga", "en": "Fourth book" },
+          "lines": [{ "text": { "pl": "Zamknięta. Akcja ją otworzy.", "en": "Closed. Action opens it." } }]
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "look": "shelf",
+      "tiles": [
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Regał ze starymi księgami", "en": "Shelf of old books" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "spellDone" }],
+          "title": { "pl": "Regał ze starymi księgami", "en": "Shelf of old books" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Wszystkie księgi śpią cichutko.",
+                "en": "All the books are fast asleep."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "keenEar" }],
+          "title": { "pl": "Księga mówi przez sen", "en": "A book talks in its sleep" },
+          "lines": [
+            { "text": { "pl": "„Serce to sen…", "en": "“The heart is sleep…" } },
+            { "text": { "pl": "Kropla to nie ogień…”", "en": "The drop is not fire…”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Regał ze starymi księgami", "en": "Shelf of old books" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Któraś księga mamrocze przez sen. Usłyszy ją tylko Fioletowy, czyli Słuch.",
+                "en": "One of the books mumbles in its sleep. Only Purple, the Keen Ear, can hear it."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        { "x": 10, "y": 8 },
+        { "x": 11, "y": 8 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Stół do czytania", "en": "Reading table" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+          "title": { "pl": "Słownik run", "en": "Rune dictionary" },
+          "lines": [
+            { "text": { "pl": "Świeci napis:", "en": "Glowing letters:" } },
+            {
+              "text": {
+                "pl": "„Śnieg to księżyc albo serce.”",
+                "en": "“Snow is the moon or the heart.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Pusty zeszyt", "en": "Empty notebook" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Zeszyt wygląda na pusty. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                "en": "The notebook looks empty. Only Green, the UV Torch, can read it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [{ "x": 6, "y": 8 }],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Skrzynia z książkami", "en": "Crate of books" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "Pod skrzynią", "en": "Under the crate" },
+          "lines": [{ "text": { "pl": "Na podłodze jest cyfra", "en": "There is a digit on the floor" } }],
+          "digit": { "drawnCode": "lock", "place": 1 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś pod nią jest. Podniesie ją tylko Czerwony, czyli Siłacz.",
+                "en": "Something is under it. Only Red, the Strongman, can lift it."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "shaft",
+      "look": "shaft",
+      "tiles": [{ "x": 13, "y": 6 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 13, "y": 6 },
+        { "x": 13, "y": 5 },
+        { "x": 13, "y": 7 },
+        { "x": 12, "y": 6 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Szyb", "en": "Shaft" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "title": { "pl": "W szybie", "en": "In the shaft" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Leży tu zakładka do książki, a na niej cyfra",
+                "en": "A bookmark lies here, and on it a digit"
+              }
+            }
+          ],
+          "digit": { "drawnCode": "lock", "place": 2 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "W środku coś leży. Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "Something lies inside. Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "lock": { "length": 3 } },
+      "door": {
+        "rules": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "effects": [
+              {
+                "type": "completeRoom",
+                "title": {
+                  "pl": "Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!",
+                  "en": "Shhh! The library is open. Santa is getting closer!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "effects": [{ "type": "showCloseUp" }]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "book1Moon" },
+              { "type": "flag", "flag": "book2Star" },
+              { "type": "flag", "flag": "book3Drop" },
+              { "type": "flag", "flag": "book4Heart" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "spellDone" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Hu! Drzwi się obudziły, a jedna z ksiąg zaczęła świecić!",
+                  "en": "The door is awake, and one of the books has begun to glow!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "book1Moon" },
+              { "type": "flag", "flag": "book2Star" },
+              { "type": "flag", "flag": "book3Drop" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie to zaklęcie. Sprawdźcie czwartą księgę!",
+                  "en": "Not the right spell yet. Check the fourth book!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "book1Moon" },
+              { "type": "flag", "flag": "book2Star" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie to zaklęcie. Sprawdźcie trzecią księgę!",
+                  "en": "Not the right spell yet. Check the third book!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "book1Moon" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie to zaklęcie. Sprawdźcie drugą księgę!",
+                  "en": "Not the right spell yet. Check the second book!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie to zaklęcie. Sprawdźcie pierwszą księgę!",
+                  "en": "Not the right spell yet. Check the first book!"
+                }
+              }
+            ]
+          }
+        ],
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z biblioteki.",
+                  "en": "Press Action to leave the library."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "title": { "pl": "Drzwi biblioteki", "en": "Library door" },
+            "lines": [
+              {
+                "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." }
+              },
+              {
+                "text": {
+                  "pl": "Są pod skrzynią, w szybie i w trzeciej księdze.",
+                  "en": "Look under the crate, in the shaft and in the third book."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi biblioteki", "en": "Library door" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Te drzwi czekają na zaklęcie.",
+                  "en": "This door is waiting for the spell."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Ustawcie je w księgach, od pierwszej do czwartej.",
+                  "en": "Set it in the books, from the first to the fourth."
+                }
+              },
+              { "text": { "pl": "Akcja je wypowie.", "en": "Action says it." } }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "title": { "pl": "Tablica z runami", "en": "Board with runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy zgasły. Zaklęcie działa!",
+                  "en": "The runes have gone out. The spell works!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Zaklęcie", "en": "The spell" },
+            "lines": [
+              {
+                "text": { "pl": "„Sen, śnieg, pieśń, ogień.”", "en": "“Sleep, snow, song, fire.”" }
+              },
+              {
+                "text": { "pl": "Każda księga pokaże jedno słowo.", "en": "Each book shows one word." }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "shelf": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "title": { "pl": "Regał ze starymi księgami", "en": "Shelf of old books" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Wszystkie księgi śpią cichutko.",
+                  "en": "All the books are fast asleep."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Księga mówi przez sen", "en": "A book talks in its sleep" },
+            "lines": [
+              { "text": { "pl": "„Gwiazda to śnieg…", "en": "“The star is snow…" } },
+              { "text": { "pl": "Księżyc to sen…”", "en": "The moon is sleep…”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Regał ze starymi księgami", "en": "Shelf of old books" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Któraś księga mamrocze przez sen. Usłyszy ją tylko Fioletowy, czyli Słuch.",
+                  "en": "One of the books mumbles in its sleep. Only Purple, the Keen Ear, can hear it."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Słownik run", "en": "Rune dictionary" },
+            "lines": [
+              { "text": { "pl": "Świeci napis:", "en": "Glowing letters:" } },
+              {
+                "text": {
+                  "pl": "„Serce to ogień. Kropla to pieśń.”",
+                  "en": "“The heart is fire. The drop is song.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusty zeszyt", "en": "Empty notebook" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zeszyt wygląda na pusty. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                  "en": "The notebook looks empty. Only Green, the UV Torch, can read it."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "lock": { "length": 5, "without": [6] } },
+      "door": {
+        "rules": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "effects": [
+              {
+                "type": "completeRoom",
+                "title": {
+                  "pl": "Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!",
+                  "en": "Shhh! The library is open. Santa is getting closer!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "effects": [{ "type": "showCloseUp" }]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "book1Star" },
+              { "type": "flag", "flag": "book2Drop" },
+              { "type": "flag", "flag": "book3Moon" },
+              { "type": "flag", "flag": "book4Star" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "spellDone" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Hu! Drzwi się obudziły, a jedna z ksiąg zaczęła świecić!",
+                  "en": "The door is awake, and one of the books has begun to glow!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Drzwi milczą. W księgach stoi inne zaklęcie niż na tablicy.",
+                  "en": "Silence. The books show a different spell than the board."
+                }
+              }
+            ]
+          }
+        ],
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z biblioteki.",
+                  "en": "Press Action to leave the library."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "title": { "pl": "Drzwi biblioteki", "en": "Library door" },
+            "lines": [
+              {
+                "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi biblioteki", "en": "Library door" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Te drzwi czekają na zaklęcie.",
+                  "en": "This door is waiting for the spell."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Ustawcie je w księgach, od pierwszej do czwartej.",
+                  "en": "Set it in the books, from the first to the fourth."
+                }
+              },
+              { "text": { "pl": "Akcja je wypowie.", "en": "Action says it." } }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "spellDone" },
+              { "type": "skill", "elf": "runeReader" }
+            ],
+            "title": { "pl": "Nowe runy", "en": "New runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Napis się zmienił. Teraz to cyfra",
+                  "en": "The writing has changed. Now it is a digit"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 4 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Zaklęcie", "en": "The spell" },
+            "lines": [
+              {
+                "text": { "pl": "„Pieśń zaczyna i pieśń kończy.", "en": "“Song begins and song ends." }
+              },
+              {
+                "text": {
+                  "pl": "Drugi jest sen, a po nim ogień.”",
+                  "en": "Sleep is second, and after it comes fire.”"
+                }
+              },
+              {
+                "text": {
+                  "pl": "Są cztery runy: śnieg, ogień, pieśń i sen.",
+                  "en": "Four runes: snow, fire, song, sleep."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shelf": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "spellDone" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Księga mówi przez sen", "en": "A book talks in its sleep" },
+            "lines": [{ "text": { "pl": "„Zapamiętaj cyfrę…”", "en": "“Remember the digit…”" } }],
+            "digit": { "drawnCode": "lock", "place": 5 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Księga mówi przez sen", "en": "A book talks in its sleep" },
+            "lines": [
+              { "text": { "pl": "„Gwiazda to ani śnieg,", "en": "“The star is neither snow" } },
+              { "text": { "pl": "ani ogień…”", "en": "nor fire…”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Regał ze starymi księgami", "en": "Shelf of old books" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Któraś księga mamrocze przez sen. Trzeba bardzo dobrego ucha.",
+                  "en": "One of the books mumbles in its sleep. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Słownik run", "en": "Rune dictionary" },
+            "lines": [
+              { "text": { "pl": "„Strona 6.", "en": "“Page 6." } },
+              {
+                "text": { "pl": "Sen to kropla albo serce.", "en": "Sleep is the drop or the heart." }
+              },
+              {
+                "text": {
+                  "pl": "Śnieg to gwiazda albo serce.”",
+                  "en": "Snow is the star or the heart.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusty zeszyt", "en": "Empty notebook" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zeszyt wygląda na pusty, ale tylko w zwykłym świetle.",
+                  "en": "The notebook looks empty, but only in ordinary light."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "book3": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "spellDone" }],
+            "title": { "pl": "Świecąca księga", "en": "Glowing book" },
+            "lines": [
+              {
+                "text": { "pl": "Obok runy świeci cyfra", "en": "A digit glows beside the rune" }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "book3Star" }],
+            "title": { "pl": "Trzecia księga", "en": "Third book" },
+            "lines": [
+              { "text": { "pl": "Otwarta na runie: gwiazda.", "en": "Open at the rune: star." } },
+              { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "book3Moon" }],
+            "title": { "pl": "Trzecia księga", "en": "Third book" },
+            "lines": [
+              { "text": { "pl": "Otwarta na runie: księżyc.", "en": "Open at the rune: moon." } },
+              { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "book3Heart" }],
+            "title": { "pl": "Trzecia księga", "en": "Third book" },
+            "lines": [
+              { "text": { "pl": "Otwarta na runie: serce.", "en": "Open at the rune: heart." } },
+              { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "book3Drop" }],
+            "title": { "pl": "Trzecia księga", "en": "Third book" },
+            "lines": [
+              { "text": { "pl": "Otwarta na runie: kropla.", "en": "Open at the rune: drop." } },
+              { "text": { "pl": "Akcja przewróci kartkę.", "en": "Action turns the page." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "thirdReady" }],
+            "title": { "pl": "Trzecia księga", "en": "Third book" },
+            "lines": [
+              {
+                "text": { "pl": "Zamknięta. Akcja ją otworzy.", "en": "Closed. Action opens it." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Zepsuty pulpit", "en": "Broken stand" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Pulpit się zaciął i trzyma księgę.",
+                  "en": "The stand is jammed and holds the book shut."
+                }
+              },
+              { "text": { "pl": "Akcja go naprawi.", "en": "Action fixes it." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zepsuty pulpit", "en": "Broken stand" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Pulpit się zaciął i trzyma księgę. Musi go obejrzeć ktoś, kto umie naprawiać.",
+                  "en": "The stand is jammed and holds the book shut. Somebody who can repair things must look."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "Pod skrzynią", "en": "Under the crate" },
+            "lines": [
+              {
+                "text": { "pl": "Na podłodze jest cyfra", "en": "There is a digit on the floor" }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 1 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś pod nią jest. Trzeba kogoś naprawdę silnego.",
+                  "en": "Something is under it. It takes somebody really strong."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "tiny" }],
+            "title": { "pl": "W szybie", "en": "In the shaft" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Leży tu zakładka do książki, a na niej cyfra",
+                  "en": "A bookmark lies here, and on it a digit"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 2 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "W środku coś leży. Trzeba się tam wcisnąć.",
+                  "en": "Something lies inside. Somebody has to squeeze in."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
