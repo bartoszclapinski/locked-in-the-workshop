@@ -7,7 +7,17 @@ import { codeIn } from '../shared/rooms/testCodes';
 import { loadAdventure, loadAdventures } from './adventureFile';
 import { createGameServer, type GameServer, type GameServerOptions } from './gameServer';
 import { ROOMS_DIR, loadRoom } from './roomFile';
-import { openTv, ready, receive, returning, send, start, startedPair, startedPlayers } from './testPlayers';
+import {
+  openTv,
+  pressAction,
+  ready,
+  receive,
+  returning,
+  send,
+  start,
+  startedPair,
+  startedPlayers,
+} from './testPlayers';
 import {
   TEST_ADVENTURE_DIR,
   TEST_LAN_ADDRESS,
@@ -27,12 +37,12 @@ afterEach(() => closeAll(running));
 async function finish(host: TestClient, code: string): Promise<void> {
   await openKeypad(host);
   await typeRight(host, code);
-  send(host, { t: 'action' });
+  await pressAction(host);
   await receive(host, 'phoneView', ({ screen }) => screen === 'done');
 }
 
 async function openKeypad(phone: TestClient): Promise<void> {
-  send(phone, { t: 'action' });
+  await pressAction(phone);
   await receive(phone, 'phoneView', ({ closeUp }) => closeUp?.keypad != null);
 }
 

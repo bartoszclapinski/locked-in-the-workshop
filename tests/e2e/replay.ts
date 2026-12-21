@@ -1,11 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import { viewForPhone } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';
 import type { PlayedStep, RecordedPlay } from '../../src/shared/game/testPlay';
 import type { ElfId } from '../../src/shared/lobby/elves';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
-import { NO_HURRY, takesTaps, tapKeys, walk } from './pages';
+import { NO_HURRY, pressAction, takesTaps, tapKeys, walk } from './pages';
 
 /** Does on the real phones what the players of this game did, and compares what they see. */
 export async function replay(
@@ -13,7 +12,6 @@ export async function replay(
   tv: Page,
   phones: ReadonlyMap<ElfId, Page>,
 ): Promise<void> {
-  const usedAt = new Map<ElfId, number>();
   /** The TV shows where this elf should be, so the other phone can go on. */
   const arrived = (elf: ElfId, { game }: PlayedStep): Promise<void> => {
     const tile = game.tiles[elf];
@@ -53,10 +51,7 @@ export async function replay(
         await expect(phone.getByTestId('close-up')).toBeHidden();
         break;
       case 'action': {
-        const passed = performance.now() - (usedAt.get(elf) ?? -Infinity);
-        if (passed < DOUBLE_TAP_MS + 50) await phone.waitForTimeout(DOUBLE_TAP_MS + 50 - passed);
-        await phone.getByTestId('action-button').tap();
-        usedAt.set(elf, performance.now());
+        await pressAction(phone);
         if (step.game.completed !== null) break;
         if (view.closeUp?.keypad) await takesTaps(phone, 'keypad', NO_HURRY);
         else if (view.carrying) {

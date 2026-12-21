@@ -5,7 +5,7 @@ import type { Adventures } from '../shared/rooms/adventure';
 import { codeIn } from '../shared/rooms/testCodes';
 import type { GameServer } from './gameServer';
 import { ROOMS_DIR, loadRoom } from './roomFile';
-import { openTv, rawFrames, ready, readyPlayer, receive, send, start } from './testPlayers';
+import { openTv, pressAction, rawFrames, ready, readyPlayer, receive, send, start } from './testPlayers';
 import { replay, type PhoneFrames } from './testReplay';
 import { startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -71,7 +71,7 @@ export class FamilyGame {
     send(ear, { t: 'action' });
     send(ear, { t: 'keypad', digits: codeIn(loadRoom('packing-room-v1', ROOMS_DIR, this.level)) });
     await receive(ear, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-    send(ear, { t: 'action' });
+    await pressAction(ear);
     const end = await this.roomDone();
     await this.everyPhone('done');
     return end;

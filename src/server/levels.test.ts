@@ -17,6 +17,7 @@ import {
   joinRoom,
   openPhone,
   openTv,
+  pressAction,
   rawFrames,
   ready,
   readyPlayer,
@@ -172,7 +173,7 @@ describe('the Packing Room on the chosen level', () => {
     action(ola);
     type(ola, CODES.hard);
     await receive(ola, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-    action(ola);
+    await pressAction(ola);
     await receive(ola, 'phoneView', ({ screen }) => screen === 'done');
     send(ola, { t: 'playAgain' });
     expect(await receive(tv, 'lobbyInfo')).toMatchObject({ level: 'hard' });
@@ -212,7 +213,7 @@ describe('an adventure where only the second room is different on Hard', () => {
       expect(closeUp?.keypad?.length).toBe(code.length);
       type(ola, code);
       await receive(ola, 'phoneView', (view) => view.closeUp?.open === true);
-      action(ola);
+      await pressAction(ola);
       for (const phone of [ola, kuba]) await receive(phone, 'phoneView', ({ screen }) => screen === 'done');
     }
   });
@@ -313,7 +314,7 @@ describe('what is sent', () => {
     action(last);
     type(last, codeOn(level));
     await receive(last, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-    action(last);
+    await pressAction(last);
     await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
     send(host, { t: 'playAgain' });
     await receive(tv, 'lobbyInfo');

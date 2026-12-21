@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DOUBLE_TAP_MS } from '../shared/game/items';
 import type { ElfId } from '../shared/lobby/elves';
 import type { Level } from '../shared/lobby/level';
 import { SEAT_LIMITS } from '../shared/lobby/lobby';
@@ -20,6 +21,7 @@ import {
   SILENCE_MS,
   openPhone,
   openTv,
+  pressAction,
   rawFrames,
   readyPlayer,
   receive,
@@ -38,6 +40,7 @@ import type { TestClient } from './wsTestClient';
 const running: GameServer[] = [];
 const folders: string[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   await closeAll(running);
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true });
 });
@@ -121,11 +124,11 @@ async function begin({ tv, host, phones }: Group) {
 
 /** The host opens the safe and the door; gives back the result on the TV. */
 async function finish({ tv, host, phones }: Group, code: string) {
-  send(host, { t: 'action' });
+  await pressAction(host);
   await receive(host, 'phoneView', ({ closeUp }) => closeUp?.keypad != null);
   send(host, { t: 'keypad', digits: code });
   await receive(host, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-  send(host, { t: 'action' });
+  await pressAction(host);
   for (const phone of phones) await receive(phone, 'phoneView', ({ screen }) => screen === 'done');
   const view = await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
   if (view.scene !== 'roomDone') throw new Error('not the end');
@@ -188,11 +191,14 @@ describe('the save', () => {
     const [host] = phones;
     if (!host) throw new Error('no host');
     ask(host, { t: 'start' });
+    let clock = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
     for (const id of [CELLAR, HALL, ATTIC]) {
       files.length = 0;
       ask(host, { t: 'action' });
       ask(host, { t: 'keypad', digits: codeOf(id) });
       expect(files).toEqual([]);
+      clock += DOUBLE_TAP_MS;
       ask(host, { t: 'action' });
       expect(files.map(([t]) => t).sort()).toEqual(['phoneView', 'phoneView', 'tvView']);
       for (const [, file] of files) {

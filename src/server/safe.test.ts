@@ -9,6 +9,7 @@ import {
   START_TILES,
   openPhone,
   openTv,
+  pressAction,
   rawFrames,
   ready,
   readyPlayer,
@@ -190,7 +191,7 @@ describe('the end', () => {
     const tvs = [await watchingTv(server), await watchingTv(server)];
     // So that the time is not 0.
     await new Promise((resolve) => setTimeout(resolve, 1100));
-    action(ola);
+    await pressAction(ola);
     const views: ServerMessage[] = [];
     for (const tv of tvs) views.push(await receive(tv, 'tvView'));
     const atMost = (performance.now() - before) / 1000;
@@ -233,7 +234,7 @@ describe('playing again', () => {
     for (const phone of [ola, kuba, stranger]) await refused(phone);
     await openTheSafe({ ola, kuba });
     await refused(ola);
-    action(ola);
+    await pressAction(ola);
     for (const phone of [ola, kuba]) await receive(phone, 'phoneView', isDone);
     const tv = await watchingTv(server);
     for (const phone of [kuba, stranger]) await refused(phone);
@@ -246,7 +247,7 @@ describe('playing again', () => {
     const { ola, kuba } = await atTheSafe(server);
     await openTheSafe({ ola, kuba });
     await new Promise((resolve) => setTimeout(resolve, 1100));
-    action(ola);
+    await pressAction(ola);
     for (const phone of [ola, kuba]) await receive(phone, 'phoneView', isDone);
     const tv = await openTv(server);
     expect(await tv.next()).toMatchObject({ t: 'tvView', scene: 'roomDone' });
@@ -283,7 +284,7 @@ describe('playing again', () => {
 
     await goToTheSafe({ ola, kuba });
     await openTheSafe({ ola, kuba });
-    action(ola);
+    await pressAction(ola);
     const second = await receive(tv, 'tvView', ({ scene }) => scene === 'roomDone');
     const atMost = (performance.now() - before) / 1000;
     if (second.scene !== 'roomDone') throw new Error('not the end');
@@ -316,7 +317,7 @@ describe('the code', () => {
     await receive(back, 'phoneView', ({ closeUp }) => closeUp?.open === true);
     send(ola, { t: 'closePanel' });
     inspect(ola);
-    action(ola);
+    await pressAction(ola);
     await receive(back, 'phoneView', isDone);
     playAgain(ola);
     await receive(tv, 'lobbyInfo', ({ players }) => players.length === 2 && !players[0]?.ready);

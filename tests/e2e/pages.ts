@@ -7,6 +7,7 @@ import {
   type ViewportSize,
 } from '@playwright/test';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import type { ElfId } from '../../src/shared/lobby/elves';
 import type { Level } from '../../src/shared/lobby/level';
 import { codeIn } from '../../src/shared/rooms/testCodes';
@@ -220,6 +221,22 @@ export async function startedPair(browser: Browser, tv: Page): Promise<{ ola: Pa
   return pairOf(await startedPlayers(browser, tv, PAIR));
 }
 
+/** When each phone pressed Action last. */
+const pressedAt = new WeakMap<Page, number>();
+
+/** Until a press of Action is a deliberate one: the server ignores a second tap of the same player that is too early. */
+export async function pauseAfterAction(phone: Page): Promise<void> {
+  const missing = (pressedAt.get(phone) ?? -Infinity) + DOUBLE_TAP_MS + 50 - performance.now();
+  if (missing > 0) await phone.waitForTimeout(missing);
+}
+
+/** Every second press of the same phone without a step in between must be one of these. */
+export async function pressAction(phone: Page): Promise<void> {
+  await pauseAfterAction(phone);
+  await phone.getByTestId('action-button').tap();
+  pressedAt.set(phone, performance.now());
+}
+
 // The safe of the packing room.
 
 export const WITHIN_A_SECOND = { timeout: 1000 };
@@ -255,7 +272,8 @@ export async function openKeypad(
   button: 'action' | 'magnifier' = 'action',
   limit: { timeout?: number } = NO_HURRY,
 ): Promise<void> {
-  await phone.getByTestId(`${button}-button`).tap();
+  if (button === 'action') await pressAction(phone);
+  else await phone.getByTestId('magnifier-button').tap();
   await takesTaps(phone, 'keypad', limit);
 }
 
@@ -265,11 +283,11 @@ export async function tapKeys(phone: Page, ...keys: string[]): Promise<void> {
 
 /** Ola opens the safe with this code and goes out through the door. A preparation; other tests check how quick it is. */
 export async function finish(ola: Page, code = CODE): Promise<void> {
-  await ola.getByTestId('action-button').tap();
+  await pressAction(ola);
   await takesTaps(ola, 'keypad', NO_HURRY);
   await tapKeys(ola, ...code, 'ok');
   await takesTaps(ola, 'pad', NO_HURRY);
-  await ola.getByTestId('action-button').tap();
+  await pressAction(ola);
   await expect(ola.getByTestId('done')).toBeVisible();
 }
 

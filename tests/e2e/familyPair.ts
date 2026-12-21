@@ -6,7 +6,7 @@ import { project } from '../../src/shared/iso/iso';
 import type { ElfId } from '../../src/shared/lobby/elves';
 import { TEST_SEED } from '../../src/shared/rooms/testCodes';
 import { roomProjection } from '../../src/client/tv/roomShapes';
-import { chooseLevel, openTv, startedPlayers, takesTaps, type Part, type Player } from './pages';
+import { chooseLevel, openTv, pressAction, startedPlayers, takesTaps, type Part, type Player } from './pages';
 import { replay } from './replay';
 
 // Two players who go through the adventure of the family on Easy, for the tests that each play a part of it.
@@ -75,7 +75,7 @@ export class FamilyPair {
   async hurryTo(id: RoomId): Promise<void> {
     const last = ROOMS.findIndex((room) => room.id === id);
     for (const { id: next } of ROOMS.slice(1, last + 1)) {
-      await this.ola.getByTestId('action-button').tap();
+      await pressAction(this.ola);
       await expect(this.ola.getByTestId('done')).toBeVisible();
       await this.goOn(next);
     }

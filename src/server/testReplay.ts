@@ -1,6 +1,6 @@
 import { expect, vi } from 'vitest';
 import type { GameState } from '../shared/game/gameState';
-import { DOUBLE_TAP_MS, itemOf } from '../shared/game/items';
+import { itemOf } from '../shared/game/items';
 import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
 import { nameOf } from '../shared/game/testFloor';
 import type { RecordedPlay } from '../shared/game/testPlay';
@@ -8,7 +8,7 @@ import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
 import type { ServerMessage } from '../shared/protocol';
 import { roomNow } from '../shared/rooms/placedRoom';
 import type { Room } from '../shared/rooms/room';
-import { receive, send } from './testPlayers';
+import { pressAction, receive, send } from './testPlayers';
 import type { TestClient } from './wsTestClient';
 
 // For tests: a game that was played by its rules, once more over real connections.
@@ -17,7 +17,6 @@ import type { TestClient } from './wsTestClient';
 export type PhoneFrames = readonly (readonly [ElfId, readonly string[]])[];
 
 type TvRoomMessage = Exclude<Extract<ServerMessage, { t: 'tvView' }>, { scene: 'map' }>;
-const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** What the TV shows of the game, in a form that can be compared. */
 function onTv(game: GameState, room: Room): string {
@@ -87,18 +86,13 @@ export async function replay(
   tv: TestClient,
   { steps, room, lobby }: RecordedPlay,
 ): Promise<void> {
-  const usedAt = new Map<ElfId, number>();
   let before: string | null = null;
   for (const { by, game } of steps) {
     if (by) {
       const phone = phones.get(by.elf);
       if (!phone) throw new Error(`no phone of ${by.elf}`);
-      if (by.action.t === 'action') {
-        // The server ignores a second press that comes too early.
-        await wait((usedAt.get(by.elf) ?? -Infinity) + DOUBLE_TAP_MS + 20 - performance.now());
-        usedAt.set(by.elf, performance.now());
-      }
-      send(phone, by.action);
+      if (by.action.t === 'action') await pressAction(phone);
+      else send(phone, by.action);
     }
     if (game.completed !== null) return;
     const expected = onTv(game, room);

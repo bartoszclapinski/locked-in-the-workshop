@@ -21,7 +21,7 @@ import { codeIn } from '../shared/rooms/testCodes';
 import { loadRoomCodes } from './roomCodesFile';
 import { ROOMS_DIR, loadRoom } from './roomFile';
 import { SAVES_DIR } from './saves';
-import { choose, ready, receive, send, start } from './testPlayers';
+import { choose, pressAction, ready, receive, send, start } from './testPlayers';
 import { connect, type TestClient } from './wsTestClient';
 
 interface Run {
@@ -117,7 +117,8 @@ async function completeCellar(port: number, onResult: (raw: string) => void): Pr
       resolve();
     });
   });
-  for (const step of [{ t: 'action' }, { t: 'keypad', digits: '38' }, { t: 'action' }]) send(ola, step);
+  for (const step of [{ t: 'action' }, { t: 'keypad', digits: '38' }]) send(ola, step);
+  await pressAction(ola);
   await result;
   for (const { socket } of [tv, ...phones]) socket.terminate();
 }
@@ -256,7 +257,7 @@ describe('main', () => {
       send(ola, { t: 'action' });
       send(ola, { t: 'keypad', digits: code });
       await receive(ola, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-      send(ola, { t: 'action' });
+      await pressAction(ola);
       for (const phone of phones) await receive(phone, 'phoneView', ({ screen }) => screen === 'done');
       send(ola, { t: 'playAgain' });
       // Before that the server would refuse that Kuba is ready.

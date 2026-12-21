@@ -5,6 +5,7 @@ import {
   SILENCE_MS,
   START_TILES,
   openPhone,
+  pressAction,
   rawFrames,
   readyPlayer,
   receive,
@@ -81,7 +82,7 @@ describe('an action', () => {
     const server = await startTestServer(running);
     const { kuba } = await startedPair(server);
     action(kuba);
-    action(kuba);
+    await pressAction(kuba);
     expect((await receive(kuba, 'phoneView')).toast).toEqual({ number: 1, text: FOR_OTHERS });
     expect((await receive(kuba, 'phoneView')).toast).toEqual({ number: 2, text: FOR_OTHERS });
   });

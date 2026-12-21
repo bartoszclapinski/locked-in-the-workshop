@@ -180,7 +180,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
 - [x] 1. **Pauses in the tests without a network** (60) — criterion 17. Commit `test(034): the players in the tests pause between two presses`.
   - `testPlay.test.ts`: `press` waits exactly the missing time and nothing when none is missing; two players do not wait for each other.
   - `press` in all tests with `Play`; `testPackingRoom.ts`, `testKeypadRoom.ts`, `rooms.test.ts`, `reduceGame.test.ts`, `nextRoom.test.ts`. No expectation changes. Until step 3 `press` keeps its own note of the last press.
-- [ ] 2. **Pauses over real connections and in the browser** (60) — criterion 17. Commit `test(034): the phones in the tests pause between two presses`.
+- [x] 2. **Pauses over real connections and in the browser** (60) — criterion 17. Commit `test(034): the phones in the tests pause between two presses`.
   - `pressAction` in `testPlayers.ts`, both replays and `pages.ts`; every place of the table above, `finish`, and `safe.spec.ts`. Go through every other `action-button` in `tests/e2e/` once: a second press of the same phone without a step uses `pressAction`.
   - Test: `npm run check`; then `safe`, `adventure`, `saving` and `adventure-end` of the E2E tests, green with the **old** rule.
 - [ ] 3. **The rule** (60) — criteria 8–12, 16. Commit `feat(034): a quick second tap of action does nothing`.

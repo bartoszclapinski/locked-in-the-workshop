@@ -21,6 +21,8 @@ import {
   walk,
   walkOlaToTheSafe,
   type Part,
+  pauseAfterAction,
+  pressAction,
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
@@ -199,6 +201,8 @@ test('a quick second tap presses nothing on a keypad that has just opened or clo
   const nine = await centreOf('key-9');
   await closeKeypad(ola);
 
+  // The pause comes first, because the taps must hit while the keypad opens.
+  await pauseAfterAction(ola);
   // Where Action was is OK, which would do nothing anyway.
   await pressAtOnce(ola, 'keypad', { places: [action, nine], key: '5' }, () =>
     ola.getByTestId('action-button').tap(),
@@ -315,7 +319,7 @@ test('the open door and the end are golden, and only the host can play again', a
   await expect(ola.getByTestId('close-up-title')).toHaveText('Drzwi otwarte', WITHIN_A_SECOND);
   expect(await backgroundOf(ola, 'card')).toBe(palette.gold.css);
 
-  await ola.getByTestId('action-button').tap();
+  await pressAction(ola);
   for (const phone of [ola, kuba]) {
     await expect(phone.getByTestId('done')).toBeVisible(WITHIN_A_SECOND);
     await expect(phone.getByTestId('done')).toContainText('Brawo, elfy!');

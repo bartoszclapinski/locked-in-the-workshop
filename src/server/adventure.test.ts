@@ -12,6 +12,7 @@ import {
   joinRoom,
   openPhone,
   openTv,
+  pressAction,
   rawFrames,
   ready,
   readyPlayer,
@@ -63,11 +64,11 @@ interface Pair {
 
 /** Ola opens the safe and the door of the room. Both phones have read everything. */
 async function finish({ ola, kuba }: Pair, room: Room): Promise<void> {
-  action(ola);
+  await pressAction(ola);
   await receive(ola, 'phoneView', ({ closeUp }) => closeUp?.keypad != null);
   type(ola, CODES.get(room) ?? '');
   await receive(ola, 'phoneView', ({ closeUp }) => closeUp?.open === true);
-  action(ola);
+  await pressAction(ola);
   for (const phone of [ola, kuba]) await receive(phone, 'phoneView', ({ screen }) => screen === 'done');
 }
 
@@ -182,7 +183,7 @@ describe('the way through three rooms', () => {
     for (const phone of [ola, kuba]) await receive(phone, 'phoneView', ({ screen }) => screen === 'pad');
     await finish(pair, cellar);
     expect(await result(tv)).toMatchObject({ hasNextRoom: true, totalSeconds: null });
-  });
+  }, 15_000);
 
   it('tells the phones at the end of a room whether there is a next one', async () => {
     const server = await startAdventure({ adventures: onEveryLevel(onOneFloor(cellar, hall)) });

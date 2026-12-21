@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DOUBLE_TAP_MS } from '../shared/game/items';
 import { SEAT_LIMITS } from '../shared/lobby/lobby';
 import type { ServerMessage } from '../shared/protocol';
 import { roomOf } from '../shared/rooms/adventure';
@@ -98,6 +99,7 @@ describe('the time of a room', () => {
 
     ask(hub, host, { t: 'action' });
     ask(hub, host, { t: 'keypad', digits: codeOf(CELLAR) });
+    clock += DOUBLE_TAP_MS;
     ask(hub, host, { t: 'action' });
     clock = 9000;
     ask(hub, host, { t: 'nextRoom' });

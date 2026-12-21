@@ -30,6 +30,7 @@ import {
   walkOlaToTheSafe,
   type Part,
   type Player,
+  pressAction,
 } from './pages';
 
 // The number and the name of the room, the timer and the safe at the top of the TV, and the decorations of the walls.
@@ -122,7 +123,7 @@ test('the room, the time and the safe through two rooms of the family', async ({
   });
 
   await test.step('the second room has its number and name, and no safe', async () => {
-    await ola.getByTestId('action-button').tap();
+    await pressAction(ola);
     await expect(ola.getByTestId('done')).toBeVisible();
     await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
     await ola.getByTestId('next-room-button').tap();

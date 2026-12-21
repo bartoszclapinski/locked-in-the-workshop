@@ -341,7 +341,7 @@ describe('an open close-up in the Clock Tower', () => {
 
       // From a stopped clock through all four times, and one more, so that the right time always goes away again.
       for (const now of [...CLOCK_SIGNS, CLOCK_SIGNS[0]]) {
-        play.act('strongman', { t: 'action' });
+        play.press('strongman');
         await replayed();
         const cards = now === time ? [seen, others] : [dark, dark];
         await vi.waitFor(() => expect(lookers.map(cardOf), now).toEqual(cards));

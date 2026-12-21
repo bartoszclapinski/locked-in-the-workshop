@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { DOUBLE_TAP_MS } from '../shared/game/items';
 import type { Tile } from '../shared/grid/tile';
 import type { ElfId } from '../shared/lobby/elves';
 import type { ServerMessage } from '../shared/protocol';
@@ -69,8 +70,21 @@ export async function receiveMap(client: TestClient): Promise<MapMessage> {
   return (await client.until(isMap)) as MapMessage;
 }
 
-export const send = (phone: TestClient, fields: object): void =>
+/** When each phone pressed Action last. */
+const pressedAt = new WeakMap<TestClient, number>();
+
+export function send(phone: TestClient, fields: object): void {
+  if ('t' in fields && fields.t === 'action') pressedAt.set(phone, performance.now());
   phone.socket.send(JSON.stringify({ v: 0, ...fields }));
+}
+
+/** Action after the pause of a deliberate press: the server ignores a second one of the same player that is too early. */
+export async function pressAction(phone: TestClient): Promise<void> {
+  const missing = (pressedAt.get(phone) ?? -Infinity) + DOUBLE_TAP_MS + 20 - performance.now();
+  if (missing > 0) await new Promise((resolve) => setTimeout(resolve, missing));
+  send(phone, { t: 'action' });
+}
+
 export const choose = (phone: TestClient, elf: string): void => send(phone, { t: 'chooseElf', elf });
 export const ready = (phone: TestClient, value = true): void => send(phone, { t: 'ready', ready: value });
 export const start = (phone: TestClient): void => send(phone, { t: 'start' });

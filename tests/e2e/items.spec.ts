@@ -5,7 +5,6 @@ import { palette } from '../../src/client/common/palette';
 import { loadAdventures } from '../../src/server/adventureFile';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { ITEMS_ADVENTURE_DIR } from '../../src/server/testServer';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import { nameOf } from '../../src/shared/game/testFloor';
 import { Play } from '../../src/shared/game/testPlay';
 import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
@@ -24,6 +23,7 @@ import {
   takesTaps,
   walk,
   type Part,
+  pressAction,
 } from './pages';
 import { playOnOwnServer } from './ownServer';
 
@@ -46,11 +46,10 @@ const expectItems = (tv: Page, ...places: string[]): Promise<void> =>
     )
     .toEqual(places);
 
-/** Waits until the hands are ready again, and presses the button when it has this name. */
+/** Presses the button when it has this name. */
 async function press(phone: Page, button: string): Promise<void> {
   await expect(phone.getByTestId('action-button')).toHaveText(button);
-  await phone.waitForTimeout(DOUBLE_TAP_MS + 50);
-  await phone.getByTestId('action-button').tap();
+  await pressAction(phone);
 }
 
 /** The left face of the red present, as in `itemShapes.ts`. */
