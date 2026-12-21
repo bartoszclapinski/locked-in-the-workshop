@@ -64,6 +64,8 @@ const linesOf = ({ lines }: CloseUpView): string => lines.map(({ text }) => text
  */
 export class Solver {
   private readonly digits = new Map<number, number>();
+  /** Every card with a digit says how many there are. */
+  private codeLength = 0;
   private readonly clues: Allows[] = [];
 
   constructor(readonly play: Play) {}
@@ -153,29 +155,20 @@ export class Solver {
     return this.isOpen('oven');
   }
 
-  /** The keypad says how many digits there are; they look for the others, and one elf types the code and goes out. */
+  /** They look for the digits that are still missing; then the nearest elf types the code at the door and goes out. */
   leave(): void {
-    const { elf: first, length } = this.keypad();
-    this.play.act(first, { t: 'closePanel' });
     for (const id of ['oven', 'table', 'shelf']) {
-      if (this.digits.size < length) this.whoSees(id, ({ digit }) => digit !== null);
+      if (this.digits.size < this.codeLength) this.whoSees(id, ({ digit }) => digit !== null);
     }
-    const seen = Array.from({ length }, (_, i) => this.digits.get(i + 1));
-    if (seen.includes(undefined)) throw new Error(`only the digits ${seen.join()}`);
-    const { elf } = this.keypad();
+    const seen = Array.from({ length: this.codeLength }, (_, i) => this.digits.get(i + 1));
+    if (seen.length === 0 || seen.includes(undefined)) throw new Error(`only the digits ${seen.join()}`);
+    const elf = this.goToNearest('door');
+    this.press(elf);
+    if (this.view(elf).closeUp?.keypad?.length !== seen.length) throw new Error('no such keypad at the door');
     this.play.act(elf, { t: 'keypad', digits: seen.join('') });
     if (!this.isOpen('door')) throw new Error(`the door does not open with ${seen.join()}`);
     this.play.act(elf, { t: 'closePanel' });
     this.press(elf);
-  }
-
-  /** The nearest elf opens the keypad of the door. */
-  private keypad(): { elf: ElfId; length: number } {
-    const elf = this.goToNearest('door');
-    this.press(elf);
-    const length = this.view(elf).closeUp?.keypad?.length;
-    if (length === undefined) throw new Error('no keypad at the door');
-    return { elf, length };
   }
 
   /** One after the other looks at the object, the nearest first, until one of them sees what they need. */
@@ -192,7 +185,10 @@ export class Solver {
     this.play.act(elf, { t: 'inspect' });
     const { closeUp } = this.view(elf);
     if (closeUp === null) throw new Error(`${elf} sees nothing at ${id}`);
-    if (closeUp.digit) this.digits.set(closeUp.digit.place, closeUp.digit.value);
+    if (closeUp.digit) {
+      this.digits.set(closeUp.digit.place, closeUp.digit.value);
+      this.codeLength = closeUp.digit.of;
+    }
     this.play.act(elf, { t: 'closePanel' });
     return closeUp;
   }

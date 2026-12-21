@@ -20,7 +20,7 @@ const PLAYERS = [
 /** The walk of 6 seconds and some time for a slow machine. */
 const AFTER_THE_WALK = { timeout: 10_000 };
 
-const FLOORS = ['Parter', 'Pierwsze piętro', 'Strych'];
+const FLOORS = ['Parter', 'Pierwsze piętro', 'Drugie piętro', 'Strych'];
 const ROOMS = [
   { id: 'packing-room-v1', name: 'Pakowalnia' },
   { id: 'parcel-warehouse', name: 'Magazyn paczek' },
@@ -28,6 +28,7 @@ const ROOMS = [
   { id: 'boiler-room', name: 'Kotłownia' },
   { id: 'letter-sorting-room', name: 'Sortownia listów' },
   { id: 'toy-workshop', name: 'Warsztat zabawek' },
+  { id: 'gingerbread-kitchen', name: 'Piernikowa kuchnia' },
   { id: 'santas-bedroom', name: 'Sypialnia Mikołaja' },
 ] as const;
 

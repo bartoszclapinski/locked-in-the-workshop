@@ -219,7 +219,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Commit: `test(030): the Gingerbread Kitchen tells no secrets`
 - [x] 5. **The room on the TV and the cards on the phone** (45) — criteria 15–17. The lists of rooms of the table above. New in `objectShapes.test.ts`, "the cookies of the Gingerbread Kitchen": of each one, plain and with icing, at least three quarters are not under any standing piece, with the oven cold and hot. Then `styles.css`. Run `card-layout.spec.ts`, and **look at pictures** of the room with nothing done, half done and with six elves on the tray.
   - Commit: `feat(030): the gingerbread kitchen on the tv and its cards on the phone`
-- [ ] 6. **On the list** (60) — criteria 1–3. First the tests of the table above for step 6, then `content/adventure.json`.
+- [x] 6. **On the list** (60) — criteria 1–3. First the tests of the table above for step 6, then `content/adventure.json`.
   - `familyAdventure.test.ts`: the map with four floors and eight names; the kitchen in `ROOMS`; it joins the Toy Workshop as a room that opens the same on every level, and the steps of Easy do not complete it on Normal. Saved games on every level: after the Toy Workshop the offer names „Piernikowa kuchnia” and `playOn` opens `gingerbread-kitchen`; after it the bedroom. _Measured_ with the simple player: the whole adventure over real connections is completed, in 32 s (limit 120).
   - `familyPair.ts` with eight rooms and four floors. `adventure-end.spec.ts` must stay green in this step, so it already gets `goOn('gingerbread-kitchen')`, the replay of the solver, and `expectRoomDone`. Run the three adventure files.
   - Commit: `feat(030): the adventure goes up to the Gingerbread Kitchen`

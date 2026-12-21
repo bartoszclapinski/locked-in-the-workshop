@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Solver as BoilerSolver } from '../../content/rooms/testBoilerRoom';
+import { Solver as KitchenSolver } from '../../content/rooms/testGingerbreadKitchen';
 import { Solver as LetterSolver } from '../../content/rooms/testLetterSortingRoom';
 import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehouse';
 import { Solver as StableSolver } from '../../content/rooms/testReindeerStable';
@@ -43,6 +44,10 @@ const FLOORS = [
       { pl: 'Warsztat zabawek', en: 'Toy Workshop' },
     ],
   },
+  {
+    name: { pl: 'Drugie piętro', en: 'Second floor' },
+    rooms: [{ pl: 'Piernikowa kuchnia', en: 'Gingerbread Kitchen' }],
+  },
   { name: { pl: 'Strych', en: 'Attic' }, rooms: [{ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" }] },
 ];
 const ROOMS = [
@@ -51,8 +56,11 @@ const ROOMS = [
   { id: 'boiler-room', Solver: BoilerSolver },
   { id: 'letter-sorting-room', Solver: LetterSolver },
   { id: 'toy-workshop', Solver: ToySolver },
+  { id: 'gingerbread-kitchen', Solver: KitchenSolver },
   { id: 'santas-bedroom', Solver: BedroomSolver },
 ];
+/** Rooms without items and plates: their first picture is the same on every level. */
+const SAME_AT_START = ['toy-workshop', 'gingerbread-kitchen'];
 
 /** The items and the plates that the TV shows when the room opens with six elves. */
 function startOf(id: string, level: Level) {
@@ -95,11 +103,11 @@ describe('the adventure of the family', () => {
       expect(opened.players.map(({ name, elf, tile }) => [name, elf, tile])).toEqual(
         ELF_IDS.map((elf) => [elf, elf, room.startTiles[elf]]),
       );
-      // The same level: these items or plates are only on Easy. The Toy Workshop has neither and opens the same on every
-      // level, but what completes a room on Easy, below, does not complete it on Normal.
+      // The same level: these items or plates are only on Easy. Two rooms have neither and open the same on every level,
+      // but what completes a room on Easy, below, does not complete it on Normal.
       const seen = { items: opened.items, plates: opened.plates };
       expect(seen).toEqual(startOf(id, 'easy'));
-      if (id !== 'toy-workshop') expect(seen).not.toEqual(startOf(id, 'normal'));
+      if (!SAME_AT_START.includes(id)) expect(seen).not.toEqual(startOf(id, 'normal'));
 
       const play = new RecordedPlay(room, ELF_IDS, TEST_SEED);
       new Solver(play).solve();
@@ -161,9 +169,19 @@ describe('a saved game of the family', () => {
     expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('toy-workshop');
   });
 
-  it.each(LEVELS)("plays on in Santa's Bedroom after the Toy Workshop, on %s", (level) => {
+  it.each(LEVELS)('plays on in the Gingerbread Kitchen after the Toy Workshop, on %s', (level) => {
     const adventure = loadAdventures()[level];
     const saved = readSavedGame(savedAfterRoom('toy-workshop', level), adventure);
+    expect(offerOf(saved, adventure).nextRoom).toEqual({
+      pl: 'Piernikowa kuchnia',
+      en: 'Gingerbread Kitchen',
+    });
+    expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('gingerbread-kitchen');
+  });
+
+  it.each(LEVELS)("plays on in Santa's Bedroom after the Gingerbread Kitchen, on %s", (level) => {
+    const adventure = loadAdventures()[level];
+    const saved = readSavedGame(savedAfterRoom('gingerbread-kitchen', level), adventure);
     expect(offerOf(saved, adventure).nextRoom).toEqual({ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" });
     expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('santas-bedroom');
   });

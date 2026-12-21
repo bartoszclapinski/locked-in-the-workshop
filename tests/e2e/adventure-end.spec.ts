@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { Solver as KitchenSolver } from '../../content/rooms/testGingerbreadKitchen';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { Solver as ToySolver } from '../../content/rooms/testToyWorkshop';
 import type { PlayedStep, RecordedPlay } from '../../src/shared/game/testPlay';
@@ -7,8 +8,9 @@ import { FamilyPair } from './familyPair';
 import { playOnOwnServer } from './ownServer';
 import { WITHIN_A_SECOND, expectNoProblems, playAgain } from './pages';
 
-// The last part of the adventure of the family on Easy: the Toy Workshop, Santa's Bedroom and the end of the story. The
-// rooms before them are only doors, because `adventure-start.spec.ts` and `adventure-middle.spec.ts` play them.
+// The last part of the adventure of the family on Easy: the Toy Workshop, the Gingerbread Kitchen, Santa's Bedroom and the
+// end of the story. The rooms before them are only doors, because `adventure-start.spec.ts` and
+// `adventure-middle.spec.ts` play them.
 playOnOwnServer(3108, familyFrom('toy-workshop'));
 
 test.afterEach(async ({ browser }) => {
@@ -59,6 +61,15 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
     await expect(reader.getByTestId('close-up-digit')).toHaveCSS('color', 'rgb(235, 189, 87)');
     await pair.replay({ room: workshop, lobby, steps: steps.slice(done) });
     await pair.expectRoomDone('Co za koncert! Zabawki są gotowe na święta!');
+  });
+
+  await test.step('up to the Gingerbread Kitchen, where they bake', async () => {
+    await pair.goOn('gingerbread-kitchen');
+    await pair.expectAtStart('gingerbread-kitchen');
+    const kitchen = pair.recorded('gingerbread-kitchen');
+    new KitchenSolver(kitchen).solve();
+    await pair.replay(kitchen);
+    await pair.expectRoomDone('Pierniki gotowe! Mikołaj będzie zachwycony!');
   });
 
   await test.step("up to the attic and through Santa's Bedroom", async () => {
