@@ -221,7 +221,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - `tvView.test.ts`: the book on the TV closed and at each rune, `open` is `false`, and never `signWhen` or the name of a flag. `protocol.test.ts`: `book` with each sign and without one is accepted; `sun`, `null` and `''` are refused.
   - `tsc` wants a drawing for every look. In this step it is one simple line in `STANDING`, a small box with `signPlate` above it; step 2 replaces it.
   - Commit: `feat(031): a sign that follows the flags of a room`
-- [ ] 2. **The book on the TV** (45) — criterion 16 and the shape of 17. Files: `bookShapes.ts`, `signShapes.ts`, `objectShapes.ts`, `roomView.ts`, `mirror.ts`.
+- [x] 2. **The book on the TV** (45) — criterion 16 and the shape of 17. Files: `bookShapes.ts`, `signShapes.ts`, `objectShapes.ts`, `roomView.ts`, `mirror.ts`.
   - `objectShapes.test.ts`, new `describe('a book')`: one piece in the columns of its tile, closed and with each rune; every point is a finite number; **five different pictures with all colors left out**, and the four runes differ by themselves, without the pages; every rune is on the pages, in ink, 24 px or more in both directions; a closed book has no ink.
   - Also there, on an empty floor: an elf on each of the four tiles beside the book and on the four diagonal ones, with and without the magnifier bubble, covers no point of a rune. Use the boxes of the elf (`elfBox`) and of the bubble (34×28 px, 86 to 114 px above the feet), and only elves drawn after the book.
   - `roomView.test.ts`: `sameFurniture` is false when a sign changes, appears or goes away.

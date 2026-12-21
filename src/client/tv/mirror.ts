@@ -57,9 +57,11 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
 
 const tileText = ({ x, y }: Tile): string => `${x},${y}`;
 
-function objectElement({ id, look, tiles, open }: TvObject): HTMLElement {
+/** `data-sign` is there only for an object with a sign at this moment. */
+function objectElement({ id, look, sign, tiles, open }: TvObject): HTMLElement {
   const object = textElement('tv-object', '');
   Object.assign(object.dataset, { id, look, tiles: tiles.map(tileText).join(' '), open: String(open) });
+  if (sign !== undefined) object.dataset.sign = sign;
   return object;
 }
 

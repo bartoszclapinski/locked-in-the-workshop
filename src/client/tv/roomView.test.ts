@@ -351,6 +351,25 @@ describe('sameFurniture', () => {
   });
 });
 
+describe('sameFurniture with a book', () => {
+  const closed: TvObject = { id: 'book', look: 'book', tiles: [{ x: 2, y: 3 }], open: false };
+  const seen = (object: TvObject): RoomView => ({ ...ROOM_VIEW, objects: [object] });
+
+  it.each<[string, TvObject, TvObject]>([
+    ['appears', closed, { ...closed, sign: 'star' }],
+    ['changes', { ...closed, sign: 'star' }, { ...closed, sign: 'moon' }],
+    ['goes away', { ...closed, sign: 'drop' }, closed],
+  ])('is false when its sign %s', (_case, before, after) => {
+    expect(sameFurniture(seen(before), seen(after))).toBe(false);
+  });
+
+  it('is true for the same sign and for a book that stays closed', () => {
+    expect(sameFurniture(seen(closed), seen({ ...closed }))).toBe(true);
+    const open: TvObject = { ...closed, sign: 'heart' };
+    expect(sameFurniture(seen(open), seen({ ...open }))).toBe(true);
+  });
+});
+
 describe('sameFurniture with feed', () => {
   const bell: TvObject = { id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 2, y: 0 }], open: false };
   const hay: TvItem = { look: 'hayBucket', color: null, hasLabel: false, at: { tile: { x: 3, y: 3 } } };

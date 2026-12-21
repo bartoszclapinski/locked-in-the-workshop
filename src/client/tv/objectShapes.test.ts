@@ -15,6 +15,7 @@ import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { BUCKET_LOOKS, type BucketLook } from '../../shared/rooms/items';
 import {
+  BOOK_SIGNS,
   COOKIE_SIGNS,
   DRAWERS_SIGNS,
   OBJECT_LOOKS,
@@ -978,6 +979,84 @@ describe('the cookies of the Gingerbread Kitchen', () => {
       }
     },
   );
+});
+
+/** Above the elf of `elfBox` while its player looks at a close-up, see `drawMagnifier`. */
+function bubbleBox(tile: Tile, projection = packing.projection): Box {
+  const { x, y } = tileCentre(projection, tile);
+  return { left: x - 17, right: x + 17, top: y - 114, bottom: y - 86 };
+}
+const RUNE_INK = 0x1b2130;
+const inInk = (shapes: readonly Shape[]): Shape[] => shapes.filter(({ fill }) => fill === RUNE_INK);
+
+describe('a book', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tile = { x: 5, y: 4 };
+  const pieces = (sign?: ObjectSign): ObjectPiece[] => {
+    const object = { id: 'book', look: 'book', tiles: [tile], open: false } as const;
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big);
+  };
+  const book = (sign?: ObjectSign): Shape[] => pieces(sign).flatMap(({ shapes }) => shapes);
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+
+  it.each([undefined, ...BOOK_SIGNS])('is one piece in the columns of its tile: %s', (sign) => {
+    expect(pieces(sign).map((piece) => piece.tile)).toEqual([tile]);
+    const all = book(sign).flatMap((shape) => shape.points);
+    expect(all.filter(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y))).toEqual([]);
+    const { left, right, top, bottom } = bounds(book(sign));
+    expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+    expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+    expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+    expect(top).toBeGreaterThanOrEqual(tileCentre(big, tile).y - 128);
+  });
+
+  it('has five different pictures when all colors are left out, and the runes differ by themselves', () => {
+    expect(new Set([undefined, ...BOOK_SIGNS].map((sign) => points(book(sign)))).size).toBe(5);
+    expect(new Set(BOOK_SIGNS.map((sign) => points(inInk(book(sign))))).size).toBe(4);
+    // Not only in small parts: also their outlines differ.
+    const boxes = BOOK_SIGNS.map((sign) => JSON.stringify(bounds(inInk(book(sign)))));
+    expect(new Set(boxes).size).toBe(4);
+    // Open it is much wider than closed: seen from the sofa, before anybody reads the rune.
+    const width = (shapes: readonly Shape[]): number => {
+      const high = shapes.filter((shape) => bounds([shape]).bottom < tileCentre(big, tile).y - 70);
+      return bounds(high).right - bounds(high).left;
+    };
+    expect(width(book('star'))).toBeGreaterThan(width(book()) * 1.5);
+  });
+
+  it.each(BOOK_SIGNS)('has a big rune in ink on its two pages: %s', (sign) => {
+    const rune = inInk(book(sign));
+    const { left, right, top, bottom } = bounds(rune);
+    expect(right - left).toBeGreaterThanOrEqual(24);
+    expect(bottom - top).toBeGreaterThanOrEqual(24);
+    const pages = book(sign).filter(({ fill }) => fill === 0xfff1dc);
+    expect(pages).toHaveLength(2);
+    const outside = rune
+      .flatMap((shape) => shape.points)
+      .filter(({ x, y }) => !pages.some((page) => isInside(x, y, page)));
+    // On the fold between the pages a point may be in neither of them.
+    expect(outside.filter(({ x }) => Math.abs(x - tileCentre(big, tile).x) > 0.01)).toEqual([]);
+  });
+
+  it('has no ink when it is closed', () => {
+    expect(inInk(book())).toEqual([]);
+  });
+
+  it.each(BOOK_SIGNS)('has a rune that no elf around it covers, also with a bubble: %s', (sign) => {
+    const rune = bounds(inInk(book(sign)));
+    const around = [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ dx, dy })));
+    let inFront = 0;
+    for (const { dx, dy } of around.filter((side) => side.dx !== 0 || side.dy !== 0)) {
+      const elf = { tile: { x: tile.x + dx, y: tile.y + dy } };
+      const [own] = pieces(sign);
+      const drawn = inDrawingOrder<{ tile: Tile }>([elf, ...pieces(sign)]);
+      if (own === undefined || drawn[1] !== elf) continue;
+      inFront++;
+      expect(overlap(elfBox(elf.tile, big), rune), `elf ${dx},${dy}`).toBe(false);
+      expect(overlap(bubbleBox(elf.tile, big), rune), `bubble ${dx},${dy}`).toBe(false);
+    }
+    expect(inFront).toBe(4);
+  });
 });
 
 describe.each([1, 2])('a boiler on %i tiles', (count) => {

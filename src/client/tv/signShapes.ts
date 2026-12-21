@@ -14,6 +14,7 @@ import { isToySign } from './toyShapes';
  */
 export type PlateTone = 'dark' | 'cream';
 const PLATES: Record<PlateTone, { rim: number; inside: number; ink?: number; scale: number }> = {
+  // Without `ink` a sign keeps its own colors and its full size.
   dark: { rim: 0x3c2111, inside: 0x1c2440, scale: 1 },
   cream: { rim: 0x513721, inside: palette.cream.hex, ink: 0x1b2130, scale: 0.85 },
 };
@@ -34,20 +35,23 @@ export function signPlate(centre: ScreenPoint, sign: ObjectSign, tone: PlateTone
   const { rim, inside, ink, scale } = PLATES[tone];
   const disc = (radius: number, fill: number): Shape =>
     round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill, 28);
-  const scaled = (shape: Shape): Shape => ({
-    ...shape,
-    points: shape.points.map(({ x, y }) => ({
-      x: centre.x + (x - centre.x) * scale,
-      y: centre.y + (y - centre.y) * scale,
-    })),
-    ...(ink === undefined ? {} : { fill: ink }),
-  });
-  const shapes = SIGNS[sign](centre);
   return [
     disc(SIGN_RADIUS * scale, rim),
     disc((SIGN_RADIUS - 2.5) * scale, inside),
-    ...(scale === 1 && ink === undefined ? shapes : shapes.map(scaled)),
+    ...(ink === undefined ? SIGNS[sign](centre) : inkSign(centre, sign, scale, ink)),
   ];
+}
+
+/** A sign without a plate, all in one color; nothing for the sign of a toy, as above. */
+export function inkSign(centre: ScreenPoint, sign: ObjectSign, scale: number, ink: number): Shape[] {
+  if (isToySign(sign)) return [];
+  return SIGNS[sign](centre).map(({ points }) => ({
+    points: points.map(({ x, y }) => ({
+      x: centre.x + (x - centre.x) * scale,
+      y: centre.y + (y - centre.y) * scale,
+    })),
+    fill: ink,
+  }));
 }
 
 const SIGNS: Record<Exclude<ObjectSign, ToySign>, (centre: ScreenPoint) => Shape[]> = {

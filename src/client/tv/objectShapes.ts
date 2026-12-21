@@ -4,6 +4,7 @@ import { project, type Projection } from '../../shared/iso/iso';
 import type { BucketLook } from '../../shared/rooms/items';
 import type { ObjectLook, ObjectSign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
+import { book } from './bookShapes';
 import { boiler, valve } from './boilerShapes';
 import { cookie } from './cookieShapes';
 import { drawers } from './drawersShapes';
@@ -12,7 +13,6 @@ import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { decorShapes } from './objectDecor';
 import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
-import { signPlate } from './signShapes';
 import { bigToy } from './toyShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
@@ -149,10 +149,7 @@ const STANDING: Record<
   valve,
   drawers: (at, _i, _count, open, sign, _eaten, origin) => drawers(at, open, sign, origin),
   toy: (at, _i, _count, open, sign) => bigToy(at, open, sign),
-  book: (at, _i, _count, _open, sign) => [
-    ...box(at, sized(0.2, 0.2, 0.6, 0.6, 40, 0), CRATE),
-    ...(sign === undefined ? [] : signPlate(at(0.5, 0.5, 80), sign)),
-  ],
+  book: (at, _i, _count, _open, sign) => book(at, sign),
 };
 
 function tree(at: At): Shape[] {
