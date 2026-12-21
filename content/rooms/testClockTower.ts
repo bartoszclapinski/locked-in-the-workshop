@@ -35,7 +35,8 @@ export const CLUE_MEANINGS: Readonly<Record<string, Clue>> = {
   '„Kuchnia wstaje w nocy, / bo piecze pierniki.”': ({ kitchen }) => kitchen === 'moon',
   '„Kuku! Stajnia wstaje rano.”': ({ stable }) => stable === 'bell',
   '„Warsztat wstaje w dzień.”': ({ workshop }) => workshop === 'sun',
-  '„Zaraz po kuchni / wstaje stajnia.”': ({ kitchen, stable }) => movesBetween(kitchen, stable) === 1,
+  '„Kuchnia wstaje. / Wielki zegar rusza się raz / i wstaje stajnia.”': ({ kitchen, stable }) =>
+    movesBetween(kitchen, stable) === 1,
   '„Kuku! W dzień nie wstaje nikt, / a każdy o innej porze.”': (times) =>
     !Object.values(times).includes('sun') && differentTimes(times) === 3,
   '„Warsztat nie wstaje wieczorem.”': ({ workshop }) => workshop !== 'star',

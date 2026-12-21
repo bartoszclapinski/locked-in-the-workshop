@@ -47,7 +47,7 @@ const CLUES_OF: Record<Level, readonly Clue[]> = {
     inInk('Warsztat wstaje w dzień', 'The workshop gets up by day'),
   ],
   normal: [
-    onRunes('Zaraz po kuchni', 'Right after the kitchen'),
+    onRunes('Wielki zegar rusza się raz', 'The big clock moves once'),
     ofCuckoo('W dzień nie wstaje nikt', 'Nobody gets up by day'),
     inInk('Warsztat nie wstaje', 'The workshop does not get up'),
   ],
@@ -285,7 +285,7 @@ describe('an open close-up in the Clock Tower', () => {
     {
       ...{ id: 'runes', reader: 'runeReader', time: 'moon' },
       dark: ['Ciemna tablica', 'Te runy świecą tylko przy księżycu.'],
-      seen: ['Świecące runy', '„Zaraz po kuchni'],
+      seen: ['Świecące runy', '„Kuchnia wstaje.'],
       others: ['Świecące runy', 'Runy przeczyta tylko Niebieski, czyli Tłumacz run.'],
     },
     {

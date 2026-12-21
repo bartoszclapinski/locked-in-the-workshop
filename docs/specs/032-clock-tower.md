@@ -104,11 +104,11 @@ y 9     . . . . . . . . . . .  .  .  .
 | Normal | evening | night   | morning  |
 | Hard   | day     | night   | night    |
 
-| Who, where, when              | Easy                      | Normal                                         | Hard                                                       |
-| ----------------------------- | ------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
-| Rune Reader, the runes, night | the kitchen at night      | right after the kitchen comes the stable       | the workshop is 2 moves of the big clock after the kitchen |
-| Keen Ear, the shelf, morning  | the stable in the morning | nobody by day, and every clock at another time | exactly two of the clocks ring at the same time            |
-| UV Torch, the table, evening  | the workshop by day       | the workshop not in the evening                | the stable at night, the kitchen not                       |
+| Who, where, when              | Easy                      | Normal                                                  | Hard                                                       |
+| ----------------------------- | ------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
+| Rune Reader, the runes, night | the kitchen at night      | the stable is 1 move of the big clock after the kitchen | the workshop is 2 moves of the big clock after the kitchen |
+| Keen Ear, the shelf, morning  | the stable in the morning | nobody by day, and every clock at another time          | exactly two of the clocks ring at the same time            |
+| UV Torch, the table, evening  | the workshop by day       | the workshop not in the evening                         | the stable at night, the kitchen not                       |
 
 On every level exactly one of the 64 settings fits all three clues (checked by a script). Without the runes there are 4, 4 and 6 (Easy, Normal, Hard), without the shelf 4, 12 and 3, without the table 4, 2 and 8.
 
@@ -252,7 +252,7 @@ Written by Claude. A line break in a close-up is „/”. The plan may shorten a
 | `runes`, another time                       | Ciemna tablica / Dark board                | Te runy świecą tylko przy księżycu.                                                             | These runes shine only by the moon.                                                                               |
 | `runes`, another time, Hard                 | Ciemna tablica / Dark board                | Te runy lubią srebrne światło.                                                                  | These runes like silver light.                                                                                    |
 | `runes`, night, Rune Reader, Easy           | Świecące runy / Shining runes              | „Kuchnia wstaje w nocy, / bo piecze pierniki.”                                                  | “The kitchen gets up at night / to bake gingerbread.”                                                             |
-| `runes`, night, Rune Reader                 | Świecące runy / Shining runes              | „Zaraz po kuchni / wstaje stajnia.”                                                             | “Right after the kitchen / the stable gets up.”                                                                   |
+| `runes`, night, Rune Reader                 | Świecące runy / Shining runes              | „Kuchnia wstaje. / Wielki zegar rusza się raz / i wstaje stajnia.”                              | “The kitchen gets up. / The big clock moves once, / and the stable gets up.”                                      |
 | `runes`, night, Rune Reader, Hard           | Świecące runy / Shining runes              | „Kuchnia wstaje. / Wielki zegar rusza się 2 razy / i wstaje warsztat.”                          | “The kitchen gets up. / The big clock moves 2 times, / and the workshop gets up.”                                 |
 | `runes`, night, others                      | Świecące runy / Shining runes              | Runy przeczyta tylko Niebieski, czyli Tłumacz run.                                              | Only Blue, the Rune Reader, can read the runes.                                                                   |
 | `runes`, night, others, Hard                | Świecące runy / Shining runes              | Ktoś musi znać stare pismo elfów.                                                               | Somebody has to know the old elf writing.                                                                         |
@@ -312,7 +312,8 @@ A digit is the digit card, which the phone draws by itself with „cyfra 1 z 4�
 - **A quick double tap** at the big clock skips a time; three more presses bring it back. At a small clock it changes nothing more. At the crank with the right times the second tap opens its close-up, so the message may be missed, but everybody sees the golden crank on the TV.
 - **The times are guessed**: 64 settings are too many to try by walking. On Easy the crank helps clock by clock; accepted.
 - **Digit 2 is not found before the tower runs**: the big clock still moves, so every digit can be found until the end.
-- **Whether the morning comes "right after" the night** does not matter for the solution: with both readings of the clue on Normal only one setting fits all three.
+- **Whether the big clock may go from the night to the morning between two clocks** does not matter for the solution: with both readings of the runes on Normal and Hard only one setting fits all three clues.
+- **"The next one who gets up"** must not be a way to read the runes on Normal: then morning / evening / night would fit, too. So the text counts moves of the big clock (changed after the review, B1).
 - **A player disappears**: all clocks stay as they are, and their skill belongs to everybody until they return.
 - **A second game**: the code is new, the right times are the same (question 3).
 - **The server restarts**: the game resumes before this room or the next one (S-41).

@@ -20,7 +20,6 @@ import {
   CLUE_MEANINGS,
   SMALL_CLOCKS,
   Solver,
-  movesBetween,
   settingsFor,
   type Clue,
   type Setting,
@@ -425,10 +424,11 @@ describe.each(LEVELS)('the clues about the times on %s', (level) => {
   });
 
   it('fit the same setting when nobody thinks that the morning comes right after the night', () => {
-    // Only the clue on Normal talks about the next time; on the other levels nothing changes.
+    // The runes on Normal and Hard count moves of the big clock from the kitchen; on Easy nothing changes.
+    const later = ({ easy: null, normal: 'stable', hard: 'workshop' } as const)[level];
     const runes: Clue = (times) =>
       clueAt('runes')(times) &&
-      (level !== 'normal' || (times.kitchen !== 'moon' && movesBetween(times.kitchen, times.stable) === 1));
+      (later === null || CLOCK_SIGNS.indexOf(times.kitchen) < CLOCK_SIGNS.indexOf(times[later]));
     expect(settingsFor([runes, clueAt('shelf'), clueAt('table')])).toEqual([RIGHT_TIMES[level]]);
   });
 });
@@ -472,8 +472,9 @@ const RUNE_CLUE: Record<Level, Texts> = {
     ['bo piecze pierniki.”', 'to bake gingerbread.”'],
   ],
   normal: [
-    ['„Zaraz po kuchni', '“Right after the kitchen'],
-    ['wstaje stajnia.”', 'the stable gets up.”'],
+    ['„Kuchnia wstaje.', '“The kitchen gets up.'],
+    ['Wielki zegar rusza się raz', 'The big clock moves once,'],
+    ['i wstaje stajnia.”', 'and the stable gets up.”'],
   ],
   hard: [
     ['„Kuchnia wstaje.', '“The kitchen gets up.'],

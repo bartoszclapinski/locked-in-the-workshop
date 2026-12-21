@@ -119,8 +119,11 @@
           ],
           "title": { "pl": "Świecące runy", "en": "Shining runes" },
           "lines": [
-            { "text": { "pl": "„Zaraz po kuchni", "en": "“Right after the kitchen" } },
-            { "text": { "pl": "wstaje stajnia.”", "en": "the stable gets up.”" } }
+            { "text": { "pl": "„Kuchnia wstaje.", "en": "“The kitchen gets up." } },
+            {
+              "text": { "pl": "Wielki zegar rusza się raz", "en": "The big clock moves once," }
+            },
+            { "text": { "pl": "i wstaje stajnia.”", "en": "and the stable gets up.”" } }
           ]
         },
         {
