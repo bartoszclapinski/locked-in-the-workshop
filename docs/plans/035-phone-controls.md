@@ -235,7 +235,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - "arrow keys, also held": five `keyboard.down` within a few ms are still one step (shorter than 400 ms); then a key held for 1 s toward a wall of furniture gives at least 4 steps and stops at `keyup`. The single presses of the four keys stay. The expected tiles of the following parts are recalculated; what they check does not change.
   - `pages.ts`: `fingersOf` takes `touchMove` and `touchCancel`. Note (_measured_): with CDP a `touchEnd` that lists a point lifts **that** point and keeps the others; `touchEnd` with `[]` lifts all.
   - Test: `npm run check`; then `npx playwright test pad action close-up return safe double-tap room skills`.
-- [ ] 6. **E2E of held arrows** (60) — criteria 13–18, 20, 21. Commit `test(035): held arrows on a real phone`.
+- [x] 6. **E2E of held arrows** (60) — criteria 13–18, 20, 21. Commit `test(035): held arrows on a real phone`.
   - `hold.spec.ts`, shared server, `startedPair` (Ola Strongman at (4, 4), Kuba Tiny at (5, 5)), each test with `expectNoProblems`:
     - **walks and stops** (13, 21): Ola taps `ne` to (4, 3); holds `nw` for 2 s: the TV shows (3, 3), (2, 3), (1, 3) and (0, 3) one after another (a `MutationObserver` on `data-tile` of the TV records them), at least 3 steps are sent, Kuba stays at (5, 5); after the release no step is sent and the tile stays for 1 s; then zoom 1, no scroll, no selection. _Measured_: 8 steps sent at 0, 417, 668, 933, 1196, 1456, 1721, 1986 ms.
     - **a finger that slides** (14): hold `se`, `touchMove` onto the middle of `sw`, then off the pad: only `se` is sent and only `se` looks pressed; after `touchEnd` nothing more.
