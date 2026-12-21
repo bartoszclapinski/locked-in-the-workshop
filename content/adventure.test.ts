@@ -26,6 +26,7 @@ describe('content/adventure.json', () => {
         rooms: [
           { id: 'gingerbread-kitchen', name: { pl: 'Piernikowa kuchnia', en: 'Gingerbread Kitchen' } },
           { id: 'rune-library', name: { pl: 'Biblioteka run', en: 'Rune Library' } },
+          { id: 'clock-tower', name: { pl: 'Wieża zegarowa', en: 'Clock Tower' } },
         ],
       },
       {

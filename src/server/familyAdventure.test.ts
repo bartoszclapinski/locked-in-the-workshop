@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Solver as BoilerSolver } from '../../content/rooms/testBoilerRoom';
+import { Solver as TowerSolver } from '../../content/rooms/testClockTower';
 import { Solver as KitchenSolver } from '../../content/rooms/testGingerbreadKitchen';
 import { Solver as LetterSolver } from '../../content/rooms/testLetterSortingRoom';
 import { Solver as WarehouseSolver } from '../../content/rooms/testParcelWarehouse';
@@ -50,6 +51,7 @@ const FLOORS = [
     rooms: [
       { pl: 'Piernikowa kuchnia', en: 'Gingerbread Kitchen' },
       { pl: 'Biblioteka run', en: 'Rune Library' },
+      { pl: 'Wieża zegarowa', en: 'Clock Tower' },
     ],
   },
   { name: { pl: 'Strych', en: 'Attic' }, rooms: [{ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" }] },
@@ -62,10 +64,11 @@ const ROOMS = [
   { id: 'toy-workshop', Solver: ToySolver },
   { id: 'gingerbread-kitchen', Solver: KitchenSolver },
   { id: 'rune-library', Solver: LibrarySolver },
+  { id: 'clock-tower', Solver: TowerSolver },
   { id: 'santas-bedroom', Solver: BedroomSolver },
 ];
 /** Rooms without items and plates: their first picture is the same on every level. */
-const SAME_AT_START = ['toy-workshop', 'gingerbread-kitchen', 'rune-library'];
+const SAME_AT_START = ['toy-workshop', 'gingerbread-kitchen', 'rune-library', 'clock-tower'];
 
 /** The items and the plates that the TV shows when the room opens with six elves. */
 function startOf(id: string, level: Level) {
@@ -108,7 +111,7 @@ describe('the adventure of the family', () => {
       expect(opened.players.map(({ name, elf, tile }) => [name, elf, tile])).toEqual(
         ELF_IDS.map((elf) => [elf, elf, room.startTiles[elf]]),
       );
-      // The same level: these items or plates are only on Easy. Three rooms have neither and open the same on every level,
+      // The same level: these items or plates are only on Easy. Four rooms have neither and open the same on every level,
       // but what completes a room on Easy, below, does not complete it on Normal.
       const seen = { items: opened.items, plates: opened.plates };
       expect(seen).toEqual(startOf(id, 'easy'));
@@ -191,9 +194,16 @@ describe('a saved game of the family', () => {
     expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('rune-library');
   });
 
-  it.each(LEVELS)("plays on in Santa's Bedroom after the Rune Library, on %s", (level) => {
+  it.each(LEVELS)('plays on in the Clock Tower after the Rune Library, on %s', (level) => {
     const adventure = loadAdventures()[level];
     const saved = readSavedGame(savedAfterRoom('rune-library', level), adventure);
+    expect(offerOf(saved, adventure).nextRoom).toEqual({ pl: 'Wieża zegarowa', en: 'Clock Tower' });
+    expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('clock-tower');
+  });
+
+  it.each(LEVELS)("plays on in Santa's Bedroom after the Clock Tower, on %s", (level) => {
+    const adventure = loadAdventures()[level];
+    const saved = readSavedGame(savedAfterRoom('clock-tower', level), adventure);
     expect(offerOf(saved, adventure).nextRoom).toEqual({ pl: 'Sypialnia Mikołaja', en: "Santa's Bedroom" });
     expect(playOn(saved, lobbyOf(level), adventure, 0).roomId).toBe('santas-bedroom');
   });

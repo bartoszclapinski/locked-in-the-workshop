@@ -30,6 +30,7 @@ const ROOMS = [
   { id: 'toy-workshop', name: 'Warsztat zabawek' },
   { id: 'gingerbread-kitchen', name: 'Piernikowa kuchnia' },
   { id: 'rune-library', name: 'Biblioteka run' },
+  { id: 'clock-tower', name: 'Wieża zegarowa' },
   { id: 'santas-bedroom', name: 'Sypialnia Mikołaja' },
 ] as const;
 

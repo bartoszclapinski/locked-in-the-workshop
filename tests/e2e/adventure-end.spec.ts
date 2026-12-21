@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { Solver as TowerSolver } from '../../content/rooms/testClockTower';
 import { Solver as KitchenSolver } from '../../content/rooms/testGingerbreadKitchen';
 import { Solver as LibrarySolver } from '../../content/rooms/testRuneLibrary';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
@@ -11,8 +12,8 @@ import { FamilyPair, middleOf } from './familyPair';
 import { playOnOwnServer } from './ownServer';
 import { WITHIN_A_SECOND, countAllPixels, expectNoProblems, playAgain, type Part } from './pages';
 
-// The last part of the adventure of the family on Easy: the Toy Workshop, the Gingerbread Kitchen, the Rune Library, Santa's
-// Bedroom and the end of the story. The rooms before them are only doors, because `adventure-start.spec.ts` and
+// The last part of the adventure of the family on Easy: the Toy Workshop, the Gingerbread Kitchen, the Rune Library, the
+// Clock Tower, Santa's Bedroom and the end of the story. The rooms before them are only doors, because `adventure-start.spec.ts` and
 // `adventure-middle.spec.ts` play them.
 playOnOwnServer(3108, familyFrom('toy-workshop'));
 
@@ -136,6 +137,15 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
     await expect(reader.getByTestId('close-up-digit')).toHaveCSS('color', GOLD);
     await playTheRest();
     await pair.expectRoomDone('Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!');
+  });
+
+  await test.step('to the end of the floor and through the Clock Tower', async () => {
+    await pair.goOn('clock-tower');
+    await pair.expectAtStart('clock-tower');
+    const play = pair.recorded('clock-tower');
+    new TowerSolver(play).solve({ mistake: true });
+    await pair.replay(play);
+    await pair.expectRoomDone('Wieża bije! Tylko Mikołaj jeszcze śpi.');
   });
 
   await test.step("up to the attic and through Santa's Bedroom", async () => {
