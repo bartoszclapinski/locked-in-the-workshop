@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { isFree } from '../../src/shared/game/floor';
 import { viewForPhone, type PhoneView } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';
@@ -295,6 +296,26 @@ describe.each(LEVELS)('the big clock on %s', (level) => {
       expect(signsOnTv(play)).toEqual([sign, ...small]);
       expect(play.game.inspecting).toEqual({});
     }
+  });
+});
+
+describe.each(LEVELS)('quick and slow presses at the big clock on %s', (level) => {
+  it('move it five times with five presses half a second apart', () => {
+    const play = at(level, 'bigClock', TWO);
+    for (const sign of ['bell', 'sun', 'star', 'moon', 'bell'] as const) {
+      play.act('tiny', { t: 'action' });
+      expect(signsOnTv(play)[0]).toBe(sign);
+      play.wait(DOUBLE_TAP_MS);
+    }
+  });
+
+  it('move it once with a double tap', () => {
+    const play = at(level, 'bigClock', TWO);
+    play.press('tiny');
+    const once = play.game;
+    expect(signsOnTv(play)[0]).toBe('bell');
+    play.tapAgain('tiny');
+    expect(play.game).toBe(once);
   });
 });
 

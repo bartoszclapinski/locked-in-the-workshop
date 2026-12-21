@@ -395,6 +395,47 @@ describe.each(LEVELS)('the melody on %s', (level) => {
   });
 });
 
+describe.each(LEVELS)('a double tap at a toy on %s', (level) => {
+  const melody = MELODIES[level];
+
+  it('plays the right note once, and its message stays', () => {
+    const { play, press } = concertGame(level);
+    for (const [i, toy] of melody.entries()) {
+      expect(press(toy)).toEqual(i === melody.length - 1 ? CONCERT[level] : NOTES[i]);
+      const once = play.game;
+      play.tapAgain('keenEar');
+      expect(play.game).toBe(once);
+    }
+  });
+
+  it('plays a wrong note once, and its message stays', () => {
+    const { play, press } = concertGame(level);
+    const wrongAt = (i: number) =>
+      TOY_SIGNS.find((toy) => toy !== melody[i] && toy !== melody[i - 1]) ?? 'bear';
+    expect(press(wrongAt(0))).toEqual(WRONG_FIRST);
+    const first = play.game;
+    play.tapAgain('keenEar');
+    expect(play.game).toBe(first);
+
+    press(melody[0] ?? 'bear');
+    expect(press(wrongAt(1))).toEqual(level === 'hard' ? NOTES[1] : WRONG_LATER[level]);
+    const later = play.game;
+    play.tapAgain('keenEar');
+    expect(play.game).toBe(later);
+  });
+
+  it('repairs the train and does not play it, but a press after the pause does', () => {
+    const play = at(level, 'train', ['handyman', ...others('handyman')]);
+    play.press('handyman');
+    const repairedOnce = play.game;
+    expect([repairedOnce.flags, repairedOnce.toasts.handyman?.text]).toEqual([['trainReady'], WHEEL_FIXED]);
+    play.tapAgain('handyman');
+    expect(play.game).toBe(repairedOnce);
+    play.press('handyman');
+    expect(play.game.toasts.handyman?.text).toEqual(melody[0] === 'train' ? NOTES[0] : WRONG_FIRST);
+  });
+});
+
 describe('a melody with a mistake on Hard', () => {
   it('looks like a right one on the TV and on every phone', () => {
     const wrong = explore('hard').states.filter(({ game }) => game.flags.includes('mistake'));

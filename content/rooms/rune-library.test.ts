@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { isFree } from '../../src/shared/game/floor';
 import { viewForPhone, type PhoneView } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';
@@ -271,6 +272,26 @@ describe.each(LEVELS)('the pages on %s', (level) => {
       expect(play.game.toasts.tiny?.text).toEqual(book === 'book3' ? undefined : LEAVE_THEM);
       expect(play.game.inspecting.tiny).toBe(book === 'book3' ? 'book3' : undefined);
     }
+  });
+});
+
+describe.each(LEVELS)('quick and slow presses at a book on %s', (level) => {
+  it.each(NUMBERED)('%s turns five pages with five presses half a second apart', (book, i) => {
+    const play = at(level, book, TWO, ['thirdReady']);
+    for (const sign of ['star', 'moon', 'heart', 'drop', 'star'] as const) {
+      play.act('tiny', { t: 'action' });
+      expect(signsOnTv(play)[i]).toBe(sign);
+      play.wait(DOUBLE_TAP_MS);
+    }
+  });
+
+  it.each(NUMBERED)('%s turns one page with a double tap', (book, i) => {
+    const play = at(level, book, TWO, ['thirdReady']);
+    play.press('tiny');
+    const once = play.game;
+    expect(signsOnTv(play)[i]).toBe('star');
+    play.tapAgain('tiny');
+    expect(play.game).toBe(once);
   });
 });
 

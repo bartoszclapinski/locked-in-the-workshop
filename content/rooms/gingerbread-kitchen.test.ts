@@ -252,6 +252,32 @@ describe.each(LEVELS)('the icing on %s', (level) => {
   });
 });
 
+describe.each(LEVELS)('a double tap on %s', (level) => {
+  it.each(COOKIE_IDS)('on %s puts the icing on once, and takes it off once', (id) => {
+    const play = at(level, id, TWO);
+    for (const message of [ICING_ON, ICING_OFF]) {
+      play.press('tiny');
+      const once = play.game;
+      expect(once.toasts.tiny?.text).toEqual(message);
+      play.tapAgain('tiny');
+      expect(play.game).toBe(once);
+    }
+  });
+
+  it('repairs the oven and does not bake, but a press after the pause does', () => {
+    const icing = icingOf(RECIPES[level]);
+    const play = at(level, 'oven', ['handyman', ...others('handyman')], icing);
+    play.press('handyman');
+    const repaired = play.game;
+    expect([repaired.flags, repaired.toasts.handyman?.text]).toEqual([[...icing, 'ovenReady'], OVEN_FIXED]);
+    play.tapAgain('handyman');
+    expect(play.game).toBe(repaired);
+    play.press('handyman');
+    expect(play.game.flags).toContain('baked');
+    expect(play.game.toasts.handyman?.text).toEqual(BAKED);
+  });
+});
+
 const isSame = (a: readonly boolean[], b: readonly boolean[]): boolean => a.every((one, i) => one === b[i]);
 /** What the oven says to this picture, as the spec describes it. */
 function answerTo(level: Level, pattern: Pattern): LocalizedText {

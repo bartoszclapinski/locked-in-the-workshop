@@ -189,7 +189,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
   - `items.test.ts`: "counts a refused item as a try" gets its pause, and the refused item now sets the time.
   - `action.test.ts`, real WebSocket: two frames at once → one `phoneView` with `number: 1`, then silence for all; after the pause `number: 2`; two phones at once → both get their message.
   - `Play.act` throws, and `tapAgain`; run everything and correct what the guard finds.
-- [ ] 4. **Double taps in the real rooms** (45) — criteria 13–15. Test only; no code expected. Commit `test(034): a double tap in the toy workshop, the kitchen, the library and the tower`.
+- [x] 4. **Double taps in the real rooms** (45) — criteria 13–15. Test only; no code expected. Commit `test(034): a double tap in the toy workshop, the kitchen, the library and the tower`.
   - Toy workshop: a right and a wrong note, then `tapAgain`: the message and the flags stay; the repair of the train does not play it.
   - Kitchen: icing on and off once; the repaired oven with the right pattern is not baked by the second tap, but by a press after the pause.
   - Library and clock tower: five presses with exactly 500 ms move a book and the big clock five times; `press` and `tapAgain` once.
