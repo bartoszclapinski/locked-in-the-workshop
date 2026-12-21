@@ -196,7 +196,7 @@ No solution here, because Bartosz plays it: it is in spec 028, which has spoiler
 ## 6e. Room 6 – Toy Workshop
 
 14×10 tiles, 5–10 min on Normal. The third room of the first floor: four big toys have to play a concert together, and everybody knows a different piece of the melody. Everybody can play, so there is something to do for each elf at the same time.
-A mistake costs a little here, except on Easy: a few seconds, never the game. The room works with a quiet TV, because a toy that plays is seen and not only heard. There are no pressure plates.
+A mistake costs a little here, except on Easy: a few seconds, never the game. The room works with a quiet TV, because a toy that plays is seen, not heard. There are no pressure plates.
 On the TV the toys have no names, only shapes: a drum, a duck, a train and a bear. Easy has a shorter melody and code and clearer clues; Hard has a longer melody and code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 029, which has spoilers.
 

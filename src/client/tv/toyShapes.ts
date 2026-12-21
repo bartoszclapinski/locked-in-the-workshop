@@ -100,11 +100,6 @@ function drum(on: On): Shape[] {
     ...zigzag.slice(1).map((to, i) => line(zigzag[i] ?? to, to, 3, GOLD)),
     oval(on(0, top), half + 1, 10, DRUM.hoop),
     oval(on(0, top + 2), half - 1, 8.5, CREAM),
-    // Two sticks across the skin.
-    line(on(-15, top + 1), on(8, top + 11), 3, STAND.top),
-    circle(on(-15, top + 1), 3.2, STAND.side),
-    line(on(15, top + 1), on(-8, top + 11), 3, STAND.top),
-    circle(on(15, top + 1), 3.2, STAND.side),
   ];
 }
 

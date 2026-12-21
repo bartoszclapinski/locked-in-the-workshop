@@ -5,7 +5,7 @@ import { palette } from '../../src/client/common/palette';
 import { FLOOR_COLOR, FamilyPair, middleOf } from './familyPair';
 import { codeOn, countPixels, expectNoProblems, finish, walkOlaToTheSafe } from './pages';
 
-// The first half of the adventure of the family on the server of the game, on Easy: the ground floor and the way up.
+// The first part of the adventure of the family on the server of the game, on Easy: the ground floor and the way up.
 
 // The tests share a server: a phone left open would stay in the game of the next test.
 test.afterEach(async ({ browser }) => {

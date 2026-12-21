@@ -792,6 +792,12 @@ describe('a toy', () => {
     for (const sign of TOY_SIGNS) expect(toy(false, sign).slice(0, stand.length)).toEqual(stand);
   });
 
+  it('shows no sticks on the drum, because the players have to find them', () => {
+    const stand = toy(false);
+    const wood = new Set(stand.map(({ fill }) => fill));
+    expect(only(toy(false, 'drum'), stand).filter(({ fill }) => wood.has(fill))).toEqual([]);
+  });
+
   it.each(TOY_SIGNS)('plays in a light on the floor and with two notes above it: %s', (sign) => {
     const [quiet, playing] = [toy(false, sign), toy(true, sign)];
     expect(points(playing)).not.toBe(points(quiet));
