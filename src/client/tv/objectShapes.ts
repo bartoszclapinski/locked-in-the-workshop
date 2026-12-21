@@ -13,6 +13,7 @@ import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { decorShapes } from './objectDecor';
 import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
+import { signPlate } from './signShapes';
 import { bigToy } from './toyShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
@@ -150,7 +151,14 @@ const STANDING: Record<
   drawers: (at, _i, _count, open, sign, _eaten, origin) => drawers(at, open, sign, origin),
   toy: (at, _i, _count, open, sign) => bigToy(at, open, sign),
   book: (at, _i, _count, _open, sign) => book(at, sign),
+  bigClock: (at, _i, _count, _open, sign) => plainClock(at, 110, sign),
+  smallClock: (at, _i, _count, _open, sign) => plainClock(at, 80, sign),
 };
+
+function plainClock(at: At, height: number, sign: ObjectSign | undefined): Shape[] {
+  const plate = sign === undefined ? [] : signPlate(at(0.5, 0.5, height), sign, 'cream');
+  return [...box(at, sized(0.3, 0.3, 0.4, 0.4, height, 0), TABLE_LEG), ...plate];
+}
 
 function tree(at: At): Shape[] {
   return [

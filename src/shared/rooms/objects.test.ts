@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
 import {
   BOOK_SIGNS,
+  CLOCK_SIGNS,
   COOKIE_SIGNS,
   DRAWERS_SIGNS,
   OBJECT_LOOKS,
@@ -229,6 +230,7 @@ describe('a book', () => {
     ['no signWhen', {}, `${place} is missing, and the look book needs one`],
     ['no sign at all', { signWhen: {} }, `${place} must have at least one sign`],
     ['an unknown sign', { signWhen: { sun: 'a' } }, `${place} has an unknown sign: "sun"`],
+    ['a sign of the clocks', { signWhen: { bell: 'a' } }, `${place} has an unknown sign: "bell"`],
     ['a sign of every object', { signWhen: { toString: 'a' } }, `${place} has an unknown sign: "toString"`],
     [
       'a flag that nothing sets',
@@ -257,15 +259,82 @@ describe('a book', () => {
     expect(() => read(change)).toThrow(new Error(problem));
   });
 
-  it.each(OBJECT_LOOKS.filter((look) => look !== 'book'))(
-    'only a book has a changing sign, not another look: %s',
+  const CHANGING: readonly string[] = ['book', 'bigClock', 'smallClock'];
+  it.each(OBJECT_LOOKS.filter((look) => !CHANGING.includes(look)))(
+    'only a book and the clocks of the tower have a changing sign, not another look: %s',
     (look) => {
       const sign = { drawers: 'star', toy: 'drum', cookie: 'star' }[look as string];
       expect(() => read({ look, ...(sign && { sign }), signWhen: { star: 'a' } })).toThrow(
-        new Error(`${place} is only for the look book`),
+        new Error(`${place} is only for the looks book, bigClock, smallClock`),
       );
     },
   );
+});
+
+describe('the clocks of the tower', () => {
+  it('have the four times of the day in their order', () => {
+    expect(CLOCK_SIGNS).toEqual(['bell', 'sun', 'star', 'moon']);
+  });
+});
+
+describe.each(['bigClock', 'smallClock'])('a %s', (look) => {
+  const effects = ['a', 'b', 'c', 'd'].map((flag) => ({ type: 'setFlag', flag }));
+  const clock = {
+    ...{ id: 'tower', look, tiles: [{ x: 2, y: 3 }], blocks: true },
+    rules: [{ conditions: [], effects }],
+  };
+  const read = (change: object) => readObjects([{ ...clock, ...change }], size)[0];
+  const place = 'objects[0].signWhen';
+
+  it('keeps the signs and their flags in the order of the file, also only some of them', () => {
+    expect(read({ signWhen: { bell: 'a', sun: 'b', star: 'c', moon: 'd' } })?.signWhen).toEqual([
+      { sign: 'bell', flag: 'a' },
+      { sign: 'sun', flag: 'b' },
+      { sign: 'star', flag: 'c' },
+      { sign: 'moon', flag: 'd' },
+    ]);
+    expect(read({ signWhen: { moon: 'b', bell: 'a' } })?.signWhen).toEqual([
+      { sign: 'moon', flag: 'b' },
+      { sign: 'bell', flag: 'a' },
+    ]);
+  });
+
+  it('has no fixed sign and is never open', () => {
+    expect(read({ signWhen: { bell: 'a' } })).not.toHaveProperty('sign');
+    expect(read({ signWhen: { bell: 'a' } })?.openWhen).toBeNull();
+  });
+
+  it.each<[string, object, string]>([
+    ['no signWhen', {}, `${place} is missing, and the look ${look} needs one`],
+    ['no sign at all', { signWhen: {} }, `${place} must have at least one sign`],
+    ['a sign of a book', { signWhen: { heart: 'a' } }, `${place} has an unknown sign: "heart"`],
+    ['a sign of every object', { signWhen: { toString: 'a' } }, `${place} has an unknown sign: "toString"`],
+    [
+      'a flag that nothing sets',
+      { signWhen: { bell: 'x' } },
+      `${place}.bell: no effect in the room sets the flag "x"`,
+    ],
+    [
+      'the same flag twice',
+      { signWhen: { bell: 'a', sun: 'a' } },
+      `${place}.bell and ${place}.sun have the same flag "a"`,
+    ],
+    ['an empty flag', { signWhen: { bell: '' } }, `${place}.bell must be a text that is not empty`],
+    ['a list', { signWhen: ['bell'] }, `${place} must be an object`],
+    ['null', { signWhen: null }, `${place} must be an object`],
+    [
+      'a fixed sign',
+      { signWhen: { bell: 'a' }, sign: 'bell' },
+      'objects[0].sign is only for the looks reindeer, valve, drawers, toy, cookie',
+    ],
+    [
+      'openWhen',
+      { signWhen: { bell: 'a' }, openWhen: 'b' },
+      'objects[0].openWhen is only for the looks safe, door, bed, reindeer, boiler, valve, drawers, toy, cookie',
+    ],
+  ])('is refused with %s', (_case, change, problem) => {
+    expect(() => read(change)).toThrow(new Error(problem));
+  });
 });
 
 describe('the decorations of an object', () => {

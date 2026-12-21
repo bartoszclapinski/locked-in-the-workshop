@@ -159,6 +159,11 @@ describe('a mistake in the levels', () => {
       { hard: { lamp: { signWhen: { star: 'up' } } } },
       `levels.hard.lamp.signWhen ${same}`,
     ],
+    [
+      'another time of a clock',
+      { easy: { lamp: { signWhen: { bell: 'up' } } } },
+      `levels.easy.lamp.signWhen ${same}`,
+    ],
     ['a decoration', { easy: { lamp: { decor: 'presents' } } }, `levels.easy.lamp.decor ${same}`],
     ['no decoration', { hard: { lamp: { decor: null } } }, `levels.hard.lamp.decor ${same}`],
     ['other tiles', { hard: { lamp: { tiles: [] } } }, `levels.hard.lamp.tiles ${same}`],

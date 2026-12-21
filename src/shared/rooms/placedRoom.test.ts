@@ -223,6 +223,15 @@ describe('an object whose sign follows flags', () => {
     expect(placed([book], {}, ['b4', 'b2'])[0]?.sign).toBe('moon');
   });
 
+  it.each(['bigClock', 'smallClock'])('shows the time of a %s, or none, and is never open', (look) => {
+    const signWhen = { bell: 'b1', sun: 'b2', star: 'b3', moon: 'b4' };
+    const clock = { ...book, look, signWhen };
+    expect(placed([clock], {}, ['other'])[0]).not.toHaveProperty('sign');
+    for (const [sign, flag] of Object.entries(signWhen)) {
+      expect(placed([clock], {}, ['other', flag])[0]).toMatchObject({ sign, isOpen: false });
+    }
+  });
+
   it('leaves the fixed sign of another object as it is', () => {
     for (const set of [[], ['b1']]) expect(placed([book, valve], {}, set)[1]?.sign).toBe('sun');
   });

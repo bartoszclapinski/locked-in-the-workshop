@@ -1,7 +1,7 @@
 # Plan 032. Room 9: Clock Tower
 
 - Spec: `docs/specs/032-clock-tower.md` (story S-46)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/032-clock-tower` (in night mode `night/2026-12-20`, rule 1)
 
@@ -230,7 +230,7 @@ Found by running the whole Vitest suite on the draft (_measured_: only tests of 
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first and are seen to fail; it ends with a green `npm run check`, the step ticked off here, and one commit.
 
-- [ ] 1. **Signs for the clocks** (45) — criterion 4, the signs of 5 and 6. Files: `objects.ts`, the comment in `tvView.ts`, two lines in `objectShapes.ts`.
+- [x] 1. **Signs for the clocks** (45) — criterion 4, the signs of 5 and 6. Files: `objects.ts`, the comment in `tvView.ts`, two lines in `objectShapes.ts`.
   - `objects.test.ts`, new `describe.each(['bigClock', 'smallClock'])`: `CLOCK_SIGNS` is exactly the four in this order; `signWhen` is read in the order of the file, also with only two signs; every row of the table of refusals. For a book `bell` is refused, too. All its other cases stay, and `clock` stays in the list of looks without `signWhen`.
   - `placedRoom.test.ts`: a clock without a flag has no field `sign`, each flag gives its sign, `isOpen` is `false`. `levels.test.ts`: another `signWhen` of a clock on a level is refused.
   - `tvView.test.ts`: both clocks at each time and without one, and never `signWhen` or a flag. `protocol.test.ts`: both with each sign and without one are accepted; `heart`, `drop`, `null` and `''` are refused; a `clock` or a `book` with `bell` is refused.

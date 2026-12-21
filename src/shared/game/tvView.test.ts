@@ -209,6 +209,21 @@ describe('viewForTv', () => {
     }
   });
 
+  it.each(['bigClock', 'smallClock'])('has a %s with the time of this moment, or without one', (look) => {
+    const { id, ...file } = room;
+    const signWhen = { bell: 'secretA', sun: 'secretB', star: 'secretC', moon: 'secretD' };
+    const effects = Object.values(signWhen).map((flag) => ({ type: 'setFlag', flag }));
+    const tower = { id: 'one', look, tiles: [{ x: 2, y: 3 }] };
+    const objects = [{ ...tower, blocks: true, signWhen, rules: [{ conditions: [], effects }] }];
+    const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects });
+    const seen = (flags: string[]) => viewForTv({ ...game, flags }, lobby, furnished, info);
+    expect(seen([]).objects).toStrictEqual([{ ...tower, open: false }]);
+    for (const [sign, flag] of Object.entries(signWhen)) {
+      expect(seen([flag]).objects).toStrictEqual([{ ...tower, open: false, sign }]);
+      expect(JSON.stringify(seen([flag]))).not.toMatch(/signWhen|secret/);
+    }
+  });
+
   it('has the decoration of an object, and no field for it on the others', () => {
     const { id, ...file } = room;
     const belt = (id: string, x: number, more: object = {}): object => ({

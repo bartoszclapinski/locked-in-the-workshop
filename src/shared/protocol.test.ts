@@ -683,6 +683,18 @@ describe('tvView', () => {
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 
+  it.each(
+    ['bigClock', 'smallClock'].flatMap((look) => ['bell', 'sun', 'star', 'moon'].map((sign) => [look, sign])),
+  )('can have a %s with this time: %s', (look, sign) => {
+    const objects = [{ ...table, look, sign }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
+  it.each(['bigClock', 'smallClock'])('can have a %s without a time', (look) => {
+    const objects = [{ ...table, look }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
   it.each([
     ['conveyor', 'presents'],
     ['table', 'noteAndCandle'],
@@ -799,6 +811,11 @@ describe('tvView', () => {
     [{ ...table, look: 'book', sign: 'sun' }],
     [{ ...table, look: 'book', sign: null }],
     [{ ...table, look: 'book', sign: '' }],
+    [{ ...table, look: 'book', sign: 'bell' }],
+    [{ ...table, look: 'clock', sign: 'bell' }],
+    ...['bigClock', 'smallClock'].flatMap((look) =>
+      ['heart', 'drop', null, ''].map((sign) => [{ ...table, look, sign }]),
+    ),
     [{ ...table, look: 'reindeer', sign: 'mitten' }],
     [{ ...table, look: 'valve', sign: 'snowflake' }],
     [{ ...table, decor: 'presents' }],

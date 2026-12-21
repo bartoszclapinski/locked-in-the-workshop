@@ -36,6 +36,8 @@ export const OBJECT_LOOKS = [
   'toy',
   'cookie',
   'book',
+  'bigClock',
+  'smallClock',
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
@@ -55,6 +57,9 @@ export type CookieSign = (typeof COOKIE_SIGNS)[number];
 /** The rune on the open pages. It changes during a room, see `signWhen`; without one the book is closed. */
 export const BOOK_SIGNS = ['star', 'moon', 'heart', 'drop'] as const;
 export type BookSign = (typeof BOOK_SIGNS)[number];
+/** The time of day on the clocks of the tower, in its order; without one a clock shows no time. */
+export const CLOCK_SIGNS = ['bell', 'sun', 'star', 'moon'] as const;
+export type ClockSign = (typeof CLOCK_SIGNS)[number];
 export type ObjectSign =
   (typeof REINDEER_SIGNS | typeof VALVE_SIGNS | typeof DRAWERS_SIGNS)[number] | ToySign;
 /** For the field `sign` of the room file; the other looks have none. */
@@ -65,8 +70,17 @@ const FIXED_SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = {
   toy: TOY_SIGNS,
   cookie: COOKIE_SIGNS,
 };
+/** For the field `signWhen`, which these looks need; the other looks have none. */
+const CHANGING_SIGNS_OF: Partial<Record<ObjectLook, readonly (BookSign | ClockSign)[]>> = {
+  book: BOOK_SIGNS,
+  bigClock: CLOCK_SIGNS,
+  smallClock: CLOCK_SIGNS,
+};
 /** What the TV can get. */
-const SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = { ...FIXED_SIGNS_OF, book: BOOK_SIGNS };
+const SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = {
+  ...FIXED_SIGNS_OF,
+  ...CHANGING_SIGNS_OF,
+};
 /** Those that cannot be drawn without a sign. */
 export const LOOKS_NEEDING_SIGN: readonly ObjectLook[] = ['drawers', 'toy', 'cookie'];
 
@@ -115,7 +129,7 @@ export interface ItemPlace {
 
 /** While the flag is set, the object shows the sign. */
 export interface SignWhen {
-  readonly sign: BookSign;
+  readonly sign: BookSign | ClockSign;
   readonly flag: string;
 }
 
@@ -125,7 +139,7 @@ export interface RoomObject {
   readonly look: ObjectLook;
   /** Only of a reindeer, a valve, a cabinet of drawers, a toy or a cookie; the last three need one. Left out = none. */
   readonly sign?: ObjectSign;
-  /** Only of a book, and always there: in the order of the file, because the first flag that is set decides. */
+  /** Only of a book or a clock of the tower, and always there: in the order of the file, because the first flag that is set decides. */
   readonly signWhen?: readonly SignWhen[];
   /** Only a picture; left out = none. Never on a place for items. */
   readonly decor?: ObjectDecor;
@@ -246,14 +260,16 @@ function readSign(value: unknown, look: ObjectLook, place: string): Pick<RoomObj
 }
 
 function readSignWhen(value: unknown, look: ObjectLook, place: string): Pick<RoomObject, 'signWhen'> {
-  if (look !== 'book') {
-    if (value !== undefined) throw new Error(`${place} is only for the look book`);
-    return {};
+  const signs = CHANGING_SIGNS_OF[look];
+  if (signs === undefined) {
+    if (value === undefined) return {};
+    throw new Error(`${place} is only for the looks ${Object.keys(CHANGING_SIGNS_OF).join(', ')}`);
   }
-  if (value === undefined) throw new Error(`${place} is missing, and the look book needs one`);
+  if (value === undefined) throw new Error(`${place} is missing, and the look ${look} needs one`);
   if (!isFields(value)) throw new Error(`${place} must be an object`);
-  const signWhen = Object.entries(value).map(([sign, flag]): SignWhen => {
-    if (!isBookSign(sign)) throw new Error(`${place} has an unknown sign: ${JSON.stringify(sign)}`);
+  const signWhen = Object.entries(value).map(([name, flag]): SignWhen => {
+    const sign = signs.find((one) => one === name);
+    if (sign === undefined) throw new Error(`${place} has an unknown sign: ${JSON.stringify(name)}`);
     return { sign, flag: readText(flag, `${place}.${sign}`) };
   });
   if (signWhen.length === 0) throw new Error(`${place} must have at least one sign`);
@@ -264,10 +280,6 @@ function readSignWhen(value: unknown, look: ObjectLook, place: string): Pick<Roo
     }
   });
   return { signWhen };
-}
-
-function isBookSign(value: string): value is BookSign {
-  return (BOOK_SIGNS as readonly string[]).includes(value);
 }
 
 function readDecor(
