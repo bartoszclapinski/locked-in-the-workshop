@@ -142,6 +142,7 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 - **The layout** is always 1280×720: every position and size in the scenes and in `docs/design/`. **The drawing** has the physical pixels of the place on the screen, from 1280×720 to 1920×1080 (`src/client/tv/pictureSize.ts`). On a bigger screen the browser enlarges it.
 - The camera of a scene enlarges the layout to the drawing, so shapes are sharp by themselves. Texts and the dashed empty place are textures, so they are made again for every new size.
 - The page compares the window with the drawing every 200 ms, so F11, another window, the zoom and another screen need nothing more. The server does not know the size.
+- On the laptop itself the lobby reminds of F11 until the browser is in full screen. The page asks the browser (`display-mode: fullscreen`) and does not compare sizes, which depend on the zoom and the scaling.
 - The limit is Full HD, because on Christmas Eve a laptop with integrated graphics plays on a 4K TV (GDD section 10, "Hardware").
   `/tv/?picture=2160` allows 4K for a strong graphics card, and `/tv/?picture=720` helps a slow computer.
 
@@ -168,7 +169,9 @@ Fredoka and Rubik are files in `assets/fonts/`, with their licenses, so nothing 
 - Dev: `npm run dev` – Vite (hot reload of the clients, `/ws` proxied to the server) + `tsx watch` for the server.
 - Family night: `npm run start` – builds the clients into `dist/`, the server serves `dist/` and the WebSocket on `0.0.0.0:3000`,
   and prints the TV and phone addresses. `/` redirects the laptop (loopback) to `/tv/` and other devices to `/phone/`.
-  Opening the browser automatically comes with S-12. The TV browser runs in full screen (F11).
+  When the server listens, it opens the TV page in the default browser with a command of the system (`src/server/openBrowser.ts`). `family-night.cmd` does the same after a double click on Windows. The TV browser runs in full screen (F11).
+- `OPEN_BROWSER=0` leaves the browser alone, for tests; without `--prod` it is never opened.
+- The TV page asks the browser to keep the screen on (`src/client/tv/wakeLock.ts`), because nobody touches the laptop during the game. This works only on `localhost`, which counts as a secure page; the phones use plain `http` and cannot do it.
 - `ADVENTURE_DIR` starts another adventure than the one in `content/`: a folder with `adventure.json` and `rooms/`. It is meant for tests; `tests/adventures/three-rooms` has three small rooms, and `tests/adventures/pressure-plates` two rooms with pressure plates: one to hold them, one to step on them together, and `tests/adventures/carried-items` one room with parcels to carry. The server then prints `Test adventure: …`.
 - `WALK_MS` changes the 6 seconds of the walk to the next room, like `LOBBY_SEAT_MS` and `GAME_SEATS_MS` the waiting seats. All three are meant for tests; the TV does not know it, so with a shorter walk the room opens while the elves are still on their way.
 - `SAVES_DIR` is the folder of the saved game, by default `saves/` in the repository; a relative one counts from the folder where the server is started. With `ADVENTURE_DIR` or `GAME_SEED` and without `SAVES_DIR` nothing is read or saved, so a test cannot overwrite the game of the family.

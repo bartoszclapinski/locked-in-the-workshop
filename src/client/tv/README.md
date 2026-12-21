@@ -45,6 +45,8 @@ in which the elves walk among the furniture and push the crate, with a magnifier
 - **Fonts.** `fonts.ts` says which font a text has: bold is Fredoka 600, everything else Rubik 400. `addText` and `measureText` both ask it, so a pill is always as wide as its text; do not write a font anywhere else.
   `main.ts` connects at once, but starts Phaser only when both fonts are there, so no text is drawn in another one first. After 3 seconds, or when a file is missing, `useDeviceFont` gives all texts the font of the device, and a font that comes later changes nothing until the page is loaded again.
   `textPadding` leaves space for the dot of the Ż and the hook of a j at the beginning. The widths in the unit tests were measured with these fonts in Chromium; with other fonts they have to be measured again.
+- `fullScreen.ts` says whether the lobby reminds of F11: only on the laptop itself (`localhost`, `127.0.0.1`) and only until the browser is in full screen. The answer is in `TvModel.remindsOfFullScreen`; only `lobbyView` reads it.
+- `wakeLock.ts` asks the browser to keep the screen on, again every time the page is visible. A browser that cannot or refuses changes nothing.
 - `L` (`languageKey.ts`) switches the language on every screen of the TV; texts are in `strings.ts`.
 
 - `screen.ts` is the size of the layout (1280×720), `pictureSize.ts` the size of the drawing, which follows the screen up to Full HD; the browser enlarges it on a 4K screen. Write positions in pixels of the layout: `fitCamera` enlarges them by `pictureScale`.

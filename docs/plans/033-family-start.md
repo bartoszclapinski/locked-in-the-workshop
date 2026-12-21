@@ -1,7 +1,7 @@
 # Plan 033. Family start
 
 - Spec: `docs/specs/033-family-start.md` (story S-12)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/033-family-start`)
 
@@ -236,7 +236,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 9. **The checklist** (30 min). Test: `npm run check`; every point has the three parts "Do", "Expected", "If not" (18). Commit `docs(033): checklist for the dress rehearsal`.
   - The points of the spec, and: F11 really makes the reminder disappear, in the browser of that laptop; the file downloaded as a ZIP may be stopped once by the protection of Windows; the save `saves/game.json` is removed at the end.
   - Links to the stories with the status `Playtest` in the backlog, not copies.
-- [ ] 10. **Documents** (30 min). Test: `npm run check`. Commit `docs(033): the family start in the documents`.
+- [x] 10. **Documents** (30 min). Test: `npm run check`. Commit `docs(033): the family start in the documents`.
   - `README.md`: the table of commands, the new example of the console, `OPEN_BROWSER`, `family-night.cmd`, "Family night" with links to the instructions and the checklist, the repository map.
   - `ARCHITECTURE.md`, "Running": the browser, `OPEN_BROWSER`, the sentence about S-12 goes away; "Size of the TV picture": the reminder; one sentence about the screen lock.
   - READMEs: `src/server` (`startGame.ts`, `openBrowser.ts`, how tests avoid a browser), `src/client/tv` (`fullScreen.ts`, `wakeLock.ts`), `tests/e2e` (`full-screen.spec.ts` with its own browser). `BACKLOG.md`: S-12. N2 of review 013 is closed in the night log.

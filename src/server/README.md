@@ -42,4 +42,7 @@ The server prints `Test adventure: …` when the variable is set.
 **The saved game.** `saves.ts` reads and writes `saves/game.json`; what is in it is decided in `src/shared/game/savedGame.ts`. The hub saves in `changeGame`, before any frame is sent, and keeps the last save in memory for the lobby. `openSaves` never throws while a game is played, and it never prints what is in the file, also not the message of `JSON.parse`, which quotes it.
 `createGameServer` saves nothing (`NO_SAVES`) unless it gets `saves`, so no test can touch the game of the family. `SAVES_DIR` names another folder; with `ADVENTURE_DIR` or `GAME_SEED` nothing is saved without it. `saves.test.ts` breaks files and writes, `savedGame.test.ts` plays over real connections and restarts the server, and `main.test.ts` kills the real process right after a room; its `runMain` gives every run an empty folder.
 
+**The start.** `main.ts` has only the process: the real console and browser, the exit code and the signals. `startGame.ts` does the rest and gets them from outside, so `startGame.test.ts` starts the real family mode with a fake browser. `openBrowser.ts` has the command of every system; its tests run real processes, but never a browser. The browser is opened last, when the server listens.
+Only `--prod` opens it. Whoever starts the server with `--prod` in a test or by a script sets `OPEN_BROWSER=0`, as `playwright.config.ts` does.
+
 `devClientPort.ts` is a file of its own, because the Vite config imports it.

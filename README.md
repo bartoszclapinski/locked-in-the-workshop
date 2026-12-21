@@ -29,10 +29,10 @@ CI in `.github/workflows/ci.yml` runs `npm run check` on every push.
 
 ## How to run
 
-| Command         | What it does                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| `npm run dev`   | development: server on port 3000 (WebSocket only) + Vite on 5173 with hot reload                 |
-| `npm run start` | family night: builds the clients into `dist/` and serves everything from the laptop on port 3000 |
+| Command         | What it does                                                                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`   | development: server on port 3000 (WebSocket only) + Vite on 5173 with hot reload                                                                                                   |
+| `npm run start` | family night: builds the clients into `dist/`, serves everything from the laptop on port 3000 and opens the TV page. On Windows a double click on `family-night.cmd` does the same |
 
 **Development** – open `http://localhost:5173/tv/` (TV) and `http://localhost:5173/phone/` (phone) on the laptop.
 A phone on the same Wi‑Fi can scan the QR code on the TV page or open `http://<laptop-IP>:5173/phone/`.
@@ -47,7 +47,16 @@ Locked in the Workshop is running.
   Phones:              http://192.168.1.20:3000/phone/  <- in the QR code
   If phones cannot open the QR address, set LAN_IP to another address and start again.
   Room code:           MRÓZ
+  The TV page is opening in the browser of this laptop.
+  F11 in the browser: full screen on and off.
+  Ctrl+C in this window ends the game.
 ```
+
+The TV page opens by itself in the default browser. `OPEN_BROWSER=0 npm run start` leaves the browser alone (in PowerShell:
+`$env:OPEN_BROWSER="0"; npm run start`); `npm run dev` never opens one.
+
+**`family-night.cmd`** (Windows) – a double click starts the same game. It says what to install when Node or `node_modules` is missing, and keeps
+its window open when the game stops, so that the reason can be read. On macOS and Linux use `npm run start`.
 
 Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `http://<laptop-IP>:3000/` on a phone
 leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
@@ -107,30 +116,36 @@ Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review
 
 ## Repository map
 
-| Path                                                             | What is there                                           |
-| ---------------------------------------------------------------- | ------------------------------------------------------- |
-| `CLAUDE.md`                                                      | instructions for Claude Code (read automatically)       |
-| `.claude/`                                                       | settings, commands (skills), agents, formatting hook    |
-| `docs/product/`                                                  | vision and GDD                                          |
-| `docs/design/`                                                   | visual design (open `.dc.html` in a browser), read-only |
-| `docs/architecture/`                                             | architecture, protocol, ADRs                            |
-| `docs/sdlc/`                                                     | workflow, Definition of Done, review checklist          |
-| `docs/backlog/`                                                  | backlog with milestones                                 |
-| `docs/specs/`, `docs/plans/`, `docs/reviews/`, `docs/playtests/` | artifacts of each phase                                 |
-| `src/shared/`                                                    | game logic (pure functions)                             |
-| `src/server/`                                                    | Node + WebSocket server                                 |
-| `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) and phone                                 |
-| `content/adventure.json`                                         | the rooms of the adventure, in the order of play        |
-| `content/rooms/`                                                 | rooms as JSON                                           |
-| `content/room-codes.json`                                        | room codes drawn at every start                         |
-| `assets/`                                                        | graphics and sound                                      |
-| `src/client/common/`                                             | code shared by the TV and the phone                     |
-| `tests/e2e/`                                                     | Playwright tests                                        |
-| `tests/integration/`                                             | integration tests with a real server                    |
-| `tests/adventures/`                                              | small rooms for tests, not a part of the game           |
+| Path                                                             | What is there                                                          |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `CLAUDE.md`                                                      | instructions for Claude Code (read automatically)                      |
+| `.claude/`                                                       | settings, commands (skills), agents, formatting hook                   |
+| `docs/product/`                                                  | vision and GDD                                                         |
+| `docs/design/`                                                   | visual design (open `.dc.html` in a browser), read-only                |
+| `docs/architecture/`                                             | architecture, protocol, ADRs                                           |
+| `docs/sdlc/`                                                     | workflow, Definition of Done, review checklist                         |
+| `docs/backlog/`                                                  | backlog with milestones                                                |
+| `docs/specs/`, `docs/plans/`, `docs/reviews/`, `docs/playtests/` | artifacts of each phase                                                |
+| `src/shared/`                                                    | game logic (pure functions)                                            |
+| `src/server/`                                                    | Node + WebSocket server                                                |
+| `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) and phone                                                |
+| `content/adventure.json`                                         | the rooms of the adventure, in the order of play                       |
+| `content/rooms/`                                                 | rooms as JSON                                                          |
+| `content/family-guide/`                                          | the instructions for the family, one page in Polish and one in English |
+| `family-night.cmd`                                               | starts the family night with a double click (Windows)                  |
+| `content/room-codes.json`                                        | room codes drawn at every start                                        |
+| `assets/`                                                        | graphics and sound                                                     |
+| `src/client/common/`                                             | code shared by the TV and the phone                                    |
+| `tests/e2e/`                                                     | Playwright tests                                                       |
+| `tests/integration/`                                             | integration tests with a real server                                   |
+| `tests/adventures/`                                              | small rooms for tests, not a part of the game                          |
 
-## Family night (once the game is ready)
+## Family night
 
-1. Laptop and phones on the same Wi‑Fi (not the guest network). Laptop → HDMI → TV.
-2. `npm run start` – open `/tv/` on the TV in full screen (F11).
+Before Christmas Eve, with internet: `npm install`, one start, and the [checklist for the dress rehearsal](docs/playtests/family-night-checklist.md) on the real TV.
+
+1. Laptop on the charger, laptop and phones on the same Wi‑Fi (not the guest network). Laptop → HDMI → TV.
+2. Double-click `family-night.cmd` (or `npm run start`). The TV page opens by itself; F11 gives full screen, and the lobby reminds of it.
 3. Phones scan the QR code on the screen and pick their elves.
+
+The players get one printed page: [po polsku](content/family-guide/pl.md), [in English](content/family-guide/en.md).
