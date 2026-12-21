@@ -9,7 +9,7 @@ import { roomProjection } from '../../src/client/tv/roomShapes';
 import { chooseLevel, openTv, startedPlayers, takesTaps, type Part, type Player } from './pages';
 import { replay } from './replay';
 
-// Two players who go through the adventure of the family on Easy, for the tests that play its halves.
+// Two players who go through the adventure of the family on Easy, for the tests that each play a part of it.
 
 /** Ola is the host. */
 const PLAYERS = [
@@ -30,6 +30,8 @@ const ROOMS = [
   { id: 'santas-bedroom', name: 'Sypialnia Mikołaja' },
 ] as const;
 
+type RoomId = (typeof ROOMS)[number]['id'];
+
 export class FamilyPair {
   private constructor(
     readonly tv: Page,
@@ -48,7 +50,7 @@ export class FamilyPair {
   }
 
   /** The host goes on; the map has the names of all rooms and floors, and the room opens with the same elves. */
-  async goOn(id: (typeof ROOMS)[number]['id']): Promise<void> {
+  async goOn(id: RoomId): Promise<void> {
     const { tv, ola, kuba } = this;
     const next = ROOMS.findIndex((room) => room.id === id);
     await expect(ola.getByTestId('done')).not.toHaveAttribute('inert');
@@ -65,8 +67,18 @@ export class FamilyPair {
     await expect(tv.getByTestId('tv-room')).toHaveAttribute('data-room', id);
   }
 
+  /** From the first room to this one, when one Action completes every room before it, see `familyFrom`. */
+  async hurryTo(id: RoomId): Promise<void> {
+    const last = ROOMS.findIndex((room) => room.id === id);
+    for (const { id: next } of ROOMS.slice(1, last + 1)) {
+      await this.ola.getByTestId('action-button').tap();
+      await expect(this.ola.getByTestId('done')).toBeVisible();
+      await this.goOn(next);
+    }
+  }
+
   /** Both elves on the starting tiles of the room file. */
-  async expectAtStart(id: (typeof ROOMS)[number]['id']): Promise<void> {
+  async expectAtStart(id: RoomId): Promise<void> {
     const { startTiles } = loadRoom(id, ROOMS_DIR, 'easy');
     for (const { elf } of PLAYERS) {
       const { x, y } = startTiles[elf];

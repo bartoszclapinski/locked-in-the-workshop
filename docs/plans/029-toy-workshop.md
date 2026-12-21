@@ -203,7 +203,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Commit: `test(029): the Toy Workshop tells no secrets`
 - [x] 5. **The room on the TV and the cards on the phone** (45) — criteria 17, 18. The lists of rooms of the table above. New in `objectShapes.test.ts`: at least three quarters of every quiet toy stay in sight when all other toys of the room are open. `card-layout.spec.ts`: gold digits on `toy` and `clock`. Then `styles.css`. Run `card-layout.spec.ts`, and **look at pictures** of the room with all toys quiet, one playing and all playing.
   - Commit: `feat(029): the toy workshop on the tv and its cards on the phone`
-- [ ] 6. **Split the second half of the E2E adventure** (45) — still with the rooms of today, so that a red test can only come from the split.
+- [x] 6. **Split the second half of the E2E adventure** (45) — still with the rooms of today, so that a red test can only come from the split.
   - `familyPair.ts`: `hurryTo(id)`, the loop of "three quick rooms" up to any room. `replay.ts`: after an Action the ids of the open `tv-object` instead of their number.
   - `adventure-middle.spec.ts`, port 3113, `familyFrom('boiler-room')`: today's steps of the Boiler Room and the Letter Sorting Room, and the walk to the next room.
   - `adventure-end.spec.ts`, port 3108, `familyFrom('santas-bedroom')`: `hurryTo('santas-bedroom')`, then today's steps from there.
