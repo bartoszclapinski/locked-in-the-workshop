@@ -1,6 +1,7 @@
 import type { ObjectDecor, ObjectLook } from '../../shared/rooms/objects';
 import { BAUBLES, CANDLE_COLORS, FLAME, NOTE, PRESENT_COLORS, RIBBON_COLORS } from './decorColors';
 import { box, circle, sized, type At } from './isoBox';
+import { ribbon } from './ribbonShapes';
 import type { Shape } from './roomShapes';
 
 // What `scene()` of file 01 draws on the furniture only to make the room nicer: never a clue, an item or something to use.
@@ -50,11 +51,8 @@ function gift(at: At, i: number): Shape[] {
   if (place === undefined || colors === undefined) return [];
   const { width, height } = place;
   const [x, y] = [i + place.x, place.y];
-  return [
-    ...box(at, sized(x, y, width, width, height, BELT_TOP), colors),
-    ...box(at, sized(x + width / 2 - 0.05, y - 0.01, 0.1, width + 0.02, height + 1, BELT_TOP), RIBBON_COLORS),
-    ...box(at, sized(x - 0.01, y + width / 2 - 0.05, width + 0.02, 0.1, height + 1, BELT_TOP), RIBBON_COLORS),
-  ];
+  const whole = sized(x, y, width, width, height, BELT_TOP);
+  return [...box(at, whole, colors), ...ribbon(at, whole, RIBBON_COLORS)];
 }
 
 /** Flat on the table: faces of 1 px would be smoothed differently in every size of the window. */

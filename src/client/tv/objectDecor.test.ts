@@ -41,8 +41,8 @@ describe('the decorations of an object', () => {
       const { at, corners } = recorded();
       const shapes = decorShapes('conveyor', 'presents', at, i, 4);
       expectOn(corners, { from: i, to: i + 1, above: 29 });
-      // A box and two ribbons, three faces each.
-      expect(shapes).toHaveLength(9);
+      // Three faces of the box, the ribbon on them and the bow.
+      expect(shapes).toHaveLength(12);
       return shapes[0]?.fill;
     });
     expect(tops).toEqual(PRESENT_COLORS.map(({ left }) => left));

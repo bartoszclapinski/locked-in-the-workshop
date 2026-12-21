@@ -5,8 +5,9 @@ import type { ItemColor, ItemLook } from '../../shared/rooms/items';
 import { ITEMS_ON_TILE, type ObjectLook } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
 import { BUCKET_HEIGHT, bucket } from './bucketShapes';
-import { box, circle, line, type At, type Box, type BoxColors } from './isoBox';
+import { box, circle, line, type At, type BoxColors } from './isoBox';
 import { lantern } from './lanternShapes';
+import { ribbon } from './ribbonShapes';
 import type { Shape } from './roomShapes';
 
 // Carried items: the small boxes of file 02. Colors converted once from oklch.
@@ -122,7 +123,7 @@ function itemPicture({ look, color }: TvItem, middle: ScreenPoint, width: number
   const whole = { x: 0, y: 0, width: 1, depth: 1, height, from: 0 };
   return color === null
     ? [...box(at, whole, PARCEL), ...tape(at, height)]
-    : [...box(at, whole, PRESENTS[color]), ...ribbon(at, whole)];
+    : [...box(at, whole, PRESENTS[color]), ...ribbon(at, whole, RIBBON)];
 }
 
 /** Over the top and down the left face. */
@@ -131,17 +132,6 @@ function tape(at: At, height: number): Shape[] {
   return [
     { points: [at(from, 0, height), at(to, 0, height), at(to, 1, height), at(from, 1, height)], fill: TAPE },
     { points: [at(from, 1, height), at(to, 1, height), at(to, 1), at(from, 1)], fill: TAPE },
-  ];
-}
-
-/** Two boxes a little bigger than the present. */
-function ribbon(at: At, whole: Box): Shape[] {
-  const [from, width, over] = [0.43, 0.14, 0.01];
-  const height = whole.height + 1;
-  const long = { from: 0, height };
-  return [
-    ...box(at, { ...long, x: from, width, y: -over, depth: 1 + 2 * over }, RIBBON),
-    ...box(at, { ...long, y: from, depth: width, x: -over, width: 1 + 2 * over }, RIBBON),
   ];
 }
 

@@ -12,6 +12,7 @@ import { eatenBy } from './eaten';
 import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { decorShapes } from './objectDecor';
 import { reindeer } from './reindeerShapes';
+import { ribbon } from './ribbonShapes';
 import type { Shape } from './roomShapes';
 import { bigClock, smallClock } from './towerClockShapes';
 import { bigToy } from './toyShapes';
@@ -216,11 +217,8 @@ function toy(at: At, i: number, k: number, z: number): Shape[] {
 }
 
 function present(at: At): Shape[] {
-  return [
-    ...box(at, sized(0.1, 0.1, 0.8, 0.8, 54, 0), PRESENT),
-    ...box(at, sized(0.45, 0.09, 0.1, 0.82, 55, 0), RIBBON),
-    ...box(at, sized(0.09, 0.45, 0.82, 0.1, 55, 0), RIBBON),
-  ];
+  const whole = sized(0.1, 0.1, 0.8, 0.8, 54, 0);
+  return [...box(at, whole, PRESENT), ...ribbon(at, whole, RIBBON)];
 }
 
 function safe(at: At, _i: number, _count: number, open: boolean): Shape[] {
