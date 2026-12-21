@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import gingerbreadKitchen from '../../../content/rooms/gingerbread-kitchen.json';
 import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
@@ -48,6 +49,7 @@ const SCENES = [
   sceneOf(parseRoom('boiler-room', boilerRoom)),
   sceneOf(parseRoom('letter-sorting-room', letterSortingRoom)),
   sceneOf(parseRoom('toy-workshop', toyWorkshop)),
+  sceneOf(parseRoom('gingerbread-kitchen', gingerbreadKitchen)),
   sceneOf(parseRoom('santas-bedroom', bedroom)),
 ].map((scene) => [scene.room.id, scene] as const);
 const { room, projection, furniture, tiles: roomTiles } = packing;
@@ -938,6 +940,44 @@ describe('a cookie', () => {
     expect(outside.right).toBeGreaterThan(inside.right);
     expect(outside.bottom).toBeGreaterThan(inside.bottom);
   });
+});
+
+describe('the cookies of the Gingerbread Kitchen', () => {
+  const { projection, furniture } = sceneOf(parseRoom('gingerbread-kitchen', gingerbreadKitchen));
+  const cookies = furniture.filter(({ look }) => look === 'cookie');
+  const isIn = (x: number, y: number, shapes: readonly Shape[]): boolean =>
+    shapes.some((shape) => isInside(x, y, shape));
+
+  it('are twelve', () => {
+    expect(cookies).toHaveLength(12);
+  });
+
+  it.each(cookies.map((cookie) => [cookie.id, cookie] as const))(
+    'are not hidden by the furniture, plain and with icing: %s',
+    (_id, cookie) => {
+      for (const isHot of [false, true]) {
+        // Everything that stands is drawn over everything flat.
+        const standing = standingPieces(
+          furniture.map((object) => ({ ...object, open: isHot && object.look === 'boiler' })),
+          projection,
+        ).flatMap(({ shapes }) => shapes);
+        for (const open of [false, true]) {
+          const shapes = flatShapes([{ ...cookie, open }], projection);
+          const { left, right, top, bottom } = bounds(shapes);
+          const pixels = Array.from({ length: Math.ceil(bottom - top) }, (_, y) =>
+            Array.from({ length: Math.ceil(right - left) }, (_, x) => ({
+              ...{ x: left + x + 0.5, y: top + y + 0.5 },
+            })),
+          )
+            .flat()
+            .filter(({ x, y }) => isIn(x, y, shapes));
+          expect(pixels.length).toBeGreaterThan(600);
+          const seen = pixels.filter(({ x, y }) => !isIn(x, y, standing));
+          expect(seen.length / pixels.length).toBeGreaterThanOrEqual(0.75);
+        }
+      }
+    },
+  );
 });
 
 describe.each([1, 2])('a boiler on %i tiles', (count) => {

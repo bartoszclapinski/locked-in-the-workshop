@@ -732,6 +732,11 @@ body {
   --digit: var(--gold);
 }
 
+/* The dough of the gingerbread, darker. This card never has a digit. */
+.card[data-look='cookie'] {
+  background: #7d431b;
+}
+
 /* The paper of the letter, as the table; gold could not be read on it, so the digit is ink blue. */
 .card[data-look='drawers'] {
   --line: #1b2130;

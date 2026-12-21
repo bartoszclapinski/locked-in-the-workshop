@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import gingerbreadKitchen from '../../../content/rooms/gingerbread-kitchen.json';
 import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
@@ -27,6 +28,7 @@ const ROOMS: readonly [Room, number, boolean][] = [
   [parseRoom('boiler-room', boilerRoom), 51, true],
   [parseRoom('letter-sorting-room', letterSortingRoom), 51, false],
   [parseRoom('toy-workshop', toyWorkshop), 51, true],
+  [parseRoom('gingerbread-kitchen', gingerbreadKitchen), 51, true],
   [parseRoom('santas-bedroom', bedroom), 46, true],
 ];
 const WALL_HEIGHT = 150;

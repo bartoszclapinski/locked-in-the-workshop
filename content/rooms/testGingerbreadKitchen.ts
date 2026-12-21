@@ -155,7 +155,8 @@ export class Solver {
 
   /** The keypad says how many digits there are; they look for the others, and one elf types the code and goes out. */
   leave(): void {
-    const { length } = this.keypad();
+    const { elf: first, length } = this.keypad();
+    this.play.act(first, { t: 'closePanel' });
     for (const id of ['oven', 'table', 'shelf']) {
       if (this.digits.size < length) this.whoSees(id, ({ digit }) => digit !== null);
     }
