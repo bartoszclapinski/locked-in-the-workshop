@@ -194,7 +194,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Hard: no name, color or `helper` in any "others" text, no 9 in 200 seeds (15).
   - Then the JSON file.
   - Commit: `feat(029): the room file of the Toy Workshop`
-- [ ] 3. **Playthrough** (45) — criteria 11, 12. The solver in `testToyWorkshop.ts`, like `testLetterSortingRoom.ts`: it knows only what the TV shows and what a phone has shown, and reads no flag, rule or code. It repairs, reads the clues, works out the one melody that fits them, lets the nearest elf play each note, reads the digits and leaves. With the option `mistake` it plays one wrong note after the first one and comes back from it.
+- [x] 3. **Playthrough** (45) — criteria 11, 12. The solver in `testToyWorkshop.ts`, like `testLetterSortingRoom.ts`: it knows only what the TV shows and what a phone has shown, and reads no flag, rule or code. It repairs, reads the clues, works out the one melody that fits them, lets the nearest elf play each note, reads the digits and leaves. With the option `mistake` it plays one wrong note after the first one and comes back from it.
   - Tests: levels × 2–6 players × 5 seeds; all 57 choices on each level; one game with a mistake on each level; without it no message about a wrong note; a player lost in the middle of the melody, with and without coming back: no note is lost.
   - **"Every choice of elves" gets its own limit of 20 s** (review 028, N7); the other rooms are not touched. Try the breakages below.
   - Commit: `test(029): the Toy Workshop can be completed by every group`

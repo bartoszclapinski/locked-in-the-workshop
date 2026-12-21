@@ -16,7 +16,7 @@ import { TOY_SIGNS, type ToySign } from '../../src/shared/rooms/objects';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
-import { CLUE_MEANINGS, melodiesOf, type Melody } from './testToyWorkshop';
+import { CLUE_MEANINGS, Solver, melodiesOf, type Melody } from './testToyWorkshop';
 
 // The Toy Workshop on every level, see the tables of spec 029. They are written by hand, so that a mistake in the room
 // file cannot get into them.
@@ -940,5 +940,98 @@ describe('Hard', () => {
     const codes = (level: Level) => Array.from({ length: 200 }, (_, seed) => codeIn(ROOMS[level], seed));
     expect(codes('hard').filter((code) => code.includes('9'))).toEqual([]);
     expect(codes('normal').some((code) => code.includes('9'))).toBe(true);
+  });
+});
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+
+describe.each(LEVELS)('the whole toy workshop on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  /** Every message that any phone has shown during the game. */
+  function watched({ play }: Solver): string[] {
+    const seen: string[] = [];
+    const act = play.act.bind(play);
+    play.act = (elf, action) => {
+      const before = play.game.toasts[elf];
+      act(elf, action);
+      const toast = play.game.toasts[elf];
+      if (toast && toast !== before && typeof toast.text === 'object') seen.push(toast.text.pl);
+    };
+    return seen;
+  }
+  const wrongIn = (messages: readonly string[]): string[] =>
+    messages.filter((message) =>
+      [WRONG_FIRST.pl, JUST_PLAYED.pl, ...LEVELS.map((one) => WRONG_LATER[one].pl)].includes(message),
+    );
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title.en, message).toBe('What a concert! The toys are ready for Christmas!');
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i, and no phone says that a note is wrong',
+    (count, seed) => {
+      const solver = started(count, seed);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+      expect(messages).toContain(CONCERT[level].pl);
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+      expect(wrongIn(messages), elves.join()).toEqual([]);
+    }
+  }, 20_000);
+
+  it.each(COUNTS)('is completed by %i players who play one wrong note', (count) => {
+    const solver = started(count);
+    const messages = watched(solver);
+    solver.solve({ mistake: true });
+    expectCompleted(solver);
+    expect(messages).toContain(WRONG_LATER[level].pl);
+  });
+
+  it('is completed when the clues are read before the repairs', () => {
+    const solver = started(4);
+    solver.readClues();
+    solver.repair();
+    solver.playConcert();
+    solver.leave();
+    expectCompleted(solver);
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('keeps the notes and is completed although %s disappeared in the melody', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.repair();
+      solver.readClues();
+      solver.playConcert({ notes: 2 });
+      const { flags } = play.game;
+      expect(flags).toContain('note2');
+      play.lose(elf);
+      if (isBack) play.comeBack(elf);
+      expect(play.game.flags).toEqual(flags);
+      const messages = watched(solver);
+      solver.playConcert();
+      solver.leave();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+    });
   });
 });
