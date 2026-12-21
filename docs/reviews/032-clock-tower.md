@@ -105,3 +105,34 @@ The verdict above is from before these fixes.
 - **N1, N2, N4**: not changed; they are for the playtest or for Bartosz. **N3**: no change was needed.
 
 Results: `npm run check` green (164 files / 10845 tests), the full `npm run test:e2e` 145 of 145 (38.4 minutes).
+
+## Review, round 2 (2026-12-21)
+
+- Diff: `e7e3965..deb58fc`; the fix is `a2bfd2e`, after it only Markdown changed.
+- Reviewer: agent `reviewer` (read-only); the main session ran the checks and wrote this section.
+
+### Verdict: ✅ done, no blocking issues
+
+**B1 is fixed.** The reviewer compared all 64 settings with the clues again, with a script and with other readings of every text. With the new runes on Normal only evening / night / morning fits, with and without night → morning. "The next one who gets up" is no longer a possible reading: from the morning to the evening the clock moves twice. Easy and Hard also have one solution in every plausible reading. Polish and English say the same, and no old wording is left in the room, the tests or the spec.
+
+**No test got weaker.** The changed test about night → morning (room:426) selects the same settings on Normal and is stricter on Hard.
+
+**Acceptance criteria:** 1–20 are met, **criterion 8 now also on Normal** (room:414, 419, 426); 21–22 are the playtest. The other rows of the table above still hold, but the fix moved the lines of **room** by one: up to 427 one lower, after 476 one higher.
+
+### Results
+
+- **`npm run check` on `deb58fc`: ✅** lint, typecheck, Vitest 164 files / 10845 tests.
+- **E2E on `deb58fc`: ✅ 18 of 18** in 13 minutes, only `adventure-end.spec.ts` (2.6 minutes, limit 4) and `card-layout.spec.ts`. The whole suite was not repeated: the fix phase reported 145 of 145, and no code changed after its commit.
+
+### Suggestions (non-blocking)
+
+- **N5 (new). The cuckoo on Normal has a weaker second reading – open, Bartosz decides** (`content/rooms/clock-tower.json`, the shelf). „W dzień nie wstaje nikt, / a każdy o innej porze.” can be heard as "each at a time other than the day". Then two may share a time, and four settings fit instead of one. It does not block: the natural reading is "all at different times", and the other one would only repeat the first half of the sentence. If the family stumbles here, a possible text is „W dzień nie wstaje nikt / i nikt nie wstaje razem.” / "Nobody gets up by day, / and no two get up together." The solution and the counts stay. It changes the JSON, the key in `testClockTower.ts`, `CUCKOO_CLUE` in the room test and the spec.
+- **N1, N2, N4** stay open for the playtest or for Bartosz. **N3**: no change.
+
+### Checked again, nothing found
+
+Every state of the clocks (505 on each level, by script) can still lead to the running tower. Two phones at once, a lost player, 2 and 6 players, the data sent to the TV, the checklist and the scope were checked by reading.
+
+### Not checked
+
+A real TV, real phones and the Christmas laptop. Losing a player in this room is tested by the rules, not with a real WebSocket.
