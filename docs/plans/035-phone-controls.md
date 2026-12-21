@@ -1,7 +1,7 @@
 # Plan 035. Bigger controls on the phone
 
 - Spec: `docs/specs/035-phone-controls.md` (story S-51)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `night/2026-12-21` (night mode, rule 1; otherwise `feat/035-phone-controls`)
 
@@ -204,7 +204,7 @@ No change of `src/shared/`, `src/server/`, `protocol.ts`, any room file, `docs/d
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The minutes are the size of a step.
 
-- [ ] 1. **The timing** (30) — criteria 11, 12, 15 (unit). Commit `feat(035): the timing of a held arrow`.
+- [x] 1. **The timing** (30) — criteria 11, 12, 15 (unit). Commit `feat(035): the timing of a held arrow`.
   - `arrowWalk.test.ts` with `vi.useFakeTimers()`, recording `Date.now()` at every step:
     - a press and a release after 399 ms: one step, at 0; nothing more in the next 5 s;
     - five presses and releases 100 ms apart: five steps;
