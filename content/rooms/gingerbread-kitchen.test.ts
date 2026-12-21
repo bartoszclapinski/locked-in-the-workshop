@@ -16,7 +16,7 @@ import { COOKIE_SIGNS, type CookieSign } from '../../src/shared/rooms/objects';
 import { roomNow } from '../../src/shared/rooms/placedRoom';
 import type { Room } from '../../src/shared/rooms/room';
 import { TEST_SEED, codeIn } from '../../src/shared/rooms/testCodes';
-import { ALL_PATTERNS, CLUE_MEANINGS, ROWS, type Pattern } from './testGingerbreadKitchen';
+import { ALL_PATTERNS, CLUE_MEANINGS, ROWS, Solver, type Pattern } from './testGingerbreadKitchen';
 
 // The Gingerbread Kitchen on every level, see the tables of spec 030. They are written by hand, so that a mistake in the
 // room file cannot get into them.
@@ -824,5 +824,103 @@ describe('Hard', () => {
     const codes = (level: Level) => Array.from({ length: 200 }, (_, seed) => codeIn(ROOMS[level], seed));
     expect(codes('hard').filter((code) => code.includes('8'))).toEqual([]);
     expect(codes('normal').some((code) => code.includes('8'))).toBe(true);
+  });
+});
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+
+describe.each(LEVELS)('the whole gingerbread kitchen on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  /** Every message that any phone has shown during the game. */
+  function watched({ play }: Solver): string[] {
+    const seen: string[] = [];
+    const act = play.act.bind(play);
+    play.act = (elf, action) => {
+      const before = play.game.toasts[elf];
+      act(elf, action);
+      const toast = play.game.toasts[elf];
+      if (toast && toast !== before && typeof toast.text === 'object') seen.push(toast.text.pl);
+    };
+    return seen;
+  }
+  const wrongIn = (messages: readonly string[]): string[] =>
+    messages.filter((message) => message.startsWith('Jeszcze nie.'));
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title.en, message).toBe('The gingerbread is ready! Santa will love it!');
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i, and the oven never says no',
+    (count, seed) => {
+      const solver = started(count, seed);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+      expect(messages).toContain(BAKED.pl);
+      expect(messages.filter((message) => message === ICING_ON.pl)).toHaveLength(
+        icingOf(RECIPES[level]).length,
+      );
+    },
+  );
+
+  it('is completed by every choice of elves', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      const solver = started(elves);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver, elves.join());
+      expect(wrongIn(messages), elves.join()).toEqual([]);
+    }
+  }, 20_000);
+
+  it.each(COUNTS)('is completed by %i players who bake once with one cookie missing', (count) => {
+    const solver = started(count);
+    const messages = watched(solver);
+    solver.solve({ mistake: true });
+    expectCompleted(solver);
+    expect(wrongIn(messages)).toEqual([level === 'easy' ? CHECK.moon.pl : DIFFERENT.pl]);
+  });
+
+  it('is completed when the clues and the icing come before the repair', () => {
+    const solver = started(4);
+    solver.readClues();
+    solver.putIcing();
+    solver.repair();
+    expect(solver.bake()).toBe(true);
+    solver.findFirstDigits();
+    solver.leave();
+    expectCompleted(solver);
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('keeps the icing and is completed although %s disappeared in the middle', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.repair();
+      solver.readClues();
+      solver.putIcing({ presses: 3 });
+      const { flags } = play.game;
+      expect(flags.filter((flag) => flag.endsWith('Iced'))).toHaveLength(3);
+      play.lose(elf);
+      if (isBack) play.comeBack(elf);
+      expect(play.game.flags).toEqual(flags);
+      const messages = watched(solver);
+      solver.putIcing();
+      expect(solver.bake()).toBe(true);
+      solver.findFirstDigits();
+      solver.leave();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+    });
   });
 });
