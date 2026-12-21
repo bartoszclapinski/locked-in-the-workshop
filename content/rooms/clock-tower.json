@@ -1,0 +1,1708 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": { "x": 1, "y": 7 },
+    "handyman": { "x": 2, "y": 7 },
+    "tiny": { "x": 3, "y": 7 },
+    "uvTorch": { "x": 1, "y": 8 },
+    "runeReader": { "x": 2, "y": 8 },
+    "keenEar": { "x": 3, "y": 8 }
+  },
+  "drawnCodes": { "lock": { "length": 4 } },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Wieża bije! Tylko Mikołaj jeszcze śpi.",
+                "en": "The tower strikes! Only Santa is still asleep."
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Drzwi wieży", "en": "Tower door" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z wieży.",
+                "en": "Press Action to leave the tower."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "title": { "pl": "Drzwi wieży", "en": "Tower door" },
+          "lines": [
+            { "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." } }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+          }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Drzwi wieży", "en": "Tower door" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Zamek ruszy dopiero razem z wieżą.",
+                "en": "The lock will work only when the tower does."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Tablica z runami", "en": "Board with runes" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "towerOn" },
+            { "type": "flag", "flag": "bigClockNight" },
+            { "type": "skill", "elf": "runeReader" }
+          ],
+          "title": { "pl": "Nowe runy", "en": "New runes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Napis się zmienił. Teraz to cyfra",
+                "en": "The writing has changed. Now it is a digit"
+              }
+            }
+          ],
+          "digit": { "drawnCode": "lock", "place": 4 }
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "bigClockNight" },
+            { "type": "skill", "elf": "runeReader" }
+          ],
+          "title": { "pl": "Świecące runy", "en": "Shining runes" },
+          "lines": [
+            { "text": { "pl": "„Zaraz po kuchni", "en": "“Right after the kitchen" } },
+            { "text": { "pl": "wstaje stajnia.”", "en": "the stable gets up.”" } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+          "title": { "pl": "Świecące runy", "en": "Shining runes" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciemna tablica", "en": "Dark board" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Te runy świecą tylko przy księżycu.",
+                "en": "These runes shine only by the moon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bigClock",
+      "look": "bigClock",
+      "signWhen": {
+        "bell": "bigClockMorning",
+        "sun": "bigClockDay",
+        "star": "bigClockEvening",
+        "moon": "bigClockNight"
+      },
+      "tiles": [{ "x": 6, "y": 4 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "bigClockMorning" },
+            { "type": "setFlag", "flag": "bigClockDay" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Tik-tak! W całej wieży jest teraz dzień (słońce).",
+                "en": "Tick-tock! In the whole tower it is now day (sun)."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "bigClockDay" },
+            { "type": "setFlag", "flag": "bigClockEvening" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Tik-tak! W całej wieży jest teraz wieczór (gwiazda).",
+                "en": "Tick-tock! In the whole tower it is now evening (star)."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "bigClockEvening" },
+            { "type": "setFlag", "flag": "bigClockNight" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Tik-tak! W całej wieży jest teraz noc (księżyc).",
+                "en": "Tick-tock! In the whole tower it is now night (moon)."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "bigClockNight" },
+            { "type": "setFlag", "flag": "bigClockMorning" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Tik-tak! W całej wieży jest teraz ranek (dzwonek).",
+                "en": "Tick-tock! In the whole tower it is now morning (bell)."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "bigClockMorning" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Tik-tak! W całej wieży jest teraz ranek (dzwonek).",
+                "en": "Tick-tock! In the whole tower it is now morning (bell)."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Wielki zegar", "en": "Big clock" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+          "title": { "pl": "Wielki zegar", "en": "Big clock" },
+          "lines": [
+            { "text": { "pl": "Teraz: ranek (dzwonek).", "en": "Now: morning (bell)." } },
+            {
+              "text": {
+                "pl": "Kolejność: ranek, dzień, wieczór, noc.",
+                "en": "Order: morning, day, evening, night."
+              }
+            },
+            { "text": { "pl": "Akcja przesuwa wskazówkę.", "en": "Action moves the hand." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+          "title": { "pl": "Wielki zegar", "en": "Big clock" },
+          "lines": [
+            { "text": { "pl": "Teraz: dzień (słońce).", "en": "Now: day (sun)." } },
+            {
+              "text": {
+                "pl": "Kolejność: ranek, dzień, wieczór, noc.",
+                "en": "Order: morning, day, evening, night."
+              }
+            },
+            { "text": { "pl": "Akcja przesuwa wskazówkę.", "en": "Action moves the hand." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+          "title": { "pl": "Wielki zegar", "en": "Big clock" },
+          "lines": [
+            { "text": { "pl": "Teraz: wieczór (gwiazda).", "en": "Now: evening (star)." } },
+            {
+              "text": {
+                "pl": "Kolejność: ranek, dzień, wieczór, noc.",
+                "en": "Order: morning, day, evening, night."
+              }
+            },
+            { "text": { "pl": "Akcja przesuwa wskazówkę.", "en": "Action moves the hand." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+          "title": { "pl": "Wielki zegar", "en": "Big clock" },
+          "lines": [
+            { "text": { "pl": "Teraz: noc (księżyc).", "en": "Now: night (moon)." } },
+            {
+              "text": {
+                "pl": "Kolejność: ranek, dzień, wieczór, noc.",
+                "en": "Order: morning, day, evening, night."
+              }
+            },
+            { "text": { "pl": "Akcja przesuwa wskazówkę.", "en": "Action moves the hand." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Wielki zegar stoi", "en": "The big clock is still" },
+          "lines": [{ "text": { "pl": "Akcja go uruchomi.", "en": "Action starts it." } }]
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "look": "smallClock",
+      "signWhen": {
+        "bell": "kitchenMorning",
+        "sun": "kitchenDay",
+        "star": "kitchenEvening",
+        "moon": "kitchenNight"
+      },
+      "tiles": [{ "x": 2, "y": 5 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Wieża działa! Tego zegara już nie przestawiamy.",
+                "en": "The tower is running! We leave this clock alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "kitchenDay" },
+            { "type": "clearFlag", "flag": "kitchenEvening" },
+            { "type": "clearFlag", "flag": "kitchenNight" },
+            { "type": "setFlag", "flag": "kitchenMorning" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar kuchni zadzwoni rano.",
+                "en": "The kitchen clock will ring in the morning."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "kitchenMorning" },
+            { "type": "clearFlag", "flag": "kitchenEvening" },
+            { "type": "clearFlag", "flag": "kitchenNight" },
+            { "type": "setFlag", "flag": "kitchenDay" },
+            {
+              "type": "message",
+              "text": { "pl": "Zegar kuchni zadzwoni w dzień.", "en": "The kitchen clock will ring by day." }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "kitchenMorning" },
+            { "type": "clearFlag", "flag": "kitchenDay" },
+            { "type": "clearFlag", "flag": "kitchenNight" },
+            { "type": "setFlag", "flag": "kitchenEvening" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar kuchni zadzwoni wieczorem.",
+                "en": "The kitchen clock will ring in the evening."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "kitchenMorning" },
+            { "type": "clearFlag", "flag": "kitchenDay" },
+            { "type": "clearFlag", "flag": "kitchenEvening" },
+            { "type": "setFlag", "flag": "kitchenNight" },
+            {
+              "type": "message",
+              "text": { "pl": "Zegar kuchni zadzwoni w nocy.", "en": "The kitchen clock will ring at night." }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Wielki zegar stoi. Najpierw trzeba go uruchomić.",
+                "en": "The big clock has stopped. Start it first."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "title": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+          "lines": [
+            { "text": { "pl": "Tyka równo z całą wieżą.", "en": "It ticks together with the whole tower." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "kitchenMorning" }],
+          "title": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: ranek (dzwonek).", "en": "It will ring: morning (bell)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "kitchenDay" }],
+          "title": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: dzień (słońce).", "en": "It will ring: day (sun)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "kitchenEvening" }],
+          "title": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: wieczór (gwiazda).", "en": "It will ring: evening (star)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "kitchenNight" }],
+          "title": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: noc (księżyc).", "en": "It will ring: night (moon)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zegar kuchni", "en": "Kitchen clock" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Jeszcze nie wie, kiedy ma dzwonić.",
+                "en": "It does not know yet when to ring."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stable",
+      "look": "smallClock",
+      "signWhen": {
+        "bell": "stableMorning",
+        "sun": "stableDay",
+        "star": "stableEvening",
+        "moon": "stableNight"
+      },
+      "tiles": [{ "x": 12, "y": 3 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Wieża działa! Tego zegara już nie przestawiamy.",
+                "en": "The tower is running! We leave this clock alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "stableDay" },
+            { "type": "clearFlag", "flag": "stableEvening" },
+            { "type": "clearFlag", "flag": "stableNight" },
+            { "type": "setFlag", "flag": "stableMorning" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar stajni zadzwoni rano.",
+                "en": "The stable clock will ring in the morning."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "stableMorning" },
+            { "type": "clearFlag", "flag": "stableEvening" },
+            { "type": "clearFlag", "flag": "stableNight" },
+            { "type": "setFlag", "flag": "stableDay" },
+            {
+              "type": "message",
+              "text": { "pl": "Zegar stajni zadzwoni w dzień.", "en": "The stable clock will ring by day." }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "stableMorning" },
+            { "type": "clearFlag", "flag": "stableDay" },
+            { "type": "clearFlag", "flag": "stableNight" },
+            { "type": "setFlag", "flag": "stableEvening" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar stajni zadzwoni wieczorem.",
+                "en": "The stable clock will ring in the evening."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "stableMorning" },
+            { "type": "clearFlag", "flag": "stableDay" },
+            { "type": "clearFlag", "flag": "stableEvening" },
+            { "type": "setFlag", "flag": "stableNight" },
+            {
+              "type": "message",
+              "text": { "pl": "Zegar stajni zadzwoni w nocy.", "en": "The stable clock will ring at night." }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Wielki zegar stoi. Najpierw trzeba go uruchomić.",
+                "en": "The big clock has stopped. Start it first."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Zegar stajni", "en": "Stable clock" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "title": { "pl": "Zegar stajni", "en": "Stable clock" },
+          "lines": [
+            { "text": { "pl": "Tyka równo z całą wieżą.", "en": "It ticks together with the whole tower." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "stableMorning" }],
+          "title": { "pl": "Zegar stajni", "en": "Stable clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: ranek (dzwonek).", "en": "It will ring: morning (bell)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "stableDay" }],
+          "title": { "pl": "Zegar stajni", "en": "Stable clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: dzień (słońce).", "en": "It will ring: day (sun)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "stableEvening" }],
+          "title": { "pl": "Zegar stajni", "en": "Stable clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: wieczór (gwiazda).", "en": "It will ring: evening (star)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "stableNight" }],
+          "title": { "pl": "Zegar stajni", "en": "Stable clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: noc (księżyc).", "en": "It will ring: night (moon)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zegar stajni", "en": "Stable clock" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Jeszcze nie wie, kiedy ma dzwonić.",
+                "en": "It does not know yet when to ring."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "look": "smallClock",
+      "signWhen": {
+        "bell": "workshopMorning",
+        "sun": "workshopDay",
+        "star": "workshopEvening",
+        "moon": "workshopNight"
+      },
+      "tiles": [{ "x": 11, "y": 7 }],
+      "blocks": true,
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Wieża działa! Tego zegara już nie przestawiamy.",
+                "en": "The tower is running! We leave this clock alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "workshopDay" },
+            { "type": "clearFlag", "flag": "workshopEvening" },
+            { "type": "clearFlag", "flag": "workshopNight" },
+            { "type": "setFlag", "flag": "workshopMorning" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar warsztatu zadzwoni rano.",
+                "en": "The workshop clock will ring in the morning."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "workshopMorning" },
+            { "type": "clearFlag", "flag": "workshopEvening" },
+            { "type": "clearFlag", "flag": "workshopNight" },
+            { "type": "setFlag", "flag": "workshopDay" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar warsztatu zadzwoni w dzień.",
+                "en": "The workshop clock will ring by day."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "workshopMorning" },
+            { "type": "clearFlag", "flag": "workshopDay" },
+            { "type": "clearFlag", "flag": "workshopNight" },
+            { "type": "setFlag", "flag": "workshopEvening" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar warsztatu zadzwoni wieczorem.",
+                "en": "The workshop clock will ring in the evening."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "workshopMorning" },
+            { "type": "clearFlag", "flag": "workshopDay" },
+            { "type": "clearFlag", "flag": "workshopEvening" },
+            { "type": "setFlag", "flag": "workshopNight" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zegar warsztatu zadzwoni w nocy.",
+                "en": "The workshop clock will ring at night."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Wielki zegar stoi. Najpierw trzeba go uruchomić.",
+                "en": "The big clock has stopped. Start it first."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "title": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+          "lines": [
+            { "text": { "pl": "Tyka równo z całą wieżą.", "en": "It ticks together with the whole tower." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "workshopMorning" }],
+          "title": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: ranek (dzwonek).", "en": "It will ring: morning (bell)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "workshopDay" }],
+          "title": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: dzień (słońce).", "en": "It will ring: day (sun)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "workshopEvening" }],
+          "title": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: wieczór (gwiazda).", "en": "It will ring: evening (star)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "workshopNight" }],
+          "title": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+          "lines": [
+            { "text": { "pl": "Zadzwoni: noc (księżyc).", "en": "It will ring: night (moon)." } },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zegar warsztatu", "en": "Workshop clock" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Jeszcze nie wie, kiedy ma dzwonić.",
+                "en": "It does not know yet when to ring."
+              }
+            },
+            {
+              "text": {
+                "pl": "Akcja da mu porę z wielkiego zegara.",
+                "en": "Action gives it the time of the big clock."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crank",
+      "look": "valve",
+      "tiles": [{ "x": 9, "y": 3 }],
+      "blocks": true,
+      "openWhen": "towerOn",
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "towerOn" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "kitchenEvening" },
+            { "type": "flag", "flag": "stableNight" },
+            { "type": "flag", "flag": "workshopMorning" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "towerOn" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Bim-bam! Wieża działa! Obejrzyjcie wszystko jeszcze raz.",
+                "en": "Ding-dong! The tower is running! Look at everything again."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Zgrzyt! Któryś mały zegar dzwoni o złej porze.",
+                "en": "Crunch! One of the small clocks rings at the wrong time."
+              }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Korba wieży", "en": "Tower crank" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "towerOn" },
+            { "type": "skill", "elf": "handyman" }
+          ],
+          "title": { "pl": "Między trybami", "en": "Between the gears" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na najmniejszym trybie jest cyfra",
+                "en": "There is a digit on the smallest gear"
+              }
+            }
+          ],
+          "digit": { "drawnCode": "lock", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "title": { "pl": "Tryby się kręcą", "en": "The gears are turning" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś na nich widać. Sprawdzi to tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "Something is on them. Only Orange, the Handyman, can check it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Korba wieży", "en": "Tower crank" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Trzy małe zegary budzą kuchnię, stajnię i warsztat.",
+                "en": "Three small clocks wake the kitchen, the stable and the workshop."
+              }
+            },
+            {
+              "text": {
+                "pl": "Gdy każdy ma dobrą porę, zakręćcie korbą.",
+                "en": "When each has the right time, turn the crank."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "look": "shelf",
+      "tiles": [
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Półka z kukułką", "en": "Shelf with a cuckoo" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "towerOn" }],
+          "title": { "pl": "Półka z kukułką", "en": "Shelf with a cuckoo" },
+          "lines": [
+            { "text": { "pl": "Kukułka słucha, jak bije wieża.", "en": "The cuckoo listens to the tower." } }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "bigClockMorning" },
+            { "type": "skill", "elf": "keenEar" }
+          ],
+          "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+          "lines": [
+            { "text": { "pl": "„Kuku! W dzień nie wstaje nikt,", "en": "“Cuckoo! Nobody gets up by day," } },
+            { "text": { "pl": "a każdy o innej porze.”", "en": "and each at a different time.”" } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+          "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Szepcze bardzo cicho. Usłyszy ją tylko Fioletowy, czyli Słuch.",
+                "en": "It whispers very quietly. Only Purple, the Keen Ear, can hear it."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Kukułka śpi", "en": "The cuckoo is asleep" },
+          "lines": [{ "text": { "pl": "Obudzi ją dopiero dzwonek.", "en": "Only the bell will wake it." } }]
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        { "x": 6, "y": 8 },
+        { "x": 7, "y": 8 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Stół zegarmistrza", "en": "Clockmaker's table" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "bigClockEvening" },
+            { "type": "skill", "elf": "uvTorch" }
+          ],
+          "title": { "pl": "Świecąca kartka", "en": "Glowing sheet" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Warsztat nie wstaje wieczorem.”",
+                "en": "“The workshop does not get up in the evening.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+          "title": { "pl": "Blada kartka", "en": "Pale sheet" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś na niej świeci. Przeczyta to tylko Zielony, czyli Latarka UV.",
+                "en": "Something glows on it. Only Green, the UV Torch, can read it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Pusta kartka", "en": "Empty sheet" },
+          "lines": [
+            { "text": { "pl": "Ten atrament czeka na gwiazdę.", "en": "This ink is waiting for the star." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [{ "x": 8, "y": 0 }],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Skrzynia z trybami", "en": "Crate of gears" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "Pod skrzynią", "en": "Under the crate" },
+          "lines": [{ "text": { "pl": "Na podłodze jest cyfra", "en": "There is a digit on the floor" } }],
+          "digit": { "drawnCode": "lock", "place": 1 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś pod nią jest. Podniesie ją tylko Czerwony, czyli Siłacz.",
+                "en": "Something is under it. Only Red, the Strongman, can lift it."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "shaft",
+      "look": "shaft",
+      "tiles": [{ "x": 13, "y": 5 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 13, "y": 5 },
+        { "x": 13, "y": 4 },
+        { "x": 13, "y": 6 },
+        { "x": 12, "y": 5 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Szyb", "en": "Shaft" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "bigClockDay" },
+            { "type": "skill", "elf": "tiny" }
+          ],
+          "title": { "pl": "W szybie", "en": "In the shaft" },
+          "lines": [
+            { "text": { "pl": "Słońce świeci na małą cyfrę", "en": "The sun shines on a little digit" } }
+          ],
+          "digit": { "drawnCode": "lock", "place": 2 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Słońce coś tam oświetla. Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "The sun shines on something. Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciemny szyb", "en": "Dark shaft" },
+          "lines": [{ "text": { "pl": "Zagląda tu tylko słońce.", "en": "Only the sun looks in here." } }]
+        }
+      ]
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "lock": { "length": 3 } },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z wieży.",
+                  "en": "Press Action to leave the tower."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "towerOn" }],
+            "title": { "pl": "Drzwi wieży", "en": "Tower door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." } },
+              {
+                "text": {
+                  "pl": "Są pod skrzynią, w szybie i przy korbie.",
+                  "en": "Look under the crate, in the shaft and at the crank."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi wieży", "en": "Tower door" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zamek ruszy dopiero razem z wieżą.",
+                  "en": "The lock will work only when the tower does."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "towerOn" }],
+            "title": { "pl": "Tablica z runami", "en": "Board with runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy zgasły. Wieża działa!",
+                  "en": "The runes have gone out. The tower is running!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockNight" },
+              { "type": "skill", "elf": "runeReader" }
+            ],
+            "title": { "pl": "Świecące runy", "en": "Shining runes" },
+            "lines": [
+              { "text": { "pl": "„Kuchnia wstaje w nocy,", "en": "“The kitchen gets up at night" } },
+              { "text": { "pl": "bo piecze pierniki.”", "en": "to bake gingerbread.”" } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+            "title": { "pl": "Świecące runy", "en": "Shining runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciemna tablica", "en": "Dark board" },
+            "lines": [
+              { "text": { "pl": "Te runy świecą tylko w nocy.", "en": "These runes shine only at night." } }
+            ]
+          }
+        ]
+      },
+      "crank": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "towerOn" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "kitchenNight" },
+              { "type": "flag", "flag": "stableMorning" },
+              { "type": "flag", "flag": "workshopDay" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "towerOn" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Bim-bam! Wieża działa! Obejrzyjcie wszystko jeszcze raz.",
+                  "en": "Ding-dong! The tower is running! Look at everything again."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "kitchenNight" },
+              { "type": "flag", "flag": "stableMorning" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Zgrzyt! Zegar warsztatu dzwoni o złej porze.",
+                  "en": "Crunch! The workshop clock rings at the wrong time."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "kitchenNight" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Zgrzyt! Zegar stajni dzwoni o złej porze.",
+                  "en": "Crunch! The stable clock rings at the wrong time."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Zgrzyt! Zegar kuchni dzwoni o złej porze.",
+                  "en": "Crunch! The kitchen clock rings at the wrong time."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shelf": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "towerOn" }],
+            "title": { "pl": "Półka z kukułką", "en": "Shelf with a cuckoo" },
+            "lines": [
+              {
+                "text": { "pl": "Kukułka słucha, jak bije wieża.", "en": "The cuckoo listens to the tower." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockMorning" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Kuku! Stajnia wstaje rano.”",
+                  "en": "“Cuckoo! The stable gets up in the morning.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+            "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Szepcze bardzo cicho. Usłyszy ją tylko Fioletowy, czyli Słuch.",
+                  "en": "It whispers very quietly. Only Purple, the Keen Ear, can hear it."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Kukułka śpi", "en": "The cuckoo is asleep" },
+            "lines": [
+              { "text": { "pl": "Kukułka mówi tylko rano.", "en": "The cuckoo talks only in the morning." } }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockEvening" },
+              { "type": "skill", "elf": "uvTorch" }
+            ],
+            "title": { "pl": "Świecąca kartka", "en": "Glowing sheet" },
+            "lines": [
+              { "text": { "pl": "„Warsztat wstaje w dzień.”", "en": "“The workshop gets up by day.”" } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+            "title": { "pl": "Blada kartka", "en": "Pale sheet" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś na niej świeci. Przeczyta to tylko Zielony, czyli Latarka UV.",
+                  "en": "Something glows on it. Only Green, the UV Torch, can read it."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusta kartka", "en": "Empty sheet" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ten atrament świeci tylko wieczorem.",
+                  "en": "This ink glows only in the evening."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockDay" },
+              { "type": "skill", "elf": "tiny" }
+            ],
+            "title": { "pl": "W szybie", "en": "In the shaft" },
+            "lines": [
+              { "text": { "pl": "Słońce świeci na małą cyfrę", "en": "The sun shines on a little digit" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 2 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Słońce coś tam oświetla. Wciśnie się tam tylko Żółty, czyli Mały.",
+                  "en": "The sun shines on something. Only Yellow, Tiny, can squeeze in."
+                }
+              }
+            ],
+            "helper": "tiny"
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciemny szyb", "en": "Dark shaft" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Widać tu coś tylko w dzień.",
+                  "en": "Something can be seen here only by day."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "lock": { "length": 5, "without": [2] } },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z wieży.",
+                  "en": "Press Action to leave the tower."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "towerOn" }],
+            "title": { "pl": "Drzwi wieży", "en": "Tower door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." } }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi wieży", "en": "Tower door" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zamek ruszy dopiero razem z wieżą.",
+                  "en": "The lock will work only when the tower does."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "towerOn" },
+              { "type": "flag", "flag": "bigClockNight" },
+              { "type": "skill", "elf": "runeReader" }
+            ],
+            "title": { "pl": "Nowe runy", "en": "New runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Napis się zmienił. Teraz to cyfra",
+                  "en": "The writing has changed. Now it is a digit"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 4 }
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockNight" },
+              { "type": "skill", "elf": "runeReader" }
+            ],
+            "title": { "pl": "Świecące runy", "en": "Shining runes" },
+            "lines": [
+              { "text": { "pl": "„Kuchnia wstaje.", "en": "“The kitchen gets up." } },
+              { "text": { "pl": "Wielki zegar rusza się 2 razy", "en": "The big clock moves 2 times," } },
+              { "text": { "pl": "i wstaje warsztat.”", "en": "and the workshop gets up.”" } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockNight" }],
+            "title": { "pl": "Świecące runy", "en": "Shining runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciemna tablica", "en": "Dark board" },
+            "lines": [
+              { "text": { "pl": "Te runy lubią srebrne światło.", "en": "These runes like silver light." } }
+            ]
+          }
+        ]
+      },
+      "crank": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "towerOn" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "kitchenDay" },
+              { "type": "flag", "flag": "stableNight" },
+              { "type": "flag", "flag": "workshopNight" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "towerOn" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Bim-bam! Wieża działa! Obejrzyjcie wszystko jeszcze raz.",
+                  "en": "Ding-dong! The tower is running! Look at everything again."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Zgrzyt! Któryś mały zegar dzwoni o złej porze.",
+                  "en": "Crunch! One of the small clocks rings at the wrong time."
+                }
+              }
+            ]
+          }
+        ],
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "towerOn" },
+              { "type": "skill", "elf": "handyman" }
+            ],
+            "title": { "pl": "Między trybami", "en": "Between the gears" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na najmniejszym trybie jest cyfra",
+                  "en": "There is a digit on the smallest gear"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "towerOn" }],
+            "title": { "pl": "Tryby się kręcą", "en": "The gears are turning" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś na nich widać. Trzeba kogoś, kto zna się na maszynach.",
+                  "en": "Something is on them. It takes somebody who knows machines."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Korba wieży", "en": "Tower crank" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Trzy małe zegary budzą kuchnię, stajnię i warsztat.",
+                  "en": "Three small clocks wake the kitchen, the stable and the workshop."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Gdy każdy ma dobrą porę, zakręćcie korbą.",
+                  "en": "When each has the right time, turn the crank."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shelf": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "towerOn" },
+              { "type": "flag", "flag": "bigClockMorning" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+            "lines": [
+              { "text": { "pl": "„Kuku! Zapamiętaj cyfrę…”", "en": "“Cuckoo! Remember the digit…”" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 5 }
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockMorning" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Kuku! Dwa zegary dzwonią razem,",
+                  "en": "“Cuckoo! Two clocks ring together,"
+                }
+              },
+              { "text": { "pl": "a trzeci o innej porze.”", "en": "and the third at another time.”" } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockMorning" }],
+            "title": { "pl": "Kukułka szepcze", "en": "The cuckoo whispers" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Szepcze bardzo cicho. Trzeba bardzo dobrego ucha.",
+                  "en": "It whispers very quietly. It takes a very good ear."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Kukułka śpi", "en": "The cuckoo is asleep" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Chrapie. Wstanie dopiero o świcie.",
+                  "en": "It is snoring. It will not get up before dawn."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockEvening" },
+              { "type": "skill", "elf": "uvTorch" }
+            ],
+            "title": { "pl": "Świecąca kartka", "en": "Glowing sheet" },
+            "lines": [
+              { "text": { "pl": "„Stajnia wstaje w nocy,", "en": "“The stable gets up at night," } },
+              { "text": { "pl": "a kuchnia o innej porze.”", "en": "and the kitchen at another time.”" } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockEvening" }],
+            "title": { "pl": "Blada kartka", "en": "Pale sheet" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś na niej świeci, ale za słabo na zwykłe oczy.",
+                  "en": "Something glows on it, but too faintly for ordinary eyes."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusta kartka", "en": "Empty sheet" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ten atrament czeka na pierwsze światełko na niebie.",
+                  "en": "This ink is waiting for the first little light in the sky."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "bigClockDay" },
+              { "type": "skill", "elf": "tiny" }
+            ],
+            "title": { "pl": "W szybie", "en": "In the shaft" },
+            "lines": [
+              { "text": { "pl": "Słońce świeci na małą cyfrę", "en": "The sun shines on a little digit" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 2 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "bigClockDay" }],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Słońce coś tam oświetla. Trzeba się tam wcisnąć.",
+                  "en": "The sun shines on something. Somebody has to squeeze in."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciemny szyb", "en": "Dark shaft" },
+            "lines": [{ "text": { "pl": "Teraz jest tu za ciemno.", "en": "It is too dark in here now." } }]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "Pod skrzynią", "en": "Under the crate" },
+            "lines": [{ "text": { "pl": "Na podłodze jest cyfra", "en": "There is a digit on the floor" } }],
+            "digit": { "drawnCode": "lock", "place": 1 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś pod nią jest. Trzeba kogoś naprawdę silnego.",
+                  "en": "Something is under it. It takes somebody really strong."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

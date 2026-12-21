@@ -242,7 +242,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - On an empty floor: an elf on each of the eight tiles around it, with and without the bubble (`elfBox`, `bubbleBox`), covers no pixel of the sign. Only elves drawn after the clock. Compare pixels and not boxes: a bubble may be beside the lower corner of a small picture.
   - `roomView.test.ts`: `sameFurniture` is false when the time of a clock changes, appears or goes away.
   - Commit: `feat(032): a big and a small tower clock on the tv`
-- [ ] 3. **The room file, not yet on the list** (60) — criteria 5–8, 10, 11, 13–15. First `content/rooms/clock-tower.test.ts`, with tables written by hand from the spec for all levels:
+- [x] 3. **The room file, not yet on the list** (60) — criteria 5–8, 10, 11, 13–15. First `content/rooms/clock-tower.test.ts`, with tables written by hand from the spec for all levels:
   - the floor: size, tiles, looks, `signWhen`, `useFrom`, `openWhen`, starting tiles, names, no items and no plates; never two objects in reach of one tile; every elf has a first step.
   - **the big clock:** five presses from a stopped clock: message, sign, exactly one of its flags, no small clock changed; the same with small clocks set, and after `towerOn` (5).
   - **the small clocks:** each clock × each state of the big one × each own state × the others at different times: message, sign, one flag, no other clock changed; nothing changes with a stopped big clock and after `towerOn` (6).
