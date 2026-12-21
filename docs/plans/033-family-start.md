@@ -1,7 +1,7 @@
 # Plan 033. Family start
 
 - Spec: `docs/specs/033-family-start.md` (story S-12)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `night/2026-12-20` (night mode, rule 1; otherwise `feat/033-family-start`)
 
@@ -197,7 +197,7 @@ No test is removed or gets a softer limit. `main.test.ts` does not change; it pr
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The minutes are the size of a step in the scale of the workflow, not a forecast. From step 3 on, start the game by hand only with `OPEN_BROWSER=0`.
 
-- [ ] 1. **The redirect keeps the setting** (15 min). Commit `fix(033): /tv?picture=720 keeps its setting`.
+- [x] 1. **The redirect keeps the setting** (15 min). Commit `fix(033): /tv?picture=720 keeps its setting`.
   - `http.test.ts`: `/tv?picture=720` → 301 to `/tv/?picture=720`; two question marks and an address in the query (`/tv?next=//example.com`) stay behind `/tv/?`; `//tv?a=1` → `/tv/?a=1`; `/tv%2f..?a=1` → `/?a=1`; without `?` the existing tests.
 - [ ] 2. **The start as a function, and the setting** (45 min). Nothing is opened yet. Commit `refactor(033): the start of the game can be tested, with the setting OPEN_BROWSER`.
   - `config.test.ts`: on with `--prod`; off with `0`; on with `1`; off without `--prod`, also with `1`; `''`, `2`, `yes`, ` 0` are refused in both modes with the name and the value.

@@ -18,7 +18,8 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
 /** Serves files from `distDir`; answers 404 for anything outside it. */
 export async function serveStatic(distDir: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const root = resolve(distDir);
-  const pathname = decodePathname(req.url ?? '/');
+  const url = req.url ?? '/';
+  const pathname = decodePathname(url);
   const target = pathname === null ? null : resolve(join(root, pathname));
   if (target === null || !isInside(root, target)) {
     notFound(res);
@@ -27,7 +28,7 @@ export async function serveStatic(distDir: string, req: IncomingMessage, res: Se
   const info = await stat(target).catch(() => null);
   if (info?.isDirectory()) {
     if (!pathname?.endsWith('/')) {
-      res.writeHead(301, { location: directoryLocation(root, target) }).end();
+      res.writeHead(301, { location: directoryLocation(root, target) + queryOf(url) }).end();
       return;
     }
     await sendFile(join(target, 'index.html'), res);
@@ -43,6 +44,12 @@ function decodePathname(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** From the first `?` on, as it came; empty without one. */
+function queryOf(url: string): string {
+  const start = url.indexOf('?');
+  return start === -1 ? '' : url.slice(start);
 }
 
 /** `/a/b/` for a directory inside `root`: always a path on this host, percent-encoded. */

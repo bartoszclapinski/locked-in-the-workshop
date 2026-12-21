@@ -63,6 +63,19 @@ describe('http server', () => {
     expect(res.headers.get('location')).toBe('/tv/');
   });
 
+  it.each([
+    ['/tv?picture=720', '/tv/?picture=720'],
+    ['/tv?a=1?b=2', '/tv/?a=1?b=2'],
+    ['/tv?next=//example.com', '/tv/?next=//example.com'],
+    ['//tv?a=1', '/tv/?a=1'],
+    ['/tv%2f..?a=1', '/?a=1'],
+  ])('keeps the query of %s in the redirect, on this host', async (path, location) => {
+    const server = await startTestServer(running, { distDir });
+    const res = await get(server, path);
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe(location);
+  });
+
   it('serves assets with their content type', async () => {
     const server = await startTestServer(running, { distDir });
     const res = await get(server, '/assets/a.js?v=1');
