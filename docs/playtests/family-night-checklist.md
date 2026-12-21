@@ -33,7 +33,7 @@ Every point says what to do, what should happen, and what to do if it does not. 
 - [ ] **The address in the QR code**
   - Do: compare the address on the TV with the lines "Phones" in the black window.
   - Expected: it is the address of the home Wi‑Fi, usually `192.168.…`.
-  - If not: turn off the VPN and start again. When a virtual adapter wins, start with `LAN_IP`, see "If phones cannot connect" in the [README](../../README.md).
+  - If not: turn off the VPN and start again. When a virtual adapter wins, turn it off in the network connections of Windows. Or set the right address for every later double click: type `setx LAN_IP 192.168.1.20` (with your address) in a terminal, close the black window and double-click the file again. The router may give the laptop another address later: then the black window warns about `LAN_IP`, and you have to type the command again with the new one.
 - [ ] **Full screen**
   - Do: press F11 in the browser three times.
   - Expected: in full screen the line about F11 at the bottom left of the lobby disappears within a second; without full screen it is back.
@@ -49,7 +49,7 @@ Every point says what to do, what should happen, and what to do if it does not. 
 - [ ] **Smoothness**
   - Do: with the charger connected play the first room, and look at the walking elves and at the map after it.
   - Expected: the elves slide without jerks.
-  - If not: close other programs, then open `http://localhost:3000/tv/?picture=720`. If that helps, use this address on Christmas Eve.
+  - If not: close other programs, then open `http://localhost:3000/tv/?picture=720`. If that helps, save this address as a bookmark. The file always opens the page without it, so on Christmas Eve open the bookmark in that tab.
 - [ ] **From the sofa**
   - Do: read the room code, the names and the sentences on the TV from the farthest seat.
   - Expected: everybody can read them.

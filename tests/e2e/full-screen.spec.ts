@@ -10,6 +10,7 @@ import {
   expectNoProblems,
   openTvPage,
   picture,
+  SEAT_ENDS,
   WITHIN_A_SECOND,
   type Part,
 } from './pages';
@@ -57,7 +58,8 @@ test.describe('in a real window', () => {
     const [tv, problems] = await openOwnTv(baseURL);
     const reminder = tv.getByTestId('tv-full-screen');
     const change = await windowOf(tv);
-    await expect(reminder).toHaveText(REMINDER);
+    // The test before this one may have left a game behind.
+    await expect(reminder).toHaveText(REMINDER, SEAT_ENDS);
     await change('maximized');
     await expect.poll(() => tv.evaluate(() => outerWidth >= screen.availWidth)).toBe(true);
     await expect(reminder).toHaveText(REMINDER);

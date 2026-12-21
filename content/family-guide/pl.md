@@ -5,7 +5,7 @@ Gra dla 2–6 osób. Telewizor pokazuje warsztat Mikołaja, a telefon każdego g
 ## Start
 
 1. Podłącz laptopa do ładowarki, a kablem HDMI do telewizora. Laptop musi być w domowym Wi‑Fi.
-2. Kliknij dwa razy plik **family-night.cmd** w folderze gry. Otworzy się czarne okno, a po chwili przeglądarka z grą. Czarnego okna nie zamykaj, dopóki gracie.
+2. Kliknij dwa razy plik **family-night.cmd** w folderze gry. Otworzy się czarne okno, a po chwili przeglądarka z grą. To może potrwać: nie otwieraj pliku drugi raz. Czarnego okna nie zamykaj, dopóki gracie.
 3. Jeśli Windows zapyta, czy Node.js może korzystać z sieci, zezwól na sieci prywatne.
 4. Naciśnij **F11**, żeby gra zajęła cały ekran. Nie zamykaj klapy laptopa: możesz go odstawić na bok.
 
@@ -32,7 +32,7 @@ Gra dla 2–6 osób. Telewizor pokazuje warsztat Mikołaja, a telefon każdego g
 ## Gdy coś nie działa
 
 - _Telefon nie otwiera strony._ Sprawdź, czy jest w tym samym Wi‑Fi co laptop, i wyłącz w nim VPN oraz dane komórkowe.
-- _Telefon się zablokował albo strona zniknęła._ Odblokuj go albo otwórz ten sam adres w tej samej przeglądarce. Twój elf czeka.
+- _Telefon się zablokował albo strona zniknęła._ Odblokuj go albo otwórz ten sam adres w tej samej przeglądarce. Twój elf czeka. Przed startem gry czeka tylko minutę: potem dołącz jeszcze raz.
 - _Telewizor jest ciemny._ Dotknij touchpada laptopa i sprawdź, czy laptop się ładuje i czy telewizor pokazuje właściwe wejście HDMI.
 - _Obraz jest ucięty na brzegach._ W ustawieniach obrazu telewizora wyłącz powiększanie, czyli wybierz rozmiar 1:1 („Just Scan”, „Dopasuj do ekranu”).
 - _Obraz się zacina._ Zamknij inne programy. Jeśli to nie pomoże, otwórz na laptopie adres http://localhost:3000/tv/?picture=720
