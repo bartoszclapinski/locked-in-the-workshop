@@ -89,7 +89,7 @@ describe('the shapes of the furniture', () => {
     const object: TvObject = { id: 'thing', look, tiles: [{ x: 2, y: 3 }], open: false };
     const flat = flatShapes([object], projection);
     const standing = standingPieces([object], projection);
-    expect(flat.length > 0).toBe(['runeBoard', 'shaft', 'door', 'cookie'].includes(look));
+    expect(flat.length > 0).toBe(['runeBoard', 'shaft', 'door', 'cookie', 'tray'].includes(look));
     expect(standing.length > 0).toBe(flat.length === 0);
     for (const { shapes } of standing) expect(shapes.length).toBeGreaterThan(0);
   });

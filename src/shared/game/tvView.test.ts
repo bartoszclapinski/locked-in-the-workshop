@@ -188,6 +188,16 @@ describe('viewForTv', () => {
     ]);
   });
 
+  it('has only the place of a tray', () => {
+    const { id, ...file } = room;
+    const tiles = [1, 2, 3].map((x) => ({ x, y: 3 }));
+    const objects = [{ id: 'row', look: 'tray', tiles, blocks: false }];
+    const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects });
+    expect(viewForTv(game, lobby, furnished, info).objects).toEqual([
+      { id: 'row', look: 'tray', tiles, open: false },
+    ]);
+  });
+
   it('has a book closed or at the rune of this moment, and nothing about its flags', () => {
     const { id, ...file } = room;
     const signWhen = { star: 'secretA', moon: 'secretB', heart: 'secretC', drop: 'secretD' };

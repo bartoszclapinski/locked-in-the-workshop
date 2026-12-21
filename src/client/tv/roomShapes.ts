@@ -35,7 +35,13 @@ const RIGHT_WALL = {
   end: 0x3c1715,
 };
 const WALL_TOP = 0xefe3cf;
-const FLOOR = { odd: 0xa57449, even: 0x9b6941, joint: 0x82583b, leftEdge: 0x623e29, rightEdge: 0x4a2d1d };
+export const FLOOR = {
+  odd: 0xa57449,
+  even: 0x9b6941,
+  joint: 0x82583b,
+  leftEdge: 0x623e29,
+  rightEdge: 0x4a2d1d,
+};
 
 /** A corner of a tile, `z` pixels above the floor. */
 type At = (x: number, y: number, z?: number) => ScreenPoint;

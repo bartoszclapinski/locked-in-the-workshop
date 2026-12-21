@@ -15,6 +15,7 @@ import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
 import { bigClock, smallClock } from './towerClockShapes';
 import { bigToy } from './toyShapes';
+import { tray } from './trayShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
 export interface ObjectPiece {
@@ -26,7 +27,7 @@ export interface ObjectPiece {
   readonly shapes: readonly Shape[];
 }
 
-type FlatLook = 'runeBoard' | 'shaft' | 'door' | 'cookie';
+type FlatLook = 'runeBoard' | 'shaft' | 'door' | 'cookie' | 'tray';
 type StandingLook = Exclude<ObjectLook, FlatLook>;
 
 // Shapes and colors of `scene()` in file 01, converted once from oklch. Sizes are in tiles, heights in pixels.
@@ -78,7 +79,7 @@ const CLOCK = {
 /** The things on the floor and on the walls: an elf never stands behind them, so they belong to the empty room. */
 export function flatShapes(objects: readonly TvObject[], projection: Projection): Shape[] {
   return objects.flatMap(({ look, sign, tiles, open }) =>
-    isFlat(look) ? FLAT[look](atFirst(tiles, projection), open, sign) : [],
+    isFlat(look) ? FLAT[look](atFirst(tiles, projection), open, sign, tiles.length) : [],
   );
 }
 
@@ -116,11 +117,16 @@ function atFirst(tiles: readonly Tile[], projection: Projection): At {
   return (x, y, z) => project(projection, left + x, back + y, z);
 }
 
-const FLAT: Record<FlatLook, (at: At, open: boolean, sign: ObjectSign | undefined) => Shape[]> = {
+/** `count` is the number of tiles. */
+const FLAT: Record<
+  FlatLook,
+  (at: At, open: boolean, sign: ObjectSign | undefined, count: number) => Shape[]
+> = {
   runeBoard,
   shaft,
   door,
   cookie,
+  tray: (at, _open, _sign, count) => tray(at, count),
 };
 
 /** The piece number `i` of `count`; the tiles go along `x`. `origin` is the first tile, for what knows its wall. */

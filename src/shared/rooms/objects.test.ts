@@ -193,6 +193,28 @@ describe('a big cookie', () => {
   });
 });
 
+describe('a tray', () => {
+  const tiles = [2, 3, 4].map((x) => ({ x, y: 3 }));
+  const tray = { id: 'row', look: 'tray', tiles, blocks: false };
+  const read = (change: object) => readObjects([{ ...tray, ...change }], size)[0];
+
+  it('is only a look on some tiles: nobody can use it, look at it or bump into it', () => {
+    expect(read({})).toMatchObject({ look: 'tray', tiles, blocks: false, rules: [], closeUps: [] });
+    expect(read({})).toMatchObject({ openWhen: null, place: null });
+    for (const field of ['sign', 'signWhen', 'decor']) expect(read({})).not.toHaveProperty(field);
+  });
+
+  it.each([
+    ['sign', { sign: 'star' }],
+    ['signWhen', { signWhen: [{ sign: 'star', flag: 'on' }] }],
+    ['decor', { decor: 'presents' }],
+    ['openWhen', { openWhen: 'on' }],
+  ])('is refused with the field %s', (field, change) => {
+    expect(() => read(change)).toThrow(`objects[0].${field}`);
+    expect(() => read(change)).toThrow('is only for the look');
+  });
+});
+
 describe('a book', () => {
   const setting = (...flags: string[]) => ({
     rules: [{ conditions: [], effects: flags.map((flag) => ({ type: 'setFlag', flag })) }],

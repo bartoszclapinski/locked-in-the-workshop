@@ -8,7 +8,7 @@ import type { Shape } from './roomShapes';
 // Big gingerbread cookies, flat on the floor. Not from the design. The dough is almost as brown as the floor, so the dark
 // edge is what makes them seen from the sofa.
 
-const EDGE = 0x5a2f14;
+export const EDGE = 0x5a2f14;
 const SWEETS = [0xe64343, 0x4fc06a, palette.gold.hex] as const;
 
 /** All sizes in pixels. How far the lower copy of the edge is under the upper one: it makes the cookie look thick. */

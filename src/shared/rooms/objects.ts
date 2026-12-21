@@ -38,6 +38,7 @@ export const OBJECT_LOOKS = [
   'book',
   'bigClock',
   'smallClock',
+  'tray',
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 

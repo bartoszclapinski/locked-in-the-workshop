@@ -195,7 +195,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
   - Library and clock tower: five presses with exactly 500 ms move a book and the big clock five times; `press` and `tapAgain` once.
 - [x] 5. **The message** (15) — criteria 18, 19. Commit `fix(034): the message of a resting book is about this book only`.
   - `rune-library.test.ts`: `LEAVE_THEM` becomes `RESTING` with the new texts; every elf at `book1`, `book2`, `book4` on every level, and no flag changes; `book3` opens its close-up with the digit; the text of the file has neither old sentence.
-- [ ] 6. **The look `tray`** (45) — criteria 3, 4, 7. Commit `feat(034): a flat tray on the floor`.
+- [x] 6. **The look `tray`** (45) — criteria 3, 4, 7. Commit `feat(034): a flat tray on the floor`.
   - `objects.test.ts`: read without a sign; refused with `sign`, `decor`, `openWhen`. `protocol.test.ts`: accepted. `tvView.test.ts`: only `id`, `look`, `tiles`, `open`.
   - `trayShapes.test.ts`: one polygon with the corners of the plan for 1 and 5 tiles, finite numbers, the same open or not; contrast at least 2 with `FLOOR.odd`, `FLOOR.even` and `EDGE`; not a color of a plate, an elf or the icing.
   - `objectShapes.test.ts`: flat, never a piece. Every room file in `ROOMS` of `roomPictures.test.ts`: the tiles of a `tray` lie along `x` without a gap, and only the kitchen has any.
