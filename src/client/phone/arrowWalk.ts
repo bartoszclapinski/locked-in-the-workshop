@@ -1,9 +1,9 @@
 import type { Direction } from '../../shared/grid/direction';
 
 /** A slow press of a child must stay one step. */
-export const WALK_DELAY_MS = 400;
+const WALK_DELAY_MS = 400;
 /** About four tiles a second: one can still let go on the right tile. */
-export const WALK_STEP_MS = 250;
+const WALK_STEP_MS = 250;
 
 export interface ArrowWalk {
   /** One step at once, again after 400 ms and then every 250 ms. Ends the walk of any other holder first. */
