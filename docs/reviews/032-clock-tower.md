@@ -94,3 +94,14 @@ Both change a text of the approved spec: update the spec (its table of clues, th
 - The room on a real TV, the cards on real phones, and how smoothly the Christmas laptop draws the room.
 - Losing a player in this room is tested by the rules, not with a real WebSocket.
 - The deliberate breakages of the implementation and the 1026 games of the architect were not repeated.
+
+## Fixes (2026-12-21, round 1)
+
+The verdict above is from before these fixes.
+
+- **B1** (`a2bfd2e`), option a): the runes on Normal now say „Kuchnia wstaje. / Wielki zegar rusza się raz / i wstaje stajnia.” / "The kitchen gets up. / The big clock moves once, / and the stable gets up." The text counts moves of the big clock, so "the next one who gets up" is no longer a way to read it. The solution, the counts 4 / 12 / 2, Easy and Hard stay as they were.
+  The tests were changed first and failed with the old text. They compare the exact text and its meaning, but no test can prove that a sentence has only one reading; the next review should read it again. The test about night → morning now also covers the runes on Hard. The card with its third line fits a 360×640 phone in both languages (`card-layout.spec.ts`).
+  The spec (table of clues, texts, edge cases) and one line of the plan are updated.
+- **N1, N2, N4**: not changed; they are for the playtest or for Bartosz. **N3**: no change was needed.
+
+Results: `npm run check` green (164 files / 10845 tests), the full `npm run test:e2e` 145 of 145 (38.4 minutes).
