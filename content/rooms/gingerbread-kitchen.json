@@ -1,0 +1,1923 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": { "x": 1, "y": 6 },
+    "handyman": { "x": 2, "y": 6 },
+    "tiny": { "x": 3, "y": 6 },
+    "uvTorch": { "x": 1, "y": 7 },
+    "runeReader": { "x": 2, "y": 7 },
+    "keenEar": { "x": 3, "y": 7 }
+  },
+  "drawnCodes": { "lock": { "length": 4 } },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Pierniki gotowe! Mikołaj będzie zachwycony!",
+                "en": "The gingerbread is ready! Santa will love it!"
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z kuchni.",
+                "en": "Press Action to leave the kitchen."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+          "lines": [
+            { "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." } }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+          }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Te drzwi czekają na zapach pierników.",
+                "en": "This door is waiting for the smell of gingerbread."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oven",
+      "look": "boiler",
+      "tiles": [
+        { "x": 7, "y": 0 },
+        { "x": 8, "y": 0 }
+      ],
+      "blocks": true,
+      "openWhen": "baked",
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "baked" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "ovenReady" },
+            { "type": "flag", "flag": "star2Iced" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                "en": "Not yet. The icing in the recipe is different."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "ovenReady" },
+            { "type": "flag", "flag": "star3Iced" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                "en": "Not yet. The icing in the recipe is different."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "ovenReady" },
+            { "type": "flag", "flag": "heart1Iced" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                "en": "Not yet. The icing in the recipe is different."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "ovenReady" },
+            { "type": "flag", "flag": "heart4Iced" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                "en": "Not yet. The icing in the recipe is different."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "ovenReady" },
+            { "type": "flag", "flag": "moon4Iced" }
+          ],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                "en": "Not yet. The icing in the recipe is different."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "ovenReady" },
+            { "type": "flag", "flag": "star1Iced" },
+            { "type": "flag", "flag": "star4Iced" },
+            { "type": "flag", "flag": "heart2Iced" },
+            { "type": "flag", "flag": "heart3Iced" },
+            { "type": "flag", "flag": "moon1Iced" },
+            { "type": "flag", "flag": "moon2Iced" },
+            { "type": "flag", "flag": "moon3Iced" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "baked" },
+            { "type": "message", "text": { "pl": "Upieczone! Ale pachnie!", "en": "Baked! What a smell!" } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "ovenReady" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                "en": "Not yet. The icing in the recipe is different."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "effects": [
+            { "type": "setFlag", "flag": "ovenReady" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Drzwiczki naprawione! Piec może już piec.",
+                "en": "The oven door is fixed! We can bake now."
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Piec", "en": "Oven" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Gorący piec", "en": "Hot oven" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Na piecu, w parze, widać cyfrę",
+                "en": "A digit shows in the steam on the oven"
+              }
+            }
+          ],
+          "digit": { "drawnCode": "lock", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "ovenReady" }],
+          "title": { "pl": "Piec", "en": "Oven" },
+          "lines": [
+            { "text": { "pl": "Zróbcie lukier jak w przepisie.", "en": "Do the icing as in the recipe." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } },
+            { "text": { "pl": "Akcja upiecze pierniki.", "en": "Action bakes the gingerbread." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "title": { "pl": "Zepsuty piec", "en": "Broken oven" },
+          "lines": [
+            { "text": { "pl": "Drzwiczki odpadły.", "en": "The oven door has come off." } },
+            { "text": { "pl": "Akcja je naprawi.", "en": "Action fixes it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Zepsuty piec", "en": "Broken oven" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Drzwiczki odpadły. Naprawi je tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "The oven door has come off. Only Orange, the Handyman, can fix it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Tablica z runami", "en": "Board with runes" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "runeReader" }],
+          "title": { "pl": "Runy elfów", "en": "Elf runes" },
+          "lines": [
+            { "text": { "pl": "„Gwiazdki z lukrem:", "en": "“Stars with icing:" } },
+            {
+              "text": { "pl": "tylko rząd pierwszy i czwarty.”", "en": "only the first and the fourth row.”" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "star1",
+      "look": "cookie",
+      "sign": "star",
+      "tiles": [{ "x": 5, "y": 2 }],
+      "blocks": false,
+      "openWhen": "star1Iced",
+      "useFrom": [{ "x": 5, "y": 2 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star1Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "star1Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "star1Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star1Iced" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "star2",
+      "look": "cookie",
+      "sign": "star",
+      "tiles": [{ "x": 5, "y": 4 }],
+      "blocks": false,
+      "openWhen": "star2Iced",
+      "useFrom": [{ "x": 5, "y": 4 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star2Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "star2Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "star2Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star2Iced" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "star3",
+      "look": "cookie",
+      "sign": "star",
+      "tiles": [{ "x": 5, "y": 6 }],
+      "blocks": false,
+      "openWhen": "star3Iced",
+      "useFrom": [{ "x": 5, "y": 6 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star3Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "star3Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "star3Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star3Iced" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "star4",
+      "look": "cookie",
+      "sign": "star",
+      "tiles": [{ "x": 5, "y": 8 }],
+      "blocks": false,
+      "openWhen": "star4Iced",
+      "useFrom": [{ "x": 5, "y": 8 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star4Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "star4Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "star4Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "star4Iced" }],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowa gwiazdka", "en": "Gingerbread star" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heart1",
+      "look": "cookie",
+      "sign": "heart",
+      "tiles": [{ "x": 7, "y": 2 }],
+      "blocks": false,
+      "openWhen": "heart1Iced",
+      "useFrom": [{ "x": 7, "y": 2 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart1Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "heart1Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "heart1Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart1Iced" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heart2",
+      "look": "cookie",
+      "sign": "heart",
+      "tiles": [{ "x": 7, "y": 4 }],
+      "blocks": false,
+      "openWhen": "heart2Iced",
+      "useFrom": [{ "x": 7, "y": 4 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart2Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "heart2Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "heart2Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart2Iced" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heart3",
+      "look": "cookie",
+      "sign": "heart",
+      "tiles": [{ "x": 7, "y": 6 }],
+      "blocks": false,
+      "openWhen": "heart3Iced",
+      "useFrom": [{ "x": 7, "y": 6 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart3Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "heart3Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "heart3Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart3Iced" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heart4",
+      "look": "cookie",
+      "sign": "heart",
+      "tiles": [{ "x": 7, "y": 8 }],
+      "blocks": false,
+      "openWhen": "heart4Iced",
+      "useFrom": [{ "x": 7, "y": 8 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart4Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "heart4Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "heart4Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "heart4Iced" }],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowe serce", "en": "Gingerbread heart" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon1",
+      "look": "cookie",
+      "sign": "moon",
+      "tiles": [{ "x": 9, "y": 2 }],
+      "blocks": false,
+      "openWhen": "moon1Iced",
+      "useFrom": [{ "x": 9, "y": 2 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon1Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "moon1Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "moon1Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon1Iced" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon2",
+      "look": "cookie",
+      "sign": "moon",
+      "tiles": [{ "x": 9, "y": 4 }],
+      "blocks": false,
+      "openWhen": "moon2Iced",
+      "useFrom": [{ "x": 9, "y": 4 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon2Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "moon2Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "moon2Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon2Iced" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon3",
+      "look": "cookie",
+      "sign": "moon",
+      "tiles": [{ "x": 9, "y": 6 }],
+      "blocks": false,
+      "openWhen": "moon3Iced",
+      "useFrom": [{ "x": 9, "y": 6 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon3Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "moon3Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "moon3Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon3Iced" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moon4",
+      "look": "cookie",
+      "sign": "moon",
+      "tiles": [{ "x": 9, "y": 8 }],
+      "blocks": false,
+      "openWhen": "moon4Iced",
+      "useFrom": [{ "x": 9, "y": 8 }],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Gotowe! Tych pierników już nie ruszamy.",
+                "en": "Done! We leave this gingerbread alone now."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon4Iced" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "moon4Iced" },
+            {
+              "type": "message",
+              "text": { "pl": "Lukier zlizany. Mniam!", "en": "You licked the icing off. Yum!" }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            { "type": "setFlag", "flag": "moon4Iced" },
+            { "type": "message", "text": { "pl": "Piernik ma lukier!", "en": "The gingerbread has icing!" } }
+          ]
+        }
+      ],
+      "name": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Upieczony i pachnący!", "en": "Baked, and it smells lovely!" } },
+            { "text": { "pl": "To dla Mikołaja.", "en": "This is for Santa." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "moon4Iced" }],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Ma lukier. Akcja go zdejmie.", "en": "It has icing. Action takes it off." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Piernikowy księżyc", "en": "Gingerbread moon" },
+          "lines": [
+            { "text": { "pl": "Jeszcze bez lukru. Akcja go doda.", "en": "No icing yet. Action adds it." } },
+            { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "look": "shelf",
+      "tiles": [
+        { "x": 2, "y": 0 },
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Półka z przyprawami", "en": "Shelf of spices" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "baked" }],
+          "title": { "pl": "Półka z przyprawami", "en": "Shelf of spices" },
+          "lines": [
+            {
+              "text": { "pl": "Mysz je okruszki piernika.", "en": "The mouse is eating gingerbread crumbs." }
+            },
+            { "text": { "pl": "Nie ma czasu na rozmowy.", "en": "It has no time to talk." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "keenEar" }],
+          "title": { "pl": "Mysz szepcze", "en": "A mouse whispers" },
+          "lines": [
+            {
+              "text": {
+                "pl": "„Serce ma lukier zawsze tam, gdzie gwiazdka w jego rzędzie go nie ma,",
+                "en": "“A heart has icing wherever the star in its row has none,"
+              }
+            },
+            { "text": { "pl": "i tylko tam.”", "en": "and only there.”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Półka z przyprawami", "en": "Shelf of spices" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Ktoś tu cichutko piszczy. Usłyszy go tylko Fioletowy, czyli Słuch.",
+                "en": "Somebody squeaks very quietly. Only Purple, the Keen Ear, can hear it."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        { "x": 11, "y": 8 },
+        { "x": 12, "y": 8 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Stół z przepisem", "en": "Table with the recipe" },
+      "closeUps": [
+        {
+          "conditions": [
+            { "type": "flag", "flag": "baked" },
+            { "type": "skill", "elf": "uvTorch" }
+          ],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [{ "text": { "pl": "Na przepisie świeci cyfra", "en": "A digit glows on the recipe" } }],
+          "digit": { "drawnCode": "lock", "place": 4 }
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [
+            { "text": { "pl": "Świeci przepis:", "en": "The recipe glows:" } },
+            {
+              "text": {
+                "pl": "„W każdym rzędzie dwa pierniki z lukrem, w ostatnim tylko jeden.”",
+                "en": "“Two with icing in every row, but only one in the last row.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Pusta kartka", "en": "Empty sheet" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Przepis wygląda na pusty. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                "en": "The recipe looks empty. Only Green, the UV Torch, can read it."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [{ "x": 12, "y": 3 }],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Skrzynia z mąką", "en": "Crate of flour" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "Pod skrzynią", "en": "Under the crate" },
+          "lines": [{ "text": { "pl": "Na podłodze jest cyfra", "en": "There is a digit on the floor" } }],
+          "digit": { "drawnCode": "lock", "place": 1 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś pod nią jest. Podniesie ją tylko Czerwony, czyli Siłacz.",
+                "en": "Something is under it. Only Red, the Strongman, can lift it."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "shaft",
+      "look": "shaft",
+      "tiles": [{ "x": 2, "y": 9 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 2, "y": 9 },
+        { "x": 2, "y": 8 },
+        { "x": 1, "y": 9 },
+        { "x": 3, "y": 9 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Szyb", "en": "Shaft" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "title": { "pl": "W szybie", "en": "In the shaft" },
+          "lines": [{ "text": { "pl": "Ktoś napisał mąką cyfrę", "en": "Somebody wrote a digit in flour" } }],
+          "digit": { "drawnCode": "lock", "place": 2 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "W środku coś się bieli. Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "Something white is inside. Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "lock": { "length": 3 } },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z kuchni.",
+                  "en": "Press Action to leave the kitchen."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "baked" }],
+            "title": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." } },
+              {
+                "text": {
+                  "pl": "Są pod skrzynią, w szybie i na piecu.",
+                  "en": "Look under the crate, in the shaft and at the oven."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Te drzwi czekają na zapach pierników.",
+                  "en": "This door is waiting for the smell of gingerbread."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "oven": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "baked" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart2Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie serca!", "en": "Not yet. Check the hearts!" }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart3Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie serca!", "en": "Not yet. Check the hearts!" }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart4Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie serca!", "en": "Not yet. Check the hearts!" }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart1Iced" },
+              { "type": "flag", "flag": "moon1Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie księżyce!", "en": "Not yet. Check the moons!" }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart1Iced" },
+              { "type": "flag", "flag": "moon4Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie księżyce!", "en": "Not yet. Check the moons!" }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart1Iced" },
+              { "type": "flag", "flag": "moon2Iced" },
+              { "type": "flag", "flag": "moon3Iced" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "baked" },
+              { "type": "message", "text": { "pl": "Upieczone! Ale pachnie!", "en": "Baked! What a smell!" } }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" },
+              { "type": "flag", "flag": "heart1Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie księżyce!", "en": "Not yet. Check the moons!" }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "star4Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie serca!", "en": "Not yet. Check the hearts!" }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "ovenReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Jeszcze nie. Sprawdźcie gwiazdki!", "en": "Not yet. Check the stars!" }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "effects": [
+              { "type": "setFlag", "flag": "ovenReady" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Drzwiczki naprawione! Piec może już piec.",
+                  "en": "The oven door is fixed! We can bake now."
+                }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              { "text": { "pl": "„Wszystkie gwiazdki", "en": "“All the stars" } },
+              { "text": { "pl": "mają lukier.”", "en": "have icing.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "shelf": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "baked" }],
+            "title": { "pl": "Półka z przyprawami", "en": "Shelf of spices" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Mysz je okruszki piernika.",
+                  "en": "The mouse is eating gingerbread crumbs."
+                }
+              },
+              { "text": { "pl": "Nie ma czasu na rozmowy.", "en": "It has no time to talk." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Mysz szepcze", "en": "A mouse whispers" },
+            "lines": [
+              { "text": { "pl": "„Z serc lukier ma", "en": "“Of the hearts, only the one" } },
+              { "text": { "pl": "tylko to w pierwszym rzędzie.”", "en": "in the first row has icing.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Półka z przyprawami", "en": "Shelf of spices" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś tu cichutko piszczy. Usłyszy go tylko Fioletowy, czyli Słuch.",
+                  "en": "Somebody squeaks very quietly. Only Purple, the Keen Ear, can hear it."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "baked" }],
+            "title": { "pl": "Stół z przepisem", "en": "Table with the recipe" },
+            "lines": [{ "text": { "pl": "Przepis się udał. Brawo!", "en": "The recipe worked. Bravo!" } }]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Świeci przepis:", "en": "The recipe glows:" } },
+              {
+                "text": {
+                  "pl": "„Księżyce z lukrem: tylko rząd drugi i trzeci.”",
+                  "en": "“Moons with icing: only the second and the third row.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusta kartka", "en": "Empty sheet" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Przepis wygląda na pusty. Przeczyta go tylko Zielony, czyli Latarka UV.",
+                  "en": "The recipe looks empty. Only Green, the UV Torch, can read it."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "lock": { "length": 5, "without": [8] } },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z kuchni.",
+                  "en": "Press Action to leave the kitchen."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "baked" }],
+            "title": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." } }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi kuchni", "en": "Kitchen door" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Te drzwi czekają na zapach pierników.",
+                  "en": "This door is waiting for the smell of gingerbread."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "oven": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "baked" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star1Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                  "en": "Not yet. The icing in the recipe is different."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star4Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                  "en": "Not yet. The icing in the recipe is different."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "heart4Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                  "en": "Not yet. The icing in the recipe is different."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "moon1Iced" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                  "en": "Not yet. The icing in the recipe is different."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "ovenReady" },
+              { "type": "flag", "flag": "star2Iced" },
+              { "type": "flag", "flag": "star3Iced" },
+              { "type": "flag", "flag": "heart1Iced" },
+              { "type": "flag", "flag": "heart2Iced" },
+              { "type": "flag", "flag": "heart3Iced" },
+              { "type": "flag", "flag": "moon2Iced" },
+              { "type": "flag", "flag": "moon3Iced" },
+              { "type": "flag", "flag": "moon4Iced" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "baked" },
+              { "type": "message", "text": { "pl": "Upieczone! Ale pachnie!", "en": "Baked! What a smell!" } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "ovenReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie. W przepisie lukier jest inaczej.",
+                  "en": "Not yet. The icing in the recipe is different."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "effects": [
+              { "type": "setFlag", "flag": "ovenReady" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Drzwiczki naprawione! Piec może już piec.",
+                  "en": "The oven door is fixed! We can bake now."
+                }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ],
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "baked" }],
+            "title": { "pl": "Gorący piec", "en": "Hot oven" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Na piecu, w parze, widać cyfrę",
+                  "en": "A digit shows in the steam on the oven"
+                }
+              }
+            ],
+            "digit": { "drawnCode": "lock", "place": 3 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "ovenReady" }],
+            "title": { "pl": "Piec", "en": "Oven" },
+            "lines": [
+              { "text": { "pl": "Zróbcie lukier jak w przepisie.", "en": "Do the icing as in the recipe." } },
+              { "text": { "pl": "Rzędy liczcie od pieca.", "en": "Count the rows from the oven." } },
+              { "text": { "pl": "Akcja upiecze pierniki.", "en": "Action bakes the gingerbread." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Zepsuty piec", "en": "Broken oven" },
+            "lines": [
+              { "text": { "pl": "Drzwiczki odpadły.", "en": "The oven door has come off." } },
+              { "text": { "pl": "Akcja je naprawi.", "en": "Action fixes it." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Zepsuty piec", "en": "Broken oven" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Drzwiczki odpadły. Musi je obejrzeć ktoś, kto umie naprawiać.",
+                  "en": "The oven door has come off. Somebody who can repair things must look."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              { "text": { "pl": "„Dwie gwiazdki mają lukier.", "en": "“Two stars have icing." } },
+              {
+                "text": {
+                  "pl": "Są w sąsiednich rzędach, ale żadna w skrajnym.”",
+                  "en": "They are in neighbouring rows, but neither in an end row.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shelf": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "baked" },
+              { "type": "skill", "elf": "keenEar" }
+            ],
+            "title": { "pl": "Mysz szepcze", "en": "A mouse whispers" },
+            "lines": [{ "text": { "pl": "„Mniam! Zapamiętaj cyfrę”", "en": "“Yum! Remember the digit”" } }],
+            "digit": { "drawnCode": "lock", "place": 5 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Mysz szepcze", "en": "A mouse whispers" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Księżyc ma lukier, gdy gwiazdka i serce w jego rzędzie są takie same:",
+                  "en": "“A moon has icing when the star and the heart in its row are the same:"
+                }
+              },
+              {
+                "text": {
+                  "pl": "oba z lukrem albo oba bez. Inaczej nie.”",
+                  "en": "both with icing or both without. Otherwise not.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Półka z przyprawami", "en": "Shelf of spices" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś tu cichutko piszczy. Trzeba bardzo dobrego ucha.",
+                  "en": "Somebody squeaks very quietly. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [
+              { "type": "flag", "flag": "baked" },
+              { "type": "skill", "elf": "uvTorch" }
+            ],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [{ "text": { "pl": "Na przepisie świeci cyfra", "en": "A digit glows on the recipe" } }],
+            "digit": { "drawnCode": "lock", "place": 4 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "„Piec 8 minut.", "en": "“Bake for 8 minutes." } },
+              {
+                "text": {
+                  "pl": "Tylko jedno serce jest bez lukru: w ostatnim rzędzie, w którym gwiazdka też go nie ma.”",
+                  "en": "Only one heart is plain: in the last row where the star is plain, too.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pusta kartka", "en": "Empty sheet" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Przepis wygląda na pusty, ale tylko w zwykłym świetle.",
+                  "en": "The recipe looks empty, but only in ordinary light."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "Pod skrzynią", "en": "Under the crate" },
+            "lines": [{ "text": { "pl": "Na podłodze jest cyfra", "en": "There is a digit on the floor" } }],
+            "digit": { "drawnCode": "lock", "place": 1 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś pod nią jest. Trzeba kogoś naprawdę silnego.",
+                  "en": "Something is under it. It takes somebody really strong."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "tiny" }],
+            "title": { "pl": "W szybie", "en": "In the shaft" },
+            "lines": [
+              { "text": { "pl": "Ktoś napisał mąką cyfrę", "en": "Somebody wrote a digit in flour" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 2 }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "W środku coś się bieli. Trzeba się tam wcisnąć.",
+                  "en": "Something white is inside. Somebody has to squeeze in."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
