@@ -61,6 +61,12 @@ a word on the TV; use a symbol, a digit or a color instead.
 | lantern                        | Lampa                     |
 | valve                          | zawór                     |
 | boiler                         | kocioł                    |
+| cabinet of drawers             | szafka z szufladami       |
+| drawer                         | szuflada                  |
+| letter to Santa                | list do Mikołaja          |
+| sorting machine                | sortownica                |
+| mitten                         | rękawiczka                |
+| snowflake                      | śnieżynka                 |
 
 ## 1. Game loop
 
@@ -170,7 +176,16 @@ No solution here, because Bartosz plays it: it is in spec 022, which has spoiler
 On the TV the valves have signs and not names. Easy has a bigger light, a shorter code and clearer clues; Hard has a smaller light, a longer code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 023, which has spoilers.
 
-## 6d. Room 10 – Santa's Bedroom
+## 6d. Room 5 – Letter Sorting Room
+
+14×10 tiles, 5–10 min on Normal. The second room of the first floor: a letter to Santa is lost in one of eight cabinets of drawers
+along two walls, and everybody knows a different piece of where it is. It is a search, not carrying: nothing is carried and nothing
+has an order. Pedals start the sorting machine, so the players who do not read clues have something to do at the same time.
+On the TV the cabinets have signs and not names, two of them new: the mitten and the snowflake. Easy has a shorter code and clearer
+clues; Hard has a longer code, a decoy and no names of elves.
+No solution here, because Bartosz plays it: it is in spec 028, which has spoilers.
+
+## 6e. Room 10 – Santa's Bedroom
 
 12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
 this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.

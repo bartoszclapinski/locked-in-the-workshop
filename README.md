@@ -5,8 +5,8 @@ and 2–6 people control elves from their phones. Every phone sees something dif
 
 The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
 
-> Status: **lobby with the elf choice and five rooms, playable from the first to the last, with the map of the factory between them and three difficulty levels, and with a game that can be played on after a break (up to S-41), in Polish and English** – phones join with
-> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The adventure has five rooms so far: the Packing Room, the Parcel Warehouse, the Reindeer Stable, the dark Boiler Room and, as the end of the story, Santa's Bedroom.
+> Status: **lobby with the elf choice and six rooms, playable from the first to the last, with the map of the factory between them and three difficulty levels, and with a game that can be played on after a break (up to S-42), in Polish and English** – phones join with
+> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The adventure has six rooms so far: the Packing Room, the Parcel Warehouse, the Reindeer Stable, the dark Boiler Room, the Letter Sorting Room and, as the end of the story, Santa's Bedroom.
 
 ## Getting started
 
@@ -61,7 +61,7 @@ typing anything, also after opening the address again in the same browser. Befor
 closing the page, waiting a minute and joining again. After Start the seat waits as long as anybody is connected; the lobby opens again 10 minutes after the
 last phone is gone, or after a restart of the server; finished rooms are saved (see below). For tests these times can be changed with `LOBBY_SEAT_MS` and `GAME_SEATS_MS` (milliseconds).
 
-**From room to room** – when a room is complete, the host taps **Następny pokój**, the TV shows the map of the factory, the elves walk on it for 6 seconds, and the next room of `content/adventure.json` opens with the same elves; after the last one the TV shows the ending of the story, and the host can play again. Today the adventure has five rooms on three floors.
+**From room to room** – when a room is complete, the host taps **Następny pokój**, the TV shows the map of the factory, the elves walk on it for 6 seconds, and the next room of `content/adventure.json` opens with the same elves; after the last one the TV shows the ending of the story, and the host can play again. Today the adventure has six rooms on three floors.
 `ADVENTURE_DIR=tests/adventures/three-rooms npm run start` plays three small test rooms instead (PowerShell: see `src/server/README.md`).
 
 **A break, or a restart of the laptop** – the game saves itself after every room, and the TV says „Zapisano. To dobry moment na przerwę.” Then the laptop can be switched off. After the next `npm run start` the room code is the same, phones whose page stayed open join by themselves, and the TV says which room comes next. If the laptop got another address in the meantime, everybody scans the new QR code.

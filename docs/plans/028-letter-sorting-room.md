@@ -1,7 +1,7 @@
 # Plan 028. Room 5: Letter Sorting Room
 
 - Spec: `docs/specs/028-letter-sorting-room.md` (story S-42)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Branch: `feat/028-letter-sorting-room` (in night mode `night/2026-12-20`, rule 1)
 
@@ -199,7 +199,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Commit: `feat(028): the adventure goes on in the Letter Sorting Room`
 - [x] 7. **E2E** (60) — criteria 2, 16, 18. `tests/e2e/adventure-end.spec.ts`, 1 TV and 2 phones on Easy: after the Boiler Room the map with six names, `goOn('letter-sorting-room')`, the starting tiles; eight `tv-object` with the look `drawers`, none open; the replay of the solver; after the snowflake `[data-id="snowflake"][data-open="true"]`, and the phone shows „List do Mikołaja” with the digit in ink blue; „Pokój ukończony”; `goOn('santas-bedroom')` and the rest as today. **Write down how long the file takes** (about 2 minutes today, limit 4); above 3 minutes 15 seconds stop and split, see Choice 5. Then **all** E2E files.
   - Commit: `test(028): two phones find the letter`
-- [ ] 8. **Documents** (45) — see below. Test: `npm run check`.
+- [x] 8. **Documents** (45) — see below. Test: `npm run check`.
   - Commit: `docs(028): the Letter Sorting Room in the guides`
 
 **Documents of step 8:**
