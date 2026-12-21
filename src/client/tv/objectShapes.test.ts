@@ -14,6 +14,7 @@ import type { Tile } from '../../shared/grid/tile';
 import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { BUCKET_LOOKS, type BucketLook } from '../../shared/rooms/items';
 import {
+  COOKIE_SIGNS,
   DRAWERS_SIGNS,
   OBJECT_LOOKS,
   OPENING_LOOKS,
@@ -76,7 +77,7 @@ describe('the shapes of the furniture', () => {
     const object: TvObject = { id: 'thing', look, tiles: [{ x: 2, y: 3 }], open: false };
     const flat = flatShapes([object], projection);
     const standing = standingPieces([object], projection);
-    expect(flat.length > 0).toBe(['runeBoard', 'shaft', 'door'].includes(look));
+    expect(flat.length > 0).toBe(['runeBoard', 'shaft', 'door', 'cookie'].includes(look));
     expect(standing.length > 0).toBe(flat.length === 0);
     for (const { shapes } of standing) expect(shapes.length).toBeGreaterThan(0);
   });
@@ -859,6 +860,83 @@ describe('the toys of the Toy Workshop', () => {
     expect(pixels.length).toBeGreaterThan(1000);
     const seen = pixels.filter(({ x, y }) => !isIn(x, y, inFront));
     expect(seen.length / pixels.length).toBeGreaterThanOrEqual(0.75);
+  });
+});
+
+describe('a cookie', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tile = { x: 5, y: 4 };
+  const cookie = (open: boolean, sign?: ObjectSign): Shape[] => {
+    const object = { id: 'cookie', look: 'cookie', tiles: [tile], open } as const;
+    const objects = [sign === undefined ? object : { ...object, sign }];
+    expect(standingPieces(objects, big)).toEqual([]);
+    return flatShapes(objects, big);
+  };
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+  /** From 0 = black to 1 = white. */
+  const luminance = (fill: number): number => {
+    const [r, g, b] = [16, 8, 0].map((shift) => {
+      const part = ((fill >> shift) & 0xff) / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  it.each(COOKIE_SIGNS)('lies in the columns of its tile, big and flat: %s', (sign) => {
+    for (const open of [false, true]) {
+      const { left, right, top, bottom } = bounds(cookie(open, sign));
+      expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+      expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+      expect(top).toBeGreaterThanOrEqual(project(big, tile.x, tile.y).y);
+      expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+      expect(right - left).toBeGreaterThanOrEqual(56);
+      expect(bottom - top).toBeLessThanOrEqual(40);
+    }
+  });
+
+  it('has only real points, also without a sign', () => {
+    for (const sign of [undefined, ...COOKIE_SIGNS]) {
+      for (const open of [false, true]) {
+        const all = cookie(open, sign).flatMap((shape) => shape.points);
+        expect(all.length).toBeGreaterThan(0);
+        expect(all.filter(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y))).toEqual([]);
+      }
+    }
+  });
+
+  it('has three different shapes when all colors are left out', () => {
+    for (const open of [false, true]) {
+      expect(new Set(COOKIE_SIGNS.map((sign) => points(cookie(open, sign)))).size).toBe(3);
+      // Not only in small parts: also their outlines differ.
+      const boxes = COOKIE_SIGNS.map((sign) => JSON.stringify(bounds(cookie(open, sign))));
+      expect(new Set(boxes).size).toBe(3);
+    }
+  });
+
+  it.each(COOKIE_SIGNS)('with icing has more shapes than a plain one, not other colors: %s', (sign) => {
+    const [plain, iced] = [cookie(false, sign), cookie(true, sign)];
+    expect(points(iced)).not.toBe(points(plain));
+    expect(iced.slice(0, plain.length)).toEqual(plain);
+    const added = iced.slice(plain.length).map(({ fill }) => fill);
+    expect(added).toContain(0xfff1dc);
+    // The icing and three sweets.
+    expect(new Set(added).size).toBe(4);
+    expect(plain.map(({ fill }) => fill)).not.toContain(0xfff1dc);
+  });
+
+  it.each(COOKIE_SIGNS)('has a dark edge under its dough, or it would be lost on the floor: %s', (sign) => {
+    const plain = cookie(false, sign);
+    const dough = plain.at(-1);
+    const edges = plain.slice(0, -1);
+    expect(dough?.fill).toBe(0x9c5a2c);
+    expect(edges.length).toBeGreaterThan(0);
+    for (const edge of edges) {
+      expect(luminance(edge.fill)).toBeLessThan(luminance(dough?.fill ?? 0) / 2);
+    }
+    const [inside, outside] = [bounds(dough ? [dough] : []), bounds(edges)];
+    expect(outside.left).toBeLessThan(inside.left);
+    expect(outside.right).toBeGreaterThan(inside.right);
+    expect(outside.bottom).toBeGreaterThan(inside.bottom);
   });
 });
 

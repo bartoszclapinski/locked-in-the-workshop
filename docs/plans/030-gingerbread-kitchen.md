@@ -1,7 +1,7 @@
 # Plan 030. Room 7: Gingerbread Kitchen
 
 - Spec: `docs/specs/030-gingerbread-kitchen.md` (story S-44)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/030-gingerbread-kitchen` (in night mode `night/2026-12-20`, rule 1)
 
@@ -197,7 +197,7 @@ Found by running the whole Vitest suite on the draft (_measured_) and by `grep`.
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first and are seen to fail; it ends with a green `npm run check`, the step ticked off here, and one commit.
 
-- [ ] 1. **Three flat cookies with an open shape** (60) — criteria 4, 15.
+- [x] 1. **Three flat cookies with an open shape** (60) — criteria 4, 15.
   - `objects.test.ts`: each sign is read; missing, `bell`, `drum`, `''`, `null` refused with the place; `openWhen` accepted; `COOKIE_SIGNS` is exactly the three. `protocol.test.ts`: `cookie` with each sign; refused without one and with `sun`. `tvView.test.ts`: the sign is sent.
   - `objectShapes.test.ts`, new `describe('a cookie')`: flat and never a standing piece; in the columns of its tile, at least 56 px wide and at most 40 px high; every point is a finite number; **three different shapes with all colors left out**, plain and open; open differs from plain also without colors, and everything of the plain one is still there; the edge is darker than the dough and drawn under it.
   - Then the code. **Look at a picture** of all six on the floor, with and without an elf on them.

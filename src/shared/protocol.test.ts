@@ -668,6 +668,11 @@ describe('tvView', () => {
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 
+  it.each(['star', 'heart', 'moon'])('can have a big cookie with this sign: %s', (sign) => {
+    const objects = [{ ...table, look: 'cookie', sign }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
   it.each([
     ['conveyor', 'presents'],
     ['table', 'noteAndCandle'],
@@ -779,6 +784,8 @@ describe('tvView', () => {
     [{ ...table, look: 'drawers', sign: 'drum' }],
     [{ ...table, look: 'toy' }],
     [{ ...table, look: 'toy', sign: 'star' }],
+    [{ ...table, look: 'cookie' }],
+    [{ ...table, look: 'cookie', sign: 'sun' }],
     [{ ...table, look: 'reindeer', sign: 'mitten' }],
     [{ ...table, look: 'valve', sign: 'snowflake' }],
     [{ ...table, decor: 'presents' }],

@@ -12,7 +12,7 @@ const CARROT = { root: 0xef7f1f, tops: 0x4fae55 };
 const ACORN = { nut: 0xdb9440, cap: 0x5a3517, light: 0xf6cf94 };
 const SUGAR = { left: 0xdfe5ee, right: 0xbcc6d4, top: 0xffffff, edge: 0x8f9bab };
 const MOSS = { dark: 0x2f6b2c, light: 0x6aa544 };
-const GINGERBREAD = { dough: 0x9c5a2c, icing: 0xfff1dc };
+export const GINGERBREAD = { dough: 0x9c5a2c, icing: 0xfff1dc };
 
 /** Of the rim above the floor. */
 export const BUCKET_HEIGHT = 0.42;

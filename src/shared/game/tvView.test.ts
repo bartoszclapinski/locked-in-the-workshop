@@ -179,6 +179,15 @@ describe('viewForTv', () => {
     ]);
   });
 
+  it('has the sign of a big cookie', () => {
+    const { id, ...file } = room;
+    const objects = [{ id: 'one', look: 'cookie', sign: 'moon', tiles: [{ x: 2, y: 3 }], blocks: false }];
+    const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects });
+    expect(viewForTv(game, lobby, furnished, info).objects).toEqual([
+      { id: 'one', look: 'cookie', tiles: [{ x: 2, y: 3 }], open: false, sign: 'moon' },
+    ]);
+  });
+
   it('has the decoration of an object, and no field for it on the others', () => {
     const { id, ...file } = room;
     const belt = (id: string, x: number, more: object = {}): object => ({

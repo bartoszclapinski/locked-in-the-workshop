@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
-import { DRAWERS_SIGNS, OBJECT_LOOKS, REINDEER_SIGNS, TOY_SIGNS, VALVE_SIGNS, readObjects } from './objects';
+import {
+  COOKIE_SIGNS,
+  DRAWERS_SIGNS,
+  OBJECT_LOOKS,
+  REINDEER_SIGNS,
+  TOY_SIGNS,
+  VALVE_SIGNS,
+  readObjects,
+} from './objects';
 
 const size = { cols: 8, rows: 7 };
 
@@ -53,11 +61,11 @@ describe('the sign of a reindeer', () => {
     );
   });
 
-  it.each(OBJECT_LOOKS.filter((look) => !['reindeer', 'valve', 'drawers', 'toy'].includes(look)))(
+  it.each(OBJECT_LOOKS.filter((look) => !['reindeer', 'valve', 'drawers', 'toy', 'cookie'].includes(look)))(
     'is refused on another look: %s',
     (look) => {
       expect(() => read({ look, sign: 'star' })).toThrow(
-        new Error('objects[0].sign is only for the looks reindeer, valve, drawers, toy'),
+        new Error('objects[0].sign is only for the looks reindeer, valve, drawers, toy, cookie'),
       );
     },
   );
@@ -150,6 +158,36 @@ describe('a big toy', () => {
   it('can be opened by a flag', () => {
     const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'plays' }] }];
     expect(read({ openWhen: 'plays', rules })?.openWhen).toBe('plays');
+  });
+});
+
+describe('a big cookie', () => {
+  const cookie = { id: 'thing', look: 'cookie', tiles: [{ x: 2, y: 3 }], blocks: false, sign: 'star' };
+  const read = (change: object) => readObjects([{ ...cookie, ...change }], size)[0];
+
+  it.each(['star', 'heart', 'moon'])('has the sign as it is written: %s', (sign) => {
+    expect(read({ sign })?.sign).toBe(sign);
+  });
+
+  it('has three signs', () => {
+    expect(COOKIE_SIGNS).toEqual(['star', 'heart', 'moon']);
+  });
+
+  it('needs a sign', () => {
+    expect(() => read({ sign: undefined })).toThrow(
+      new Error('objects[0].sign is missing, and the look cookie needs one'),
+    );
+  });
+
+  it.each(['bell', 'drum', '', null])('is refused with the sign %o', (sign) => {
+    expect(() => read({ sign })).toThrow(
+      new Error(`objects[0].sign is not a known sign: ${JSON.stringify(sign)}`),
+    );
+  });
+
+  it('can be opened by a flag', () => {
+    const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'iced' }] }];
+    expect(read({ openWhen: 'iced', rules })?.openWhen).toBe('iced');
   });
 });
 

@@ -5,6 +5,7 @@ import type { BucketLook } from '../../shared/rooms/items';
 import type { ObjectLook, ObjectSign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
 import { boiler, valve } from './boilerShapes';
+import { cookie } from './cookieShapes';
 import { drawers } from './drawersShapes';
 import { eatenBy } from './eaten';
 import { box, circle, cut, line, round, sized, type At } from './isoBox';
@@ -23,7 +24,7 @@ export interface ObjectPiece {
   readonly shapes: readonly Shape[];
 }
 
-type FlatLook = 'runeBoard' | 'shaft' | 'door';
+type FlatLook = 'runeBoard' | 'shaft' | 'door' | 'cookie';
 type StandingLook = Exclude<ObjectLook, FlatLook>;
 
 // Shapes and colors of `scene()` in file 01, converted once from oklch. Sizes are in tiles, heights in pixels.
@@ -74,8 +75,8 @@ const CLOCK = {
 
 /** The things on the floor and on the walls: an elf never stands behind them, so they belong to the empty room. */
 export function flatShapes(objects: readonly TvObject[], projection: Projection): Shape[] {
-  return objects.flatMap(({ look, tiles, open }) =>
-    isFlat(look) ? FLAT[look](atFirst(tiles, projection), open) : [],
+  return objects.flatMap(({ look, sign, tiles, open }) =>
+    isFlat(look) ? FLAT[look](atFirst(tiles, projection), open, sign) : [],
   );
 }
 
@@ -113,7 +114,12 @@ function atFirst(tiles: readonly Tile[], projection: Projection): At {
   return (x, y, z) => project(projection, left + x, back + y, z);
 }
 
-const FLAT: Record<FlatLook, (at: At, open: boolean) => Shape[]> = { runeBoard, shaft, door };
+const FLAT: Record<FlatLook, (at: At, open: boolean, sign: ObjectSign | undefined) => Shape[]> = {
+  runeBoard,
+  shaft,
+  door,
+  cookie,
+};
 
 /** The piece number `i` of `count`; the tiles go along `x`. `origin` is the first tile, for what knows its wall. */
 const STANDING: Record<
