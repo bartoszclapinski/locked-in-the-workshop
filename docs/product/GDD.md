@@ -76,6 +76,11 @@ a word on the TV; use a symbol, a digit or a color instead.
 | oven                           | piec                      |
 | recipe                         | przepis                   |
 | row (of cookies)               | rząd                      |
+| rune                           | runa                      |
+| book                           | księga                    |
+| spell                          | zaklęcie                  |
+| dictionary                     | słownik                   |
+| stand (of a book)              | pulpit                    |
 | letter to Santa                | list do Mikołaja          |
 | sorting machine                | sortownica                |
 | mitten                         | rękawiczka                |
@@ -212,7 +217,14 @@ A mistake costs nothing here. There are no pressure plates and nothing is carrie
 On the TV the cookies have no names, only shapes: a star, a heart and a moon. Easy has a shorter code, clearer clues and an oven that helps a little; Hard has a longer code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 030, which has spoilers.
 
-## 6g. Room 10 – Santa's Bedroom
+## 6g. Room 8 – Rune Library
+
+14×10 tiles, 5–10 min on Normal. The second room of the second floor, quiet after the cheerful kitchen: four big magic books on stands show old elf runes, and everybody knows a different piece of the forgotten elf language. The pages turn on the TV, and everybody can turn them.
+A mistake costs nothing here. There are no pressure plates and nothing is carried.
+On the TV the runes have no names, only shapes: a star, a moon, a heart and a drop; the phones name them. Easy has a shorter code, clearer clues and a door that helps a little; Hard has a longer code, a decoy and no names of elves.
+No solution here, because Bartosz plays it: it is in spec 031, which has spoilers.
+
+## 6h. Room 10 – Santa's Bedroom
 
 12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
 this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.

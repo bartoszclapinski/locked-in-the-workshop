@@ -1,7 +1,7 @@
 # Plan 031. Room 8: Rune Library
 
 - Spec: `docs/specs/031-rune-library.md` (story S-45)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/031-rune-library` (in night mode `night/2026-12-20`, rule 1)
 
@@ -254,7 +254,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - After the first page exactly this book has a sign. `countAllPixels` finds the ink on its pages where no elf stands, and none at the same place of a book that is still closed. After the wrong spell the phone names the fourth book, and three books have a sign. After the right one the digit of the third book is gold. Then „Pokój ukończony”, `goOn('santas-bedroom')` and the rest as before.
   - Then **all** E2E files. Write down the times. Above 3:15 for `adventure-end.spec.ts`: see question 2.
   - Commit: `test(031): two phones say the spell`
-- [ ] 9. **Documents** (45), see below. Test: `npm run check`.
+- [x] 9. **Documents** (45), see below. Test: `npm run check`.
   - Commit: `docs(031): the Rune Library in the guides`
 
 **Documents of step 9:**
