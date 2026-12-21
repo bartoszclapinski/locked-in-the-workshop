@@ -28,8 +28,8 @@ function onTv(game: GameState, room: Room): string {
   return JSON.stringify([
     elves,
     room.items.map(({ id }) => game.items[id]),
-    // Which, not how many: one can close when another one opens.
-    roomNow(room, game).objects.flatMap(({ id, isOpen }) => (isOpen ? [id] : [])),
+    // Each one, not how many are open; the sign of a book also changes while its `open` stays the same.
+    roomNow(room, game).objects.map(({ id, isOpen, sign = null }) => [id, isOpen, sign]),
     room.plates.map(({ flag }) => game.flags.includes(flag)),
   ]);
 }
@@ -39,7 +39,7 @@ function shown({ players, items, objects, plates }: TvRoomMessage): string {
   return JSON.stringify([
     players.map(({ elf, tile, looking }) => `${elf} ${tile ? nameOf(tile) : '-'} ${looking}`),
     items.map(({ at }) => at),
-    objects.flatMap(({ id, open }) => (open ? [id] : [])),
+    objects.map(({ id, open, sign = null }) => [id, open, sign]),
     plates.map((group) => group.plates.every(({ state }) => state === 'done')),
   ]);
 }
