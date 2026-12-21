@@ -1,7 +1,7 @@
 # Plan 029. Room 6: Toy Workshop
 
 - Spec: `docs/specs/029-toy-workshop.md` (story S-43)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/029-toy-workshop` (in night mode `night/2026-12-20`, rule 1)
 
@@ -216,7 +216,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
 - [x] 8. **E2E** (45) — criteria 2, 18, 20. `adventure-end.spec.ts` with `familyFrom('toy-workshop')`, 1 TV and 2 phones on Easy: `hurryTo('toy-workshop')`; four `tv-object` with the look `toy`, none open; the replay of the solver with `mistake`. After the first note only `bear` is open; after the wrong toy its phone has the message and still only `bear` is open; after the melody all four are open; a digit at the duck is gold. Then „Pokój ukończony”, `goOn('santas-bedroom')` and the rest as before.
   - Then **all** E2E files, with nothing else running. Write down the times; no file of the adventure above 3:15.
   - Commit: `test(029): two phones play the concert`
-- [ ] 9. **Documents** (45), see below. Test: `npm run check`.
+- [x] 9. **Documents** (45), see below. Test: `npm run check`.
   - Commit: `docs(029): the Toy Workshop in the guides`
 
 **Documents of step 9:**

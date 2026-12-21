@@ -63,6 +63,14 @@ a word on the TV; use a symbol, a digit or a color instead.
 | boiler                         | kocioł                    |
 | cabinet of drawers             | szafka z szufladami       |
 | drawer                         | szuflada                  |
+| big toy                        | duża zabawka              |
+| drum                           | bęben                     |
+| duck                           | kaczka                    |
+| train                          | pociąg                    |
+| bear                           | miś                       |
+| concert                        | koncert                   |
+| melody                         | melodia                   |
+| note                           | dźwięk                    |
 | letter to Santa                | list do Mikołaja          |
 | sorting machine                | sortownica                |
 | mitten                         | rękawiczka                |
@@ -185,7 +193,14 @@ On the TV the cabinets have signs and not names, two of them new: the mitten and
 clues; Hard has a longer code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 028, which has spoilers.
 
-## 6e. Room 10 – Santa's Bedroom
+## 6e. Room 6 – Toy Workshop
+
+14×10 tiles, 5–10 min on Normal. The third room of the first floor: four big toys have to play a concert together, and everybody knows a different piece of the melody. Everybody can play, so there is something to do for each elf at the same time.
+A mistake costs a little here, except on Easy: a few seconds, never the game. The room works with a quiet TV, because a toy that plays is seen and not only heard. There are no pressure plates.
+On the TV the toys have no names, only shapes: a drum, a duck, a train and a bear. Easy has a shorter melody and code and clearer clues; Hard has a longer melody and code, a decoy and no names of elves.
+No solution here, because Bartosz plays it: it is in spec 029, which has spoilers.
+
+## 6f. Room 10 – Santa's Bedroom
 
 12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
 this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.
