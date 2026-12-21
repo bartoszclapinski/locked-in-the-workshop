@@ -19,6 +19,7 @@ import {
   ALL_SETTINGS,
   BOOKS,
   CLUE_MEANINGS,
+  Solver,
   settingsFor,
   type BookId,
   type Clue,
@@ -823,5 +824,108 @@ describe('Hard', () => {
     const codes = (level: Level) => Array.from({ length: 200 }, (_, seed) => codeIn(ROOMS[level], seed));
     expect(codes('hard').filter((code) => code.includes('6'))).toEqual([]);
     expect(codes('normal').some((code) => code.includes('6'))).toBe(true);
+  });
+});
+
+const SEEDS = [TEST_SEED, 1, 2, 3, 4];
+const COUNTS = [2, 3, 4, 5, 6];
+/** Every choice of 2 to 6 elves. */
+const CHOICES = ELF_IDS.reduce<ElfId[][]>(
+  (choices, elf) => [...choices, ...choices.map((choice) => [...choice, elf])],
+  [[]],
+).filter(({ length }) => length >= 2);
+/** From closed: one press for the star, four for the drop. */
+const PRESSES: Record<Level, number> = { easy: 10, normal: 9, hard: 8 };
+
+describe.each(LEVELS)('the whole rune library on %s', (level) => {
+  const room = ROOMS[level];
+  const started = (elves: number | readonly ElfId[], seed = TEST_SEED) =>
+    new Solver(new Play(room, elves, seed));
+  /** Every message that any phone has shown during the game. */
+  function watched({ play }: Solver): string[] {
+    const seen: string[] = [];
+    const act = play.act.bind(play);
+    play.act = (elf, action) => {
+      const before = play.game.toasts[elf];
+      act(elf, action);
+      const toast = play.game.toasts[elf];
+      if (toast && toast !== before && typeof toast.text === 'object') seen.push(toast.text.pl);
+    };
+    return seen;
+  }
+  const WRONG = [SILENCE, ...CHECK].map(({ pl }) => pl);
+  const PAGES = Object.values(PAGE).map(({ pl }) => pl);
+  const wrongIn = (messages: readonly string[]): string[] => messages.filter((one) => WRONG.includes(one));
+  const expectCompleted = ({ play }: Solver, message?: string): void => {
+    expect(play.game.completed?.title.en, message).toBe(
+      'Shhh! The library is open. Santa is getting closer!',
+    );
+  };
+
+  it.each(COUNTS.flatMap((count) => SEEDS.map((seed) => [count, seed] as const)))(
+    'is completed by %i players with the seed %i, and the door never says no',
+    (count, seed) => {
+      const solver = started(count, seed);
+      const messages = watched(solver);
+      solver.solve();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+      expect(messages.filter((one) => one === AWAKE.pl)).toHaveLength(1);
+      expect(messages.filter((one) => PAGES.includes(one))).toHaveLength(PRESSES[level]);
+    },
+  );
+
+  it('is completed by every choice of elves, also after one wrong spell', () => {
+    expect(CHOICES).toHaveLength(57);
+    for (const elves of CHOICES) {
+      for (const mistake of [false, true]) {
+        const solver = started(elves);
+        const messages = watched(solver);
+        solver.solve({ mistake });
+        expectCompleted(solver, elves.join());
+        expect(wrongIn(messages), elves.join()).toHaveLength(mistake ? 1 : 0);
+      }
+    }
+  }, 20_000);
+
+  it.each(COUNTS)('is completed by %i players who say the spell once with a closed book', (count) => {
+    const solver = started(count);
+    const messages = watched(solver);
+    solver.solve({ mistake: true });
+    expectCompleted(solver);
+    expect(wrongIn(messages)).toEqual([level === 'easy' ? CHECK[3].pl : SILENCE.pl]);
+  });
+
+  it('is completed when the clues and the digits come before the repair', () => {
+    const solver = started(4);
+    solver.readClues();
+    solver.findFirstDigits();
+    solver.repair();
+    solver.turnPages();
+    expect(solver.saySpell()).toBe(true);
+    solver.leave();
+    expectCompleted(solver);
+  });
+
+  describe.each([false, true])('when a player disappears and comes back: %s', (isBack) => {
+    it.each(ELF_IDS)('keeps the runes and is completed although %s disappeared in the middle', (elf) => {
+      const solver = started(ELF_IDS);
+      const { play } = solver;
+      solver.repair();
+      solver.readClues();
+      solver.turnPages({ presses: 3 });
+      const [signs, { flags }] = [signsOnTv(play), play.game];
+      expect(signs.filter((sign) => sign !== null).length).toBeGreaterThan(1);
+      play.lose(elf);
+      if (isBack) play.comeBack(elf);
+      expect([signsOnTv(play), play.game.flags]).toEqual([signs, flags]);
+      const messages = watched(solver);
+      solver.turnPages();
+      expect(solver.saySpell()).toBe(true);
+      solver.findFirstDigits();
+      solver.leave();
+      expectCompleted(solver);
+      expect(wrongIn(messages)).toEqual([]);
+    });
   });
 });
