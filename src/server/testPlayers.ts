@@ -70,21 +70,34 @@ export async function receiveMap(client: TestClient): Promise<MapMessage> {
   return (await client.until(isMap)) as MapMessage;
 }
 
+interface Press {
+  at: number;
+  isAnswered: boolean;
+}
+
 /** When each phone pressed Action last, or when the server answered it: a busy server may read the press late. */
-const pressedAt = new WeakMap<TestClient, number>();
+const lastPress = new WeakMap<TestClient, Press>();
+
+function notePress(phone: TestClient): void {
+  const isFirst = !lastPress.has(phone);
+  lastPress.set(phone, { at: performance.now(), isAnswered: false });
+  if (!isFirst) return;
+  // One listener for all presses: an Action that changes no view gets no answer, so listeners of their own would add up.
+  phone.socket.on('message', () => {
+    if (lastPress.get(phone)?.isAnswered === false) {
+      lastPress.set(phone, { at: performance.now(), isAnswered: true });
+    }
+  });
+}
 
 export function send(phone: TestClient, fields: object): void {
-  if ('t' in fields && fields.t === 'action') {
-    const now = (): void => void pressedAt.set(phone, performance.now());
-    now();
-    phone.socket.once('message', now);
-  }
+  if ('t' in fields && fields.t === 'action') notePress(phone);
   phone.socket.send(JSON.stringify({ v: 0, ...fields }));
 }
 
 /** Action after the pause of a deliberate press: the server ignores a second one of the same player that is too early. */
 export async function pressAction(phone: TestClient): Promise<void> {
-  const missing = (pressedAt.get(phone) ?? -Infinity) + DOUBLE_TAP_MS + 20 - performance.now();
+  const missing = (lastPress.get(phone)?.at ?? -Infinity) + DOUBLE_TAP_MS + 20 - performance.now();
   if (missing > 0) await new Promise((resolve) => setTimeout(resolve, missing));
   send(phone, { t: 'action' });
 }

@@ -258,6 +258,20 @@ describe.each(LEVELS)('the bands on the floor on %s', (level) => {
     }
   });
 
+  it('change nothing for the Magnifier', () => {
+    const bare = { ...room, objects: room.objects.filter(({ look }) => look !== 'tray') };
+    expect(bare.objects).toHaveLength(room.objects.length - TRAYS.length);
+    for (const tile of TRAYS.flatMap(({ tiles }) => tiles)) {
+      const [withTrays, without] = [room, bare].map((one) => {
+        const play = new Play(one, TWO, TEST_SEED);
+        play.game = { ...play.game, tiles: { ...play.game.tiles, tiny: tile } };
+        play.act('tiny', { t: 'inspect' });
+        return play.game;
+      });
+      expect(withTrays, nameOf(tile)).toEqual(without);
+    }
+  });
+
   it('look the same on the TV with any icing, after the baking, and for 2 and 6 players', () => {
     const expected = TRAYS.map(({ id, tiles }) => ({ id, look: 'tray', tiles, open: false }));
     const allIced = COOKIE_IDS.map(iced);
