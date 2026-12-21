@@ -28,6 +28,8 @@ export interface ServerConfig {
    * folder where the server is started.
    */
   savesDir: string | null;
+  /** Open the TV page in the browser of the laptop. Only with `--prod`; `OPEN_BROWSER=0` turns it off. */
+  openBrowser: boolean;
 }
 
 const DEFAULT_PORT = 3000;
@@ -36,8 +38,10 @@ export function parseConfig(
   argv: readonly string[],
   env: Readonly<Record<string, string | undefined>>,
 ): ServerConfig {
+  const prod = argv.includes('--prod');
+  const mayOpenBrowser = parseSwitch('OPEN_BROWSER', env.OPEN_BROWSER, true);
   return {
-    prod: argv.includes('--prod'),
+    prod,
     port: parsePort(env.PORT),
     host: '0.0.0.0',
     lanIp: parseLanIp(env.LAN_IP),
@@ -49,6 +53,7 @@ export function parseConfig(
     walkMs: parseMs('WALK_MS', env.WALK_MS, WALK_MS),
     seed: parseSeed(env.GAME_SEED),
     savesDir: parseSavesDir(env),
+    openBrowser: prod && mayOpenBrowser,
   };
 }
 
@@ -68,6 +73,12 @@ function parseMs(name: string, raw: string | undefined, defaultMs: number): numb
     throw new Error(`${name} must be a whole number of milliseconds above 0, got "${raw}".`);
   }
   return ms;
+}
+
+function parseSwitch(name: string, raw: string | undefined, byDefault: boolean): boolean {
+  if (raw === undefined) return byDefault;
+  if (raw !== '0' && raw !== '1') throw new Error(`${name} must be 0 or 1, got "${raw}".`);
+  return raw === '1';
 }
 
 /** The error does not repeat the value, because the seed gives away the codes. */

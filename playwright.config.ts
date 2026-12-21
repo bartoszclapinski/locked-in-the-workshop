@@ -31,6 +31,8 @@ export default defineConfig({
       GAME_SEATS_MS: '4000',
       // So that the tests know the codes, see `codeOn` in `tests/e2e/pages.ts`.
       GAME_SEED: String(TEST_SEED),
+      // A test run never opens a window on this computer.
+      OPEN_BROWSER: '0',
     },
     url: `http://localhost:${E2E_PORT}/tv/`,
     reuseExistingServer: !process.env.CI,

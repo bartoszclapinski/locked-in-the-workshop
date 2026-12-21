@@ -199,7 +199,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 
 - [x] 1. **The redirect keeps the setting** (15 min). Commit `fix(033): /tv?picture=720 keeps its setting`.
   - `http.test.ts`: `/tv?picture=720` → 301 to `/tv/?picture=720`; two question marks and an address in the query (`/tv?next=//example.com`) stay behind `/tv/?`; `//tv?a=1` → `/tv/?a=1`; `/tv%2f..?a=1` → `/?a=1`; without `?` the existing tests.
-- [ ] 2. **The start as a function, and the setting** (45 min). Nothing is opened yet. Commit `refactor(033): the start of the game can be tested, with the setting OPEN_BROWSER`.
+- [x] 2. **The start as a function, and the setting** (45 min). Nothing is opened yet. Commit `refactor(033): the start of the game can be tested, with the setting OPEN_BROWSER`.
   - `config.test.ts`: on with `--prod`; off with `0`; on with `1`; off without `--prod`, also with `1`; `''`, `2`, `yes`, ` 0` are refused in both modes with the name and the value.
   - `startGame.test.ts`, in the process of the test, with `PORT=0`, a temporary `SAVES_DIR` and a temporary `dist/` with `tv/index.html` (CI has no built pages): `--prod` serves `/tv/` and prints the address with the real port; a missing `dist/` and a busy port are errors with the messages of today.
   - Code: `config.ts`, `startGame.ts`, `main.ts`, `playwright.config.ts` (before anything can open). `main.test.ts` stays green unchanged.

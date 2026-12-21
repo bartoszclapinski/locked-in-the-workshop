@@ -14,11 +14,27 @@ describe('parseConfig', () => {
       walkMs: 6000,
       seed: null,
       savesDir: SAVES_DIR,
+      openBrowser: false,
     });
   });
 
   it('reads --prod', () => {
     expect(parseConfig(['--prod'], {}).prod).toBe(true);
+  });
+
+  it('opens the browser only with --prod, unless OPEN_BROWSER=0', () => {
+    expect(parseConfig(['--prod'], {}).openBrowser).toBe(true);
+    expect(parseConfig(['--prod'], { OPEN_BROWSER: '1' }).openBrowser).toBe(true);
+    expect(parseConfig(['--prod'], { OPEN_BROWSER: '0' }).openBrowser).toBe(false);
+    expect(parseConfig([], { OPEN_BROWSER: '1' }).openBrowser).toBe(false);
+  });
+
+  describe.each([[[]], [['--prod']]])('with the arguments %o', (argv) => {
+    it.each(['', '2', 'yes', ' 0'])('rejects OPEN_BROWSER="%s" with a readable error', (value) => {
+      expect(() => parseConfig(argv, { OPEN_BROWSER: value })).toThrow(
+        `OPEN_BROWSER must be 0 or 1, got "${value}".`,
+      );
+    });
   });
 
   it('reads PORT', () => {
