@@ -219,7 +219,7 @@ describe.each(LEVELS)('the valves and the lever on %s', (level) => {
   /** Presses Action there; gives back the message. */
   const use = (play: Play, elf: ElfId, id: ObjectId) => {
     putAt(play, elf, id);
-    play.act(elf, { t: 'action' });
+    play.press(elf);
     return play.game.toasts[elf]?.text;
   };
   const openOnTv = (play: Play): string[] =>
@@ -286,7 +286,7 @@ describe.each(LEVELS)('the valves and the lever on %s', (level) => {
     for (const elf of ELF_IDS) {
       const play = at(level, id, [elf, ...others(elf)], STEAM);
       const before = play.game;
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       expect(play.game.toasts[elf]?.text).toEqual(ALREADY);
       expect({ ...play.game, toasts: {} }).toEqual({ ...before, toasts: {} });
     }
@@ -669,7 +669,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
   it('has no keypad without steam', () => {
     for (const flags of [[], VALVES.map((valve) => OPEN[valve])]) {
       const play = at(level, 'door', TWO, flags);
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(viewOf(play, 'tiny').closeUp).toBeNull();
       expect(play.game.completed).toBeNull();
       expect(play.game.toasts.tiny?.text).toEqual({
@@ -696,7 +696,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
         en: 'Click! The door is open!',
       });
       expect(play.game.completed).toBeNull();
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.completed).toMatchObject({
         title: { pl: 'Para bucha, kotłownia działa!', en: 'Full steam, the boiler is running!' },
       });

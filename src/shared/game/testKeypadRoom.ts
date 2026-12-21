@@ -2,6 +2,7 @@ import type { ElfId } from '../lobby/elves';
 import { createLobby, type LobbyState } from '../lobby/lobby';
 import { parseRoom, type Room } from '../rooms/room';
 import type { GameState } from './gameState';
+import { DOUBLE_TAP_MS } from './items';
 import { reduceGame, type GameAction } from './reduceGame';
 
 // Small rooms for tests of the way from one to another.
@@ -80,8 +81,12 @@ export function finished(
   now: number,
   digits = '12',
 ): GameState {
-  const actions: GameAction[] = [{ t: 'action' }, { t: 'keypad', digits }, { t: 'action' }];
-  const end = actions.reduce((state, action) => act(state, lobby, 'p1', action, inRoom, now), game);
+  const steps: [GameAction, number][] = [
+    [{ t: 'action' }, now - DOUBLE_TAP_MS],
+    [{ t: 'keypad', digits }, now],
+    [{ t: 'action' }, now],
+  ];
+  const end = steps.reduce((state, [action, at]) => act(state, lobby, 'p1', action, inRoom, at), game);
   if (end.completed === null) throw new Error('the room is not completed');
   return end;
 }

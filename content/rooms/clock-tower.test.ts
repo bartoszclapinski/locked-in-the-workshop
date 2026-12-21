@@ -288,7 +288,7 @@ describe.each(LEVELS)('the big clock on %s', (level) => {
     const play = at(level, 'bigClock', TWO, rest);
     const [, ...small] = signsOnTv(play);
     for (const sign of ['bell', 'sun', 'star', 'moon', 'bell'] as const) {
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.toasts.tiny?.text).toEqual(TICK[sign]);
       // Exactly one flag of the big clock.
       expect(sorted(play.game.flags)).toEqual(sorted([...rest, flagOf('bigClock', sign)]));
@@ -310,7 +310,7 @@ describe.each(LEVELS)('the small clocks on %s', (level) => {
           const before = withClock(around, i, own);
           const play = at(level, clock, TWO, [...bigAt(big), ...flagsOf(before)]);
           expect(signsOnTv(play)).toEqual([big, ...before]);
-          play.act('tiny', { t: 'action' });
+          play.press('tiny');
           const after = withClock(around, i, big);
           const name = `[${before.join()}] at ${big}`;
           expect(play.game.toasts.tiny?.text, name).toEqual(WILL_RING[clock][big]);
@@ -328,7 +328,7 @@ describe.each(LEVELS)('the small clocks on %s', (level) => {
       for (const own of BIG_TIMES) {
         const flags = flagsOf(withClock(around, i, own));
         const play = at(level, clock, TWO, flags);
-        play.act('tiny', { t: 'action' });
+        play.press('tiny');
         expect([play.game.flags, play.game.toasts.tiny?.text]).toEqual([flags, START_IT_FIRST]);
       }
     }
@@ -338,7 +338,7 @@ describe.each(LEVELS)('the small clocks on %s', (level) => {
     for (const big of BIG_TIMES) {
       const flags = [...bigAt(big), ...rightTimesOn(level), 'towerOn'];
       const play = at(level, clock, TWO, flags);
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect([play.game.flags, play.game.toasts.tiny?.text]).toEqual([flags, LEAVE_IT]);
     }
   });
@@ -372,7 +372,7 @@ describe.each(LEVELS)('the crank on %s', (level) => {
         for (const { setting, answer } of answers) {
           const flags = [...bigAt(big), ...flagsOf(setting)];
           play.game = { ...game, flags };
-          play.act(elf, { t: 'action' });
+          play.press(elf);
           const name = `[${setting.join()}] at ${big}`;
           expect(play.game.toasts[elf]?.text, name).toEqual(answer);
           expect(play.game.flags, name).toEqual(answer === RUNNING ? [...flags, 'towerOn'] : flags);
@@ -385,10 +385,10 @@ describe.each(LEVELS)('the crank on %s', (level) => {
   it('turns golden when the tower runs, and the second Action opens its close-up', () => {
     const play = at(level, 'crank', TWO, rightTimesOn(level));
     expect(openOnTv(play)).toEqual([]);
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(openOnTv(play)).toEqual(['crank']);
     const { flags } = play.game;
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect([play.game.flags, play.game.inspecting.tiny]).toEqual([flags, 'crank']);
   });
 });
@@ -804,7 +804,7 @@ describe.each(LEVELS)('Action on %s', (level) => {
           const flags = flagsIn(level, phase, big);
           for (const elf of ELF_IDS) {
             const play = at(level, id, [elf, ...others(elf)], flags);
-            play.act(elf, { t: 'action' });
+            play.press(elf);
             expect(play.game.inspecting[elf]).toBe(id);
             expect([play.game.flags, play.game.toasts]).toEqual([flags, {}]);
           }
@@ -847,7 +847,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
       expect(openOnTv(play)).toEqual(['door', 'crank']);
       expect(play.game.toasts.tiny?.text).toEqual(text('Klik! Drzwi otwarte!', 'Click! The door is open!'));
       expect(play.game.completed).toBeNull();
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.completed?.title).toEqual(
         text('Wieża bije! Tylko Mikołaj jeszcze śpi.', 'The tower strikes! Only Santa is still asleep.'),
       );

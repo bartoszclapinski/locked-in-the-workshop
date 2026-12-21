@@ -51,16 +51,16 @@ describe('the effect clearFlag', () => {
   it('takes the flag back, so the object is closed again and can be opened again', () => {
     const play = newPlay();
     play.walk('tiny', at(1));
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.flags).toEqual(['open']);
     expect(isOpenOnTv(play)).toBe(true);
 
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.flags).toEqual([]);
     expect(isOpenOnTv(play)).toBe(false);
     expect(play.game.toasts.tiny?.text).toEqual(both('Closed'));
 
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(isOpenOnTv(play)).toBe(true);
   });
 
@@ -70,9 +70,9 @@ describe('the effect clearFlag', () => {
     play.walk('strongman', { x: 0, y: 0 });
     play.act('strongman', { t: 'inspect' });
     play.walk('tiny', at(1));
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(titleOfOther()).toEqual(both('It is open'));
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(titleOfOther()).toEqual(both('It is closed'));
   });
 
@@ -80,7 +80,7 @@ describe('the effect clearFlag', () => {
     const play = newPlay();
     play.walk('tiny', at(4));
     const before = play.game;
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.flags).toBe(before.flags);
     expect(play.game).toEqual({ ...before, toasts: { tiny: { number: 1, text: both('Closed') } } });
   });
@@ -91,9 +91,9 @@ describe('the effect clearFlag', () => {
   ] as const)('is applied in the order of the rule, which %s', (_case, x, flags) => {
     const play = newPlay();
     play.walk('tiny', at(x));
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.flags).toEqual(flags);
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.flags).toEqual(flags);
   });
 });

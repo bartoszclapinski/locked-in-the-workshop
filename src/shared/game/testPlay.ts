@@ -6,6 +6,7 @@ import { roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { isFree } from './floor';
 import { gameAfterLobbyChange, type GameState } from './gameState';
+import { DOUBLE_TAP_MS } from './items';
 import { settlePlates } from './plates';
 import { reduceGame, type GameAction } from './reduceGame';
 import { nameOf } from './testFloor';
@@ -23,6 +24,7 @@ export class Play {
   now = 0;
   lobby: LobbyState;
   game: GameState;
+  private readonly pressedAt = new Map<ElfId, number>();
 
   /** A number = so many first elves of the GDD. The codes of the room come from the seed. */
   constructor(
@@ -40,6 +42,14 @@ export class Play {
     const result = reduceGame(this.game, this.lobby, elf, action, this.room, this.now);
     if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
     this.game = result.state;
+    if (action.t === 'action') this.pressedAt.set(elf, this.now);
+  }
+
+  /** Action after the pause of a deliberate press: only what is missing to it since the last one of this player. */
+  press(elf: ElfId): void {
+    const missing = (this.pressedAt.get(elf) ?? -Infinity) + DOUBLE_TAP_MS - this.now;
+    if (missing > 0) this.wait(missing);
+    this.act(elf, { t: 'action' });
   }
 
   wait(ms: number): void {

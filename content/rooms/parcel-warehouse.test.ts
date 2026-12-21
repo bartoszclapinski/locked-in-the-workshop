@@ -216,7 +216,7 @@ describe.each(LEVELS)('the parcels on %s', (level) => {
         const start = new Play(room, 2).game.items;
         const items = { ...start, [id]: { elf: 'tiny' } } as const;
         const play = at(level, place, ['tiny', 'keenEar'], { items });
-        play.act('tiny', { t: 'action' });
+        play.press('tiny');
         expect(play.game.items, `${id} at ${place}`).toEqual(items);
         expect(play.game.toasts.tiny?.text).toMatchObject({
           pl: level === 'hard' ? onHard : messages[place],
@@ -234,7 +234,7 @@ describe.each(LEVELS)('the parcels on %s', (level) => {
       if (wrong === undefined) throw new Error('no wrong item');
       const items = { ...placed(level, [place]), [wrong]: { elf: 'tiny' } } as const;
       const play = at(level, place, ['tiny', 'keenEar'], { items, flags: [FULL[place]] });
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.items, place).toEqual({ ...items, [wrong]: { tile: NEXT_TO[place] } });
     }
   });
@@ -251,7 +251,7 @@ describe.each(LEVELS)('the parcels on %s', (level) => {
       ids.forEach((id, i) => {
         play.wait(DOUBLE_TAP_MS);
         play.game = { ...play.game, items: { ...play.game.items, [id]: { elf: 'tiny' } } };
-        play.act('tiny', { t: 'action' });
+        play.press('tiny');
         const isLast = i === ids.length - 1;
         expect(play.game.flags, id).toEqual(isLast ? [FULL[place]] : []);
         const { text } = play.game.toasts.tiny ?? {};
@@ -294,7 +294,7 @@ describe.each(IN_EVERY_PLACE)('the digit of the $place on $level', ({ level, pla
     const play = at(level, place, [elf, others(elf)[0] ?? 'tiny'], { items });
     play.act(elf, { t: 'inspect' });
     expect(viewOf(play, elf).closeUp?.digit).toBeNull();
-    play.act(elf, { t: 'action' });
+    play.press(elf);
     expect(play.game.flags).toEqual([FULL[place]]);
     expect(viewOf(play, elf).closeUp?.digit).toEqual(digit);
   });
@@ -404,7 +404,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
     ]) {
       const play = at(level, 'door', PAIR, { flags: ALL_FULL });
       play.game = { ...play.game, tiles: { ...play.game.tiles, tiny: tile } };
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.toasts.tiny?.text).toMatchObject({ pl: 'Zamek nie ma prądu.' });
       expect(viewOf(play, 'tiny').closeUp).toBeNull();
       play.act('tiny', { t: 'inspect' });
@@ -444,12 +444,12 @@ describe.each(LEVELS)('the door on %s', (level) => {
     const play = withPower();
     if (isCarrying) {
       play.walk('tiny', { x: 2, y: 2 });
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.items.parcel1).toEqual({ elf: 'tiny' });
     }
     play.walk('tiny', NEXT_TO.door);
     play.wait(DOUBLE_TAP_MS);
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     const wrong = [...code].reverse().join('');
     play.act('tiny', { t: 'keypad', digits: wrong });
     expect(viewOf(play, 'tiny').closeUp?.keypad?.wrongCodes).toBe(1);
@@ -457,7 +457,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
     expect(play.game.toasts.tiny?.text).toMatchObject({ pl: 'Klik! Drzwi otwarte.' });
     expect(viewOf(play, 'tiny').closeUp).toMatchObject({ open: true, title: { pl: 'Drzwi otwarte' } });
     play.act('tiny', { t: 'closePanel' });
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.completed?.title).toEqual({ pl: 'Magazyn otwarty!', en: 'The warehouse is open!' });
   });
 });
@@ -560,7 +560,7 @@ describe.each(LEVELS)('the whole warehouse on %s', (level) => {
     solver.do('power');
     play.walk('handyman', NEXT_TO.door);
     play.wait(DOUBLE_TAP_MS);
-    play.act('handyman', { t: 'action' });
+    play.press('handyman');
     expect(solver.view('handyman').closeUp?.keypad).not.toBeNull();
     play.lose('handyman');
     solver.do('crate');

@@ -5,6 +5,7 @@ import { drawCodes } from '../rooms/drawnCodes';
 import type { Room } from '../rooms/room';
 import { onOneFloor } from '../rooms/testAdventure';
 import { gameAfterLobbyChange, isWalking, type GameState } from './gameState';
+import { DOUBLE_TAP_MS } from './items';
 import { WALK_MS, openAfterWalk, startWalk } from './nextRoom';
 import { gameWith, itemRoom } from './testItemRoom';
 import { act, finished, playing, room, text } from './testKeypadRoom';
@@ -148,7 +149,8 @@ describe('two rooms that draw their codes in the same way', () => {
       act(act(game, pair, 'p1', { t: 'action' }, inRoom), pair, 'p1', { t: 'keypad', digits }, inRoom);
     const game = gameAfterLobbyChange(null, pair, cellar, 0, seed);
     if (game === null) throw new Error('the game has not started');
-    const atTheEnd = act(open(game, cellar, codeOf(cellar)), pair, 'p1', { t: 'action' }, cellar);
+    const isOpen = open(game, cellar, codeOf(cellar));
+    const atTheEnd = act(isOpen, pair, 'p1', { t: 'action' }, cellar, DOUBLE_TAP_MS);
     const walk = startWalk(atTheEnd, pair, 'p1', onOneFloor(cellar, attic), 0);
     if (!walk.ok) throw new Error('refused');
     const inAttic = openAfterWalk(walk.state, pair, onOneFloor(cellar, attic), 0, 0);

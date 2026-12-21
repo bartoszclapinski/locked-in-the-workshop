@@ -3,7 +3,6 @@ import type { Tile } from '../grid/tile';
 import { ELF_IDS } from '../lobby/elves';
 import { parseRoom } from '../rooms/room';
 import { actionNameOf, deedAt } from './deeds';
-import { DOUBLE_TAP_MS } from './items';
 import { Play } from './testPlay';
 
 const both = (text: string) => ({ pl: `${text} (pl)`, en: `${text} (en)` });
@@ -56,8 +55,7 @@ type Item = keyof typeof ITEM_X;
 
 const newPlay = () => new Play(room, ['tiny', 'strongman', 'handyman']);
 const press = (play: Play, elf: 'tiny' | 'strongman' = 'tiny'): void => {
-  play.wait(DOUBLE_TAP_MS);
-  play.act(elf, { t: 'action' });
+  play.press(elf);
 };
 function bring(play: Play, what: Item, to: Tile, elf: 'tiny' | 'strongman' = 'tiny'): void {
   play.walk(elf, { x: ITEM_X[what], y: 3 });

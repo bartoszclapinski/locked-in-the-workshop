@@ -47,7 +47,7 @@ const viewOf = ({ game, lobby, room }: Play, elf: ElfId = 'tiny'): PhoneView =>
   viewForPhone(game, lobby, elf, room);
 const pressAction = (play: Play, elf: ElfId = 'tiny'): void => {
   play.wait(1000);
-  play.act(elf, { t: 'action' });
+  play.press(elf);
 };
 /** The lantern in the hands of the elf, who then walks to the tile. */
 function carryTo(play: Play, elf: ElfId, to: Tile): void {

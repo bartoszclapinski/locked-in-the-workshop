@@ -1,7 +1,7 @@
 # Plan 034. Three weak points before the playtest
 
 - Spec: `docs/specs/034-three-weak-points.md` (story S-50)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `night/2026-12-21` (night mode, rule 1; otherwise `feat/034-three-weak-points`)
 
@@ -177,7 +177,7 @@ _Measured_: only these, each on three levels, and one in `objectShapes.test.ts`.
 
 Each step: tests first and see them fail (steps 1 and 2 change only tests), then code, `npm run check`, tick, commit. The minutes are the size of a step in the scale of the workflow, not a forecast.
 
-- [ ] 1. **Pauses in the tests without a network** (60) — criterion 17. Commit `test(034): the players in the tests pause between two presses`.
+- [x] 1. **Pauses in the tests without a network** (60) — criterion 17. Commit `test(034): the players in the tests pause between two presses`.
   - `testPlay.test.ts`: `press` waits exactly the missing time and nothing when none is missing; two players do not wait for each other.
   - `press` in all tests with `Play`; `testPackingRoom.ts`, `testKeypadRoom.ts`, `rooms.test.ts`, `reduceGame.test.ts`, `nextRoom.test.ts`. No expectation changes. Until step 3 `press` keeps its own note of the last press.
 - [ ] 2. **Pauses over real connections and in the browser** (60) — criterion 17. Commit `test(034): the phones in the tests pause between two presses`.

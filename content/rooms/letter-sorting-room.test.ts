@@ -234,7 +234,7 @@ describe.each(LEVELS)('the drawers on %s', (level) => {
     for (const elf of ELF_IDS) {
       const play = at(level, id, [elf, ...others(elf)], ON);
       const before = play.game;
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       if (id === 'snowflake') {
         expect(play.game.flags, elf).toEqual(BOTH);
         expect(play.game.toasts[elf]?.text).toEqual(FOUND_NOW);
@@ -251,7 +251,7 @@ describe.each(LEVELS)('the drawers on %s', (level) => {
     for (const elf of ELF_IDS) {
       const play = at(level, id, [elf, ...others(elf)], FOUND);
       const before = play.game;
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       if (id === 'snowflake') {
         expect(play.game.flags, elf).toEqual(FOUND);
         expect(play.game.toasts[elf]).toBeUndefined();
@@ -266,11 +266,11 @@ describe.each(LEVELS)('the drawers on %s', (level) => {
 
   it('set the flag once when two elves open the snowflake one after the other', () => {
     const play = at(level, 'snowflake', TWO);
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     play.act('tiny', { t: 'closePanel' });
     play.walk('tiny', { x: 2, y: 3 });
     play.walk('keenEar', NEXT_TO.snowflake);
-    play.act('keenEar', { t: 'action' });
+    play.press('keenEar');
     expect(play.game.flags).toEqual(FOUND);
     expect(viewOf(play, 'keenEar').closeUp?.title).toEqual(letterTitle);
     expect(play.game.toasts.keenEar).toBeUndefined();
@@ -629,7 +629,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
   it('has no keypad without the machine, and says what is missing', () => {
     for (const flags of [[], FOUND]) {
       const play = at(level, 'door', TWO, flags);
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(viewOf(play, 'tiny').closeUp).toBeNull();
       expect(play.game.toasts.tiny?.text).toEqual(DOOR_STILL);
       play.act('tiny', { t: 'inspect' });
@@ -657,7 +657,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
         en: 'Click! The door is open!',
       });
       expect(play.game.completed).toBeNull();
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.completed).toMatchObject({
         title: {
           pl: 'Listy posortowane, Mikołaj je przeczyta!',

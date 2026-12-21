@@ -232,7 +232,7 @@ describe.each(LEVELS)('the icing on %s', (level) => {
       const play = at(level, id, TWO, start);
       const open = openOnTv(play);
       for (const isOn of [true, false, true]) {
-        play.act('tiny', { t: 'action' });
+        play.press('tiny');
         expect(play.game.toasts.tiny?.text).toEqual(isOn ? ICING_ON : ICING_OFF);
         expect(sorted(play.game.flags)).toEqual(sorted(isOn ? [...start, iced(id)] : start));
         expect(sorted(openOnTv(play))).toEqual(sorted(isOn ? [...open, id] : open));
@@ -245,7 +245,7 @@ describe.each(LEVELS)('the icing on %s', (level) => {
     for (const icing of [icingOf(RECIPES[level]), [], [iced(id)]]) {
       const flags = [...icing, 'ovenReady', 'baked'];
       const play = at(level, id, TWO, flags);
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.toasts.tiny?.text).toEqual(LEAVE_IT);
       expect(play.game.flags).toEqual(flags);
     }
@@ -279,7 +279,7 @@ describe.each(LEVELS)('the oven on %s', (level) => {
     for (const { icing, answer } of answers) {
       const flags = ['ovenReady', ...icing];
       play.game = { ...game, flags };
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       const name = icing.join();
       expect(play.game.toasts[elf]?.text, name).toEqual(answer);
       expect(play.game.flags, name).toEqual(answer === BAKED ? [...flags, 'baked'] : flags);
@@ -292,7 +292,7 @@ describe.each(LEVELS)('the oven on %s', (level) => {
     const isRepaired = elf === 'handyman';
     for (const { icing } of answers) {
       play.game = { ...game, flags: icing };
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       const name = icing.join();
       expect(play.game.flags, name).toEqual(isRepaired ? [...icing, 'ovenReady'] : icing);
       expect(play.game.toasts[elf]?.text, name).toEqual(isRepaired ? OVEN_FIXED : undefined);
@@ -304,10 +304,10 @@ describe.each(LEVELS)('the oven on %s', (level) => {
     for (const elf of others('handyman')) {
       const all = [elf, ...others(elf)].filter((one) => one !== 'handyman');
       const play = at(level, 'oven', all);
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       expect([play.game.flags, play.game.toasts[elf]?.text], elf).toEqual([['ovenReady'], OVEN_FIXED]);
       for (let i = 0; i < 2; i++) {
-        play.act(elf, { t: 'action' });
+        play.press(elf);
         expect(play.game.flags, elf).toEqual(['ovenReady']);
       }
     }
@@ -317,7 +317,7 @@ describe.each(LEVELS)('the oven on %s', (level) => {
     const flags = [...icingOf(RECIPES[level]), 'ovenReady', 'baked'];
     for (const elf of ELF_IDS) {
       const play = at(level, 'oven', [elf, ...others(elf)], flags);
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       expect([play.game.flags, play.game.toasts, play.game.inspecting[elf]]).toEqual([flags, {}, 'oven']);
     }
   });
@@ -335,7 +335,7 @@ describe('the oven on easy', () => {
     ['nothing has icing', rows('----', '----', '----'), CHECK.star],
   ])('names the first shape that is not right when %s', (_name, pattern, answer) => {
     const play = at('easy', 'oven', TWO, ['ovenReady', ...icingOf(pattern)]);
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.toasts.tiny?.text).toEqual(answer);
   });
 });
@@ -738,7 +738,7 @@ describe.each(LEVELS)('Action on %s', (level) => {
     (id) => {
       for (const elf of ELF_IDS) {
         const play = at(level, id, [elf, ...others(elf)]);
-        play.act(elf, { t: 'action' });
+        play.press(elf);
         expect(play.game.inspecting[elf]).toBe(id);
         expect([play.game.flags, play.game.toasts]).toEqual([[], {}]);
       }
@@ -753,7 +753,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
   it('has no keypad before the baking', () => {
     for (const flags of [...BEFORE, ['ovenReady', ...icingOf(RECIPES[level])]]) {
       const play = at(level, 'door', TWO, flags);
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(viewOf(play, 'tiny').closeUp?.keypad).toBeNull();
       play.act('tiny', { t: 'keypad', digits: code });
       expect([play.game.flags, play.game.completed]).toEqual([flags, null]);
@@ -775,7 +775,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
       expect(openOnTv(play)).toContain('door');
       expect(play.game.toasts.tiny?.text).toEqual(text('Klik! Drzwi otwarte!', 'Click! The door is open!'));
       expect(play.game.completed).toBeNull();
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.completed?.title).toEqual(
         text('Pierniki gotowe! Mikołaj będzie zachwycony!', 'The gingerbread is ready! Santa will love it!'),
       );

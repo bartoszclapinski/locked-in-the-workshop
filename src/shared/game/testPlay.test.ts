@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseRoom } from '../rooms/room';
+import { DOUBLE_TAP_MS } from './items';
 import { ROOM_DATA } from './testItemRoom';
 import { Play } from './testPlay';
 
@@ -25,5 +26,22 @@ describe('a game played in a test', () => {
     expect(play.game.items[item.id]).toEqual({ tile: item.tile });
     expect(Object.keys(play.game.tiles)).toEqual(['keenEar']);
     expect(() => play.act('tiny', { t: 'action' })).toThrow('refused');
+  });
+
+  it('waits before a press only for what is missing to the pause of the same player', () => {
+    const play = new Play(room, ['tiny', 'keenEar']);
+    play.press('tiny');
+    expect(play.now).toBe(0);
+    play.wait(200);
+    play.press('keenEar');
+    expect(play.now).toBe(200);
+    play.press('tiny');
+    expect(play.now).toBe(DOUBLE_TAP_MS);
+    play.press('keenEar');
+    expect(play.now).toBe(200 + DOUBLE_TAP_MS);
+    play.wait(DOUBLE_TAP_MS);
+    play.press('keenEar');
+    expect(play.now).toBe(200 + 2 * DOUBLE_TAP_MS);
+    expect(play.game.toasts.keenEar?.number).toBe(3);
   });
 });

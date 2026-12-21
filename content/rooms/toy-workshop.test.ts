@@ -266,7 +266,7 @@ function explore(level: Level): { states: Reached[]; presses: Press[] } {
   const play = new Play(ROOMS[level], ELF_IDS, TEST_SEED);
   const act = (game: GameState, elf: ElfId, id: ObjectId): GameState => {
     play.game = movedTo(game, elf, id);
-    play.act(elf, { t: 'action' });
+    play.press(elf);
     return { ...play.game, tiles: game.tiles };
   };
   const keyOf = ({ flags }: GameState): string => [...flags].sort().join();
@@ -300,7 +300,7 @@ function concertGame(level: Level) {
   /** The message after it. */
   const press = (toy: ToySign) => {
     play.game = movedTo(play.game, 'keenEar', toy);
-    play.act('keenEar', { t: 'action' });
+    play.press('keenEar');
     return play.game.toasts.keenEar?.text;
   };
   const isConcert = (): boolean => play.game.flags.includes('concert');
@@ -426,7 +426,7 @@ describe.each(LEVELS)('the repairs on %s', (level) => {
     for (const elf of ELF_IDS) {
       const all = [elf, ...others(elf)];
       const play = at(level, id, all);
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       if (elf === skilled) {
         expect([play.game.flags, play.game.toasts[elf]?.text]).toEqual([[flag], message]);
         continue;
@@ -438,14 +438,14 @@ describe.each(LEVELS)('the repairs on %s', (level) => {
         id,
         all.filter((one) => one !== skilled),
       );
-      without.act(elf, { t: 'action' });
+      without.press(elf);
       expect(without.game.flags, `${elf} without ${skilled}`).toEqual([flag]);
     }
   });
 
   it.each(REPAIRS.slice(0, 2))('change nothing after a second press at the $id', ({ id, skilled, flag }) => {
     const play = at(level, id, [skilled, ...others(skilled)], [flag]);
-    play.act(skilled, { t: 'action' });
+    play.press(skilled);
     expect([play.game.flags, play.game.toasts]).toEqual([[flag], {}]);
     expect(viewOf(play, skilled).closeUp).not.toBeNull();
   });
@@ -849,7 +849,7 @@ describe.each(LEVELS)('Action on %s', (level) => {
     (id) => {
       for (const elf of ELF_IDS) {
         const play = at(level, id, [elf, ...others(elf)]);
-        play.act(elf, { t: 'action' });
+        play.press(elf);
         expect(play.game.inspecting[elf]).toBe(id);
         expect([play.game.flags, play.game.toasts]).toEqual([[], {}]);
       }
@@ -863,7 +863,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
   it('has no keypad without the concert, and says how many notes the melody has', () => {
     for (const flags of BEFORE) {
       const play = at(level, 'door', TWO, flags);
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       const { closeUp } = viewOf(play, 'tiny');
       expect(closeUp?.keypad).toBeNull();
       expect(closeUp?.lines.at(-1)?.text.en).toContain({ easy: 'four', normal: 'six', hard: 'seven' }[level]);
@@ -887,7 +887,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
       expect(openIn(play.room, play.game)).toContain('door');
       expect(play.game.toasts.tiny?.text).toEqual(text('Klik! Drzwi otwarte!', 'Click! The door is open!'));
       expect(play.game.completed).toBeNull();
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.completed?.title).toEqual(
         text(
           'Co za koncert! Zabawki są gotowe na święta!',

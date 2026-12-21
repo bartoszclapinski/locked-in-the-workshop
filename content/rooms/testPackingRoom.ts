@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { finderOf } from '../../src/shared/game/finder';
 import { gameAfterLobbyChange, type GameState } from '../../src/shared/game/gameState';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import { viewForPhone } from '../../src/shared/game/phoneView';
 import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import type { Direction } from '../../src/shared/grid/direction';
@@ -26,8 +27,10 @@ export function playWithSeed(seed: number, room: Room, ...elves: ElfId[]) {
   const first = gameAfterLobbyChange(null, lobby, room, 0, seed);
   if (first === null) throw new Error('the game has not started');
   let game: GameState = first;
+  let now = 0;
   const take = (elf: ElfId, action: GameAction): void => {
-    const result = reduceGame(game, lobby, elf, action, room, 0);
+    if (action.t === 'action') now += DOUBLE_TAP_MS;
+    const result = reduceGame(game, lobby, elf, action, room, now);
     if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
     game = result.state;
   };

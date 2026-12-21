@@ -5,6 +5,7 @@ import { finderOf } from '../../src/shared/game/finder';
 import { isFree } from '../../src/shared/game/floor';
 import type { GameState } from '../../src/shared/game/gameState';
 import { viewForPhone } from '../../src/shared/game/phoneView';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
 import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import {
   allTiles,
@@ -332,8 +333,8 @@ describe.each(GAMES)('in packing-room-v1 on $level with the seed $seed there is 
   it('at the safe and at the door, wherever the crate is and whoever plays', () => {
     const useFromOf = (now: PlacedRoom, id: string): Tile[] =>
       now.objects.find((object) => object.id === id)?.useFrom.filter((tile) => isFree({}, now, tile)) ?? [];
-    const take = (game: GameState, lobby: LobbyState, elf: ElfId, action: GameAction): GameState => {
-      const result = reduceGame(game, lobby, elf, action, room, 0);
+    const take = (game: GameState, lobby: LobbyState, elf: ElfId, action: GameAction, at = 0): GameState => {
+      const result = reduceGame(game, lobby, elf, action, room, at);
       if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
       return result.state;
     };
@@ -355,7 +356,7 @@ describe.each(GAMES)('in packing-room-v1 on $level with the seed $seed there is 
           const typing = take(game, lobby, elf, { t: 'action' });
           const opened = take(typing, lobby, elf, { t: 'keypad', digits: code });
           const walked = { ...opened, tiles: { ...opened.tiles, [elf]: atTheDoor } };
-          if (take(walked, lobby, elf, { t: 'action' }).completed === null) {
+          if (take(walked, lobby, elf, { t: 'action' }, DOUBLE_TAP_MS).completed === null) {
             throw new Error(`${elf} of ${elves.join()} cannot leave, the crate on ${nameOf(crate)}`);
           }
           tried++;

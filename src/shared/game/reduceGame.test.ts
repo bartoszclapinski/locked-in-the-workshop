@@ -6,6 +6,7 @@ import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from 
 import { isBlocked, roomNow, type MovedTiles } from '../rooms/placedRoom';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState, type Toast } from './gameState';
+import { DOUBLE_TAP_MS } from './items';
 import { reduceGame, type GameAction } from './reduceGame';
 
 const room: Room = {
@@ -299,8 +300,8 @@ describe('Action', () => {
     ],
   });
 
-  function act(game: GameState, id = 'p1'): GameState {
-    const result = reduceGame(game, pair, id, { t: 'action' }, workshop, 0);
+  function act(game: GameState, id = 'p1', now = 0): GameState {
+    const result = reduceGame(game, pair, id, { t: 'action' }, workshop, now);
     if (!result.ok) throw new Error(`action of ${id} refused`);
     return result.state;
   }
@@ -337,7 +338,7 @@ describe('Action', () => {
 
     const back = gameAfterLobbyChange(pressed.state, pair, workshop, 0, 0);
     if (back === null) throw new Error('the game has ended');
-    expect(act(back).toasts.p1?.text).toBe('nothingHere');
+    expect(act(back, 'p1', DOUBLE_TAP_MS).toasts.p1?.text).toBe('nothingHere');
   });
 
   it('next to an object that only has a close-up sends to the Magnifier', () => {
@@ -355,12 +356,14 @@ describe('Action', () => {
     const once = act(at({ x: 7, y: 1 }, { toasts: { p1: toast } }));
     expect(once.flags).toEqual(['touched']);
     expect(once.toasts.p1).toBe(toast);
-    expect(act(once)).toBe(once);
+    const again = act(once, 'p1', DOUBLE_TAP_MS);
+    expect(again.flags).toBe(once.flags);
+    expect(again.toasts).toBe(once.toasts);
   });
 
   it('gives the same message another number every time', () => {
     const once = act(at({ x: 0, y: 5 }));
-    const twice = act(once);
+    const twice = act(once, 'p1', DOUBLE_TAP_MS);
     expect(twice.toasts.p1).toEqual({ ...once.toasts.p1, number: 2 });
   });
 
@@ -437,13 +440,13 @@ describe('a push', () => {
   const far = { x: 7, y: 6 };
   const at = (keenEar: Tile, more: Partial<GameState> = {}): GameState =>
     Object.freeze({ ...withTiles({ keenEar, tiny: far }), ...more });
-  function take(game: GameState, action: GameAction, id = 'p1', lobby = listeners): GameState {
-    const result = reduceGame(game, lobby, id, action, playground, 0);
+  function take(game: GameState, action: GameAction, id = 'p1', lobby = listeners, now = 0): GameState {
+    const result = reduceGame(game, lobby, id, action, playground, now);
     if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
     return result.state;
   }
-  const push = (game: GameState, id = 'p1', lobby = listeners): GameState =>
-    take(game, { t: 'action' }, id, lobby);
+  const push = (game: GameState, id = 'p1', lobby = listeners, now = 0): GameState =>
+    take(game, { t: 'action' }, id, lobby, now);
   const OPPOSITE = { ne: 'sw', se: 'nw', sw: 'ne', nw: 'se' } as const;
 
   it.each(DIRECTIONS)('%s moves the object one tile away, and the elf stays', (dir) => {
@@ -498,7 +501,7 @@ describe('a push', () => {
 
   it('is one tile for one press: a second one finds the object out of reach', () => {
     const once = push(at({ x: 2, y: 3 }));
-    const twice = push(once);
+    const twice = push(once, 'p1', listeners, DOUBLE_TAP_MS);
     expect(twice.movedTiles).toBe(once.movedTiles);
     expect(twice.toasts.p1).toEqual({ number: 2, text: 'tryMagnifier' });
   });
@@ -677,8 +680,8 @@ describe('a keypad', () => {
       },
     ],
   });
-  const take = (game: GameState, id: string, action: GameAction): GameState => {
-    const result = reduceGame(game, pair, id, action, party, 0);
+  const take = (game: GameState, id: string, action: GameAction, now = 0): GameState => {
+    const result = reduceGame(game, pair, id, action, party, now);
     if (!result.ok) throw new Error(`${action.t} of ${id} refused`);
     return result.state;
   };
@@ -691,7 +694,7 @@ describe('a keypad', () => {
   it('is opened by Action like by the Magnifier, and a second press changes nothing', () => {
     expect(typing).toEqual({ ...atTheGift, inspecting: { p1: 'gift' } });
     expect(take(atTheGift, 'p1', { t: 'inspect' })).toEqual(typing);
-    expect(take(typing, 'p1', { t: 'action' })).toBe(typing);
+    expect(take(typing, 'p1', { t: 'action' }, DOUBLE_TAP_MS)).toBe(typing);
     expect(take(typing, 'p1', { t: 'inspect' })).toBe(typing);
   });
 
@@ -707,14 +710,14 @@ describe('a keypad', () => {
   it('counts from the start again after closing and opening', () => {
     const closed = take(type(typing, '170'), 'p1', { t: 'closePanel' });
     for (const t of ['action', 'inspect'] as const) {
-      expect(take(closed, 'p1', { t })).toEqual(typing);
+      expect(take(closed, 'p1', { t }, DOUBLE_TAP_MS)).toEqual(typing);
     }
   });
 
   it('counts for every player separately', () => {
     const wrong = type(type(bothTyping, '170'), '999', 'p2');
     expect(wrong.wrongCodes).toEqual({ p1: 1, p2: 1 });
-    const again = take(take(wrong, 'p1', { t: 'closePanel' }), 'p1', { t: 'action' });
+    const again = take(take(wrong, 'p1', { t: 'closePanel' }), 'p1', { t: 'action' }, DOUBLE_TAP_MS);
     expect(again.wrongCodes).toEqual({ p2: 1 });
   });
 

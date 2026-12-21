@@ -246,7 +246,7 @@ describe.each(LEVELS)('the pages on %s', (level) => {
       const play = at(level, book, TWO, ['thirdReady', ...flagsOf(closed)]);
       expect(signsOnTv(play)).toEqual(closed);
       for (const sign of ['star', 'moon', 'heart', 'drop', 'star'] as const) {
-        play.act('tiny', { t: 'action' });
+        play.press('tiny');
         const now = withBook(around, i, sign);
         expect(play.game.toasts.tiny?.text).toEqual(PAGE[sign]);
         // Exactly one flag of this book.
@@ -263,7 +263,7 @@ describe.each(LEVELS)('the pages on %s', (level) => {
       const flags = ['thirdReady', ...flagsOf(setting), 'spellDone'];
       const play = at(level, book, TWO, flags);
       for (let k = 0; k < 2; k++) {
-        play.act('tiny', { t: 'action' });
+        play.press('tiny');
         expect(play.game.flags).toEqual(flags);
         expect(signsOnTv(play)).toEqual(setting);
       }
@@ -279,7 +279,7 @@ describe.each(LEVELS)('the third book on %s', (level) => {
     for (const elf of others('handyman')) {
       for (const flags of [[], flagsOf(['star', 'moon', null, 'drop'])]) {
         const play = at(level, 'book3', [elf, ...others(elf)], flags);
-        play.act(elf, { t: 'action' });
+        play.press(elf);
         expect([play.game.flags, play.game.toasts, play.game.inspecting[elf]]).toEqual([flags, {}, 'book3']);
       }
     }
@@ -287,11 +287,11 @@ describe.each(LEVELS)('the third book on %s', (level) => {
 
   it('is repaired by the Handyman, who then turns its pages, and it stays repaired', () => {
     const play = at(level, 'book3', ['handyman', ...others('handyman')]);
-    play.act('handyman', { t: 'action' });
+    play.press('handyman');
     expect([play.game.flags, play.game.toasts.handyman?.text]).toEqual([['thirdReady'], STAND_FIXED]);
     expect(signsOnTv(play)).toEqual([null, null, null, null]);
     for (const sign of [...BOOK_SIGNS, ...BOOK_SIGNS]) {
-      play.act('handyman', { t: 'action' });
+      play.press('handyman');
       expect(play.game.toasts.handyman?.text).toEqual(PAGE[sign]);
       expect(sorted(play.game.flags)).toEqual(sorted(['thirdReady', flagOf('book3', sign)]));
     }
@@ -301,7 +301,7 @@ describe.each(LEVELS)('the third book on %s', (level) => {
     for (const elf of others('handyman')) {
       const all = [elf, ...others(elf)].filter((one) => one !== 'handyman');
       const play = at(level, 'book3', all);
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       expect([play.game.flags, play.game.toasts[elf]?.text], elf).toEqual([['thirdReady'], STAND_FIXED]);
     }
   });
@@ -332,7 +332,7 @@ describe.each(LEVELS)('the spell at the door on %s', (level) => {
     for (const { setting, answer } of answers) {
       const flags = ['thirdReady', ...flagsOf(setting)];
       play.game = { ...game, flags };
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       const name = setting.join();
       expect(play.game.toasts[elf]?.text, name).toEqual(answer);
       expect(play.game.flags, name).toEqual(answer === AWAKE ? [...flags, 'spellDone'] : flags);
@@ -352,7 +352,7 @@ describe('the door on easy', () => {
     ['the fourth is wrong', ['moon', 'star', 'drop', 'drop'], CHECK[3]],
   ])('names the first book that is not right when %s', (_name, setting, answer) => {
     const play = at('easy', 'door', TWO, flagsOf(setting));
-    play.act('tiny', { t: 'action' });
+    play.press('tiny');
     expect(play.game.toasts.tiny?.text).toEqual(answer);
   });
 });
@@ -735,7 +735,7 @@ describe.each(LEVELS)('Action on %s', (level) => {
   ])('opens the close-up where there is nothing else to do: %s with %o', (id, flags) => {
     for (const elf of ELF_IDS) {
       const play = at(level, id, [elf, ...others(elf)], flags);
-      play.act(elf, { t: 'action' });
+      play.press(elf);
       expect(play.game.inspecting[elf]).toBe(id);
       expect([play.game.flags, play.game.toasts]).toEqual([flags, {}]);
     }
@@ -771,7 +771,7 @@ describe.each(LEVELS)('the door on %s', (level) => {
       expect(onTv(play).flatMap(({ id, open }) => (open ? [id] : []))).toEqual(['door']);
       expect(play.game.toasts.tiny?.text).toEqual(text('Klik! Drzwi otwarte!', 'Click! The door is open!'));
       expect(play.game.completed).toBeNull();
-      play.act('tiny', { t: 'action' });
+      play.press('tiny');
       expect(play.game.completed?.title).toEqual(
         text(
           'Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!',
