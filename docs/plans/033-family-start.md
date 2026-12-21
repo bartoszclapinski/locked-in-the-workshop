@@ -230,7 +230,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - with the reminder switched off and on, `changedOutside` this part is 0, so nothing else moves or is covered (12).
   - Look at the pictures: 0 players, 6 players with a saved game, no network.
   - **Proof, not committed:** the browser opened before listening → step 3 must fail; the reminder at y = 640 → step 7. Write the results in the night log.
-- [ ] 8. **The instructions** (45 min). Commit `docs(033): instructions for the family in Polish and English`.
+- [x] 8. **The instructions** (45 min). Commit `docs(033): instructions for the family in Polish and English`.
   - `tests/tooling/familyGuide.test.ts`: the headings of each file are exactly the expected list, written in pairs, Polish and English (17); every bold text is a text of `phone/strings.ts` in the language of the file, or `F11`, or `family-night.cmd`; „Dołącz”, „Gotowe”, „Start”, „Akcja”, „Lupa” and „Gramy dalej” (and the English ones) are there; no name of a room from `content/adventure.json`, and no number of three digits or more except `720` and the port `3000`.
   - By hand: every point of the spec is there; both pages printed to a PDF from a simple HTML page with letters of 11 pt are one A4 page (16).
 - [ ] 9. **The checklist** (30 min). Test: `npm run check`; every point has the three parts "Do", "Expected", "If not" (18). Commit `docs(033): checklist for the dress rehearsal`.
