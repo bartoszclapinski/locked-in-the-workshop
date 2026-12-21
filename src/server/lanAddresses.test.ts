@@ -1,6 +1,6 @@
 import type { NetworkInterfaceInfo } from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
+import { foreignLanIpWarning, hostLines, rankLanAddresses, startupBanner } from './lanAddresses';
 
 const REAL_MAC = '3c:7c:3f:12:34:56';
 
@@ -105,5 +105,20 @@ describe('startupBanner', () => {
     expect(banner).toContain('http://localhost:3000/tv/');
     expect(banner).not.toContain('/phone/');
     expect(banner).toMatch(/Wi-?Fi/i);
+  });
+});
+
+describe('hostLines', () => {
+  const keys = ['  F11 in the browser: full screen on and off.', '  Ctrl+C in this window ends the game.'];
+
+  it('says that the TV page is opening, and how to get full screen and end the game', () => {
+    expect(hostLines(true).split('\n')).toEqual([
+      '  The TV page is opening in the browser of this laptop.',
+      ...keys,
+    ]);
+  });
+
+  it('does not promise a browser that is not opened', () => {
+    expect(hostLines(false).split('\n')).toEqual(keys);
   });
 });

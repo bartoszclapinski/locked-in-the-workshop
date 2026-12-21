@@ -5,7 +5,7 @@ import { CONTENT_DIR, loadAdventures } from './adventureFile';
 import { parseConfig } from './config';
 import { DEV_CLIENT_PORT } from './devClientPort';
 import { createGameServer, type GameServer } from './gameServer';
-import { foreignLanIpWarning, rankLanAddresses, startupBanner } from './lanAddresses';
+import { foreignLanIpWarning, hostLines, rankLanAddresses, startupBanner, tvUrl } from './lanAddresses';
 import { describeListenError } from './listenError';
 import { loadRoomCodes } from './roomCodesFile';
 import { NO_SAVES, openSaves } from './saves';
@@ -16,13 +16,14 @@ export interface StartDeps {
   readonly distDir: string;
   readonly print: (text: string) => void;
   readonly warn: (text: string) => void;
+  readonly openBrowser: (url: string) => void;
 }
 
 /** Starts the game and tells the host about it. Throws an `Error` whose message is for the host. */
 export async function startGame(
   argv: readonly string[],
   env: Readonly<Record<string, string | undefined>>,
-  { distDir, print, warn }: StartDeps,
+  { distDir, print, warn, openBrowser }: StartDeps,
 ): Promise<GameServer> {
   const config = parseConfig(argv, env);
   const adventures = loadAdventures(config.adventureDir ?? CONTENT_DIR);
@@ -66,5 +67,8 @@ export async function startGame(
   // In dev the pages come from Vite, so its port goes into the addresses.
   print(startupBanner(config.prod ? server.port : DEV_CLIENT_PORT, addresses, qrAddress));
   print(`  Room code:           ${room}`);
+  print(hostLines(config.openBrowser));
+  // The last thing: the server listens already, so the page can be read at once.
+  if (config.openBrowser) openBrowser(tvUrl(server.port));
   return server;
 }

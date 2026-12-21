@@ -203,7 +203,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `config.test.ts`: on with `--prod`; off with `0`; on with `1`; off without `--prod`, also with `1`; `''`, `2`, `yes`, ` 0` are refused in both modes with the name and the value.
   - `startGame.test.ts`, in the process of the test, with `PORT=0`, a temporary `SAVES_DIR` and a temporary `dist/` with `tv/index.html` (CI has no built pages): `--prod` serves `/tv/` and prints the address with the real port; a missing `dist/` and a busy port are errors with the messages of today.
   - Code: `config.ts`, `startGame.ts`, `main.ts`, `playwright.config.ts` (before anything can open). `main.test.ts` stays green unchanged.
-- [ ] 3. **The browser opens** (60 min). Commit `feat(033): the tv page opens by itself`.
+- [x] 3. **The browser opens** (60 min). Commit `feat(033): the tv page opens by itself`.
   - `openBrowser.test.ts`: the exact command for `win32`, `darwin` and `linux`. `runOpener` with real processes: a command that does not exist and `node -e "process.exit(3)"` → `onFailure` exactly once; exit code 0 → never.
   - `startGame.test.ts`: with `--prod` the fake opener gets exactly one address, `http://localhost:<port>/tv/`, and a request made **inside** the opener is already answered with 200 (1); without `--prod`, also with `OPEN_BROWSER=1` (2), with `OPEN_BROWSER=0` (3) and with a busy port (6): never. An opener whose command does not exist: one line, and afterwards `/tv/` still gives 200 and `close()` ends (4).
   - `lanAddresses.test.ts`: `hostLines` with and without the first line (5). The existing tests of `startupBanner` stay.

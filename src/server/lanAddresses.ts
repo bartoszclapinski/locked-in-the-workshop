@@ -41,8 +41,13 @@ export function foreignLanIpWarning(lanIp: string | null, interfaces: Interfaces
   return `Warning: LAN_IP=${lanIp} is not an address of this laptop, so phones may not be able to connect.`;
 }
 
+/** The address of the TV page on the laptop itself. */
+export function tvUrl(port: number): string {
+  return `http://localhost:${port}/tv/`;
+}
+
 export function startupBanner(port: number, ips: readonly string[], qrAddress: string | null): string {
-  const lines = ['Locked in the Workshop is running.', `  TV (on this laptop): http://localhost:${port}/tv/`];
+  const lines = ['Locked in the Workshop is running.', `  TV (on this laptop): ${tvUrl(port)}`];
   if (qrAddress === null) {
     lines.push('  Phones: no network address found - connect the laptop to the home Wi-Fi and start again.');
     return lines.join('\n');
@@ -52,4 +57,13 @@ export function startupBanner(port: number, ips: readonly string[], qrAddress: s
   lines.push(...others.map((ip) => `  Phones:              http://${ip}:${port}/phone/`));
   lines.push('  If phones cannot open the QR address, set LAN_IP to another address and start again.');
   return lines.join('\n');
+}
+
+/** What the host can do next, printed under the addresses. */
+export function hostLines(opensBrowser: boolean): string {
+  return [
+    ...(opensBrowser ? ['  The TV page is opening in the browser of this laptop.'] : []),
+    '  F11 in the browser: full screen on and off.',
+    '  Ctrl+C in this window ends the game.',
+  ].join('\n');
 }
