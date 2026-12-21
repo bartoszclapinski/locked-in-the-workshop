@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
-import { Solver as TowerSolver } from '../../content/rooms/testClockTower';
+import { SMALL_CLOCKS, Solver as TowerSolver } from '../../content/rooms/testClockTower';
 import { Solver as KitchenSolver } from '../../content/rooms/testGingerbreadKitchen';
 import { Solver as LibrarySolver } from '../../content/rooms/testRuneLibrary';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
@@ -13,8 +13,8 @@ import { playOnOwnServer } from './ownServer';
 import { WITHIN_A_SECOND, countAllPixels, expectNoProblems, playAgain, type Part } from './pages';
 
 // The last part of the adventure of the family on Easy: the Toy Workshop, the Gingerbread Kitchen, the Rune Library, the
-// Clock Tower, Santa's Bedroom and the end of the story. The rooms before them are only doors, because `adventure-start.spec.ts` and
-// `adventure-middle.spec.ts` play them.
+// Clock Tower, Santa's Bedroom and the end of the story. The rooms before them are only doors, because
+// `adventure-start.spec.ts` and `adventure-middle.spec.ts` play them.
 playOnOwnServer(3108, familyFrom('toy-workshop'));
 
 test.afterEach(async ({ browser }) => {
@@ -139,12 +139,55 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
     await pair.expectRoomDone('Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!');
   });
 
-  await test.step('to the end of the floor and through the Clock Tower', async () => {
+  await test.step('to the end of the floor and the Clock Tower, which runs after one wrong attempt', async () => {
     await pair.goOn('clock-tower');
     await pair.expectAtStart('clock-tower');
+    const bigClock = tv.locator('[data-testid="tv-object"][data-look="bigClock"]');
+    const smallClocks = tv.locator('[data-testid="tv-object"][data-look="smallClock"]');
+    const set = smallClocks.and(tv.locator('[data-sign]'));
+    const crank = tv.locator('[data-testid="tv-object"][data-id="crank"]');
+    await expect(bigClock).toHaveCount(1);
+    await expect(bigClock).not.toHaveAttribute('data-sign');
+    await expect(smallClocks).toHaveCount(3);
+    await expect(set).toHaveCount(0);
+    // The hanging hands and the dashes are ink, too, so the pictures of the times are compared with them.
+    const ink = () =>
+      countAllPixels(
+        tv,
+        [placeOfFace('bigClock', 121, 40), ...SMALL_CLOCKS.map((id) => placeOfFace(id, 95, 26))].map(
+          (part) => ({ part, color: INK }),
+        ),
+      );
+    const stopped = await ink();
+    /** Which faces have another picture than at the start: the big one, then the small ones. */
+    const changed = async () => (await ink()).map((count, i) => Math.abs(count - (stopped[i] ?? 0)) > 10);
+
     const play = pair.recorded('clock-tower');
     new TowerSolver(play).solve({ mistake: true });
-    await pair.replay(play);
+    const { playTo, playTheRest } = inParts(pair, play);
+
+    await playTo((step) => says(step, 'Tik-tak!'));
+    await expect(bigClock).toHaveAttribute('data-sign', 'bell');
+    await expect(set).toHaveCount(0);
+    await expect.poll(changed).toEqual([true, false, false, false]);
+    expect((await ink())[0]).toBeGreaterThan(stopped[0] ?? 0);
+
+    await playTo((step) => says(step, 'Zegar kuchni zadzwoni'));
+    await expect(set).toHaveCount(1);
+    await expect(set).toHaveAttribute('data-id', 'kitchen');
+    await expect.poll(changed).toEqual([true, true, false, false]);
+
+    const wrong = await playTo((step) => says(step, 'Zgrzyt!'));
+    await expect(wrong.getByTestId('toast')).toHaveText('Zgrzyt! Zegar warsztatu dzwoni o złej porze.');
+    await expect(set).toHaveCount(3);
+    await expect(crank).toHaveAttribute('data-open', 'false');
+    await playTo((step) => says(step, 'Bim-bam!'));
+    await expect(crank).toHaveAttribute('data-open', 'true');
+    const reader = await playTo(
+      ({ by, game }) => by?.action.t === 'inspect' && game.inspecting[by.elf] === 'crank',
+    );
+    await expect(reader.getByTestId('close-up-digit')).toHaveCSS('color', GOLD);
+    await playTheRest();
     await pair.expectRoomDone('Wieża bije! Tylko Mikołaj jeszcze śpi.');
   });
 
@@ -222,6 +265,12 @@ function placeOfCookie(id: string): Part {
 function placeOfPages(id: string): Part {
   const { x, y, width, height } = middleOf(tileOf('rune-library', id));
   return { x: x + width / 2 - 28, y: y + height / 2 - 122, width: 56, height: 42 };
+}
+
+/** A square in the face of this clock of the Clock Tower; `up` is how high its middle is above the floor. */
+function placeOfFace(id: string, up: number, size: number): Part {
+  const { x, y, width, height } = middleOf(tileOf('clock-tower', id));
+  return { x: x + width / 2 - size / 2, y: y + height / 2 - up - size / 2, width: size, height: size };
 }
 
 function tileOf(roomId: string, id: string): Tile {
