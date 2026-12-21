@@ -193,7 +193,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
   - Toy workshop: a right and a wrong note, then `tapAgain`: the message and the flags stay; the repair of the train does not play it.
   - Kitchen: icing on and off once; the repaired oven with the right pattern is not baked by the second tap, but by a press after the pause.
   - Library and clock tower: five presses with exactly 500 ms move a book and the big clock five times; `press` and `tapAgain` once.
-- [ ] 5. **The message** (15) — criteria 18, 19. Commit `fix(034): the message of a resting book is about this book only`.
+- [x] 5. **The message** (15) — criteria 18, 19. Commit `fix(034): the message of a resting book is about this book only`.
   - `rune-library.test.ts`: `LEAVE_THEM` becomes `RESTING` with the new texts; every elf at `book1`, `book2`, `book4` on every level, and no flag changes; `book3` opens its close-up with the digit; the text of the file has neither old sentence.
 - [ ] 6. **The look `tray`** (45) — criteria 3, 4, 7. Commit `feat(034): a flat tray on the floor`.
   - `objects.test.ts`: read without a sign; refused with `sign`, `decor`, `openWhen`. `protocol.test.ts`: accepted. `tvView.test.ts`: only `id`, `look`, `tiles`, `open`.

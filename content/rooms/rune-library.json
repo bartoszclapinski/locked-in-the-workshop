@@ -196,8 +196,8 @@
             {
               "type": "message",
               "text": {
-                "pl": "Zaklęcie działa! Tych ksiąg już nie ruszamy.",
-                "en": "The spell works! We leave these books alone now."
+                "pl": "Zaklęcie działa! Ta księga już odpoczywa.",
+                "en": "The spell works! This book is resting now."
               }
             }
           ]
@@ -334,8 +334,8 @@
             {
               "type": "message",
               "text": {
-                "pl": "Zaklęcie działa! Tych ksiąg już nie ruszamy.",
-                "en": "The spell works! We leave these books alone now."
+                "pl": "Zaklęcie działa! Ta księga już odpoczywa.",
+                "en": "The spell works! This book is resting now."
               }
             }
           ]
@@ -640,8 +640,8 @@
             {
               "type": "message",
               "text": {
-                "pl": "Zaklęcie działa! Tych ksiąg już nie ruszamy.",
-                "en": "The spell works! We leave these books alone now."
+                "pl": "Zaklęcie działa! Ta księga już odpoczywa.",
+                "en": "The spell works! This book is resting now."
               }
             }
           ]

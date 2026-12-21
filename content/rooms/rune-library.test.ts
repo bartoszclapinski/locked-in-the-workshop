@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import runeLibrary from './rune-library.json';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { isFree } from '../../src/shared/game/floor';
@@ -205,9 +206,9 @@ const PAGE: Record<BookSign, LocalizedText> = {
   heart: text('Szeleści kartka… To runa: serce.', 'The page rustles… This is the rune: heart.'),
   drop: text('Szeleści kartka… To runa: kropla.', 'The page rustles… This is the rune: drop.'),
 };
-const LEAVE_THEM = text(
-  'Zaklęcie działa! Tych ksiąg już nie ruszamy.',
-  'The spell works! We leave these books alone now.',
+const RESTING = text(
+  'Zaklęcie działa! Ta księga już odpoczywa.',
+  'The spell works! This book is resting now.',
 );
 const STAND_FIXED = text(
   'Pulpit naprawiony! Trzecia księga znowu się otwiera.',
@@ -269,10 +270,43 @@ describe.each(LEVELS)('the pages on %s', (level) => {
         expect(signsOnTv(play)).toEqual(setting);
       }
       // The third one has a digit now, so Action shows it.
-      expect(play.game.toasts.tiny?.text).toEqual(book === 'book3' ? undefined : LEAVE_THEM);
+      expect(play.game.toasts.tiny?.text).toEqual(book === 'book3' ? undefined : RESTING);
       expect(play.game.inspecting.tiny).toBe(book === 'book3' ? 'book3' : undefined);
     }
   });
+});
+
+describe.each(LEVELS)('after the spell on %s', (level) => {
+  const flags = ['thirdReady', ...flagsOf(SPELLS[level]), 'spellDone'];
+
+  it.each(['book1', 'book2', 'book4'] as const)('%s tells every elf only about itself', (book) => {
+    for (const elf of ELF_IDS) {
+      const play = at(level, book, [elf, ...others(elf)], flags);
+      const before = play.game;
+      play.press(elf);
+      expect(play.game, elf).toEqual({
+        ...before,
+        toasts: { [elf]: { number: 1, text: RESTING } },
+        lastActionAt: { [elf]: play.now },
+      });
+    }
+  });
+
+  it('the third book opens its close-up with the digit, and has no message', () => {
+    for (const elf of ELF_IDS) {
+      const play = at(level, 'book3', [elf, ...others(elf)], flags);
+      play.press(elf);
+      expect([play.game.flags, play.game.toasts], elf).toEqual([flags, {}]);
+      expect(viewOf(play, elf).closeUp, elf).toMatchObject({ digit: { of: codeIn(ROOMS[level]).length } });
+    }
+  });
+});
+
+it('the room file no longer speaks about all the books at once', () => {
+  const file = JSON.stringify(runeLibrary);
+  expect(file).not.toContain('Tych ksiąg');
+  expect(file).not.toContain('these books');
+  for (const sentence of Object.values(RESTING)) expect(file.split(sentence)).toHaveLength(4);
 });
 
 describe.each(LEVELS)('quick and slow presses at a book on %s', (level) => {
