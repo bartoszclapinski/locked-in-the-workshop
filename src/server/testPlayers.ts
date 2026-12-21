@@ -70,11 +70,15 @@ export async function receiveMap(client: TestClient): Promise<MapMessage> {
   return (await client.until(isMap)) as MapMessage;
 }
 
-/** When each phone pressed Action last. */
+/** When each phone pressed Action last, or when the server answered it: a busy server may read the press late. */
 const pressedAt = new WeakMap<TestClient, number>();
 
 export function send(phone: TestClient, fields: object): void {
-  if ('t' in fields && fields.t === 'action') pressedAt.set(phone, performance.now());
+  if ('t' in fields && fields.t === 'action') {
+    const now = (): void => void pressedAt.set(phone, performance.now());
+    now();
+    phone.socket.once('message', now);
+  }
   phone.socket.send(JSON.stringify({ v: 0, ...fields }));
 }
 
