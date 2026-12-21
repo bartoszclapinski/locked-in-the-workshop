@@ -233,7 +233,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 8. **The instructions** (45 min). Commit `docs(033): instructions for the family in Polish and English`.
   - `tests/tooling/familyGuide.test.ts`: the headings of each file are exactly the expected list, written in pairs, Polish and English (17); every bold text is a text of `phone/strings.ts` in the language of the file, or `F11`, or `family-night.cmd`; „Dołącz”, „Gotowe”, „Start”, „Akcja”, „Lupa” and „Gramy dalej” (and the English ones) are there; no name of a room from `content/adventure.json`, and no number of three digits or more except `720` and the port `3000`.
   - By hand: every point of the spec is there; both pages printed to a PDF from a simple HTML page with letters of 11 pt are one A4 page (16).
-- [ ] 9. **The checklist** (30 min). Test: `npm run check`; every point has the three parts "Do", "Expected", "If not" (18). Commit `docs(033): checklist for the dress rehearsal`.
+- [x] 9. **The checklist** (30 min). Test: `npm run check`; every point has the three parts "Do", "Expected", "If not" (18). Commit `docs(033): checklist for the dress rehearsal`.
   - The points of the spec, and: F11 really makes the reminder disappear, in the browser of that laptop; the file downloaded as a ZIP may be stopped once by the protection of Windows; the save `saves/game.json` is removed at the end.
   - Links to the stories with the status `Playtest` in the backlog, not copies.
 - [ ] 10. **Documents** (30 min). Test: `npm run check`. Commit `docs(033): the family start in the documents`.
