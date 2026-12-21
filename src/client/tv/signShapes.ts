@@ -1,8 +1,9 @@
 import type { ScreenPoint } from '../../shared/iso/iso';
-import type { ObjectSign } from '../../shared/rooms/objects';
+import type { ObjectSign, ToySign } from '../../shared/rooms/objects';
 import { palette } from '../common/palette';
 import { circle, line, round } from './isoBox';
 import type { Shape } from './roomShapes';
+import { isToySign } from './toyShapes';
 
 // Signs instead of names, so that players with two languages can talk about the same thing. Round on the screen, so that
 // they can be read from the sofa. Each has its own shape, not only its own color.
@@ -27,7 +28,9 @@ export function plateRadius(tone: PlateTone): number {
   return SIGN_RADIUS * PLATES[tone].scale;
 }
 
+/** Nothing for the sign of a toy: that is the toy itself. */
 export function signPlate(centre: ScreenPoint, sign: ObjectSign, tone: PlateTone = 'dark'): Shape[] {
+  if (isToySign(sign)) return [];
   const { rim, inside, ink, scale } = PLATES[tone];
   const disc = (radius: number, fill: number): Shape =>
     round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill, 28);
@@ -47,7 +50,7 @@ export function signPlate(centre: ScreenPoint, sign: ObjectSign, tone: PlateTone
   ];
 }
 
-const SIGNS: Record<ObjectSign, (centre: ScreenPoint) => Shape[]> = {
+const SIGNS: Record<Exclude<ObjectSign, ToySign>, (centre: ScreenPoint) => Shape[]> = {
   star: ({ x, y }) => {
     const points = Array.from({ length: 10 }, (_, k) => {
       const radius = k % 2 === 0 ? 16 : 6.8;

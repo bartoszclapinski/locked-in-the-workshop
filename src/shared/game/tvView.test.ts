@@ -170,6 +170,15 @@ describe('viewForTv', () => {
     });
   });
 
+  it('has the sign of a big toy', () => {
+    const { id, ...file } = room;
+    const objects = [{ id: 'drum', look: 'toy', sign: 'drum', tiles: [{ x: 2, y: 3 }], blocks: true }];
+    const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects });
+    expect(viewForTv(game, lobby, furnished, info).objects).toEqual([
+      { id: 'drum', look: 'toy', tiles: [{ x: 2, y: 3 }], open: false, sign: 'drum' },
+    ]);
+  });
+
   it('has the decoration of an object, and no field for it on the others', () => {
     const { id, ...file } = room;
     const belt = (id: string, x: number, more: object = {}): object => ({

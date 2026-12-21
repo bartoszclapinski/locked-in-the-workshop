@@ -17,6 +17,7 @@ import {
   OBJECT_LOOKS,
   OPENING_LOOKS,
   REINDEER_SIGNS,
+  TOY_SIGNS,
   VALVE_SIGNS,
   type ObjectSign,
 } from '../../shared/rooms/objects';
@@ -741,6 +742,88 @@ describe('a cabinet of drawers', () => {
       expect(signPoints(plateOf({ x: 3, y: 0 }, false, sign)), sign).toBe(signPoints(valvePlate(sign)));
     }
     expect(signPoints(plateOf({ x: 0, y: 5 }, false, 'bell'))).toBe(signPoints(stallPlate('bell')));
+  });
+});
+
+describe('a toy', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tile = { x: 5, y: 5 };
+  const { x: middle, y: floor } = tileCentre(big, tile);
+  const toy = (open: boolean, sign?: ObjectSign): Shape[] => {
+    const object = { id: 'toy', look: 'toy', tiles: [tile], open } as const;
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big).flatMap(
+      ({ shapes }) => shapes,
+    );
+  };
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+  const only = (shapes: readonly Shape[], others: readonly Shape[]): Shape[] => {
+    const seen = others.map((shape) => JSON.stringify(shape));
+    return shapes.filter((shape) => !seen.includes(JSON.stringify(shape)));
+  };
+
+  it.each(TOY_SIGNS)('stays in the columns of its tile, about as tall as an elf: %s', (sign) => {
+    for (const open of [false, true]) {
+      const { left, right, top, bottom } = bounds(toy(open, sign));
+      expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+      expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+      expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+      expect(floor - top).toBeLessThanOrEqual(open ? 96 : 72);
+      expect(floor - top).toBeGreaterThan(50);
+    }
+    const { left, right } = bounds(only(toy(false, sign), toy(false)));
+    expect(left).toBeGreaterThanOrEqual(middle - 30);
+    expect(right).toBeLessThanOrEqual(middle + 30);
+  });
+
+  it('has four different shapes when all colors are left out', () => {
+    for (const open of [false, true]) {
+      expect(new Set(TOY_SIGNS.map((sign) => points(toy(open, sign)))).size).toBe(4);
+    }
+    // Not only in small parts: also their outlines differ.
+    const boxes = TOY_SIGNS.map((sign) => bounds(only(toy(false, sign), toy(false))));
+    expect(new Set(boxes.map((box) => JSON.stringify(box))).size).toBe(4);
+  });
+
+  it('has only its stand without a sign', () => {
+    const stand = toy(false);
+    expect(floor - bounds(stand).top).toBeLessThan(25);
+    for (const sign of TOY_SIGNS) expect(toy(false, sign).slice(0, stand.length)).toEqual(stand);
+  });
+
+  it.each(TOY_SIGNS)('plays in a light on the floor and with two notes above it: %s', (sign) => {
+    const [quiet, playing] = [toy(false, sign), toy(true, sign)];
+    expect(points(playing)).not.toBe(points(quiet));
+    expect(only(quiet, playing)).toEqual([]);
+    const [light, ...notes] = only(playing, quiet);
+    // Drawn first, so that it is under the stand.
+    expect(playing[0]).toEqual(light);
+    const lightBox = bounds(light === undefined ? [] : [light]);
+    expect(lightBox.top).toBeGreaterThanOrEqual(project(big, tile.x, tile.y).y);
+    expect(lightBox.bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+    const sides = [-1, 1].map((side) => notes.filter((note) => side * (bounds([note]).left - middle) > 0));
+    expect(sides.map((note) => note.length > 0)).toEqual([true, true]);
+    for (const note of notes) {
+      const { left, right, bottom } = bounds([note]);
+      expect(left >= middle + 10 || right <= middle - 10).toBe(true);
+      expect(bottom).toBeLessThan(floor - 55);
+    }
+  });
+
+  it.each(TOY_SIGNS)('leaves the face of an elf behind it to be seen: %s', (sign) => {
+    for (const open of [false, true]) {
+      for (const [dx, dy] of [
+        [-1, 0],
+        [0, -1],
+        [-1, -1],
+      ] as const) {
+        const { x, y } = tileCentre(big, { x: tile.x + dx, y: tile.y + dy });
+        // See `drawElf`: the eyes are 40 px above the feet.
+        for (const eye of [-4.5, 4.5]) {
+          const covered = toy(open, sign).some((shape) => isInside(x + eye, y - 40, shape));
+          expect(covered, `${dx},${dy} open ${open}`).toBe(false);
+        }
+      }
+    }
   });
 });
 

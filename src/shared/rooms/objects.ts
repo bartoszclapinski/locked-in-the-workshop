@@ -32,6 +32,7 @@ export const OBJECT_LOOKS = [
   'boiler',
   'valve',
   'drawers',
+  'toy',
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
@@ -42,15 +43,20 @@ export type ReindeerSign = (typeof REINDEER_SIGNS)[number];
 export const VALVE_SIGNS = ['star', 'moon', 'heart', 'sun', 'drop'] as const;
 /** On the plate of a cabinet of drawers: the five of the valves, the bell of the reindeer, and two new ones. */
 export const DRAWERS_SIGNS = ['star', 'bell', 'heart', 'moon', 'mitten', 'snowflake', 'sun', 'drop'] as const;
-export type ObjectSign = (typeof REINDEER_SIGNS | typeof VALVE_SIGNS | typeof DRAWERS_SIGNS)[number];
+/** Which toy it is: the sign picks the drawing, there is no plate. */
+export const TOY_SIGNS = ['drum', 'duck', 'train', 'bear'] as const;
+export type ToySign = (typeof TOY_SIGNS)[number];
+export type ObjectSign =
+  (typeof REINDEER_SIGNS | typeof VALVE_SIGNS | typeof DRAWERS_SIGNS)[number] | ToySign;
 /** The other looks have none. */
 const SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = {
   reindeer: REINDEER_SIGNS,
   valve: VALVE_SIGNS,
   drawers: DRAWERS_SIGNS,
+  toy: TOY_SIGNS,
 };
 /** Those that cannot be drawn without a sign. */
-export const LOOKS_NEEDING_SIGN: readonly ObjectLook[] = ['drawers'];
+export const LOOKS_NEEDING_SIGN: readonly ObjectLook[] = ['drawers', 'toy'];
 
 /** What the TV may draw on an object only to make the room nicer: never a clue, an item or something to use. */
 export const OBJECT_DECORS = ['presents', 'noteAndCandle'] as const;
@@ -60,7 +66,7 @@ const LOOK_OF_DECOR: Record<ObjectDecor, ObjectLook> = { presents: 'conveyor', n
 
 /**
  * Those that the TV can also draw open: in an open bed Santa is awake, an open reindeer is fed, an open boiler is hot,
- * and an open cabinet of drawers has one drawer pulled out with a letter.
+ * an open cabinet of drawers has one drawer pulled out with a letter, and an open toy is playing.
  */
 export const OPENING_LOOKS: readonly ObjectLook[] = [
   'safe',
@@ -70,6 +76,7 @@ export const OPENING_LOOKS: readonly ObjectLook[] = [
   'boiler',
   'valve',
   'drawers',
+  'toy',
 ];
 
 /** In one place. */
@@ -97,7 +104,7 @@ export interface RoomObject {
   /** Unique in the room. */
   readonly id: string;
   readonly look: ObjectLook;
-  /** Only of a reindeer, a valve or a cabinet of drawers, which needs one; left out = none. */
+  /** Only of a reindeer, a valve, a cabinet of drawers or a toy; the last two need one. Left out = none. */
   readonly sign?: ObjectSign;
   /** Only a picture; left out = none. Never on a place for items. */
   readonly decor?: ObjectDecor;

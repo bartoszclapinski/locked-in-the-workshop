@@ -1,7 +1,7 @@
 # Plan 029. Room 6: Toy Workshop
 
 - Spec: `docs/specs/029-toy-workshop.md` (story S-43)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/029-toy-workshop` (in night mode `night/2026-12-20`, rule 1)
 
@@ -179,7 +179,7 @@ Found by `grep` for looks, signs, room ids, room names and the list. None is rem
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first and are seen to fail; it ends with a green `npm run check`, the step ticked off here, and one commit.
 
-- [ ] 1. **Four toys with an open shape** (60) — criteria 4, 17.
+- [x] 1. **Four toys with an open shape** (60) — criteria 4, 17.
   - `objects.test.ts`: each sign is read; missing, `star`, `nose`, `null` refused with the place; `drum` refused on `drawers`, `valve` and `reindeer`; `openWhen` accepted.
   - `protocol.test.ts`: `toy` with each sign; refused without one and with `star`, and `drawers` with `drum`. `tvView.test.ts`: the sign of a toy is sent.
   - `objectShapes.test.ts`, new `describe('a toy')`: in the columns of its tile, at most 72 px high when quiet and 96 px when open; **four different shapes with all colors left out**; open differs from closed also without colors, and only by the light and the two notes; an elf on each of the three tiles behind keeps its eyes in sight, quiet and open; without a sign only the stand.

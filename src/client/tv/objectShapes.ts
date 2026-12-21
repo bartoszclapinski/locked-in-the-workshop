@@ -11,6 +11,7 @@ import { box, circle, cut, line, round, sized, type At } from './isoBox';
 import { decorShapes } from './objectDecor';
 import { reindeer } from './reindeerShapes';
 import type { Shape } from './roomShapes';
+import { bigToy } from './toyShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
 export interface ObjectPiece {
@@ -140,6 +141,7 @@ const STANDING: Record<
   boiler,
   valve,
   drawers: (at, _i, _count, open, sign, _eaten, origin) => drawers(at, open, sign, origin),
+  toy: (at, _i, _count, open, sign) => bigToy(at, open, sign),
 };
 
 function tree(at: At): Shape[] {
