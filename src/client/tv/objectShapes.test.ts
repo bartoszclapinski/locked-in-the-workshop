@@ -962,6 +962,62 @@ describe('the cookies of the Gingerbread Kitchen', () => {
     expect(cookies).toHaveLength(12);
   });
 
+  describe('and the bands under their rows', () => {
+    const trays = furniture.filter(({ look }) => look === 'tray');
+    const bands = trays.map((one) => flatShapes([one], projection));
+    /** The bands that have this point of the floor, in tiles. */
+    const bandsAt = (at: Tile): number[] => {
+      const { x, y } = project(projection, at.x, at.y);
+      return bands.flatMap((band, i) => (isIn(x, y, band) ? [i] : []));
+    };
+    const middle = ({ x, y }: Tile): Tile => ({ x: x + 0.5, y: y + 0.5 });
+    const middleOf = (id: string): Tile => {
+      const [tile] = cookies.find((cookie) => cookie.id === id)?.tiles ?? [];
+      if (tile === undefined) throw new Error(`no cookie ${id}`);
+      return middle(tile);
+    };
+
+    it('are one band for every row, with the middle of every tile from the star to the moon', () => {
+      expect(bands).toHaveLength(4);
+      bands.forEach((_band, i) => {
+        const [from, to] = [middleOf(`star${i + 1}`), middleOf(`moon${i + 1}`)];
+        for (let { x } = from; x <= to.x; x++) expect(bandsAt({ x, y: from.y }), `${x}`).toEqual([i]);
+      });
+    });
+
+    it('have bare floor between them', () => {
+      for (let y = 1; y < 10; y += 0.05) {
+        for (let x = 4; x < 11; x += 0.05) expect(bandsAt({ x, y }).length).toBeLessThan(2);
+      }
+      // Half of the way between two rows, and well to both sides of it.
+      for (const y of [4, 6, 8]) {
+        for (const off of [-0.3, 0, 0.3]) {
+          for (let x = 4; x < 11; x += 0.5) expect(bandsAt({ x, y: y - 0.5 + off })).toEqual([]);
+        }
+      }
+    });
+
+    it.each([
+      ['star3', 'heart2'],
+      ['heart2', 'moon1'],
+      ['star4', 'heart3'],
+      ['heart3', 'moon2'],
+    ])('do not join the cookies that only look like a row: %s and %s', (one, other) => {
+      const [from, to] = [middleOf(one), middleOf(other)];
+      const bare = Array.from({ length: 101 }, (_, i) => i / 100).filter(
+        (part) =>
+          bandsAt({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part }).length === 0,
+      );
+      expect(bare.length).toBeGreaterThan(20);
+    });
+
+    it('are drawn before all cookies', () => {
+      const drawn = (some: readonly TvObject[]) => flatShapes(some, projection);
+      const flat = furniture.filter(({ look }) => look === 'tray' || look === 'cookie');
+      expect(drawn(flat)).toEqual([...drawn(trays), ...drawn(cookies)]);
+    });
+  });
+
   it.each(cookies.map((cookie) => [cookie.id, cookie] as const))(
     'are not hidden by the furniture, plain and with icing: %s',
     (_id, cookie) => {

@@ -49,6 +49,12 @@ const iced = (id: CookieId): string => `${id}Iced`;
 const icingOf = (pattern: Pattern): string[] =>
   COOKIES.filter(({ sign, i }) => pattern[sign][i]).map(({ id }) => iced(id));
 
+/** The light bands on the floor, one under every row of cookies. */
+const TRAYS = ROWS.map((row) => ({
+  id: `row${row}`,
+  tiles: [5, 6, 7, 8, 9].map((x) => ({ x, y: 2 * row })),
+}));
+
 /** A tile from which only this object is in reach. */
 const NEXT_TO: Record<ObjectId, Tile> = {
   door: { x: 10, y: 0 },
@@ -101,6 +107,13 @@ function look(level: Level, id: ObjectId, elves: readonly ElfId[], flags: readon
 describe.each(LEVELS)('the floor of the gingerbread kitchen on %s', (level) => {
   const room = ROOMS[level];
   const atStart = roomNow(room, { movedTiles: {}, flags: [], seed: 0 });
+  /** What a player can use or look at. */
+  const useful = room.objects.filter(({ rules, closeUps }) => rules.length + closeUps.length > 0);
+
+  it('has only the four trays as objects that nobody can use', () => {
+    const others = room.objects.filter((object) => !useful.includes(object));
+    expect(others.map(({ id, look }) => [id, look])).toEqual(TRAYS.map(({ id }) => [id, 'tray']));
+  });
 
   it('has the size, the elves and the objects of the spec, and no items and no plates', () => {
     expect(room).toMatchObject({ cols: 14, rows: 10, tileWidth: 72, items: [], plates: [] });
@@ -118,6 +131,10 @@ describe.each(LEVELS)('the floor of the gingerbread kitchen on %s', (level) => {
       ['door', 'door', undefined, '10,0 11,0', false, 'doorOpen'],
       ['oven', 'boiler', undefined, '7,0 8,0', true, 'baked'],
       ['runes', 'runeBoard', undefined, '0,2 0,3', false, null],
+      ['row1', 'tray', undefined, '5,2 6,2 7,2 8,2 9,2', false, null],
+      ['row2', 'tray', undefined, '5,4 6,4 7,4 8,4 9,4', false, null],
+      ['row3', 'tray', undefined, '5,6 6,6 7,6 8,6 9,6', false, null],
+      ['row4', 'tray', undefined, '5,8 6,8 7,8 8,8 9,8', false, null],
       ['star1', 'cookie', 'star', '5,2', false, 'star1Iced'],
       ['star2', 'cookie', 'star', '5,4', false, 'star2Iced'],
       ['star3', 'cookie', 'star', '5,6', false, 'star3Iced'],
@@ -152,19 +169,17 @@ describe.each(LEVELS)('the floor of the gingerbread kitchen on %s', (level) => {
   });
 
   it('never has two objects in reach of one free tile', () => {
-    const names = room.objects.flatMap(({ useFrom }) =>
+    const names = useful.flatMap(({ useFrom }) =>
       useFrom.filter((tile) => isFree({}, atStart, tile)).map(nameOf),
     );
     expect(new Set(names).size).toBe(names.length);
   });
 
   it('has a tile next to every object from which only this one is in reach', () => {
-    expect(Object.keys(NEXT_TO).sort()).toEqual(room.objects.map(({ id }) => id).sort());
+    expect(Object.keys(NEXT_TO).sort()).toEqual(useful.map(({ id }) => id).sort());
     for (const [id, tile] of Object.entries(NEXT_TO)) {
       expect(isFree({}, atStart, tile), id).toBe(true);
-      const inReach = room.objects.filter(({ useFrom }) =>
-        useFrom.some((one) => nameOf(one) === nameOf(tile)),
-      );
+      const inReach = useful.filter(({ useFrom }) => useFrom.some((one) => nameOf(one) === nameOf(tile)));
       expect(inReach.map((object) => object.id)).toEqual([id]);
     }
   });
@@ -190,6 +205,7 @@ describe.each(LEVELS)('the floor of the gingerbread kitchen on %s', (level) => {
       ['Drzwi kuchni', 'Kitchen door'],
       ['Piec', 'Oven'],
       ['Tablica z runami', 'Board with runes'],
+      ...TRAYS.map(() => [undefined, undefined]),
       ...[star, star, star, star],
       ...[heart, heart, heart, heart],
       ...[moon, moon, moon, moon],
@@ -198,6 +214,60 @@ describe.each(LEVELS)('the floor of the gingerbread kitchen on %s', (level) => {
       ['Skrzynia z mąką', 'Crate of flour'],
       ['Szyb', 'Shaft'],
     ]);
+  });
+});
+
+describe.each(LEVELS)('the bands on the floor on %s', (level) => {
+  const room = ROOMS[level];
+  const cookieAt = (tile: Tile) => COOKIES.find((cookie) => nameOf(cookie.tile) === nameOf(tile));
+
+  it('go from the star to the moon of every row, and come before the cookies in the file', () => {
+    const ids = room.objects.map(({ id }) => id);
+    const firstCookie = Math.min(...COOKIE_IDS.map((id) => ids.indexOf(id)));
+    TRAYS.forEach(({ id, tiles }, i) => {
+      expect(room.objects.find((object) => object.id === id)?.tiles, id).toEqual(tiles);
+      expect(ids.indexOf(id), id).toBeLessThan(firstCookie);
+      const inRow = COOKIES.filter((cookie) => cookie.i === i);
+      expect(tiles.flatMap((tile) => cookieAt(tile)?.id ?? [])).toEqual(
+        inRow.map(({ id: cookie }) => cookie),
+      );
+      expect([tiles[0], tiles.at(-1)]).toEqual([inRow[0]?.tile, inRow.at(-1)?.tile]);
+    });
+  });
+
+  it.each([
+    ['at the start', []],
+    ['after the baking', [...icingOf(RECIPES[level]), 'ovenReady', 'baked']],
+  ])('do nothing by themselves %s', (_when, flags) => {
+    for (const tile of TRAYS.flatMap(({ tiles }) => tiles)) {
+      const play = new Play(room, TWO, TEST_SEED);
+      const { tiles } = play.game;
+      play.game = { ...play.game, flags, tiles: { ...tiles, tiny: neighbour(tile, 'ne') } };
+      play.act('tiny', { t: 'move', dir: 'sw' });
+      expect(play.game.tiles.tiny, nameOf(tile)).toEqual(tile);
+      const cookie = cookieAt(tile);
+      const name = room.objects.find(({ id }) => id === cookie?.id)?.name ?? null;
+      expect(viewOf(play, 'tiny').nearby, nameOf(tile)).toEqual(name);
+      play.press('tiny');
+      if (cookie === undefined) {
+        expect(play.game.toasts.tiny?.text, nameOf(tile)).toBe('nothingHere');
+        expect(play.game.flags).toEqual(flags);
+      } else {
+        expect(play.game.toasts.tiny?.text, nameOf(tile)).toEqual(flags.length > 0 ? LEAVE_IT : ICING_ON);
+      }
+    }
+  });
+
+  it('look the same on the TV with any icing, after the baking, and for 2 and 6 players', () => {
+    const expected = TRAYS.map(({ id, tiles }) => ({ id, look: 'tray', tiles, open: false }));
+    const allIced = COOKIE_IDS.map(iced);
+    for (const elves of [TWO, ELF_IDS]) {
+      for (const flags of [[], allIced, [...icingOf(RECIPES[level]), 'ovenReady', 'baked']]) {
+        const play = at(level, 'oven', elves, flags);
+        const { objects } = viewForTv(play.game, play.lobby, play.room, TEST_ROOM_INFO);
+        expect(objects.filter(({ look }) => look === 'tray')).toEqual(expected);
+      }
+    }
   });
 });
 

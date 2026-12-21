@@ -74,6 +74,21 @@ describe.each(ROOMS)('the picture of %s', (id, data) => {
   });
 });
 
+describe('a tray', () => {
+  it('is only in the Gingerbread Kitchen, and its tiles lie along x without a gap', () => {
+    const trays = ROOMS.flatMap(([id, data]) =>
+      parseRoom(id, data)
+        .objects.filter(({ look }) => look === 'tray')
+        .map(({ tiles }) => ({ id, tiles })),
+    );
+    expect(trays.map(({ id }) => id)).toEqual(Array.from({ length: 4 }, () => 'gingerbread-kitchen'));
+    for (const { tiles } of trays) {
+      const [first = { x: -1, y: -1 }] = tiles;
+      expect(tiles).toEqual(tiles.map((_tile, i) => ({ x: first.x + i, y: first.y })));
+    }
+  });
+});
+
 describe('the reindeer of the stable', () => {
   const room = parseRoom('reindeer-stable', stable);
   const projection = roomProjection(room);

@@ -199,7 +199,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
   - `objects.test.ts`: read without a sign; refused with `sign`, `decor`, `openWhen`. `protocol.test.ts`: accepted. `tvView.test.ts`: only `id`, `look`, `tiles`, `open`.
   - `trayShapes.test.ts`: one polygon with the corners of the plan for 1 and 5 tiles, finite numbers, the same open or not; contrast at least 2 with `FLOOR.odd`, `FLOOR.even` and `EDGE`; not a color of a plate, an elf or the icing.
   - `objectShapes.test.ts`: flat, never a piece. Every room file in `ROOMS` of `roomPictures.test.ts`: the tiles of a `tray` lie along `x` without a gap, and only the kitchen has any.
-- [ ] 7. **The bands in the kitchen** (45) — criteria 1, 2, 4–6. Commit `feat(034): the rows of cookies are marked on the floor`.
+- [x] 7. **The bands in the kitchen** (45) — criteria 1, 2, 4–6. Commit `feat(034): the rows of cookies are marked on the floor`.
   - `gingerbread-kitchen.test.ts`, all levels: the table of tests above; four trays, each from the star to the moon of its row and before the cookies in the file; on every tile of a tray without a cookie an elf can stand, Action says `nothingHere`, and "Next to you" is empty; on a cookie as before; the trays on the TV are equal for no icing, all icing, baked, 2 and 6 players.
   - `objectShapes.test.ts`, "the cookies of the Gingerbread Kitchen": the middle of every tile from star to moon is inside its band; no two bands have a common point; the lines `star3`–`heart2`–`moon1` and `star4`–`heart3`–`moon2` have points between the cookies that are in no band; trays are drawn before cookies. The 75 % test stays as it is.
   - **Look at pictures** of the real TV page at 1280×720: nothing done, half done, baked, six elves on the bands.
