@@ -52,7 +52,7 @@ export interface TvRoomInfo {
 export interface TvObject {
   readonly id: string;
   readonly look: ObjectLook;
-  /** Of a reindeer, a valve, a cabinet of drawers, a toy or a cookie; left out = none. */
+  /** Of a reindeer, a valve, a cabinet of drawers, a toy or a cookie, or the rune of an open book; left out = none, or a closed book. */
   readonly sign?: ObjectSign;
   /** Only a picture; left out = none. */
   readonly decor?: ObjectDecor;

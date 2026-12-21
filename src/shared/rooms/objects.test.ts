@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
 import {
+  BOOK_SIGNS,
   COOKIE_SIGNS,
   DRAWERS_SIGNS,
   OBJECT_LOOKS,
@@ -189,6 +190,82 @@ describe('a big cookie', () => {
     const rules = [{ conditions: [], effects: [{ type: 'setFlag', flag: 'iced' }] }];
     expect(read({ openWhen: 'iced', rules })?.openWhen).toBe('iced');
   });
+});
+
+describe('a book', () => {
+  const setting = (...flags: string[]) => ({
+    rules: [{ conditions: [], effects: flags.map((flag) => ({ type: 'setFlag', flag })) }],
+  });
+  const book = {
+    ...{ id: 'book', look: 'book', tiles: [{ x: 2, y: 3 }], blocks: true },
+    ...setting('a', 'b', 'c', 'd'),
+  };
+  const read = (change: object) => readObjects([{ ...book, ...change }], size)[0];
+  const place = 'objects[0].signWhen';
+
+  it('has four signs', () => {
+    expect(BOOK_SIGNS).toEqual(['star', 'moon', 'heart', 'drop']);
+  });
+
+  it('keeps the signs and their flags in the order of the file', () => {
+    expect(read({ signWhen: { star: 'a', moon: 'b', heart: 'c', drop: 'd' } })?.signWhen).toEqual([
+      { sign: 'star', flag: 'a' },
+      { sign: 'moon', flag: 'b' },
+      { sign: 'heart', flag: 'c' },
+      { sign: 'drop', flag: 'd' },
+    ]);
+    expect(read({ signWhen: { drop: 'b', star: 'a' } })?.signWhen).toEqual([
+      { sign: 'drop', flag: 'b' },
+      { sign: 'star', flag: 'a' },
+    ]);
+  });
+
+  it('has no fixed sign, and the other looks have no field for a changing one', () => {
+    expect(read({ signWhen: { star: 'a' } })).not.toHaveProperty('sign');
+    expect(read({ look: 'crate' })).not.toHaveProperty('signWhen');
+  });
+
+  it.each<[string, object, string]>([
+    ['no signWhen', {}, `${place} is missing, and the look book needs one`],
+    ['no sign at all', { signWhen: {} }, `${place} must have at least one sign`],
+    ['an unknown sign', { signWhen: { sun: 'a' } }, `${place} has an unknown sign: "sun"`],
+    ['a sign of every object', { signWhen: { toString: 'a' } }, `${place} has an unknown sign: "toString"`],
+    [
+      'a flag that nothing sets',
+      { signWhen: { star: 'x' } },
+      `${place}.star: no effect in the room sets the flag "x"`,
+    ],
+    [
+      'the same flag twice',
+      { signWhen: { star: 'a', moon: 'a' } },
+      `${place}.star and ${place}.moon have the same flag "a"`,
+    ],
+    ['an empty flag', { signWhen: { star: '' } }, `${place}.star must be a text that is not empty`],
+    ['a list', { signWhen: ['star'] }, `${place} must be an object`],
+    ['null', { signWhen: null }, `${place} must be an object`],
+    [
+      'a fixed sign',
+      { signWhen: { star: 'a' }, sign: 'star' },
+      'objects[0].sign is only for the looks reindeer, valve, drawers, toy, cookie',
+    ],
+    [
+      'openWhen',
+      { signWhen: { star: 'a' }, openWhen: 'b' },
+      'objects[0].openWhen is only for the looks safe, door, bed, reindeer, boiler, valve, drawers, toy, cookie',
+    ],
+  ])('is refused with %s', (_case, change, problem) => {
+    expect(() => read(change)).toThrow(new Error(problem));
+  });
+
+  it.each(OBJECT_LOOKS.filter((look) => look !== 'book'))(
+    'only a book has a changing sign, not another look: %s',
+    (look) => {
+      const sign = { drawers: 'star', toy: 'drum', cookie: 'star' }[look as string];
+      expect(() => read({ look, ...(sign && { sign }), signWhen: { star: 'a' } })).toThrow(
+        new Error(`${place} is only for the look book`),
+      );
+    },
+  );
 });
 
 describe('the decorations of an object', () => {

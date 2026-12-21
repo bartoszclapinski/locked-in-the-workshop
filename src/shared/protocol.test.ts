@@ -673,6 +673,16 @@ describe('tvView', () => {
     expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
   });
 
+  it.each(['star', 'moon', 'heart', 'drop'])('can have an open book with this sign: %s', (sign) => {
+    const objects = [{ ...table, look: 'book', sign }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
+  it('can have a closed book, without a sign', () => {
+    const objects = [{ ...table, look: 'book' }];
+    expect(parseChanged(tvView, { objects })).toEqual({ ok: true, msg: { ...tvView, objects } });
+  });
+
   it.each([
     ['conveyor', 'presents'],
     ['table', 'noteAndCandle'],
@@ -786,6 +796,9 @@ describe('tvView', () => {
     [{ ...table, look: 'toy', sign: 'star' }],
     [{ ...table, look: 'cookie' }],
     [{ ...table, look: 'cookie', sign: 'sun' }],
+    [{ ...table, look: 'book', sign: 'sun' }],
+    [{ ...table, look: 'book', sign: null }],
+    [{ ...table, look: 'book', sign: '' }],
     [{ ...table, look: 'reindeer', sign: 'mitten' }],
     [{ ...table, look: 'valve', sign: 'snowflake' }],
     [{ ...table, decor: 'presents' }],

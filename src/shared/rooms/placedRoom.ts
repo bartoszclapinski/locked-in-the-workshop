@@ -48,12 +48,19 @@ export function roomNow({ drawnCodes, ...room }: Room, { movedTiles, flags, seed
     ...room,
     objects: objects.map((object) => ({
       ...object,
+      ...signNow(object, isSet),
       closeUps: object.closeUps.map((closeUp) => withDigits(closeUp, codes)),
       isCovered: isCovered(object),
       isOpen: isSet(object.openWhen),
       isLast: isSet(object.lastWhen),
     })),
   };
+}
+
+/** Nothing for an object whose sign never changes, and for one without any of its flags. */
+function signNow({ signWhen }: RoomObject, isSet: (flag: string) => boolean): Pick<RoomObject, 'sign'> {
+  const now = signWhen?.find(({ flag }) => isSet(flag));
+  return now === undefined ? {} : { sign: now.sign };
 }
 
 export function isBlocked(objects: readonly PlacedObject[], tile: Tile): boolean {

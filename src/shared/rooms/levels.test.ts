@@ -154,6 +154,11 @@ describe('a mistake in the levels', () => {
     ['another id', { hard: { lamp: { id: 'sun' } } }, `levels.hard.lamp.id ${same}`],
     ['another look', { hard: { lamp: { look: 'safe' } } }, `levels.hard.lamp.look ${same}`],
     ['a sign', { hard: { lamp: { sign: 'star' } } }, `levels.hard.lamp.sign ${same}`],
+    [
+      'a changing sign',
+      { hard: { lamp: { signWhen: { star: 'up' } } } },
+      `levels.hard.lamp.signWhen ${same}`,
+    ],
     ['a decoration', { easy: { lamp: { decor: 'presents' } } }, `levels.easy.lamp.decor ${same}`],
     ['no decoration', { hard: { lamp: { decor: null } } }, `levels.hard.lamp.decor ${same}`],
     ['other tiles', { hard: { lamp: { tiles: [] } } }, `levels.hard.lamp.tiles ${same}`],
@@ -186,6 +191,19 @@ describe('a mistake in the levels', () => {
     expect(() => parseRoom('yard', data, 'easy')).toThrow(new Error(`levels.easy: ${problem}`));
     expect(parseRoom('yard', data)).toEqual(parseRoom('yard', room));
     expect(parseRoom('yard', data, 'hard')).toEqual(parseRoom('yard', room));
+  });
+
+  it('in the rules of a book names the level: they no longer set a flag of its signs', () => {
+    const opens = { conditions: [], effects: [{ type: 'setFlag', flag: 'star' }] };
+    const book = {
+      ...{ id: 'book', look: 'book', tiles: [{ x: 2, y: 2 }], blocks: true },
+      ...{ signWhen: { star: 'star' }, rules: [opens] },
+    };
+    const data = { ...room, objects: [gate, book], levels: { hard: { book: { rules: [message('No')] } } } };
+    expect(() => parseRoom('yard', data, 'hard')).toThrow(
+      new Error('levels.hard: objects[1].signWhen.star: no effect in the room sets the flag "star"'),
+    );
+    expect(parseRoom('yard', data).objects[1]?.signWhen).toEqual([{ sign: 'star', flag: 'star' }]);
   });
 
   it('in the room itself is never blamed on a level', () => {

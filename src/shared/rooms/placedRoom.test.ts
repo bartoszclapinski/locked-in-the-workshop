@@ -196,6 +196,38 @@ describe('an object that opens or goes last with a flag', () => {
   });
 });
 
+describe('an object whose sign follows flags', () => {
+  const flags = ['b1', 'b2', 'b3', 'b4', 'other'];
+  const book = {
+    ...{ id: 'book', look: 'book', tiles: [{ x: 3, y: 1 }], blocks: true },
+    rules: [{ conditions: [], effects: flags.map((flag) => ({ type: 'setFlag', flag })) }],
+    signWhen: { star: 'b1', moon: 'b2', heart: 'b3', drop: 'b4' },
+  };
+  const valve = { id: 'valve', look: 'valve', tiles: [{ x: 5, y: 1 }], blocks: true, sign: 'sun' };
+
+  it.each([[[]], [['other']]])('has no field for a sign without its flags: %o', (set: string[]) => {
+    expect(placed([book], {}, set)[0]).not.toHaveProperty('sign');
+  });
+
+  it.each([
+    ['b1', 'star'],
+    ['b2', 'moon'],
+    ['b3', 'heart'],
+    ['b4', 'drop'],
+  ])('with the flag %s has the sign %s, and is not open', (flag, sign) => {
+    expect(placed([book], {}, ['other', flag])[0]).toMatchObject({ sign, isOpen: false });
+  });
+
+  it('has the first sign on the list of the file when two flags are set, in any order', () => {
+    expect(placed([book], {}, ['b2', 'b4'])[0]?.sign).toBe('moon');
+    expect(placed([book], {}, ['b4', 'b2'])[0]?.sign).toBe('moon');
+  });
+
+  it('leaves the fixed sign of another object as it is', () => {
+    for (const set of [[], ['b1']]) expect(placed([book, valve], {}, set)[1]?.sign).toBe('sun');
+  });
+});
+
 describe('isBlocked', () => {
   const objects = placed([
     { id: 'shaft', look: 'shaft', tiles: [{ x: 1, y: 1 }], blocks: false },

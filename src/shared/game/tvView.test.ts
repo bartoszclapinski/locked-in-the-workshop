@@ -188,6 +188,27 @@ describe('viewForTv', () => {
     ]);
   });
 
+  it('has a book closed or at the rune of this moment, and nothing about its flags', () => {
+    const { id, ...file } = room;
+    const signWhen = { star: 'secretA', moon: 'secretB', heart: 'secretC', drop: 'secretD' };
+    const effects = Object.values(signWhen).map((flag) => ({ type: 'setFlag', flag }));
+    const objects = [
+      {
+        ...{ id: 'one', look: 'book', tiles: [{ x: 2, y: 3 }], blocks: true, signWhen },
+        rules: [{ conditions: [], effects }],
+      },
+    ];
+    const furnished = parseRoom(id, { ...file, drawnCodes: {}, objects });
+    const seen = (flags: string[]) => viewForTv({ ...game, flags }, lobby, furnished, info);
+    const closed = { id: 'one', look: 'book', tiles: [{ x: 2, y: 3 }], open: false };
+    // `toStrictEqual`: a closed book has no field `sign`, also not an undefined one.
+    expect(seen([]).objects).toStrictEqual([closed]);
+    for (const [sign, flag] of Object.entries(signWhen)) {
+      expect(seen([flag]).objects).toStrictEqual([{ ...closed, sign }]);
+      expect(JSON.stringify(seen([flag]))).not.toMatch(/signWhen|secret/);
+    }
+  });
+
   it('has the decoration of an object, and no field for it on the others', () => {
     const { id, ...file } = room;
     const belt = (id: string, x: number, more: object = {}): object => ({

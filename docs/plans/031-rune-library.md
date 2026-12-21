@@ -1,7 +1,7 @@
 # Plan 031. Room 8: Rune Library
 
 - Spec: `docs/specs/031-rune-library.md` (story S-45)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/031-rune-library` (in night mode `night/2026-12-20`, rule 1)
 
@@ -215,7 +215,7 @@ Found by running the whole Vitest suite on the draft (_measured_) and by `grep`.
 
 The minutes are the size of a step in the scale of the workflow, not a forecast. In every step the tests come first and are seen to fail; it ends with a green `npm run check`, the step ticked off here, and one commit.
 
-- [ ] 1. **A sign that follows flags** (60) — criteria 4, 5. Files: `objects.ts`, `levels.ts`, `placedRoom.ts`, the comment in `tvView.ts`, one line in `objectShapes.ts`.
+- [x] 1. **A sign that follows flags** (60) — criteria 4, 5. Files: `objects.ts`, `levels.ts`, `placedRoom.ts`, the comment in `tvView.ts`, one line in `objectShapes.ts`.
   - `objects.test.ts`, new `describe('a book')`: `BOOK_SIGNS` is exactly the four; `signWhen` is read in the order of the file, also with only two signs; every row of the table of refusals. `levels.test.ts`: `signWhen` on a level; a level whose rules no longer set a flag.
   - `placedRoom.test.ts`: no flag → no field `sign`; each flag → its sign; two flags → the first one in the list, also when the flags were set the other way round; the sign of a valve does not change.
   - `tvView.test.ts`: the book on the TV closed and at each rune, `open` is `false`, and never `signWhen` or the name of a flag. `protocol.test.ts`: `book` with each sign and without one is accepted; `sun`, `null` and `''` are refused.

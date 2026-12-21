@@ -4,6 +4,7 @@ import type { LocalizedText } from '../i18n/localizedText';
 import { readCloseUps, type CloseUpInFile } from './closeUps';
 import type { Condition } from './conditions';
 import {
+  isFields,
   readFields,
   readItems,
   readLocalized,
@@ -34,6 +35,7 @@ export const OBJECT_LOOKS = [
   'drawers',
   'toy',
   'cookie',
+  'book',
 ] as const;
 export type ObjectLook = (typeof OBJECT_LOOKS)[number];
 
@@ -50,16 +52,21 @@ export type ToySign = (typeof TOY_SIGNS)[number];
 /** Which shape the gingerbread has: the sign picks the drawing, there is no plate. */
 export const COOKIE_SIGNS = ['star', 'heart', 'moon'] as const;
 export type CookieSign = (typeof COOKIE_SIGNS)[number];
+/** The rune on the open pages. It changes during a room, see `signWhen`; without one the book is closed. */
+export const BOOK_SIGNS = ['star', 'moon', 'heart', 'drop'] as const;
+export type BookSign = (typeof BOOK_SIGNS)[number];
 export type ObjectSign =
   (typeof REINDEER_SIGNS | typeof VALVE_SIGNS | typeof DRAWERS_SIGNS)[number] | ToySign;
-/** The other looks have none. */
-const SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = {
+/** For the field `sign` of the room file; the other looks have none. */
+const FIXED_SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = {
   reindeer: REINDEER_SIGNS,
   valve: VALVE_SIGNS,
   drawers: DRAWERS_SIGNS,
   toy: TOY_SIGNS,
   cookie: COOKIE_SIGNS,
 };
+/** What the TV can get. */
+const SIGNS_OF: Partial<Record<ObjectLook, readonly ObjectSign[]>> = { ...FIXED_SIGNS_OF, book: BOOK_SIGNS };
 /** Those that cannot be drawn without a sign. */
 export const LOOKS_NEEDING_SIGN: readonly ObjectLook[] = ['drawers', 'toy', 'cookie'];
 
@@ -106,12 +113,20 @@ export interface ItemPlace {
   readonly waits?: { readonly flag: string; readonly message: LocalizedText };
 }
 
+/** While the flag is set, the object shows the sign. */
+export interface SignWhen {
+  readonly sign: BookSign;
+  readonly flag: string;
+}
+
 export interface RoomObject {
   /** Unique in the room. */
   readonly id: string;
   readonly look: ObjectLook;
   /** Only of a reindeer, a valve, a cabinet of drawers, a toy or a cookie; the last three need one. Left out = none. */
   readonly sign?: ObjectSign;
+  /** Only of a book, and always there: in the order of the file, because the first flag that is set decides. */
+  readonly signWhen?: readonly SignWhen[];
   /** Only a picture; left out = none. Never on a place for items. */
   readonly decor?: ObjectDecor;
   /** At Start. At least one; for something on a wall the floor in front of it. The shape is drawn from the first one. */
@@ -173,6 +188,7 @@ const FIELDS = [
   'id',
   'look',
   'sign',
+  'signWhen',
   'decor',
   'tiles',
   'blocks',
@@ -209,8 +225,10 @@ function readObject(value: unknown, place: string, size: GridSize): RoomObject {
   }
   const lastWhen = readOptionalFlag(fields, 'lastWhen', place);
   const decor = readDecor(fields.decor, look, itemPlace !== null, `${place}.decor`);
+  const sign = readSign(fields.sign, look, `${place}.sign`);
+  const signWhen = readSignWhen(fields.signWhen, look, `${place}.signWhen`);
   return {
-    ...{ id, look, ...readSign(fields.sign, look, `${place}.sign`), ...decor, tiles, blocks, useFrom, rules },
+    ...{ id, look, ...sign, ...signWhen, ...decor, tiles, blocks, useFrom, rules },
     ...{ ...lookingAt, openWhen, lastWhen, place: itemPlace },
   };
 }
@@ -220,11 +238,36 @@ function readSign(value: unknown, look: ObjectLook, place: string): Pick<RoomObj
     throw new Error(`${place} is missing, and the look ${look} needs one`);
   }
   if (value === undefined) return {};
-  if (SIGNS_OF[look] === undefined) {
-    throw new Error(`${place} is only for the looks ${Object.keys(SIGNS_OF).join(', ')}`);
+  if (FIXED_SIGNS_OF[look] === undefined) {
+    throw new Error(`${place} is only for the looks ${Object.keys(FIXED_SIGNS_OF).join(', ')}`);
   }
   if (!isSignOf(look, value)) throw new Error(`${place} is not a known sign: ${JSON.stringify(value)}`);
   return { sign: value };
+}
+
+function readSignWhen(value: unknown, look: ObjectLook, place: string): Pick<RoomObject, 'signWhen'> {
+  if (look !== 'book') {
+    if (value !== undefined) throw new Error(`${place} is only for the look book`);
+    return {};
+  }
+  if (value === undefined) throw new Error(`${place} is missing, and the look book needs one`);
+  if (!isFields(value)) throw new Error(`${place} must be an object`);
+  const signWhen = Object.entries(value).map(([sign, flag]): SignWhen => {
+    if (!isBookSign(sign)) throw new Error(`${place} has an unknown sign: ${JSON.stringify(sign)}`);
+    return { sign, flag: readText(flag, `${place}.${sign}`) };
+  });
+  if (signWhen.length === 0) throw new Error(`${place} must have at least one sign`);
+  signWhen.forEach(({ sign, flag }, i) => {
+    const first = signWhen.find((other) => other.flag === flag);
+    if (first !== undefined && first !== signWhen[i]) {
+      throw new Error(`${place}.${first.sign} and ${place}.${sign} have the same flag "${flag}"`);
+    }
+  });
+  return { signWhen };
+}
+
+function isBookSign(value: string): value is BookSign {
+  return (BOOK_SIGNS as readonly string[]).includes(value);
 }
 
 function readDecor(
@@ -393,9 +436,10 @@ function refuseFlagsNobodySets(objects: readonly RoomObject[], flagsOfPlates: re
         if (condition.type === 'flag') checkFlag(condition.flag, `${place}[${j}].conditions[${k}]`);
       }),
     );
-  objects.forEach(({ rules, closeUps, openWhen, lastWhen }, i) => {
+  objects.forEach(({ rules, closeUps, signWhen = [], openWhen, lastWhen }, i) => {
     check(rules, `objects[${i}].rules`);
     check(closeUps, `objects[${i}].closeUps`);
+    for (const { sign, flag } of signWhen) checkFlag(flag, `objects[${i}].signWhen.${sign}`);
     if (openWhen !== null) checkFlag(openWhen, `objects[${i}].openWhen`);
     if (lastWhen !== null) checkFlag(lastWhen, `objects[${i}].lastWhen`);
   });
