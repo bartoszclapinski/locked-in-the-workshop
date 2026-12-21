@@ -3,6 +3,7 @@ import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import type { TvPlateGroup } from '../../shared/game/plates';
 import type { TvItem, TvObject, TvOpenRoom, TvPlayer } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
+import type { ServerMessage } from '../../shared/protocol';
 import type { DoneView } from './doneView';
 import { endingView } from './endingView';
 import { factoryView } from './factoryView';
@@ -122,6 +123,31 @@ describe('tvScreen', () => {
     expect(tvScreen(walking, 'en')).toEqual(factoryView(map, 'en', ''));
     const lost = applyStatus(walking, 'disconnected');
     expect(tvScreen(lost, 'pl')).toEqual(factoryView(map, 'pl', strings.pl.disconnected));
+  });
+
+  it('reminds of full screen only in the lobby', () => {
+    const over = {
+      v: 0,
+      t: 'tvView',
+      scene: 'roomDone',
+      ...{ room, players, objects, plates: [], items: [] },
+      ...{ title: { pl: 'Otwarte!', en: 'Open!' }, seconds: 61, totalSeconds: 100 },
+      ...{ hostId: 'p2', hasNextRoom: false },
+    } as const;
+    const map = { v: 0, t: 'tvView', scene: 'map', next: 0, players: [], floors: [] } as const;
+    const messages: ServerMessage[] = [
+      map,
+      { ...over, ending: null },
+      { ...over, ending: [{ pl: 'Sanie lecą.', en: 'The sleigh flies.' }] },
+    ];
+    const games = [playing, ...messages.map((msg) => applyMessage(playing, msg, NOW))];
+    const scenes = games.map((game) => tvScreen({ ...game, remindsOfFullScreen: true }, 'pl'));
+    expect(scenes.map(({ scene }) => scene)).toEqual(['room', 'map', 'room', 'ending']);
+    for (const scene of scenes) expect(scene).not.toHaveProperty('fullScreen');
+    expect(tvScreen({ ...inLobby, remindsOfFullScreen: true }, 'pl')).toHaveProperty(
+      'fullScreen',
+      strings.pl.fullScreen,
+    );
   });
 
   it('is the room with the players after start', () => {

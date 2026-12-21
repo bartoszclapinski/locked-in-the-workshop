@@ -52,6 +52,7 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
     ),
     textElement('tv-hint', view.hint),
     textElement('tv-level', view.level),
+    textElement('tv-full-screen', view.fullScreen),
   ];
 }
 

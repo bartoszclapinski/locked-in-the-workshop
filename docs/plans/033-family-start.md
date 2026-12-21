@@ -215,7 +215,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - with `PATH=C:\Windows\System32`: the text about Node (8). A copy of only this file in an empty folder with spaces: the text about `npm install` (8);
     - with the limit in a copy raised to 99: the text about the old Node;
     - once in a real hidden console (`Start-Process -WindowStyle Hidden`), without `<nul`: after a failed start the process is still there and waits. Stop only the processes that were started for this.
-- [ ] 5. **The reminder of F11** (45 min). Commit `feat(033): the lobby reminds of full screen`.
+- [x] 5. **The reminder of F11** (45 min). Commit `feat(033): the lobby reminds of full screen`.
   - `fullScreen.test.ts`: `localhost` and `127.0.0.1` need it, `192.168.1.20` never (11); with a fake query: one call at once, then one for each change.
   - `lobbyView.test.ts`: the text in both languages, with and without a network, with a saved game; empty in full screen (10). `tvModel.test.ts`: a message and a lost connection keep the field. `roomView.test.ts`: a room, the map and the ending have no `fullScreen` (12).
   - Code: the files of the TV and the part in `sharp-picture.spec.ts`. Run `lobby`, `language`, `elf-choice` and `sharp-picture` of the E2E tests.

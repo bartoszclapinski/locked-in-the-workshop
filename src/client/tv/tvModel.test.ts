@@ -28,6 +28,7 @@ describe('tv model', () => {
       game: null,
       feedings: [],
       openedAt: null,
+      remindsOfFullScreen: false,
     });
   });
 
@@ -87,6 +88,13 @@ describe('tv model', () => {
     expect(walking.game).toEqual(map);
     expect(applyStatus(walking, 'disconnected').game).toBe(walking.game);
     expect(applyMessage(walking, room, NOW).game).toEqual(room);
+  });
+
+  it('keeps the reminder of full screen through messages and a lost connection', () => {
+    const reminding = { ...initialTvModel, remindsOfFullScreen: true };
+    const lost = applyStatus(applyMessage(reminding, lobby([ola]), NOW), 'disconnected');
+    expect(lost.remindsOfFullScreen).toBe(true);
+    expect(applyMessage(initialTvModel, lobby([ola]), NOW).remindsOfFullScreen).toBe(false);
   });
 
   it('ignores other messages', () => {

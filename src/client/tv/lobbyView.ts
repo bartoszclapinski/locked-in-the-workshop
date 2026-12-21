@@ -35,9 +35,11 @@ export interface LobbyView {
   readonly hint: string;
   /** The chosen difficulty, and before it the next room of a saved game that is played on; empty before the first `lobbyInfo`. */
   readonly level: string;
+  /** The key for full screen; empty when the browser is in full screen already or has no such key. */
+  readonly fullScreen: string;
 }
 
-export function lobbyView({ status, lobby }: TvModel, language: Language): LobbyView {
+export function lobbyView({ status, lobby, remindsOfFullScreen }: TvModel, language: Language): LobbyView {
   const t = strings[language];
   const players = lobby?.players ?? [];
   const joinUrl = lobby?.joinUrl ?? null;
@@ -60,5 +62,6 @@ export function lobbyView({ status, lobby }: TvModel, language: Language): Lobby
     }),
     hint: lobby === null ? '' : hint,
     level: lobby === null ? '' : levelLine(lobby, language),
+    fullScreen: remindsOfFullScreen ? t.fullScreen : '',
   };
 }

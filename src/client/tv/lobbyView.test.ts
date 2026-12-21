@@ -53,6 +53,7 @@ describe('lobbyView', () => {
       counter: '',
       hint: '',
       level: '',
+      fullScreen: '',
       tiles: [null, null, null, null, null, null],
     });
   });
@@ -69,6 +70,7 @@ describe('lobbyView', () => {
       counter: '0 / 6',
       hint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
       level: 'Poziom: Normalny',
+      fullScreen: '',
       tiles: [null, null, null, null, null, null],
     });
   });
@@ -154,6 +156,20 @@ describe('lobbyView', () => {
     const view = lobbyView(connectedTv([], null), 'pl');
     expect(view).toMatchObject({ joinUrl: null, address: '' });
     expect(view.notice).toContain('Wi-Fi');
+  });
+
+  it('reminds of F11 only while the browser is not in full screen', () => {
+    const withNetwork = connectedTv(['Ola']);
+    const { lobby } = withNetwork;
+    if (lobby === null) throw new Error('no lobby');
+    const savedGame = { nextRoom: { pl: 'Kotłownia', en: 'Boiler Room' }, playOn: true };
+    const saved: TvModel = { ...withNetwork, lobby: { ...lobby, savedGame } };
+    for (const model of [initialTvModel, withNetwork, connectedTv([], null), saved]) {
+      const reminding = { ...model, remindsOfFullScreen: true };
+      expect(lobbyView(reminding, 'pl').fullScreen).toBe('Pełny ekran: klawisz F11');
+      expect(lobbyView(reminding, 'en').fullScreen).toBe('Full screen: the F11 key');
+      expect(lobbyView(model, 'pl').fullScreen).toBe('');
+    }
   });
 
   it('keeps the list under the status message while disconnected', () => {

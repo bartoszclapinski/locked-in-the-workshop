@@ -43,6 +43,8 @@ const pl = {
   goTo: 'Wejdź na',
   typeCode: 'i wpisz kod',
   noNetwork: 'Podłącz laptopa do domowego Wi-Fi i uruchom grę jeszcze raz.',
+  /** In the lobby, until the browser is in full screen. */
+  fullScreen: 'Pełny ekran: klawisz F11',
   elves: 'Elfy w warsztacie',
   emptyPlace: 'Czekamy na elfa…',
   /** Instead of the skill of a player whose phone has lost the connection. */
@@ -89,6 +91,7 @@ const en: typeof pl = {
   goTo: 'Go to',
   typeCode: 'and type the code',
   noNetwork: 'Connect the laptop to the home Wi-Fi and start the game again.',
+  fullScreen: 'Full screen: the F11 key',
   elves: 'Elves in the workshop',
   emptyPlace: 'Waiting for an elf…',
   napping: 'Napping…',

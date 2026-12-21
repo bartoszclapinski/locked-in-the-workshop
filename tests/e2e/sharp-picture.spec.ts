@@ -117,7 +117,7 @@ test('in a 4K window the letters have more pixels, and are not only enlarged', a
 type Thing = [what: string, part: Part, color: string];
 
 const LOBBY: Thing[] = [
-  ['QR code', { x: 58, y: 412, width: 250, height: 250 }, palette.cream.css],
+  ['QR code', { x: 58, y: 412, width: 250, height: 240 }, palette.cream.css],
   ['box of the code', CODE_BOX, palette.cream.css],
   ['tagline', { x: 60, y: 60, width: 600, height: 42 }, palette.gold.css],
   ['title', { x: 60, y: 106, width: 600, height: 206 }, palette.cream.css],

@@ -18,11 +18,13 @@ export interface TvModel {
    * never compared with it: only the time in the view is.
    */
   readonly openedAt: number | null;
+  /** The page is open on the laptop and its browser is not in full screen. */
+  readonly remindsOfFullScreen: boolean;
 }
 
 export const initialTvModel: TvModel = {
   ...{ status: 'connecting', lobby: null, game: null },
-  ...{ feedings: [], openedAt: null },
+  ...{ feedings: [], openedAt: null, remindsOfFullScreen: false },
 };
 
 export function applyStatus(model: TvModel, status: ConnectionStatus): TvModel {

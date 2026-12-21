@@ -9,6 +9,7 @@ import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
 import { nextEnd } from './feedings';
 import { loadOwnFonts, useDeviceFont } from './fonts';
+import { watchFullScreen } from './fullScreen';
 import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
 import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
@@ -57,7 +58,11 @@ function switchLanguage(): void {
   refresh();
 }
 
-refresh();
+// Also draws the first view.
+watchFullScreen(location.hostname, matchMedia('(display-mode: fullscreen)'), (needed) => {
+  model = { ...model, remindsOfFullScreen: needed };
+  refresh();
+});
 
 // On the window, not in a scene, so it works on every screen of the TV.
 window.addEventListener('keydown', (event) => {
