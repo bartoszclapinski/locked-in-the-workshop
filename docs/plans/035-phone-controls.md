@@ -218,7 +218,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `phoneSession.test.ts` (fake socket, fake timers): `pressArrow('ne', 'pointer 1')` sends `move ne` at once and again at 400 and 650 ms; `releaseArrow('pointer 1')` stops it; `releaseArrow('pointer 2')` does not.
   - The same file, one test for each end, each also checking that nothing is sent for 5 s after the return (a new socket opened and a new `phoneView` of the pad): the socket closes; `networkGone()`; `networkBack()` (renews the socket); a view with a keypad; a view with `screen: 'done'`; an `error` with `replaced`; `stopWalk()`; `pressAction()` and `pressMagnifier()` (each sends its own message once, after the last step); `move()` (one step, then nothing); `close()`.
   - A blocked step: the server answers nothing new and the steps go on every 250 ms (criterion 18 on the phone side).
-- [ ] 3. **A hidden page and a lost focus** (15) — criterion 17 (unit). Commit `feat(035): the phone knows when the page is left`.
+- [x] 3. **A hidden page and a lost focus** (15) — criterion 17 (unit). Commit `feat(035): the phone knows when the page is left`.
   - `pageEvents.test.ts`: `blur` on the window and `visibilitychange` to `hidden` call `left` once each; `visible`, `focus` and `online` do not.
   - Not wired yet.
 - [ ] 4. **The layout** (60) — criteria 1, 3–10. Commit `feat(035): four big arrows, the magnifier above action`.
