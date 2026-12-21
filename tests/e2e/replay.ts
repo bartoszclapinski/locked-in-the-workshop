@@ -64,14 +64,24 @@ export async function replay(
           await expect(phone.getByTestId('item-label')).toHaveText(view.carrying.label?.pl ?? '');
         } else await expect(phone.getByTestId('item-label')).toBeHidden();
         // Before another phone uses something that depends on it.
-        // Which are open, not how many: one can close when another one opens.
+        // Which are open, not how many: one can close when another one opens. And which sign each of them has.
         await expect
           .poll(() =>
             tv
-              .locator('[data-testid="tv-object"][data-open="true"]')
-              .evaluateAll((objects) => objects.map((object) => object.getAttribute('data-id'))),
+              .getByTestId('tv-object')
+              .evaluateAll((objects) =>
+                objects.map((object) =>
+                  ['data-id', 'data-open', 'data-sign'].map((name) => object.getAttribute(name)),
+                ),
+              ),
           )
-          .toEqual(roomNow(play.room, step.game).objects.flatMap(({ id, isOpen }) => (isOpen ? [id] : [])));
+          .toEqual(
+            roomNow(play.room, step.game).objects.map(({ id, isOpen, sign }) => [
+              id,
+              String(isOpen),
+              sign ?? null,
+            ]),
+          );
         break;
       }
       case 'keypad':

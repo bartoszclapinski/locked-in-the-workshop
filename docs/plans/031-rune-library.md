@@ -246,7 +246,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - Commit: `test(031): the Rune Library tells no secrets`
 - [x] 6. **The room on the TV and the cards on the phone** (45) — criteria 17, 18. The lists of rooms of the table above. New in `objectShapes.test.ts`, "the books of the Rune Library": for each book and each rune, with all other books open, no furniture and no elf on any free tile covers a point of the rune, with and without the bubble. Then `styles.css` and `GOLD_DIGITS`. Run `card-layout.spec.ts` for this room (_measured_: 1.7 minutes, limit 4), and **look at the room on the TV page** with closed and open books and six elves.
   - Commit: `feat(031): the library on the tv and its cards on the phone`
-- [ ] 7. **On the list** (60) — criteria 1–3. First the tests of the table above for step 7, then `content/adventure.json`.
+- [x] 7. **On the list** (60) — criteria 1–3. First the tests of the table above for step 7, then `content/adventure.json`.
   - `familyAdventure.test.ts`: the map with nine names; the library in `ROOMS` and `SAME_AT_START`. Saved games on every level: after the kitchen the offer names „Biblioteka run” and `playOn` opens `rune-library`; after the library the bedroom. _Measured_: the whole adventure over real connections takes 39 s (limit 120).
   - `familyPair.ts` with nine rooms. `tests/e2e/replay.ts` compares `data-id`, `data-open` and `data-sign`. `adventure-end.spec.ts` must stay green in this step, so it already gets `goOn('rune-library')`, the replay of the solver, and `expectRoomDone`. Run the three adventure files.
   - Commit: `feat(031): the adventure goes on to the Rune Library`

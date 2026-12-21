@@ -47,7 +47,8 @@ const MAPS = [
   ['the rooms of the family on the way to the Letter Sorting Room', familyMap(4)],
   ['the rooms of the family on the way to the Toy Workshop', familyMap(5)],
   ['the rooms of the family on the way to the Gingerbread Kitchen', familyMap(6)],
-  ['the rooms of the family on the way to the attic', familyMap(7)],
+  ['the rooms of the family on the way to the Rune Library', familyMap(7)],
+  ['the rooms of the family on the way to the attic', familyMap(8)],
 ] as const;
 const CASES = MAPS.flatMap(([name, map]) =>
   (['pl', 'en'] as const).map((language) => ({ name, map, language })),
@@ -110,13 +111,14 @@ describe.each(CASES)('$name in $language', ({ map, language }) => {
   });
 });
 
-it('the map of the family has eight rooms on four floors, and none of their names is cut', () => {
+it('the map of the family has nine rooms on four floors, and none of their names is cut', () => {
   for (const language of ['pl', 'en'] as const) {
     const { rooms, floors } = factoryLayout(factoryView(familyMap(6), language, ''), measured);
     const names = rooms.map(({ name }) => name.text);
-    expect([names.length, floors.length]).toEqual([8, 4]);
+    expect([names.length, floors.length]).toEqual([9, 4]);
     expect(names[5]).toBe({ pl: 'Warsztat zabawek', en: 'Toy Workshop' }[language]);
     expect(names[6]).toBe({ pl: 'Piernikowa kuchnia', en: 'Gingerbread Kitchen' }[language]);
+    expect(names[7]).toBe({ pl: 'Biblioteka run', en: 'Rune Library' }[language]);
     expect(names.filter((name) => name.includes('…'))).toEqual([]);
   }
 });
