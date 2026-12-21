@@ -99,8 +99,10 @@ next room → finale: everybody wakes Santa together, and the sleigh takes off.
 
 ## 2. Controls (phone)
 
-- **D-pad rotated by 45°** – each arrow is one direction on the isometric grid. One press = one step = one tile;
-  holding an arrow does not walk on. Elves block each other: two of them never stand on one tile.
+- **Four big diagonal arrows** – square fields in a 2×2 block, ↖ ↗ above ↙ ↘; each arrow is one direction on the
+  isometric grid. One press = one step = one tile; an arrow held longer walks on after 400 ms, one step every 250 ms,
+  until it is released. Elves block each other: two of them never stand on one tile.
+- **Action and the Magnifier** are one above the other on the right, under the thumb: the Magnifier above, Action below.
 - **Action** – contextual: push, feed, pick up, put down, shine, start. The button is called what it will do: „Podnieś” on an item, „Połóż” with an item in the hands, otherwise „Akcja”. At a door or a safe it is „Akcja” also with full hands.
 - **Magnifier** – close-up of the object next to the elf, visible only on that phone.
 - Special screens: safe/lock keypad (opened with the Magnifier or Action; digits, C = clear, OK; everybody types on their own phone), a huge lever button (finale of the large level, section 7), "Next to you" with the name of the one object that the Magnifier would show.

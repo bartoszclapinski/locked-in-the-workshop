@@ -23,7 +23,7 @@ The game is available in Polish (title: „Zamknięci w Warsztacie”) and Engli
   to tell each other what you found. The game forces conversation at the table.
 - **Every elf has a different skill** (Strongman, Handyman, Tiny, UV Torch, Rune Reader, Keen Ear).
   Nobody can finish a room alone.
-- **Tile-based movement and a D-pad rotated by 45°.** Zero dexterity required, so grandma and a seven-year-old play as equals.
+- **Tile-based movement and four big diagonal arrows; a tap is one step, holding walks on.** Zero dexterity required, so grandma and a seven-year-old play as equals.
 
 ## Pillars (design decisions we stick to)
 

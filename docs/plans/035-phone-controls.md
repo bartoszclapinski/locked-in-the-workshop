@@ -1,7 +1,7 @@
 # Plan 035. Bigger controls on the phone
 
 - Spec: `docs/specs/035-phone-controls.md` (story S-51)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `night/2026-12-21` (night mode, rule 1; otherwise `feat/035-phone-controls`)
 
@@ -246,8 +246,8 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - **behind another elf** (18): Ola taps `ne`, `se` to (5, 3) and holds `sw`: she reaches (5, 4) and stays for 1 s, because Kuba is at (5, 5), without an error on any page; Kuba taps `se`; Ola goes on to (5, 6). _Measured_: as described.
     - **keys and clicks** (20): `keyboard.down('ArrowLeft')` repeated every 30 ms for 1 s and, separately, held once without repeats for 1 s: both give the same number of steps (± 1) and stop at `keyup`; `arrow.evaluate(el => el.click())` (a click without a pointer, as a screen reader does) is exactly one step and nothing in the next second. _Measured_: one step.
   - Then **all** E2E files, with nothing else running; write down the times.
-- [ ] 7. **Breakages** (30) — no commit; results go into the night log. See the table below.
-- [ ] 8. **Documents** (30). Test: `npm run check` (`tests/tooling/familyGuide.test.ts` counts the points of both guides). Commit `docs(035): big arrows and holding in the guides`.
+- [x] 7. **Breakages** (30) — no commit; results go into the night log. See the table below.
+- [x] 8. **Documents** (30). Test: `npm run check` (`tests/tooling/familyGuide.test.ts` counts the points of both guides). Commit `docs(035): big arrows and holding in the guides`.
   - `GDD.md` section 2: "D-pad rotated by 45°" becomes four square arrows in a 2×2 block, ↖ ↗ over ↙ ↘; one press = one step; holding walks on after 400 ms, a step every 250 ms; Action and the Magnifier one above the other on the right.
   - `VISION.md`: "a D-pad rotated by 45°" → "four big diagonal arrows; a tap is one step, holding walks on".
   - `ARCHITECTURE.md` line 138: "The four diagonal arrows map 1:1…"; one line on the walk: a series of ordinary `move` messages, timed on the phone (`arrowWalk.ts`).

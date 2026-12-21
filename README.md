@@ -62,7 +62,7 @@ Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `ht
 leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
 name, and after **Dołącz** the name appears on the TV. Then everybody picks an elf and taps **Gotowe**; the first player who joined
 is the host and gets the **Start** button, which works with at least 2 players, all ready. To start alone at the desk, open the
-second phone page in a private window or another browser: **two tabs of one browser share one seat**, and the newer one takes it over. After Start every press of an arrow is one step; on a computer the arrow keys work too. **Akcja** (Space on a computer) uses what stands next to the elf; the answer
+second phone page in a private window or another browser: **two tabs of one browser share one seat**, and the newer one takes it over. After Start every press of an arrow is one step, and an arrow held longer walks on; on a computer the arrow keys work too. **Akcja** (Space on a computer) uses what stands next to the elf; the answer
 appears only on this phone, for 4 seconds. **Lupa** (Enter) opens a close-up of it, also only on this phone; **Zamknij**, Lupa again, Escape or a step closes it.
 
 **When a phone loses the connection** (locked, no Wi‑Fi, page closed) its player is dimmed on the TV with „Drzemie…” and gets the same elf back without

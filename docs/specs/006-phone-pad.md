@@ -6,6 +6,8 @@
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Date: 2026-12-19
 
+> **Changed later.** [Spec 035](035-phone-controls.md) made a held arrow walk on after 400 ms, so criterion 10 and question 1 no longer hold, and turned the cross into four square arrows in a 2×2 block. The texts here stay as they were.
+
 ## Goal (from the player's perspective)
 
 As a **child** I want to press an arrow on my phone and see my elf walk that way on the TV, so that I feel the elf is mine.

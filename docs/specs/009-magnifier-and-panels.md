@@ -6,6 +6,8 @@
 - Approved by: Claude (night mode, 2026-12-19) – to be confirmed by Bartosz
 - Date: 2026-12-19
 
+> **Changed later.** [Spec 035](035-phone-controls.md) put the Magnifier straight above Action and made it bigger. The texts here stay as they were.
+
 ## Goal (from the player's perspective)
 
 As a **child** I want to walk up to something, press the Magnifier and see a big picture that only I can see, so that I have a secret to tell the

@@ -135,7 +135,8 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
   72 px in the Parcel Warehouse (14×10) and the final small rooms (16×12), 44 px on the big map (30×20).
 - `screenX = (x - y) * tileW/2`, `screenY = (x + y) * tileH/2`; depth = `x + y` (+ layer). Both are in `src/shared/iso`; where the room
   is on the screen is decided by the TV (`roomShapes.ts`).
-- The 45°-rotated D-pad maps 1:1 onto the grid axes (↗ = −y, ↘ = +x, ↙ = +y, ↖ = −x), in `src/shared/grid/direction.ts`.
+- The four diagonal arrows map 1:1 onto the grid axes (↗ = −y, ↘ = +x, ↙ = +y, ↖ = −x), in `src/shared/grid/direction.ts`.
+- A held arrow is a series of ordinary `move` messages, timed on the phone (`src/client/phone/arrowWalk.ts`); the server cannot tell it from quick taps.
 
 ## Size of the TV picture
 

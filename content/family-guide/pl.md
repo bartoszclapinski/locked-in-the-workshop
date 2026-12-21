@@ -18,7 +18,7 @@ Gra dla 2–6 osób. Telewizor pokazuje warsztat Mikołaja, a telefon każdego g
 
 ## Gra
 
-- Jedno naciśnięcie strzałki to jeden krok elfa.
+- Jedno naciśnięcie strzałki to jeden krok. Przytrzymaj, żeby iść dalej.
 - **Akcja** używa tego, co stoi obok elfa.
 - **Lupa** pokazuje to z bliska, tylko na twoim telefonie.
 - Każdy telefon pokazuje coś innego. Mówcie sobie na głos, co widzicie: bez tego nie wyjdziecie z pokoju.

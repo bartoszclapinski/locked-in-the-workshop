@@ -18,7 +18,7 @@ A game for 2–6 people. The TV shows Santa's workshop, and every player's phone
 
 ## Playing
 
-- One press of an arrow is one step of the elf.
+- One press of an arrow is one step. Hold it to keep walking.
 - **Action** uses what stands next to the elf.
 - **Magnifier** shows it from close up, only on your phone.
 - Every phone shows something different. Tell each other aloud what you see: you will not leave the room without it.
