@@ -1,7 +1,7 @@
 import { expect, vi } from 'vitest';
 import type { GameState } from '../shared/game/gameState';
 import { DOUBLE_TAP_MS, itemOf } from '../shared/game/items';
-import { viewForPhone, type CloseUpView } from '../shared/game/phoneView';
+import { viewForPhone, type PhoneView } from '../shared/game/phoneView';
 import { nameOf } from '../shared/game/testFloor';
 import type { RecordedPlay } from '../shared/game/testPlay';
 import { ELF_IDS, type ElfId } from '../shared/lobby/elves';
@@ -28,7 +28,8 @@ function onTv(game: GameState, room: Room): string {
   return JSON.stringify([
     elves,
     room.items.map(({ id }) => game.items[id]),
-    roomNow(room, game).objects.filter(({ isOpen }) => isOpen).length,
+    // Which, not how many: one can close when another one opens.
+    roomNow(room, game).objects.flatMap(({ id, isOpen }) => (isOpen ? [id] : [])),
     room.plates.map(({ flag }) => game.flags.includes(flag)),
   ]);
 }
@@ -38,7 +39,7 @@ function shown({ players, items, objects, plates }: TvRoomMessage): string {
   return JSON.stringify([
     players.map(({ elf, tile, looking }) => `${elf} ${tile ? nameOf(tile) : '-'} ${looking}`),
     items.map(({ at }) => at),
-    objects.filter(({ open }) => open).length,
+    objects.flatMap(({ id, open }) => (open ? [id] : [])),
     plates.map((group) => group.plates.every(({ state }) => state === 'done')),
   ]);
 }
@@ -66,16 +67,19 @@ export function carriedIn(sent: readonly string[]): Carried[] {
   });
 }
 
-/** The close-up in the last view of this phone. */
-function lastCloseUp(sent: readonly string[]): CloseUpView | null {
+type Answer = Pick<PhoneView, 'closeUp' | 'toast'>;
+
+/** The close-up and the message in the last view of this phone. */
+function lastAnswer(sent: readonly string[]): Answer {
   const messages = sent.map((raw) => JSON.parse(raw) as ServerMessage);
-  return messages.findLast((message) => message.t === 'phoneView')?.closeUp ?? null;
+  const last = messages.findLast((message) => message.t === 'phoneView');
+  return { closeUp: last?.closeUp ?? null, toast: last?.toast ?? null };
 }
 
 /**
  * Everybody does on a phone what the players of `steps` did; the TV shows every step before the next one, and every
  * phone has the item that its elf carries now. After a step that changes nothing on the TV, such as a code that only
- * unlocks something, the phone of this player has the new close-up.
+ * unlocks something or a repair, the phone of this player has the new close-up and the message.
  */
 export async function replay(
   phones: ReadonlyMap<ElfId, TestClient>,
@@ -102,9 +106,9 @@ export async function replay(
       // Long enough for the plates that are held.
       await receive(tv, 'tvView', (view) => shown(view) === expected, 5000);
     } else if (by) {
-      const { closeUp } = viewForPhone(game, lobby, by.elf, room);
+      const { closeUp, toast } = viewForPhone(game, lobby, by.elf, room);
       const sent = frames.find(([elf]) => elf === by.elf)?.[1] ?? [];
-      await vi.waitFor(() => expect(lastCloseUp(sent)).toEqual(closeUp));
+      await vi.waitFor(() => expect(lastAnswer(sent)).toEqual({ closeUp, toast }));
     }
     before = expected;
     await vi.waitFor(() => {
