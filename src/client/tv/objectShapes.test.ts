@@ -17,6 +17,7 @@ import { inDrawingOrder, project, tileCentre } from '../../shared/iso/iso';
 import { BUCKET_LOOKS, type BucketLook } from '../../shared/rooms/items';
 import {
   BOOK_SIGNS,
+  CLOCK_SIGNS,
   COOKIE_SIGNS,
   DRAWERS_SIGNS,
   OBJECT_LOOKS,
@@ -1065,12 +1066,22 @@ describe('a book', () => {
   });
 });
 
+/** The middle of every pixel that one of the shapes fills. */
+function pixelsOf(shapes: readonly Shape[]): { x: number; y: number }[] {
+  const { left, right, top, bottom } = bounds(shapes);
+  return Array.from({ length: Math.ceil(bottom - top) }, (_, y) =>
+    Array.from({ length: Math.ceil(right - left) }, (_, x) => ({ x: left + x + 0.5, y: top + y + 0.5 })),
+  )
+    .flat()
+    .filter(({ x, y }) => shapes.some((shape) => isInside(x, y, shape)));
+}
+const isIn = (x: number, y: number, box: Box): boolean =>
+  x > box.left && x < box.right && y > box.top && y < box.bottom;
+
 describe('the books of the Rune Library', () => {
   const { room, projection, furniture, tiles } = sceneOf(parseRoom('rune-library', runeLibrary));
   const books = furniture.filter(({ look }) => look === 'book');
   const free = tiles.filter((tile) => isFree({}, roomNow(room, AT_START), tile));
-  const isIn = (x: number, y: number, box: Box): boolean =>
-    x > box.left && x < box.right && y > box.top && y < box.bottom;
 
   it('are four', () => {
     expect(books).toHaveLength(4);
@@ -1088,12 +1099,7 @@ describe('the books of the Rune Library', () => {
       const own = pieces.find((piece) => piece.id === id);
       if (own === undefined) throw new Error(`no ${id}`);
       const rune = inInk(own.shapes);
-      const { left, right, top, bottom } = bounds(rune);
-      const pixels = Array.from({ length: Math.ceil(bottom - top) }, (_, y) =>
-        Array.from({ length: Math.ceil(right - left) }, (_, x) => ({ x: left + x + 0.5, y: top + y + 0.5 })),
-      )
-        .flat()
-        .filter(({ x, y }) => rune.some((shape) => isInside(x, y, shape)));
+      const pixels = pixelsOf(rune);
       expect(pixels.length).toBeGreaterThan(300);
 
       const elves = free.map((tile) => ({ tile, isElf: true as const }));
@@ -1110,6 +1116,104 @@ describe('the books of the Rune Library', () => {
       expect(covered.map(({ tile }) => tile)).toEqual([]);
     },
   );
+});
+
+describe('the clocks of the tower', () => {
+  const big = roomProjection({ id: 'big', cols: 14, rows: 10, tileWidth: 72 });
+  const tile = { x: 5, y: 4 };
+  const middle = tileCentre(big, tile);
+  type ClockLook = 'bigClock' | 'smallClock';
+  const TIMES = [undefined, ...CLOCK_SIGNS];
+  const pieces = (look: ClockLook, sign?: ObjectSign): ObjectPiece[] => {
+    const object = { id: 'clock', look, tiles: [tile], open: false } as const;
+    return standingPieces([sign === undefined ? object : { ...object, sign }], big);
+  };
+  const clock = (look: ClockLook, sign?: ObjectSign): Shape[] =>
+    pieces(look, sign).flatMap(({ shapes }) => shapes);
+  const points = (shapes: readonly Shape[]): string => JSON.stringify(shapes.map((shape) => shape.points));
+  /** What is there only because of the time, without the picture: the pointer of the big clock. */
+  const pointer = (look: ClockLook, sign: ObjectSign): Shape[] => {
+    const stopped = clock(look).map((shape) => JSON.stringify(shape));
+    return clock(look, sign).filter(
+      (shape) => shape.fill !== RUNE_INK && !stopped.includes(JSON.stringify(shape)),
+    );
+  };
+  /** The round part, without the foot and what holds it up. */
+  const head = (look: ClockLook): Box =>
+    bounds(clock(look).filter((shape) => bounds([shape]).bottom < middle.y - 70));
+
+  describe.each(['bigClock', 'smallClock'] as const)('a %s', (look) => {
+    it.each(TIMES)('is one piece in the columns of its tile: %s', (sign) => {
+      expect(pieces(look, sign).map((piece) => piece.tile)).toEqual([tile]);
+      const all = clock(look, sign).flatMap((shape) => shape.points);
+      expect(all.filter(({ x, y }) => !Number.isFinite(x) || !Number.isFinite(y))).toEqual([]);
+      const { left, right, bottom } = bounds(clock(look, sign));
+      expect(left).toBeGreaterThanOrEqual(project(big, tile.x, tile.y + 1).x);
+      expect(right).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y).x);
+      expect(bottom).toBeLessThanOrEqual(project(big, tile.x + 1, tile.y + 1).y);
+    });
+
+    it('has five different pictures when all colors are left out, and the signs differ by themselves', () => {
+      expect(new Set(TIMES.map((sign) => points(clock(look, sign)))).size).toBe(5);
+      const inks = TIMES.map((sign) => inInk(clock(look, sign)));
+      expect(inks.map(({ length }) => length > 0)).toEqual(TIMES.map(() => true));
+      expect(new Set(inks.map(points)).size).toBe(5);
+      // Not only in small parts: also their outlines differ.
+      expect(new Set(inks.map((ink) => JSON.stringify(bounds(ink)))).size).toBe(5);
+    });
+
+    it.each(CLOCK_SIGNS)('has a big sign in ink inside its face: %s', (sign) => {
+      const ink = inInk(clock(look, sign));
+      const { top, bottom } = bounds(ink);
+      expect(bottom - top).toBeGreaterThanOrEqual(24);
+      const [face, ...more] = clock(look, sign).filter(({ fill }) => fill === 0xfff1dc);
+      if (face === undefined || more.length > 0) throw new Error('not one face');
+      expect(ink.flatMap((shape) => shape.points).filter(({ x, y }) => !isInside(x, y, face))).toEqual([]);
+    });
+
+    it.each(TIMES)('is not covered by an elf around it, also with a bubble: %s', (sign) => {
+      const pixels = pixelsOf([
+        ...inInk(clock(look, sign)),
+        ...(sign === undefined ? [] : pointer(look, sign)),
+      ]);
+      expect(pixels.length).toBeGreaterThan(60);
+      const around = [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => ({ dx, dy })));
+      let inFront = 0;
+      for (const { dx, dy } of around.filter((side) => side.dx !== 0 || side.dy !== 0)) {
+        const elf = { tile: { x: tile.x + dx, y: tile.y + dy } };
+        const drawn = inDrawingOrder<{ tile: Tile }>([elf, ...pieces(look, sign)]);
+        if (drawn[1] !== elf) continue;
+        inFront++;
+        const covered = [elfBox(elf.tile, big), bubbleBox(elf.tile, big)].map(
+          (box) => pixels.filter(({ x, y }) => isIn(x, y, box)).length,
+        );
+        expect(covered, `elf ${dx},${dy}`).toEqual([0, 0]);
+      }
+      expect(inFront).toBe(4);
+    });
+  });
+
+  it('has a pointer that goes around the big clock with the time, and none on a stopped or a small one', () => {
+    const side = (sign: ObjectSign): string => {
+      const face = clock('bigClock', sign).filter(({ fill }) => fill === 0xfff1dc);
+      const [around, at] = [bounds(face), bounds(pointer('bigClock', sign))];
+      const dx = (at.left + at.right - around.left - around.right) / 2;
+      const dy = (at.top + at.bottom - around.top - around.bottom) / 2;
+      // Straight to one side, and far from the middle.
+      expect(Math.min(Math.abs(dx), Math.abs(dy))).toBeLessThan(0.5);
+      expect(Math.max(Math.abs(dx), Math.abs(dy))).toBeGreaterThan(24);
+      if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+      return dy > 0 ? 'down' : 'up';
+    };
+    expect(CLOCK_SIGNS.map(side)).toEqual(['up', 'right', 'down', 'left']);
+    for (const sign of CLOCK_SIGNS) expect(pointer('smallClock', sign)).toEqual([]);
+  });
+
+  it('is much wider and higher when it is the big one', () => {
+    const [large, small] = [head('bigClock'), head('smallClock')];
+    expect(large.right - large.left).toBeGreaterThanOrEqual((small.right - small.left) * 1.5);
+    expect(large.top).toBeLessThan(small.top - 30);
+  });
 });
 
 describe.each([1, 2])('a boiler on %i tiles', (count) => {

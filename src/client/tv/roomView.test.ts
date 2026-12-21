@@ -370,6 +370,19 @@ describe('sameFurniture with a book', () => {
   });
 });
 
+describe.each(['bigClock', 'smallClock'] as const)('sameFurniture with a %s', (look) => {
+  const stopped: TvObject = { id: 'clock', look, tiles: [{ x: 2, y: 3 }], open: false };
+  const seen = (object: TvObject): RoomView => ({ ...ROOM_VIEW, objects: [object] });
+
+  it.each<[string, TvObject, TvObject]>([
+    ['appears', stopped, { ...stopped, sign: 'bell' }],
+    ['changes', { ...stopped, sign: 'bell' }, { ...stopped, sign: 'sun' }],
+    ['goes away', { ...stopped, sign: 'moon' }, stopped],
+  ])('is false when its time %s', (_case, before, after) => {
+    expect(sameFurniture(seen(before), seen(after))).toBe(false);
+  });
+});
+
 describe('sameFurniture with feed', () => {
   const bell: TvObject = { id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 2, y: 0 }], open: false };
   const hay: TvItem = { look: 'hayBucket', color: null, hasLabel: false, at: { tile: { x: 3, y: 3 } } };

@@ -106,7 +106,10 @@ interface ItemPicture extends Standing {
 
 /** The room with the elves. Elves and furniture are moved in every frame, the rest is drawn again only when it changes. */
 export class RoomScene extends Phaser.Scene {
-  /** The floor and the walls; drawn again only for another room, or when something opens, a book turns its page or a reindeer is fed. */
+  /**
+   * The floor and the walls; drawn again only for another room, or when something opens, a book turns its page, a clock of
+   * the tower changes its time or a reindeer is fed.
+   */
   private empty!: Phaser.GameObjects.Container;
   /** One layer over the floor and the walls of a dark room; drawn once, and then only moved with the light. */
   private darkness!: Phaser.GameObjects.Container;

@@ -72,7 +72,10 @@ function roomClock({ openedAt }: TvModel, game: TvRoomView): RoomClock {
   return { openedAt: openedAt ?? 0 };
 }
 
-/** Whether the empty room and the shapes of its objects are the same, with the feed in the troughs and the runes in the books; only where they stand may differ. */
+/**
+ * Whether the empty room and the shapes of its objects are the same, with the feed in the troughs, the runes in the books
+ * and the times on the clocks; only where they stand may differ.
+ */
 export function sameFurniture(a: RoomView, b: RoomView): boolean {
   return (
     a.room.id === b.room.id &&

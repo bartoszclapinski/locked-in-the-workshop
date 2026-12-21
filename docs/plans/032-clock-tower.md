@@ -236,7 +236,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - `tvView.test.ts`: both clocks at each time and without one, and never `signWhen` or a flag. `protocol.test.ts`: both with each sign and without one are accepted; `heart`, `drop`, `null` and `''` are refused; a `clock` or a `book` with `bell` is refused.
   - `tsc` wants a drawing for every look. In this step it is one simple line for each in `STANDING`, a small box with `signPlate` above it; step 2 replaces it.
   - Commit: `feat(032): two clocks whose sign follows the flags of a room`
-- [ ] 2. **The clocks on the TV** (60) — criterion 16 and the shape of 17. Files: `towerClockShapes.ts`, `objectShapes.ts`, comments in `roomView.ts` and `RoomScene.ts`.
+- [x] 2. **The clocks on the TV** (60) — criterion 16 and the shape of 17. Files: `towerClockShapes.ts`, `objectShapes.ts`, comments in `roomView.ts` and `RoomScene.ts`.
   - `objectShapes.test.ts`, new `describe('the clocks of the tower')`, for both looks: one piece in the columns of its tile; every point is a finite number; **five different pictures with all colors left out**, and the four signs differ also by their outline; every sign is in ink, inside the face and 24 px high or more; the state without a time has another shape than every sign.
   - The big one: the pointer is up, right, down and left of the middle, and there is none without a time; its head is at least 1.5 times as wide as the one of the small clock, and higher.
   - On an empty floor: an elf on each of the eight tiles around it, with and without the bubble (`elfBox`, `bubbleBox`), covers no pixel of the sign. Only elves drawn after the clock. Compare pixels and not boxes: a bubble may be beside the lower corner of a small picture.
