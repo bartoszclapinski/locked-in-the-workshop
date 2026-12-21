@@ -11,7 +11,6 @@
   --row-mine: #2a3142;
   --arrow: #2e3545;
   --arrow-icon: #d4cdbf;
-  --dpad-middle: #222938;
   --card: #192133;
   --card-border: #343d50;
   /* See common/fonts.css. Every text with a weight has the font of the headings. */
@@ -478,6 +477,24 @@ body {
   touch-action: manipulation;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+/*
+ * Bigger arrows on a bigger phone, but never more height than 640 px needs: from the width, limited by the height,
+ * so that the card keeps at least 300 px. The place comes from the margins and the gap under the header.
+ */
+.phone[data-screen='pad'] {
+  --tall: 100vh;
+  --arrow-size: min(100px + (100vw - 360px) * 0.3, max(100px, (var(--tall) - 500px) / 2), 120px);
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+}
+
+/* The small viewport does not change when the bars of the browser move, so neither do the arrows. */
+@supports (height: 100svh) {
+  .phone[data-screen='pad'] {
+    --tall: 100svh;
+  }
 }
 
 .pad {
@@ -1067,24 +1084,22 @@ s.close-up-line {
 .controls {
   flex: none;
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
 }
 
-/* The Magnifier in the upper left corner, Action in the lower right one; the circles do not touch. */
+/* The Magnifier straight above Action, under the thumb; Action level with the lower arrows. */
 .buttons {
   flex: none;
-  position: relative;
-  width: clamp(120px, calc(100% - 192px), 160px);
-  height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .magnifier-button {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 74px;
-  height: 74px;
+  width: calc(var(--arrow-size) - 12px);
+  height: calc(var(--arrow-size) - 12px);
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -1121,11 +1136,8 @@ s.close-up-line {
 }
 
 .action-button {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 100px;
-  height: 100px;
+  width: calc(var(--arrow-size) + 4px);
+  height: calc(var(--arrow-size) + 4px);
   /* "Put down" takes two lines, so that it does not touch the edge. */
   padding: 0 8px;
   border: none;
@@ -1150,63 +1162,43 @@ s.close-up-line {
 
 .dpad {
   flex: none;
-  position: relative;
-  width: 180px;
-  height: 180px;
+  display: grid;
+  grid-template: repeat(2, var(--arrow-size)) / repeat(2, var(--arrow-size));
+  gap: 8px;
   touch-action: none;
 }
 
-/* The middle of the cross. */
-.dpad::before {
-  content: '';
-  position: absolute;
-  left: 60px;
-  top: 60px;
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
-  background: var(--dpad-middle);
-  transform: rotate(45deg);
-}
-
-/* Cells of a cross rotated by 45°, so they never overlap. */
+/* Four squares, ↖ ↗ above ↙ ↘; only the icons are turned. The DOM order stays ne, se, sw, nw. */
 .arrow {
-  position: absolute;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
   padding: 0;
   border: none;
-  border-radius: 14px 14px 6px 6px;
+  border-radius: 22px;
   background: var(--arrow);
   color: var(--arrow-icon);
   touch-action: none;
 }
 
 .arrow[data-dir='ne'] {
-  left: 107px;
-  top: 13px;
-  transform: rotate(45deg);
+  --turn: 45deg;
+  grid-area: 1 / 2;
 }
 
 .arrow[data-dir='se'] {
-  left: 107px;
-  top: 107px;
-  transform: rotate(135deg);
+  --turn: 135deg;
+  grid-area: 2 / 2;
 }
 
 .arrow[data-dir='sw'] {
-  left: 13px;
-  top: 107px;
-  transform: rotate(225deg);
+  --turn: 225deg;
+  grid-area: 2 / 1;
 }
 
 .arrow[data-dir='nw'] {
-  left: 13px;
-  top: 13px;
-  transform: rotate(315deg);
+  --turn: 315deg;
+  grid-area: 1 / 1;
 }
 
 .arrow[data-pressed] {
@@ -1219,7 +1211,8 @@ s.close-up-line {
 }
 
 .arrow-icon {
-  width: 32px;
-  height: 32px;
+  width: 52%;
+  height: 52%;
   fill: currentcolor;
+  transform: rotate(var(--turn));
 }

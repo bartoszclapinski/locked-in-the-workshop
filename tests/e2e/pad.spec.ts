@@ -26,7 +26,21 @@ test.afterEach(async ({ browser }) => {
 
 const WITHIN_A_SECOND = { timeout: 1000 };
 const SMALL_PHONE = { width: 360, height: 640 };
-const MIN_BUTTON = 56;
+
+/** The phones of spec 035 with the smallest arrow, Action and Magnifier each must have. */
+const PHONES = [
+  { size: SMALL_PHONE, arrow: 96 },
+  { size: { width: 390, height: 844 }, arrow: 106 },
+  { size: { width: 412, height: 915 }, arrow: 112 },
+];
+type PhoneSize = (typeof PHONES)[number];
+const MIN_ACTION = 100;
+const MIN_MAGNIFIER = 84;
+/** Between two arrows, and between any other two of the six buttons. */
+const ARROW_GAP = 6;
+const BUTTON_GAP = 12;
+/** Each icon points to the corner of its own arrow. */
+const ICON_TURNS: Record<Direction, number> = { ne: 45, se: 135, sw: 225, nw: 315 };
 
 const ARROW_NAMES = {
   pl: ['w prawo w górę', 'w prawo w dół', 'w lewo w dół', 'w lewo w górę'],
@@ -41,9 +55,23 @@ async function expectArrows(phone: Page, language: 'pl' | 'en'): Promise<void> {
   }
 }
 
-test('after start the pad shows the own elf, what is next to it and the buttons', async ({ browser }) => {
+test('after start the pad shows the own elf, what is next to it and the buttons', async ({
+  browser,
+}, testInfo) => {
   const tv = await openTv(browser);
   const { ola, kuba } = await startedPair(browser, tv);
+  for (const dir of DIRECTIONS) {
+    const turn = await ola
+      .getByTestId(`arrow-${dir}`)
+      .locator('svg')
+      .evaluate((svg) => {
+        const { a, b } = new DOMMatrix(getComputedStyle(svg).transform);
+        return Math.round(((Math.atan2(b, a) * 180) / Math.PI + 360) % 360);
+      });
+    expect(turn, dir).toBe(ICON_TURNS[dir]);
+  }
+  await ola.setViewportSize(SMALL_PHONE);
+  await testInfo.attach('pad at 360×640', { body: await ola.screenshot(), contentType: 'image/png' });
   await expect(ola.getByTestId('pad-elf')).toHaveText('Czerwony · Siłacz');
   await expect(kuba.getByTestId('pad-elf')).toHaveText('Żółty · Mały');
   const pad = ola.getByTestId('pad');
@@ -79,87 +107,121 @@ interface Rect {
   bottom: number;
 }
 
-/** A button must be inside the screen, big enough and not covered. */
-async function buttonPlace(phone: Page, testId: string): Promise<Rect> {
+/** A button must be inside the screen, big enough, not rotated and not covered. */
+async function buttonPlace(phone: Page, testId: string, { size }: PhoneSize, min: number): Promise<Rect> {
   const button = await phone.getByTestId(testId).evaluate((el: HTMLElement) => {
     const { left, top, right, bottom } = el.getBoundingClientRect();
     const atCentre = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
-    // The rectangle is bigger than an arrow, because it surrounds a rotated square.
-    const size = Math.min(el.offsetWidth, el.offsetHeight);
-    return { place: { left, top, right, bottom }, size, isOnTop: atCentre?.closest('button') === el };
+    return {
+      place: { left, top, right, bottom },
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+      transform: getComputedStyle(el).transform,
+      isOnTop: atCentre?.closest('button') === el,
+    };
   });
   const { place } = button;
-  expect(button.size).toBeGreaterThanOrEqual(MIN_BUTTON);
-  expect(button.isOnTop).toBe(true);
+  expect(button.width, testId).toBe(button.height);
+  expect(button.width, testId).toBeGreaterThanOrEqual(min);
+  expect(button.transform, testId).toBe('none');
+  expect(button.isOnTop, testId).toBe(true);
   expect(place.left).toBeGreaterThanOrEqual(0);
   expect(place.top).toBeGreaterThanOrEqual(0);
-  expect(place.right).toBeLessThanOrEqual(SMALL_PHONE.width);
-  expect(place.bottom).toBeLessThanOrEqual(SMALL_PHONE.height);
+  expect(place.right).toBeLessThanOrEqual(size.width);
+  expect(place.bottom).toBeLessThanOrEqual(size.height);
   return place;
 }
 
+/** How far apart two rectangles are; negative when they overlap. */
+function distance(a: Rect, b: Rect): number {
+  return Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
+}
+
+const middleX = ({ left, right }: Rect): number => (left + right) / 2;
+
 /** Checks the whole pad as it is now and gives the places of the arrows, Action and the Magnifier. */
-async function padPlaces(phone: Page): Promise<Rect[]> {
+async function padPlaces(phone: Page, phoneSize: PhoneSize): Promise<Rect[]> {
   const page = await phone.evaluate(() => {
     const { scrollWidth, scrollHeight } = document.documentElement;
     return { scrollWidth, scrollHeight };
   });
-  expect(page.scrollWidth).toBeLessThanOrEqual(SMALL_PHONE.width);
-  expect(page.scrollHeight).toBeLessThanOrEqual(SMALL_PHONE.height);
+  expect(page.scrollWidth).toBeLessThanOrEqual(phoneSize.size.width);
+  expect(page.scrollHeight).toBeLessThanOrEqual(phoneSize.size.height);
 
-  const dpad = await phone.getByTestId('dpad').boundingBox();
-  if (!dpad) throw new Error('the D-pad is not visible');
-  const action = await buttonPlace(phone, 'action-button');
-  expect(action.left).toBeGreaterThanOrEqual(dpad.x + dpad.width);
-  const magnifier = await buttonPlace(phone, 'magnifier-button');
-  expect(magnifier.left).toBeGreaterThanOrEqual(dpad.x + dpad.width);
-  const arrows: Rect[] = [];
-  for (const dir of DIRECTIONS) arrows.push(await buttonPlace(phone, `arrow-${dir}`));
-  return [...arrows, action, magnifier];
+  const [ne, se, sw, nw] = await Promise.all(
+    DIRECTIONS.map((dir) => buttonPlace(phone, `arrow-${dir}`, phoneSize, phoneSize.arrow)),
+  );
+  if (!ne || !se || !sw || !nw) throw new Error('an arrow is missing');
+  const action = await buttonPlace(phone, 'action-button', phoneSize, MIN_ACTION);
+  const magnifier = await buttonPlace(phone, 'magnifier-button', phoneSize, MIN_MAGNIFIER);
+
+  // ↖ ↗ above ↙ ↘.
+  expect(nw.right).toBeLessThanOrEqual(ne.left);
+  expect(nw.bottom).toBeLessThanOrEqual(sw.top);
+  expect(sw.right).toBeLessThanOrEqual(se.left);
+  // The Magnifier straight above Action, both right of the arrows, Action level with the lower arrows.
+  expect(Math.abs(middleX(magnifier) - middleX(action))).toBeLessThan(1);
+  expect(magnifier.bottom).toBeLessThanOrEqual(action.top);
+  for (const round of [magnifier, action])
+    expect(round.left).toBeGreaterThanOrEqual(Math.max(ne.right, se.right));
+  expect(Math.abs(action.bottom - sw.bottom)).toBeLessThanOrEqual(1);
+
+  const arrows = [ne, se, sw, nw];
+  const all = [...arrows, action, magnifier];
+  for (const [i, a] of all.entries()) {
+    for (const b of all.slice(i + 1)) {
+      const min = arrows.includes(a) && arrows.includes(b) ? ARROW_GAP : BUTTON_GAP;
+      expect(distance(a, b)).toBeGreaterThanOrEqual(min);
+    }
+  }
+  return all;
 }
 
-test('on a small phone the whole pad fits in both languages, also with the longest messages', async ({
-  browser,
-}) => {
-  test.setTimeout(60_000);
-  const tv = await openTv(browser);
-  const path = await joinPath(tv);
-  // The Handyman has the longest label and gets the longest message at the crate. The Strongman pushes it at the first
-  // press and at the second one gets „Tu nic nie da się zrobić. Spróbuj Lupy.”, the longest message of the phone itself.
-  const ola = await openPhone(browser, path, SMALL_PHONE);
-  await joinAs(ola, 'Ola');
-  await takeElf(ola, 'handyman');
-  await tapReady(ola);
-  const kuba = await openPhone(browser, path, SMALL_PHONE);
-  await joinAs(kuba, 'Kuba');
-  await takeElf(kuba, 'strongman');
-  await tapReady(kuba);
-  await ola.getByTestId('start-button').tap();
-  for (const phone of [ola, kuba]) await expect(phone.getByTestId('pad')).not.toHaveAttribute('inert');
-  for (const dir of ['sw', 'nw']) await ola.getByTestId(`arrow-${dir}`).tap();
-  await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', '5,5');
+for (const phoneSize of PHONES) {
+  const { width, height } = phoneSize.size;
+  test(`on a phone of ${width}×${height} the whole pad fits in both languages, also with the longest messages`, async ({
+    browser,
+  }) => {
+    test.setTimeout(60_000);
+    const tv = await openTv(browser);
+    const path = await joinPath(tv);
+    // The Handyman has the longest label and gets the longest message at the crate. The Strongman pushes it at the first
+    // press and at the second one gets „Tu nic nie da się zrobić. Spróbuj Lupy.”, the longest message of the phone itself.
+    const ola = await openPhone(browser, path, phoneSize.size);
+    await joinAs(ola, 'Ola');
+    await takeElf(ola, 'handyman');
+    await tapReady(ola);
+    const kuba = await openPhone(browser, path, phoneSize.size);
+    await joinAs(kuba, 'Kuba');
+    await takeElf(kuba, 'strongman');
+    await tapReady(kuba);
+    await ola.getByTestId('start-button').tap();
+    for (const phone of [ola, kuba]) await expect(phone.getByTestId('pad')).not.toHaveAttribute('inert');
+    for (const dir of ['sw', 'nw']) await ola.getByTestId(`arrow-${dir}`).tap();
+    await expect(tv.getByTestId('tv-player').first()).toHaveAttribute('data-tile', '5,5');
 
-  for (const phone of [ola, kuba]) {
-    const message = phone.getByTestId('toast');
-    for (const language of ['pl', 'en']) {
-      await expect(phone.locator('html')).toHaveAttribute('lang', language);
-      await expect(message).toBeEmpty({ timeout: 6000 });
-      const before = await padPlaces(phone);
-      await phone.getByTestId('action-button').tap();
-      await expect(message).not.toBeEmpty();
-      expect(await padPlaces(phone)).toEqual(before);
-      const fits = await message.evaluate((el: HTMLElement) => {
-        const own = el.getBoundingClientRect();
-        const place = el.parentElement?.getBoundingClientRect();
-        if (!place) throw new Error('the message has no place');
-        return own.height > 0 && own.top >= place.top && own.bottom <= place.bottom;
-      });
-      expect(fits).toBe(true);
-      await phone.getByTestId('language-button').tap();
+    for (const phone of [ola, kuba]) {
+      const message = phone.getByTestId('toast');
+      for (const language of ['pl', 'en']) {
+        await expect(phone.locator('html')).toHaveAttribute('lang', language);
+        await expect(message).toBeEmpty({ timeout: 6000 });
+        const before = await padPlaces(phone, phoneSize);
+        await phone.getByTestId('action-button').tap();
+        await expect(message).not.toBeEmpty();
+        expect(await padPlaces(phone, phoneSize)).toEqual(before);
+        const fits = await message.evaluate((el: HTMLElement) => {
+          const own = el.getBoundingClientRect();
+          const place = el.parentElement?.getBoundingClientRect();
+          if (!place) throw new Error('the message has no place');
+          return own.height > 0 && own.top >= place.top && own.bottom <= place.bottom;
+        });
+        expect(fits).toBe(true);
+        await phone.getByTestId('language-button').tap();
+      }
+      expectNoProblems(phone);
     }
-    expectNoProblems(phone);
-  }
-});
+  });
+}
 
 /** The directions of all steps this phone has asked for. */
 function stepsSent(phone: Page): string[] {

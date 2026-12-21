@@ -28,7 +28,7 @@ const SMALL_PHONE = { width: 360, height: 640 };
 const MIN_TEXT = 16;
 const MIN_DIGIT = 64;
 const MIN_CLOSE = 44;
-const MIN_MAGNIFIER = 56;
+const MIN_MAGNIFIER = 84;
 const MIN_KEY = 56;
 /** `palette.gold`, as the browser writes it. */
 const GOLD = 'rgb(235, 189, 87)';
@@ -526,6 +526,33 @@ test('on a small phone the screen of the walk fits, and has no button', async ({
     for (const { name, font } of seen.fonts) {
       expect(font, `${name}, ${language}`).toBeGreaterThanOrEqual(MIN_TEXT);
     }
+  }
+  expectNoProblems(phone);
+});
+
+test('on low and wide screens the height decides how big the arrows are', async ({ browser }) => {
+  const { phone } = await openPad(browser);
+  const sizes = async () =>
+    phone.evaluate(() => ({
+      arrow: document.querySelector<HTMLElement>('[data-testid="arrow-ne"]')?.offsetWidth,
+      card: document.querySelector<HTMLElement>('#card')?.offsetHeight ?? 0,
+      page: document.documentElement.scrollHeight,
+    }));
+  for (const size of [
+    { width: 412, height: 640 },
+    { width: 600, height: 640 },
+    { width: 844, height: 390 },
+  ]) {
+    await phone.setViewportSize(size);
+    const seen = await sizes();
+    expect(seen.arrow, `${size.width}×${size.height}`).toBe(100);
+    expect(seen.page, `${size.width}×${size.height}`).toBeLessThanOrEqual(640);
+  }
+  await phone.setViewportSize({ width: 360, height: 600 });
+  expect((await sizes()).page, 'as high as today').toBe(640);
+  for (const width of [360, 412]) {
+    await phone.setViewportSize({ width, height: 701 });
+    expect((await sizes()).card, `${width}×701`).toBeGreaterThanOrEqual(300);
   }
   expectNoProblems(phone);
 });
