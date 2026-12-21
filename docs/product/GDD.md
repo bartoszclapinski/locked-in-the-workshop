@@ -81,6 +81,12 @@ a word on the TV; use a symbol, a digit or a color instead.
 | spell                          | zaklęcie                  |
 | dictionary                     | słownik                   |
 | stand (of a book)              | pulpit                    |
+| big clock                      | wielki zegar              |
+| small clock                    | mały zegar                |
+| tower crank                    | korba wieży               |
+| cuckoo                         | kukułka                   |
+| morning / day                  | ranek / dzień             |
+| evening / night                | wieczór / noc             |
 | letter to Santa                | list do Mikołaja          |
 | sorting machine                | sortownica                |
 | mitten                         | rękawiczka                |
@@ -224,7 +230,14 @@ A mistake costs nothing here. There are no pressure plates and nothing is carrie
 On the TV the runes have no names, only shapes: a star, a moon, a heart and a drop; the phones name them. Easy has a shorter code, clearer clues and a door that helps a little; Hard has a longer code, a decoy and no names of elves.
 No solution here, because Bartosz plays it: it is in spec 031, which has spoilers.
 
-## 6h. Room 10 – Santa's Bedroom
+## 6h. Room 9 – Clock Tower
+
+14×10 tiles, 5–10 min on Normal. The last room of the second floor, high under the roof: a big old clock has stopped, and with it the whole tower. The elves have to start it again, so that everybody in the factory wakes up on time. What one player does can be seen by the others, so they have to call to each other across the room.
+A mistake costs nothing here. There are no pressure plates and nothing is carried.
+On the TV the clocks have no numbers, only pictures: a bell for the morning, a sun for the day, a star for the evening and a moon for the night; the phones name them. Easy has a shorter code, clearer clues and more help after a mistake; Hard has a longer code, a decoy and no names of elves.
+No solution here, because Bartosz plays it: it is in spec 032, which has spoilers.
+
+## 6i. Room 10 – Santa's Bedroom
 
 12×10 tiles, 5–10 min on Normal. The last room of the adventure: the elves prepare everything for Santa and then wake him together. For
 this all elves on the floor are needed at the same moment, whether 2 or 6. Easy has fewer things to prepare and a shorter code; Hard has a longer code, a decoy and no names.

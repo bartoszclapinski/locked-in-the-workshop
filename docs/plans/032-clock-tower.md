@@ -1,7 +1,7 @@
 # Plan 032. Room 9: Clock Tower
 
 - Spec: `docs/specs/032-clock-tower.md` (story S-46)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/032-clock-tower` (in night mode `night/2026-12-20`, rule 1)
 
@@ -269,12 +269,12 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - `familyAdventure.test.ts`: the map with ten names; the tower in `ROOMS` and `SAME_AT_START`; the comment says four rooms. Saved games on every level: after the library the offer names „Wieża zegarowa” and `playOn` opens `clock-tower`; after the tower the bedroom. _Measured_: this file takes 43 s in all (limit of its long test 120).
   - `familyPair.ts` with ten rooms. `adventure-end.spec.ts` must stay green in this step, so it already gets `goOn('clock-tower')`, `expectAtStart`, the replay of the solver and `expectRoomDone`. Run the three adventure files, **one after the other**: two Playwright runs in one folder share the server and `test-results` and break each other.
   - Commit: `feat(032): the adventure goes on to the Clock Tower`
-- [ ] 8. **E2E** (45) — criteria 2, 16, 18, 20. In `adventure-end.spec.ts`, 1 TV and 2 phones on Easy, after the library: one `bigClock` and three `smallClock`, none with `data-sign`; the replay of the solver with `mistake`, in parts like the library before it.
+- [x] 8. **E2E** (45) — criteria 2, 16, 18, 20. In `adventure-end.spec.ts`, 1 TV and 2 phones on Easy, after the library: one `bigClock` and three `smallClock`, none with `data-sign`; the replay of the solver with `mistake`, in parts like the library before it.
   - After the first „Tik-tak” the big clock has `bell` and no small one has a sign. `countAllPixels` finds more ink on the big face than at the start, and the same as at the start on the small ones. Hands and dash are ink, too, so compare with the start and not with 0. After the first small clock is set, its ink changes.
   - After the wrong attempt the phone names the workshop, and the crank is not open. After the right one it is, and the digit on it is gold. Then „Pokój ukończony”, `goOn('santas-bedroom')` and the rest as before.
   - Then **all** E2E files. Write down the times. Above 3:15 for `adventure-end.spec.ts`: see question 2.
   - Commit: `test(032): two phones start the tower`
-- [ ] 9. **Documents** (45), see below. Test: `npm run check`.
+- [x] 9. **Documents** (45), see below. Test: `npm run check`.
   - Commit: `docs(032): the Clock Tower in the guides`
 
 **Documents of step 9:**
