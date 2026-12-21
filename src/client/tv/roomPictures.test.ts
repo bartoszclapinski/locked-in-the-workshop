@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import clockTower from '../../../content/rooms/clock-tower.json';
 import gingerbreadKitchen from '../../../content/rooms/gingerbread-kitchen.json';
 import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
@@ -31,6 +32,7 @@ const ROOMS = [
   ['toy-workshop', toyWorkshop],
   ['gingerbread-kitchen', gingerbreadKitchen],
   ['rune-library', runeLibrary],
+  ['clock-tower', clockTower],
   ['santas-bedroom', bedroom],
 ] as const;
 const ROOMS_WITH_PLATES = ROOMS.filter(([id, data]) => parseRoom(id, data).plates.length > 0);

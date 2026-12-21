@@ -738,6 +738,15 @@ body {
   background: #5a1a2e;
 }
 
+/* The clocks of the tower, plum and blue, so that nobody takes one for another thing. These cards never have a digit. */
+.card[data-look='bigClock'] {
+  background: #4a2f6b;
+}
+
+.card[data-look='smallClock'] {
+  background: #2f4f7a;
+}
+
 /* The dough of the gingerbread, darker. This card never has a digit. */
 .card[data-look='cookie'] {
   background: #7d431b;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import clockTower from '../../../content/rooms/clock-tower.json';
 import gingerbreadKitchen from '../../../content/rooms/gingerbread-kitchen.json';
 import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
@@ -41,7 +42,7 @@ function sceneOf(room: Room) {
   const projection = roomProjection(room);
   /** As the TV gets it at Start. */
   const furniture = room.objects.map((object) => ({ ...object, open: false }));
-  /** Also the books, which have a rune when they are open. */
+  /** Also the books and the clocks, which have a sign when they are open or show a time. */
   const opened = furniture.map(({ signWhen: [first] = [], ...object }) => ({
     ...{ ...object, open: object.openWhen !== null },
     ...(first && { sign: first.sign }),
@@ -58,6 +59,7 @@ const SCENES = [
   sceneOf(parseRoom('toy-workshop', toyWorkshop)),
   sceneOf(parseRoom('gingerbread-kitchen', gingerbreadKitchen)),
   sceneOf(parseRoom('rune-library', runeLibrary)),
+  sceneOf(parseRoom('clock-tower', clockTower)),
   sceneOf(parseRoom('santas-bedroom', bedroom)),
 ].map((scene) => [scene.room.id, scene] as const);
 const { room, projection, furniture, tiles: roomTiles } = packing;
@@ -1078,10 +1080,31 @@ function pixelsOf(shapes: readonly Shape[]): { x: number; y: number }[] {
 const isIn = (x: number, y: number, box: Box): boolean =>
   x > box.left && x < box.right && y > box.top && y < box.bottom;
 
-describe('the books of the Rune Library', () => {
-  const { room, projection, furniture, tiles } = sceneOf(parseRoom('rune-library', runeLibrary));
-  const books = furniture.filter(({ look }) => look === 'book');
+/** How much is drawn after this piece, with an elf on every free tile, and the tiles of all that covers one of the pixels. */
+function covering(
+  { room, projection, tiles }: ReturnType<typeof sceneOf>,
+  { pieces, own, pixels }: { pieces: ObjectPiece[]; own: ObjectPiece; pixels: { x: number; y: number }[] },
+): { inFront: number; covered: Tile[] } {
   const free = tiles.filter((tile) => isFree({}, roomNow(room, AT_START), tile));
+  const elves = free.map((tile) => ({ tile, isElf: true as const }));
+  const drawn = inDrawingOrder<ObjectPiece | (typeof elves)[number]>([...pieces, ...elves]);
+  const inFront = drawn.slice(drawn.indexOf(own) + 1);
+  const covered = inFront
+    .filter((one) =>
+      'isElf' in one
+        ? [elfBox(one.tile, projection), bubbleBox(one.tile, projection)].some((box) =>
+            pixels.some(({ x, y }) => isIn(x, y, box)),
+          )
+        : one.shapes.some((shape) => pixels.some(({ x, y }) => isInside(x, y, shape))),
+    )
+    .map(({ tile }) => tile);
+  return { inFront: inFront.length, covered };
+}
+
+describe('the books of the Rune Library', () => {
+  const scene = sceneOf(parseRoom('rune-library', runeLibrary));
+  const { projection, furniture } = scene;
+  const books = furniture.filter(({ look }) => look === 'book');
 
   it('are four', () => {
     expect(books).toHaveLength(4);
@@ -1102,18 +1125,9 @@ describe('the books of the Rune Library', () => {
       const pixels = pixelsOf(rune);
       expect(pixels.length).toBeGreaterThan(300);
 
-      const elves = free.map((tile) => ({ tile, isElf: true as const }));
-      const drawn = inDrawingOrder<ObjectPiece | (typeof elves)[number]>([...pieces, ...elves]);
-      const inFront = drawn.slice(drawn.indexOf(own) + 1);
-      const covered = inFront.filter((one) =>
-        'isElf' in one
-          ? [elfBox(one.tile, projection), bubbleBox(one.tile, projection)].some((box) =>
-              pixels.some(({ x, y }) => isIn(x, y, box)),
-            )
-          : one.shapes.some((shape) => pixels.some(({ x, y }) => isInside(x, y, shape))),
-      );
-      expect(inFront.length).toBeGreaterThan(20);
-      expect(covered.map(({ tile }) => tile)).toEqual([]);
+      const { inFront, covered } = covering(scene, { pieces, own, pixels });
+      expect(inFront).toBeGreaterThan(20);
+      expect(covered).toEqual([]);
     },
   );
 });
@@ -1214,6 +1228,51 @@ describe('the clocks of the tower', () => {
     expect(large.right - large.left).toBeGreaterThanOrEqual((small.right - small.left) * 1.5);
     expect(large.top).toBeLessThan(small.top - 30);
   });
+});
+
+describe('the clocks of the Clock Tower', () => {
+  const scene = sceneOf(parseRoom('clock-tower', clockTower));
+  const { projection, furniture } = scene;
+  const clocks = furniture.filter(({ look }) => look === 'bigClock' || look === 'smallClock');
+  const TIMES = [undefined, ...CLOCK_SIGNS];
+  /** With the crank turned; the other clocks show some time, too. */
+  const pieceAt = (id: string, time?: ObjectSign) => {
+    const seen = furniture.map(({ signWhen, ...object }): TvObject => {
+      const sign = object.id === id ? time : signWhen && 'sun';
+      return { ...object, open: object.openWhen !== null, ...(sign && { sign }) };
+    });
+    const pieces = standingPieces(seen, projection);
+    const own = pieces.find((piece) => piece.id === id);
+    if (own === undefined) throw new Error(`no ${id}`);
+    return { pieces, own };
+  };
+
+  it('are one big and three small ones', () => {
+    expect(clocks.map(({ look }) => look)).toEqual(['bigClock', 'smallClock', 'smallClock', 'smallClock']);
+  });
+
+  it.each(clocks.flatMap(({ id }) => TIMES.map((time) => [id, time] as const)))(
+    'are not hidden by the furniture or by an elf on any free tile, also with a bubble: %s at the %s',
+    (id, time) => {
+      const { pieces, own } = pieceAt(id, time);
+      const ink = inInk(own.shapes);
+      if (time !== undefined) {
+        const { top, bottom } = bounds(ink);
+        expect(bottom - top).toBeGreaterThanOrEqual(24);
+      }
+      // With the pointer, which is there only with a time.
+      const stopped = pieceAt(id).own.shapes.map((shape) => JSON.stringify(shape));
+      const pointer = own.shapes.filter(
+        (shape) => shape.fill !== RUNE_INK && !stopped.includes(JSON.stringify(shape)),
+      );
+      expect(pointer.length > 0).toBe(id === 'bigClock' && time !== undefined);
+      const pixels = pixelsOf([...ink, ...pointer]);
+      expect(pixels.length).toBeGreaterThan(60);
+      const { inFront, covered } = covering(scene, { pieces, own, pixels });
+      expect(inFront).toBeGreaterThan(10);
+      expect(covered).toEqual([]);
+    },
+  );
 });
 
 describe.each([1, 2])('a boiler on %i tiles', (count) => {

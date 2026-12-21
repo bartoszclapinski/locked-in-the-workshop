@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import boilerRoom from '../../../content/rooms/boiler-room.json';
+import clockTower from '../../../content/rooms/clock-tower.json';
 import gingerbreadKitchen from '../../../content/rooms/gingerbread-kitchen.json';
 import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
@@ -59,6 +60,7 @@ const ROOMS = [
   parseRoom('toy-workshop', toyWorkshop),
   parseRoom('gingerbread-kitchen', gingerbreadKitchen),
   parseRoom('rune-library', runeLibrary),
+  parseRoom('clock-tower', clockTower),
   parseRoom('santas-bedroom', bedroom),
 ];
 const LANGUAGES = ['pl', 'en'] as const;
