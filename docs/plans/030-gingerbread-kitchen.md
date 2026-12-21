@@ -1,7 +1,7 @@
 # Plan 030. Room 7: Gingerbread Kitchen
 
 - Spec: `docs/specs/030-gingerbread-kitchen.md` (story S-44)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `feat/030-gingerbread-kitchen` (in night mode `night/2026-12-20`, rule 1)
 
@@ -227,7 +227,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - After the first icing exactly this cookie is open. After the wrong attempt the phone that baked has the message of the first wrong shape, and the oven is closed. When the pattern is ready, `countAllPixels` finds the color of the icing on the tile of a cookie with icing where no elf stands, and none on a plain one. After the right attempt the oven is open, and its digit on the phone is gold. Then „Pokój ukończony”, `goOn('santas-bedroom')` and the rest as before.
   - Then **all** E2E files, with nothing else running. Write down the times. Above 3:15 for `adventure-end.spec.ts`: see question 2.
   - Commit: `test(030): two phones bake the gingerbread`
-- [ ] 8. **Documents** (45), see below. Test: `npm run check`.
+- [x] 8. **Documents** (45), see below. Test: `npm run check`.
   - Commit: `docs(030): the Gingerbread Kitchen in the guides`
 
 **Documents of step 8:**
