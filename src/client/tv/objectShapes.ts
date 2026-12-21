@@ -103,7 +103,7 @@ export function pieceTile({ origin, tile }: Pick<ObjectPiece, 'origin' | 'tile'>
 }
 
 /** On the floor or on a wall, so that an elf never stands behind it. */
-export function isFlat(look: ObjectLook): look is FlatLook {
+function isFlat(look: ObjectLook): look is FlatLook {
   return look in FLAT;
 }
 

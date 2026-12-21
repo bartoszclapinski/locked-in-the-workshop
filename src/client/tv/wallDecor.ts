@@ -4,7 +4,7 @@ import { VALVE_SIGN_HEIGHT } from './boilerShapes';
 import { BULBS, WINDOW, WIRE } from './decorColors';
 import { drawersPlate } from './drawersShapes';
 import { circle, line } from './isoBox';
-import { DOOR_LAMP, RUNE_BOARD_FRAME, isFlat } from './objectShapes';
+import { DOOR_LAMP, RUNE_BOARD_FRAME } from './objectShapes';
 import { REINDEER_SIGN } from './reindeerShapes';
 import { roomProjection, type Shape } from './roomShapes';
 import { distance, type Polygon } from './screenGeometry';
@@ -110,15 +110,16 @@ export function garland(on: OnWall, length: number, signs: readonly Polygon[]): 
 }
 
 /**
- * Beside the rune board, on the side away from the corner; only when the wall is long enough and nothing standing hides
- * it, such as a cabinet with a sign that the snowflakes on the glass could be taken for.
+ * Beside the rune board, on the side away from the corner; only when the wall is long enough and no cabinet of drawers
+ * stands in front of it, because the snowflakes on the glass could be taken for its sign. Other things do not count: a
+ * crate can be pushed there, and the window must not vanish during the game.
  */
 function windowShapes(room: TvRoom, objects: readonly TvObject[], projection: Projection): Shape[] {
   const board = objects.find(({ look }) => look === 'runeBoard')?.tiles[0];
   if (board === undefined || board.y + 4 > room.rows) return [];
   const b = board.y;
   const isHidden = objects.some(
-    ({ look, tiles }) => !isFlat(look) && tiles.some(({ x, y }) => x === 0 && y >= b + 2 && y <= b + 3),
+    ({ look, tiles }) => look === 'drawers' && tiles.some(({ x, y }) => x === 0 && y >= b + 2 && y <= b + 3),
   );
   if (isHidden) return [];
   const at = (x: number, along: number, z: number): ScreenPoint => project(projection, x, b + along, z);

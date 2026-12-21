@@ -168,13 +168,15 @@ describe('the window', () => {
     expect(windowOf(packing, objects)).toEqual([]);
   });
 
-  it('is not there when something standing stands in front of it, but is there behind something flat', () => {
+  it('is not there behind a cabinet of drawers, but stays behind anything else, such as a crate pushed there', () => {
     const board = furnitureOf(packing).find(({ look }) => look === 'runeBoard')?.tiles[0];
     if (board === undefined) throw new Error('no rune board');
     for (const [y, look, hasWindow] of [
-      [board.y + 2, 'crate', false],
+      [board.y + 2, 'drawers', false],
       [board.y + 3, 'drawers', false],
-      [board.y + 4, 'crate', true],
+      [board.y + 4, 'drawers', true],
+      [board.y + 2, 'crate', true],
+      [board.y + 3, 'crate', true],
       [board.y + 2, 'shaft', true],
     ] as const) {
       const thing: TvObject = { id: 'thing', look, tiles: [{ x: 0, y }], open: false };
@@ -186,7 +188,8 @@ describe('the window', () => {
     }
     const inTheRoom: TvObject = {
       id: 'thing',
-      look: 'crate',
+      look: 'drawers',
+      sign: 'star',
       tiles: [{ x: 1, y: board.y + 2 }],
       open: false,
     };

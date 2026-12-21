@@ -199,7 +199,7 @@ export class Solver {
     return this.tv.objects.some((object) => object.id === id && object.open);
   }
 
-  /** Only what the TV shows: where the object stands and from where it can be used. */
+  /** From where the object can be used, read from the room file; the players see it when they come close. */
   private tilesFor(id: string): readonly Tile[] {
     const object = this.play.room.objects.find((one) => one.id === id);
     if (!object) throw new Error(`no ${id}`);
