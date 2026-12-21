@@ -209,7 +209,7 @@ The minutes are the size of a step in the scale of the workflow, not a forecast.
   - `adventure-end.spec.ts`, port 3108, `familyFrom('santas-bedroom')`: `hurryTo('santas-bedroom')`, then today's steps from there.
   - Every check of today is in one of the two. Run both, `adventure-start.spec.ts` and the other files that use `replay.ts`, and write down the times.
   - Commit: `test(029): the end of the adventure in two files`
-- [ ] 7. **On the list** (60) — criteria 1–3. First the tests of the table above for step 7, then `content/adventure.json`: `toy-workshop`, „Warsztat zabawek”, "Toy Workshop", after `letter-sorting-room`.
+- [x] 7. **On the list** (60) — criteria 1–3. First the tests of the table above for step 7, then `content/adventure.json`: `toy-workshop`, „Warsztat zabawek”, "Toy Workshop", after `letter-sorting-room`.
   - `familyAdventure.test.ts`: the map with seven names; the first picture is that of Easy; every room but this one, by its id, still opens with other items or plates than on Normal; for every room the steps of Easy do not complete it on Normal. Saved games on every level: after the Letter Sorting Room the offer names „Warsztat zabawek” and `playOn` opens `toy-workshop`; after it the bedroom.
   - `familyPair.ts` with seven rooms, `adventure-middle.spec.ts` with `goOn('toy-workshop')` and its starting tiles. Run all three adventure files; `adventure-end.spec.ts` stays green, because the new room is a quick one there.
   - Commit: `feat(029): the adventure goes on in the Toy Workshop`

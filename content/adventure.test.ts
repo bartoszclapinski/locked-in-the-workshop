@@ -18,6 +18,7 @@ describe('content/adventure.json', () => {
         rooms: [
           { id: 'boiler-room', name: { pl: 'Kotłownia', en: 'Boiler Room' } },
           { id: 'letter-sorting-room', name: { pl: 'Sortownia listów', en: 'Letter Sorting Room' } },
+          { id: 'toy-workshop', name: { pl: 'Warsztat zabawek', en: 'Toy Workshop' } },
         ],
       },
       {

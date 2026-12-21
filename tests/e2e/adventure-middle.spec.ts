@@ -94,9 +94,9 @@ test('two players go through the Boiler Room and the Letter Sorting Room', async
     await pair.expectRoomDone('Listy posortowane, Mikołaj je przeczyta!');
   });
 
-  await test.step("up to Santa's Bedroom", async () => {
-    await pair.goOn('santas-bedroom');
-    await pair.expectAtStart('santas-bedroom');
+  await test.step('on to the Toy Workshop', async () => {
+    await pair.goOn('toy-workshop');
+    await pair.expectAtStart('toy-workshop');
   });
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });

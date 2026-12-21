@@ -102,6 +102,8 @@ export class Play {
 /** What a player did, and the game after it; without `by` something changed only because time passed. */
 export interface PlayedStep {
   readonly by: { readonly elf: ElfId; readonly action: GameAction } | null;
+  /** On the clock of the play. */
+  readonly now: number;
   readonly game: GameState;
 }
 
@@ -111,12 +113,12 @@ export class RecordedPlay extends Play {
 
   override act(elf: ElfId, action: GameAction): void {
     super.act(elf, action);
-    this.steps.push({ by: { elf, action }, game: this.game });
+    this.steps.push({ by: { elf, action }, now: this.now, game: this.game });
   }
 
   override wait(ms: number): void {
     const before = this.game.flags;
     super.wait(ms);
-    if (this.game.flags !== before) this.steps.push({ by: null, game: this.game });
+    if (this.game.flags !== before) this.steps.push({ by: null, now: this.now, game: this.game });
   }
 }
