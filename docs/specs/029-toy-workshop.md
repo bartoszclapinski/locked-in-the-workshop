@@ -6,6 +6,8 @@
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Date: 2026-12-21
 
+> **Changed later.** [Spec 034](034-three-weak-points.md) made a quick second Action of the same player do nothing, so what "Edge cases" says about double taps is no longer true. The texts here stay as they were.
+
 > **Spoilers.** Bartosz plays this room, too. "The room (spoilers)", "Acceptance criteria", "Texts (spoilers)" and "Edge cases" give the solution away. The other sections, "Open questions" and the night log do not.
 
 ## Goal (from the player's perspective)

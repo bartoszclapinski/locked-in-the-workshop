@@ -6,6 +6,8 @@
 - Approved by: Claude (night mode, 2026-12-20) – to be confirmed by Bartosz
 - Date: 2026-12-20
 
+> **Changed later.** [Spec 034](034-three-weak-points.md) made the half second a rule for every Action, not only for picking up and putting down, and a step of the elf ends it. The texts here stay as they were.
+
 ## Goal (from the player's perspective)
 
 As a **child** I want to pick up a parcel, see on my phone what only I can see on it, and carry it where the others tell me, so that I have an important job of my own.

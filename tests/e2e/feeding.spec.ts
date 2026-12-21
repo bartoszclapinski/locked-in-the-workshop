@@ -75,7 +75,7 @@ test('the TV tells who was fed with what, and the trough keeps it', async ({ bro
   const play = new RecordedPlay(room, [...phones.keys()], TEST_SEED);
   const bell = room.objects.find(({ id }) => id === 'bell')?.useFrom ?? [];
 
-  /** By the rules first, then on the phones. Starts with a walk, so that the hands are ready again. */
+  /** By the rules first, then on the phones. Starts with a walk, which ends the half second of the press before. */
   const onPhones = async (elf: ElfId, ...stops: (Tile | readonly Tile[])[]): Promise<void> => {
     const from = play.steps.length;
     stops.forEach((stop, i) => {

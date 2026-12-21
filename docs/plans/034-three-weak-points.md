@@ -1,7 +1,7 @@
 # Plan 034. Three weak points before the playtest
 
 - Spec: `docs/specs/034-three-weak-points.md` (story S-50)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-21) – to be confirmed by Bartosz
 - Branch: `night/2026-12-21` (night mode, rule 1; otherwise `feat/034-three-weak-points`)
 
@@ -207,7 +207,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
   - `double-tap.spec.ts`, own server with `familyRooms('gingerbread-kitchen')`, 1 TV and 2 phones. Kuba (Tiny) walks two steps to `star3`. Two touches with `fingersOf`, sent without waiting between them: the phone has sent two Actions, the TV shows the icing, and still does 0.6 s later, with „Piernik ma lukier!” on the phone. After `pressAction` the icing is gone.
   - `countAllPixels`: the color of the band in the middle of tile (6, 2), and none in the middle of (6, 3). Four `tv-object` with the look `tray`.
   - Then **all** E2E files, with nothing else running. Write down the times; `adventure-end.spec.ts` must stay under 3:15.
-- [ ] 9. **Documents** (30). Test: `npm run check`. Commit `docs(034): bands, double taps and the resting book in the guides`.
+- [x] 9. **Documents** (30). Test: `npm run check`. Commit `docs(034): bands, double taps and the resting book in the guides`.
 
 **Documents of step 9:**
 
