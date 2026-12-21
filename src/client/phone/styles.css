@@ -732,6 +732,12 @@ body {
   --digit: var(--gold);
 }
 
+/* The cover of the book, darker. The usual red digit could not be read on it. */
+.card[data-look='book'] {
+  --digit: var(--gold);
+  background: #5a1a2e;
+}
+
 /* The dough of the gingerbread, darker. This card never has a digit. */
 .card[data-look='cookie'] {
   background: #7d431b;

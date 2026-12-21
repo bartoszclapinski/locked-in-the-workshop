@@ -5,6 +5,7 @@ import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
+import runeLibrary from '../../../content/rooms/rune-library.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
 import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import { isFree } from '../../shared/game/floor';
@@ -39,7 +40,11 @@ function sceneOf(room: Room) {
   const projection = roomProjection(room);
   /** As the TV gets it at Start. */
   const furniture = room.objects.map((object) => ({ ...object, open: false }));
-  const opened = furniture.map((object) => ({ ...object, open: object.openWhen !== null }));
+  /** Also the books, which have a rune when they are open. */
+  const opened = furniture.map(({ signWhen: [first] = [], ...object }) => ({
+    ...{ ...object, open: object.openWhen !== null },
+    ...(first && { sign: first.sign }),
+  }));
   return { room, projection, furniture, opened, tiles: allTiles(roomNow(room, AT_START)) };
 }
 const packing = sceneOf(parseRoom('packing-room-v1', packingRoom));
@@ -51,6 +56,7 @@ const SCENES = [
   sceneOf(parseRoom('letter-sorting-room', letterSortingRoom)),
   sceneOf(parseRoom('toy-workshop', toyWorkshop)),
   sceneOf(parseRoom('gingerbread-kitchen', gingerbreadKitchen)),
+  sceneOf(parseRoom('rune-library', runeLibrary)),
   sceneOf(parseRoom('santas-bedroom', bedroom)),
 ].map((scene) => [scene.room.id, scene] as const);
 const { room, projection, furniture, tiles: roomTiles } = packing;
@@ -1057,6 +1063,53 @@ describe('a book', () => {
     }
     expect(inFront).toBe(4);
   });
+});
+
+describe('the books of the Rune Library', () => {
+  const { room, projection, furniture, tiles } = sceneOf(parseRoom('rune-library', runeLibrary));
+  const books = furniture.filter(({ look }) => look === 'book');
+  const free = tiles.filter((tile) => isFree({}, roomNow(room, AT_START), tile));
+  const isIn = (x: number, y: number, box: Box): boolean =>
+    x > box.left && x < box.right && y > box.top && y < box.bottom;
+
+  it('are four', () => {
+    expect(books).toHaveLength(4);
+  });
+
+  it.each(books.flatMap(({ id }) => BOOK_SIGNS.map((sign) => [id, sign] as const)))(
+    'are not hidden by the furniture or by an elf on any free tile, also with a bubble: %s at the %s',
+    (id, sign) => {
+      // The other books are open, too, because then they are wider.
+      const seen = furniture.map((object): TvObject => {
+        if (object.look !== 'book') return object;
+        return { ...object, sign: object.id === id ? sign : 'heart' };
+      });
+      const pieces = standingPieces(seen, projection);
+      const own = pieces.find((piece) => piece.id === id);
+      if (own === undefined) throw new Error(`no ${id}`);
+      const rune = inInk(own.shapes);
+      const { left, right, top, bottom } = bounds(rune);
+      const pixels = Array.from({ length: Math.ceil(bottom - top) }, (_, y) =>
+        Array.from({ length: Math.ceil(right - left) }, (_, x) => ({ x: left + x + 0.5, y: top + y + 0.5 })),
+      )
+        .flat()
+        .filter(({ x, y }) => rune.some((shape) => isInside(x, y, shape)));
+      expect(pixels.length).toBeGreaterThan(300);
+
+      const elves = free.map((tile) => ({ tile, isElf: true as const }));
+      const drawn = inDrawingOrder<ObjectPiece | (typeof elves)[number]>([...pieces, ...elves]);
+      const inFront = drawn.slice(drawn.indexOf(own) + 1);
+      const covered = inFront.filter((one) =>
+        'isElf' in one
+          ? [elfBox(one.tile, projection), bubbleBox(one.tile, projection)].some((box) =>
+              pixels.some(({ x, y }) => isIn(x, y, box)),
+            )
+          : one.shapes.some((shape) => pixels.some(({ x, y }) => isInside(x, y, shape))),
+      );
+      expect(inFront.length).toBeGreaterThan(20);
+      expect(covered.map(({ tile }) => tile)).toEqual([]);
+    },
+  );
 });
 
 describe.each([1, 2])('a boiler on %i tiles', (count) => {

@@ -4,6 +4,7 @@ import gingerbreadKitchen from '../../../content/rooms/gingerbread-kitchen.json'
 import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
+import runeLibrary from '../../../content/rooms/rune-library.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
 import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import type { TvPlateGroup } from '../../shared/game/plates';
@@ -29,6 +30,7 @@ const ROOMS = [
   ['letter-sorting-room', letterSortingRoom],
   ['toy-workshop', toyWorkshop],
   ['gingerbread-kitchen', gingerbreadKitchen],
+  ['rune-library', runeLibrary],
   ['santas-bedroom', bedroom],
 ] as const;
 const ROOMS_WITH_PLATES = ROOMS.filter(([id, data]) => parseRoom(id, data).plates.length > 0);
@@ -56,7 +58,9 @@ describe.each(ROOMS)('the picture of %s', (id, data) => {
     const walls = bounds(roomShapes(room));
     for (const open of [false, true]) {
       for (const object of room.objects) {
-        const one = [{ ...object, open: open && object.openWhen !== null }];
+        // An open book has a rune, and is wider than a closed one.
+        const sign = open ? object.signWhen?.[0]?.sign : object.sign;
+        const one = [{ ...object, ...(sign && { sign }), open: open && object.openWhen !== null }];
         const pieces = standingPieces(one, projection).flatMap(({ shapes }) => shapes);
         const seen = bounds([...flatShapes(one, projection), ...pieces]);
         expect(seen.left, object.id).toBeGreaterThanOrEqual(walls.left);

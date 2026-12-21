@@ -33,7 +33,7 @@ const MIN_KEY = 56;
 /** `palette.gold`, as the browser writes it. */
 const GOLD = 'rgb(235, 189, 87)';
 /** The looks whose cards have digits of this color. */
-const GOLD_DIGITS = ['crate', 'shelf', 'bed', 'tree', 'reindeer', 'boiler', 'valve', 'toy', 'clock'];
+const GOLD_DIGITS = ['crate', 'shelf', 'bed', 'tree', 'reindeer', 'boiler', 'valve', 'toy', 'clock', 'book'];
 /** Ink blue on the cream paper of the letter. */
 const INK = 'rgb(31, 78, 140)';
 

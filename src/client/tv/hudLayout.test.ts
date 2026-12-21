@@ -5,6 +5,7 @@ import letterSortingRoom from '../../../content/rooms/letter-sorting-room.json';
 import packingRoom from '../../../content/rooms/packing-room-v1.json';
 import warehouse from '../../../content/rooms/parcel-warehouse.json';
 import stable from '../../../content/rooms/reindeer-stable.json';
+import runeLibrary from '../../../content/rooms/rune-library.json';
 import bedroom from '../../../content/rooms/santas-bedroom.json';
 import toyWorkshop from '../../../content/rooms/toy-workshop.json';
 import { parseRoom } from '../../shared/rooms/room';
@@ -57,6 +58,7 @@ const ROOMS = [
   parseRoom('letter-sorting-room', letterSortingRoom),
   parseRoom('toy-workshop', toyWorkshop),
   parseRoom('gingerbread-kitchen', gingerbreadKitchen),
+  parseRoom('rune-library', runeLibrary),
   parseRoom('santas-bedroom', bedroom),
 ];
 const LANGUAGES = ['pl', 'en'] as const;
