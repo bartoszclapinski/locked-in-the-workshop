@@ -1,0 +1,2302 @@
+{
+  "cols": 14,
+  "rows": 10,
+  "tileWidth": 72,
+  "startTiles": {
+    "strongman": { "x": 2, "y": 7 },
+    "handyman": { "x": 3, "y": 7 },
+    "tiny": { "x": 4, "y": 7 },
+    "uvTorch": { "x": 2, "y": 8 },
+    "runeReader": { "x": 3, "y": 8 },
+    "keenEar": { "x": 4, "y": 8 }
+  },
+  "drawnCodes": { "lock": { "length": 4 } },
+  "objects": [
+    {
+      "id": "door",
+      "look": "door",
+      "tiles": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "blocks": false,
+      "openWhen": "doorOpen",
+      "useFrom": [
+        { "x": 10, "y": 0 },
+        { "x": 11, "y": 0 }
+      ],
+      "rules": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "effects": [
+            {
+              "type": "completeRoom",
+              "title": {
+                "pl": "Co za koncert! Zabawki są gotowe na święta!",
+                "en": "What a concert! The toys are ready for Christmas!"
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+          "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Naciśnij Akcję, żeby wyjść z warsztatu.",
+                "en": "Press Action to leave the workshop."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "concert" }],
+          "title": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+          "lines": [
+            { "text": { "pl": "Wpisz 4 cyfry i naciśnij OK.", "en": "Type 4 digits and press OK." } }
+          ],
+          "keypad": {
+            "drawnCode": "lock",
+            "flag": "doorOpen",
+            "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+          }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+          "lines": [
+            { "text": { "pl": "Drzwi czekają na koncert.", "en": "The door is waiting for a concert." } },
+            { "text": { "pl": "Melodia ma sześć dźwięków.", "en": "The melody has six notes." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runes",
+      "look": "runeBoard",
+      "tiles": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 2 },
+        { "x": 0, "y": 3 }
+      ],
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Tablica z runami", "en": "Board with runes" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "runeReader" }],
+          "title": { "pl": "Runy elfów", "en": "Elf runes" },
+          "lines": [
+            { "text": { "pl": "„Pierwsza gra kaczka.", "en": "“The duck plays first." } },
+            { "text": { "pl": "Czwarty gra pociąg.”", "en": "The train plays fourth.”" } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                "en": "Only Blue, the Rune Reader, can read the runes."
+              }
+            }
+          ],
+          "helper": "runeReader"
+        }
+      ]
+    },
+    {
+      "id": "drum",
+      "look": "toy",
+      "sign": "drum",
+      "tiles": [{ "x": 5, "y": 5 }],
+      "blocks": true,
+      "openWhen": "drumPlays",
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [{ "type": "flag", "flag": "drumPlays" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                "en": "This toy has just played. Now another one!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "drumReady" },
+            { "type": "flag", "flag": "note5" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "drumReady" },
+            { "type": "flag", "flag": "note4" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "drumReady" },
+            { "type": "flag", "flag": "note3" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "drumReady" },
+            { "type": "flag", "flag": "note2" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "note3" },
+            { "type": "setFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": { "pl": "Gra! To był trzeci dźwięk.", "en": "It plays! That was the third note." }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "drumReady" },
+            { "type": "flag", "flag": "note1" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "drumReady" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Bęben", "en": "Drum" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "concert" }],
+          "title": { "pl": "Bęben", "en": "Drum" },
+          "lines": [{ "text": { "pl": "Zabawka pokazuje cyfrę", "en": "The toy shows a digit" } }],
+          "digit": { "drawnCode": "lock", "place": 3 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "drumReady" }],
+          "title": { "pl": "Bęben", "en": "Drum" },
+          "lines": [
+            { "text": { "pl": "Gotowe do koncertu!", "en": "Ready for the concert!" } },
+            { "text": { "pl": "Akcja zagra jeden dźwięk.", "en": "Action plays one note." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Bęben", "en": "Drum" },
+          "lines": [
+            { "text": { "pl": "Bęben nie ma pałeczek.", "en": "The drum has no sticks." } },
+            { "text": { "pl": "Leżą pod czymś ciężkim.", "en": "They are under something heavy." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duck",
+      "look": "toy",
+      "sign": "duck",
+      "tiles": [{ "x": 10, "y": 5 }],
+      "blocks": true,
+      "openWhen": "duckPlays",
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [{ "type": "flag", "flag": "duckPlays" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                "en": "This toy has just played. Now another one!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "duckReady" },
+            { "type": "flag", "flag": "note5" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "duckReady" },
+            { "type": "flag", "flag": "note4" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "note5" },
+            { "type": "setFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": { "pl": "Gra! To był piąty dźwięk.", "en": "It plays! That was the fifth note." }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "duckReady" },
+            { "type": "flag", "flag": "note3" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "duckReady" },
+            { "type": "flag", "flag": "note2" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "duckReady" },
+            { "type": "flag", "flag": "note1" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "duckReady" }],
+          "effects": [
+            { "type": "setFlag", "flag": "note1" },
+            { "type": "setFlag", "flag": "duckPlays" },
+            {
+              "type": "message",
+              "text": { "pl": "Gra! To był pierwszy dźwięk.", "en": "It plays! That was the first note." }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Kaczka", "en": "Duck" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "concert" }],
+          "title": { "pl": "Kaczka", "en": "Duck" },
+          "lines": [{ "text": { "pl": "Zabawka pokazuje cyfrę", "en": "The toy shows a digit" } }],
+          "digit": { "drawnCode": "lock", "place": 1 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "duckReady" }],
+          "title": { "pl": "Kaczka", "en": "Duck" },
+          "lines": [
+            { "text": { "pl": "Gotowe do koncertu!", "en": "Ready for the concert!" } },
+            { "text": { "pl": "Akcja zagra jeden dźwięk.", "en": "Action plays one note." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Kaczka", "en": "Duck" },
+          "lines": [
+            { "text": { "pl": "Kaczka nie ma kluczyka.", "en": "The duck has no key." } },
+            { "text": { "pl": "Wpadł do szybu.", "en": "It fell into the shaft." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "look": "toy",
+      "sign": "train",
+      "tiles": [{ "x": 3, "y": 3 }],
+      "blocks": true,
+      "openWhen": "trainPlays",
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [{ "type": "flag", "flag": "trainPlays" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                "en": "This toy has just played. Now another one!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "trainReady" },
+            { "type": "flag", "flag": "note5" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "trainReady" },
+            { "type": "flag", "flag": "note4" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "trainReady" },
+            { "type": "flag", "flag": "note3" }
+          ],
+          "effects": [
+            { "type": "setFlag", "flag": "note4" },
+            { "type": "setFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": { "pl": "Gra! To był czwarty dźwięk.", "en": "It plays! That was the fourth note." }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "trainReady" },
+            { "type": "flag", "flag": "note2" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            { "type": "flag", "flag": "trainReady" },
+            { "type": "flag", "flag": "note1" }
+          ],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "trainReady" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "effects": [
+            { "type": "setFlag", "flag": "trainReady" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Kółko naprawione! Pociąg może już grać.",
+                "en": "The wheel is fixed! The train can play now."
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Pociąg", "en": "Train" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "concert" }],
+          "title": { "pl": "Pociąg", "en": "Train" },
+          "lines": [{ "text": { "pl": "Zabawka pokazuje cyfrę", "en": "The toy shows a digit" } }],
+          "digit": { "drawnCode": "lock", "place": 4 }
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "trainReady" }],
+          "title": { "pl": "Pociąg", "en": "Train" },
+          "lines": [
+            { "text": { "pl": "Gotowe do koncertu!", "en": "Ready for the concert!" } },
+            { "text": { "pl": "Akcja zagra jeden dźwięk.", "en": "Action plays one note." } }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "handyman" }],
+          "title": { "pl": "Pociąg", "en": "Train" },
+          "lines": [
+            { "text": { "pl": "Kółko odpadło.", "en": "A wheel has come off." } },
+            { "text": { "pl": "Akcja je naprawi.", "en": "Action fixes it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Pociąg", "en": "Train" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Kółko odpadło. Naprawi je tylko Pomarańczowy, czyli Złota rączka.",
+                "en": "A wheel has come off. Only Orange, the Handyman, can fix it."
+              }
+            }
+          ],
+          "helper": "handyman"
+        }
+      ]
+    },
+    {
+      "id": "bear",
+      "look": "toy",
+      "sign": "bear",
+      "tiles": [{ "x": 7, "y": 2 }],
+      "blocks": true,
+      "openWhen": "bearPlays",
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [{ "type": "flag", "flag": "bearPlays" }],
+          "effects": [
+            {
+              "type": "message",
+              "text": {
+                "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                "en": "This toy has just played. Now another one!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "note5" }],
+          "effects": [
+            { "type": "setFlag", "flag": "concert" },
+            { "type": "setFlag", "flag": "drumPlays" },
+            { "type": "setFlag", "flag": "duckPlays" },
+            { "type": "setFlag", "flag": "trainPlays" },
+            { "type": "setFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Koncert! Teraz zabawki pokazują cyfry!",
+                "en": "A concert! Now the toys show digits!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "note4" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "note3" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "note2" }],
+          "effects": [
+            { "type": "clearFlag", "flag": "note1" },
+            { "type": "clearFlag", "flag": "note2" },
+            { "type": "clearFlag", "flag": "note3" },
+            { "type": "clearFlag", "flag": "note4" },
+            { "type": "clearFlag", "flag": "note5" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            { "type": "clearFlag", "flag": "bearPlays" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "To nie ten dźwięk. Gramy od początku!",
+                "en": "Not this note. We play from the start!"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "flag", "flag": "note1" }],
+          "effects": [
+            { "type": "setFlag", "flag": "note2" },
+            { "type": "setFlag", "flag": "bearPlays" },
+            { "type": "clearFlag", "flag": "drumPlays" },
+            { "type": "clearFlag", "flag": "duckPlays" },
+            { "type": "clearFlag", "flag": "trainPlays" },
+            {
+              "type": "message",
+              "text": { "pl": "Gra! To był drugi dźwięk.", "en": "It plays! That was the second note." }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "effects": [
+            {
+              "type": "message",
+              "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+            }
+          ]
+        }
+      ],
+      "name": { "pl": "Miś", "en": "Bear" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "concert" }],
+          "title": { "pl": "Miś", "en": "Bear" },
+          "lines": [{ "text": { "pl": "Zabawka pokazuje cyfrę", "en": "The toy shows a digit" } }],
+          "digit": { "drawnCode": "lock", "place": 2 }
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Miś", "en": "Bear" },
+          "lines": [
+            { "text": { "pl": "Gotowe do koncertu!", "en": "Ready for the concert!" } },
+            { "text": { "pl": "Akcja zagra jeden dźwięk.", "en": "Action plays one note." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "look": "clock",
+      "tiles": [{ "x": 13, "y": 2 }],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Grający zegar", "en": "Musical clock" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "keenEar" }],
+          "title": { "pl": "Cicha melodia", "en": "A quiet melody" },
+          "lines": [
+            { "text": { "pl": "Zegar nuci:", "en": "The clock hums:" } },
+            {
+              "text": {
+                "pl": "„Drugi gra miś, piąta kaczka.”",
+                "en": "“The bear plays second, the duck fifth.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Grający zegar", "en": "Musical clock" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Zegar nuci bardzo cicho. Usłyszy go tylko Fioletowy, czyli Słuch.",
+                "en": "The clock hums very quietly. Only Purple, the Keen Ear, can hear it."
+              }
+            }
+          ],
+          "helper": "keenEar"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "look": "table",
+      "tiles": [
+        { "x": 11, "y": 8 },
+        { "x": 12, "y": 8 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Stół z nutami", "en": "Table with sheet music" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+          "title": { "pl": "Latarka UV", "en": "UV Torch" },
+          "lines": [
+            { "text": { "pl": "Świecą nuty:", "en": "The notes glow:" } },
+            {
+              "text": {
+                "pl": "„Trzeci gra bęben, szósty miś.”",
+                "en": "“The drum plays third, the bear sixth.”"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Puste nuty", "en": "Empty sheet music" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Kartki wyglądają na puste. Przeczyta je tylko Zielony, czyli Latarka UV.",
+                "en": "The sheets look empty. Only Green, the UV Torch, can read them."
+              }
+            }
+          ],
+          "helper": "uvTorch"
+        }
+      ]
+    },
+    {
+      "id": "shaft",
+      "look": "shaft",
+      "tiles": [{ "x": 0, "y": 6 }],
+      "blocks": false,
+      "useFrom": [
+        { "x": 0, "y": 6 },
+        { "x": 0, "y": 5 },
+        { "x": 1, "y": 6 },
+        { "x": 0, "y": 7 }
+      ],
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "duckReady" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "effects": [
+            { "type": "setFlag", "flag": "duckReady" },
+            {
+              "type": "message",
+              "text": { "pl": "Jest kluczyk! Kaczka może już grać.", "en": "The key! The duck can play now." }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Szyb", "en": "Shaft" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "duckReady" }],
+          "title": { "pl": "Szyb", "en": "Shaft" },
+          "lines": [{ "text": { "pl": "Szyb jest już pusty.", "en": "The shaft is empty now." } }]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "tiny" }],
+          "title": { "pl": "W szybie", "en": "In the shaft" },
+          "lines": [
+            { "text": { "pl": "Coś tu błyszczy.", "en": "Something is shining here." } },
+            { "text": { "pl": "Akcja to wyciągnie.", "en": "Action gets it out." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Za wąsko", "en": "Too narrow" },
+          "lines": [
+            {
+              "text": {
+                "pl": "W środku coś błyszczy. Wciśnie się tam tylko Żółty, czyli Mały.",
+                "en": "Something is shining inside. Only Yellow, Tiny, can squeeze in."
+              }
+            }
+          ],
+          "helper": "tiny"
+        }
+      ]
+    },
+    {
+      "id": "crate",
+      "look": "crate",
+      "tiles": [{ "x": 7, "y": 9 }],
+      "blocks": true,
+      "rules": [
+        { "conditions": [{ "type": "flag", "flag": "drumReady" }], "effects": [{ "type": "showCloseUp" }] },
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "effects": [
+            { "type": "setFlag", "flag": "drumReady" },
+            {
+              "type": "message",
+              "text": {
+                "pl": "Są pałeczki! Bęben może już grać.",
+                "en": "The drumsticks! The drum can play now."
+              }
+            }
+          ]
+        },
+        { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+      ],
+      "name": { "pl": "Skrzynia z klockami", "en": "Crate of building blocks" },
+      "closeUps": [
+        {
+          "conditions": [{ "type": "flag", "flag": "drumReady" }],
+          "title": { "pl": "Skrzynia z klockami", "en": "Crate of building blocks" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Pod skrzynią nic już nie ma.",
+                "en": "There is nothing under the crate any more."
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [{ "type": "skill", "elf": "strongman" }],
+          "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+          "lines": [
+            { "text": { "pl": "Coś pod nią leży.", "en": "Something is under it." } },
+            { "text": { "pl": "Akcja ją podniesie.", "en": "Action lifts it." } }
+          ]
+        },
+        {
+          "conditions": [],
+          "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+          "lines": [
+            {
+              "text": {
+                "pl": "Coś pod nią leży. Podniesie ją tylko Czerwony, czyli Siłacz.",
+                "en": "Something is under it. Only Red, the Strongman, can lift it."
+              }
+            }
+          ],
+          "helper": "strongman"
+        }
+      ]
+    },
+    {
+      "id": "shelf",
+      "look": "shelf",
+      "tiles": [
+        { "x": 3, "y": 0 },
+        { "x": 4, "y": 0 },
+        { "x": 5, "y": 0 }
+      ],
+      "blocks": true,
+      "rules": [{ "conditions": [], "effects": [{ "type": "showCloseUp" }] }],
+      "name": { "pl": "Półka z zabawkami", "en": "Shelf of toys" },
+      "closeUps": [
+        {
+          "conditions": [],
+          "title": { "pl": "Półka z zabawkami", "en": "Shelf of toys" },
+          "lines": [
+            {
+              "text": { "pl": "Te zabawki czekają na święta.", "en": "These toys are waiting for Christmas." }
+            },
+            { "text": { "pl": "Dziś słuchają koncertu.", "en": "Today they listen to the concert." } }
+          ]
+        }
+      ]
+    }
+  ],
+  "levels": {
+    "easy": {
+      "drawnCodes": { "lock": { "length": 3 } },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z warsztatu.",
+                  "en": "Press Action to leave the workshop."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "concert" }],
+            "title": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 3 cyfry i naciśnij OK.", "en": "Type 3 digits and press OK." } },
+              {
+                "text": {
+                  "pl": "Mają je kaczka, miś i bęben.",
+                  "en": "The duck, the bear and the drum have them."
+                }
+              }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+            "lines": [
+              { "text": { "pl": "Drzwi czekają na koncert.", "en": "The door is waiting for a concert." } },
+              { "text": { "pl": "Melodia ma cztery dźwięki.", "en": "The melody has four notes." } }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              { "text": { "pl": "„Pierwszy gra miś.", "en": "“The bear plays first." } },
+              { "text": { "pl": "Czwarty gra pociąg.”", "en": "The train plays fourth.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Runy przeczyta tylko Niebieski, czyli Tłumacz run.",
+                  "en": "Only Blue, the Rune Reader, can read the runes."
+                }
+              }
+            ],
+            "helper": "runeReader"
+          }
+        ]
+      },
+      "clock": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Cicha melodia", "en": "A quiet melody" },
+            "lines": [
+              { "text": { "pl": "Zegar nuci:", "en": "The clock hums:" } },
+              { "text": { "pl": "„Drugi gra bęben.”", "en": "“The drum plays second.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Grający zegar", "en": "Musical clock" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zegar nuci bardzo cicho. Usłyszy go tylko Fioletowy, czyli Słuch.",
+                  "en": "The clock hums very quietly. Only Purple, the Keen Ear, can hear it."
+                }
+              }
+            ],
+            "helper": "keenEar"
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "Świecą nuty:", "en": "The notes glow:" } },
+              { "text": { "pl": "„Trzecia gra kaczka.”", "en": "“The duck plays third.”" } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Puste nuty", "en": "Empty sheet music" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Kartki wyglądają na puste. Przeczyta je tylko Zielony, czyli Latarka UV.",
+                  "en": "The sheets look empty. Only Green, the UV Torch, can read them."
+                }
+              }
+            ],
+            "helper": "uvTorch"
+          }
+        ]
+      },
+      "drum": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "drumPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note3" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note2" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note1" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "note2" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był drugi dźwięk.", "en": "It plays! That was the second note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "drumReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ]
+      },
+      "duck": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "duckPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note3" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note2" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "note3" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był trzeci dźwięk.", "en": "It plays! That was the third note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note1" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "duckReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ]
+      },
+      "train": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "trainPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note3" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "concert" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Koncert! Teraz zabawki pokazują cyfry!",
+                  "en": "A concert! Now the toys show digits!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note2" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note1" }
+            ],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "trainReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "effects": [
+              { "type": "setFlag", "flag": "trainReady" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Kółko naprawione! Pociąg może już grać.",
+                  "en": "The wheel is fixed! The train can play now."
+                }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ],
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "concert" }],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              { "text": { "pl": "Tu-tuu! Brawo!", "en": "Choo-choo! Bravo!" } },
+              { "text": { "pl": "Cyfry mają inne zabawki.", "en": "The other toys have the digits." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "trainReady" }],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              { "text": { "pl": "Gotowe do koncertu!", "en": "Ready for the concert!" } },
+              { "text": { "pl": "Akcja zagra jeden dźwięk.", "en": "Action plays one note." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              { "text": { "pl": "Kółko odpadło.", "en": "A wheel has come off." } },
+              { "text": { "pl": "Akcja je naprawi.", "en": "Action fixes it." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Kółko odpadło. Naprawi je tylko Pomarańczowy, czyli Złota rączka.",
+                  "en": "A wheel has come off. Only Orange, the Handyman, can fix it."
+                }
+              }
+            ],
+            "helper": "handyman"
+          }
+        ]
+      },
+      "bear": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "bearPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note3" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note2" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note1" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
+                  "en": "Not yet. Who knows the next note?"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              { "type": "setFlag", "flag": "note1" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był pierwszy dźwięk.", "en": "It plays! That was the first note." }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hard": {
+      "drawnCodes": { "lock": { "length": 5, "without": [9] } },
+      "door": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "doorOpen" }],
+            "title": { "pl": "Drzwi otwarte", "en": "The door is open" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Naciśnij Akcję, żeby wyjść z warsztatu.",
+                  "en": "Press Action to leave the workshop."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "concert" }],
+            "title": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+            "lines": [
+              { "text": { "pl": "Wpisz 5 cyfr i naciśnij OK.", "en": "Type 5 digits and press OK." } }
+            ],
+            "keypad": {
+              "drawnCode": "lock",
+              "flag": "doorOpen",
+              "message": { "pl": "Klik! Drzwi otwarte!", "en": "Click! The door is open!" }
+            }
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Drzwi warsztatu", "en": "Workshop door" },
+            "lines": [
+              { "text": { "pl": "Drzwi czekają na koncert.", "en": "The door is waiting for a concert." } },
+              { "text": { "pl": "Melodia ma siedem dźwięków.", "en": "The melody has seven notes." } }
+            ]
+          }
+        ]
+      },
+      "runes": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "runeReader" }],
+            "title": { "pl": "Runy elfów", "en": "Elf runes" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "„Pierwszy gra pociąg, czwarta kaczka.",
+                  "en": "“The train plays first, the duck fourth."
+                }
+              },
+              {
+                "text": {
+                  "pl": "Siódmy dźwięk jest taki jak trzeci.”",
+                  "en": "The seventh note is the same as the third.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Dziwne znaki", "en": "Strange signs" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Ktoś musi znać stare pismo elfów.",
+                  "en": "Somebody has to know the old elf writing."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "clock": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "concert" }],
+            "title": { "pl": "Grający zegar", "en": "Musical clock" },
+            "lines": [
+              { "text": { "pl": "Wskazówka stanęła na cyfrze", "en": "The hand has stopped at a digit" } }
+            ],
+            "digit": { "drawnCode": "lock", "place": 5 }
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "keenEar" }],
+            "title": { "pl": "Cicha melodia", "en": "A quiet melody" },
+            "lines": [
+              { "text": { "pl": "Zegar nuci:", "en": "The clock hums:" } },
+              {
+                "text": {
+                  "pl": "„Drugi i piąty dźwięk gra zabawka, która potrzebuje pałeczek.”",
+                  "en": "“The second and the fifth note come from the toy that needs sticks.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Grający zegar", "en": "Musical clock" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Zegar nuci bardzo cicho. Trzeba bardzo dobrego ucha.",
+                  "en": "The clock hums very quietly. It takes a very good ear."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "table": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "skill", "elf": "uvTorch" }],
+            "title": { "pl": "Latarka UV", "en": "UV Torch" },
+            "lines": [
+              { "text": { "pl": "„Próba o 9.", "en": "“Rehearsal at 9." } },
+              { "text": { "pl": "Trzeci gra miś.", "en": "The bear plays third." } },
+              {
+                "text": {
+                  "pl": "Szósty dźwięk jest taki jak pierwszy.”",
+                  "en": "The sixth note is the same as the first.”"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Puste nuty", "en": "Empty sheet music" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Kartki wyglądają na puste, ale tylko w zwykłym świetle.",
+                  "en": "The sheets look empty, but only in ordinary light."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "drum": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "drumPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note6" }
+            ],
+            "effects": [
+              { "type": "clearFlag", "flag": "note1" },
+              { "type": "clearFlag", "flag": "note2" },
+              { "type": "clearFlag", "flag": "note3" },
+              { "type": "clearFlag", "flag": "note4" },
+              { "type": "clearFlag", "flag": "note5" },
+              { "type": "clearFlag", "flag": "note6" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "mistake" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Coś się nie zgadzało. Gramy od początku!",
+                  "en": "Something was not right. We play from the start!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note5" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note6" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był szósty dźwięk.", "en": "It plays! That was the sixth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note4" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "note5" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był piąty dźwięk.", "en": "It plays! That was the fifth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note3" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note4" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był czwarty dźwięk.", "en": "It plays! That was the fourth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note2" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note3" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był trzeci dźwięk.", "en": "It plays! That was the third note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "drumReady" },
+              { "type": "flag", "flag": "note1" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "note2" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był drugi dźwięk.", "en": "It plays! That was the second note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "drumReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ]
+      },
+      "duck": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "duckPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note6" }
+            ],
+            "effects": [
+              { "type": "clearFlag", "flag": "note1" },
+              { "type": "clearFlag", "flag": "note2" },
+              { "type": "clearFlag", "flag": "note3" },
+              { "type": "clearFlag", "flag": "note4" },
+              { "type": "clearFlag", "flag": "note5" },
+              { "type": "clearFlag", "flag": "note6" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "mistake" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Coś się nie zgadzało. Gramy od początku!",
+                  "en": "Something was not right. We play from the start!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note5" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note6" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był szósty dźwięk.", "en": "It plays! That was the sixth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note4" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note5" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był piąty dźwięk.", "en": "It plays! That was the fifth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note3" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "note4" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był czwarty dźwięk.", "en": "It plays! That was the fourth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note2" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note3" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był trzeci dźwięk.", "en": "It plays! That was the third note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "duckReady" },
+              { "type": "flag", "flag": "note1" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note2" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był drugi dźwięk.", "en": "It plays! That was the second note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "duckReady" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ]
+      },
+      "train": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "trainPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note6" }
+            ],
+            "effects": [
+              { "type": "clearFlag", "flag": "note1" },
+              { "type": "clearFlag", "flag": "note2" },
+              { "type": "clearFlag", "flag": "note3" },
+              { "type": "clearFlag", "flag": "note4" },
+              { "type": "clearFlag", "flag": "note5" },
+              { "type": "clearFlag", "flag": "note6" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "mistake" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Coś się nie zgadzało. Gramy od początku!",
+                  "en": "Something was not right. We play from the start!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note5" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "note6" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był szósty dźwięk.", "en": "It plays! That was the sixth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note4" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note5" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był piąty dźwięk.", "en": "It plays! That was the fifth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note3" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note4" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był czwarty dźwięk.", "en": "It plays! That was the fourth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note2" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note3" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był trzeci dźwięk.", "en": "It plays! That was the third note." }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "trainReady" },
+              { "type": "flag", "flag": "note1" }
+            ],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note2" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był drugi dźwięk.", "en": "It plays! That was the second note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "trainReady" }],
+            "effects": [
+              { "type": "setFlag", "flag": "note1" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był pierwszy dźwięk.", "en": "It plays! That was the first note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "effects": [
+              { "type": "setFlag", "flag": "trainReady" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Kółko naprawione! Pociąg może już grać.",
+                  "en": "The wheel is fixed! The train can play now."
+                }
+              }
+            ]
+          },
+          { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
+        ],
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "concert" }],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [{ "text": { "pl": "Zabawka pokazuje cyfrę", "en": "The toy shows a digit" } }],
+            "digit": { "drawnCode": "lock", "place": 4 }
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "trainReady" }],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              { "text": { "pl": "Gotowe do koncertu!", "en": "Ready for the concert!" } },
+              { "text": { "pl": "Akcja zagra jeden dźwięk.", "en": "Action plays one note." } }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "handyman" }],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              { "text": { "pl": "Kółko odpadło.", "en": "A wheel has come off." } },
+              { "text": { "pl": "Akcja je naprawi.", "en": "Action fixes it." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Pociąg", "en": "Train" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Kółko odpadło. Musi je obejrzeć ktoś, kto umie naprawiać.",
+                  "en": "A wheel has come off. Somebody who can repair things must look."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "bear": {
+        "rules": [
+          { "conditions": [{ "type": "flag", "flag": "concert" }], "effects": [{ "type": "showCloseUp" }] },
+          {
+            "conditions": [{ "type": "flag", "flag": "bearPlays" }],
+            "effects": [
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Ta zabawka właśnie grała. Teraz inna!",
+                  "en": "This toy has just played. Now another one!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [
+              { "type": "flag", "flag": "mistake" },
+              { "type": "flag", "flag": "note6" }
+            ],
+            "effects": [
+              { "type": "clearFlag", "flag": "note1" },
+              { "type": "clearFlag", "flag": "note2" },
+              { "type": "clearFlag", "flag": "note3" },
+              { "type": "clearFlag", "flag": "note4" },
+              { "type": "clearFlag", "flag": "note5" },
+              { "type": "clearFlag", "flag": "note6" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              { "type": "clearFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "mistake" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Coś się nie zgadzało. Gramy od początku!",
+                  "en": "Something was not right. We play from the start!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note6" }],
+            "effects": [
+              { "type": "setFlag", "flag": "concert" },
+              { "type": "setFlag", "flag": "drumPlays" },
+              { "type": "setFlag", "flag": "duckPlays" },
+              { "type": "setFlag", "flag": "trainPlays" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              {
+                "type": "message",
+                "text": {
+                  "pl": "Koncert! Cyfry pokazują zabawki i zegar!",
+                  "en": "A concert! The toys and the clock show digits!"
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note5" }],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note6" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był szósty dźwięk.", "en": "It plays! That was the sixth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note4" }],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note5" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był piąty dźwięk.", "en": "It plays! That was the fifth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note3" }],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note4" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był czwarty dźwięk.", "en": "It plays! That was the fourth note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note2" }],
+            "effects": [
+              { "type": "setFlag", "flag": "note3" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był trzeci dźwięk.", "en": "It plays! That was the third note." }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "flag", "flag": "note1" }],
+            "effects": [
+              { "type": "setFlag", "flag": "mistake" },
+              { "type": "setFlag", "flag": "note2" },
+              { "type": "setFlag", "flag": "bearPlays" },
+              { "type": "clearFlag", "flag": "drumPlays" },
+              { "type": "clearFlag", "flag": "duckPlays" },
+              { "type": "clearFlag", "flag": "trainPlays" },
+              {
+                "type": "message",
+                "text": { "pl": "Gra! To był drugi dźwięk.", "en": "It plays! That was the second note." }
+              }
+            ]
+          },
+          {
+            "conditions": [],
+            "effects": [
+              {
+                "type": "message",
+                "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
+              }
+            ]
+          }
+        ]
+      },
+      "crate": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "drumReady" }],
+            "title": { "pl": "Skrzynia z klockami", "en": "Crate of building blocks" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Pod skrzynią nic już nie ma.",
+                  "en": "There is nothing under the crate any more."
+                }
+              }
+            ]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "strongman" }],
+            "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+            "lines": [
+              { "text": { "pl": "Coś pod nią leży.", "en": "Something is under it." } },
+              { "text": { "pl": "Akcja ją podniesie.", "en": "Action lifts it." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Ciężka skrzynia", "en": "Heavy crate" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "Coś pod nią leży. Trzeba kogoś naprawdę silnego.",
+                  "en": "Something is under it. It takes somebody really strong."
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "shaft": {
+        "closeUps": [
+          {
+            "conditions": [{ "type": "flag", "flag": "duckReady" }],
+            "title": { "pl": "Szyb", "en": "Shaft" },
+            "lines": [{ "text": { "pl": "Szyb jest już pusty.", "en": "The shaft is empty now." } }]
+          },
+          {
+            "conditions": [{ "type": "skill", "elf": "tiny" }],
+            "title": { "pl": "W szybie", "en": "In the shaft" },
+            "lines": [
+              { "text": { "pl": "Coś tu błyszczy.", "en": "Something is shining here." } },
+              { "text": { "pl": "Akcja to wyciągnie.", "en": "Action gets it out." } }
+            ]
+          },
+          {
+            "conditions": [],
+            "title": { "pl": "Za wąsko", "en": "Too narrow" },
+            "lines": [
+              {
+                "text": {
+                  "pl": "W środku coś błyszczy. Trzeba się tam wcisnąć.",
+                  "en": "Something is shining inside. Somebody has to squeeze in."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
