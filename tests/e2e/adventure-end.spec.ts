@@ -5,6 +5,7 @@ import { Solver as LibrarySolver } from '../../content/rooms/testRuneLibrary';
 import { Solver as BedroomSolver } from '../../content/rooms/testSantasBedroom';
 import { Solver as ToySolver } from '../../content/rooms/testToyWorkshop';
 import type { PlayedStep, RecordedPlay } from '../../src/shared/game/testPlay';
+import type { Tile } from '../../src/shared/grid/tile';
 import { familyFrom } from '../../src/server/testServer';
 import { FamilyPair, middleOf } from './familyPair';
 import { playOnOwnServer } from './ownServer';
@@ -95,12 +96,45 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
     await pair.expectRoomDone('Pierniki gotowe! Mikołaj będzie zachwycony!');
   });
 
-  await test.step('along the floor to the Rune Library', async () => {
+  await test.step('along the floor to the Rune Library, where they say the spell after one wrong attempt', async () => {
     await pair.goOn('rune-library');
     await pair.expectAtStart('rune-library');
-    const library = pair.recorded('rune-library');
-    new LibrarySolver(library).solve();
-    await pair.replay(library);
+    const books = tv.locator('[data-testid="tv-object"][data-look="book"]');
+    const withRune = books.and(tv.locator('[data-sign]'));
+    await expect(books).toHaveCount(4);
+    await expect(withRune).toHaveCount(0);
+
+    const play = pair.recorded('rune-library');
+    new LibrarySolver(play).solve({ mistake: true });
+    const { playTo, playTheRest } = inParts(pair, play);
+
+    await playTo((step) => says(step, 'Szeleści kartka'));
+    await expect(withRune).toHaveCount(1);
+    await expect(withRune).toHaveAttribute('data-id', 'book1');
+    // The ink of the rune, and none on the books that are still closed.
+    const seen = async () => {
+      const parts = ['book1', 'book2', 'book3', 'book4'].map(placeOfPages);
+      const [first = 0, ...closed] = await countAllPixels(
+        tv,
+        parts.map((part) => ({ part, color: INK })),
+      );
+      return { first: first > 100, closed };
+    };
+    await expect.poll(seen).toEqual({ first: true, closed: [0, 0, 0] });
+
+    const wrong = await playTo((step) => says(step, 'Jeszcze nie to zaklęcie'));
+    await expect(wrong.getByTestId('toast')).toHaveText(
+      'Jeszcze nie to zaklęcie. Sprawdźcie czwartą księgę!',
+    );
+    await expect(withRune).toHaveCount(3);
+    const right = await playTo((step) => says(step, AWAKE));
+    await expect(right.getByTestId('toast')).toContainText(AWAKE);
+    await expect(withRune).toHaveCount(4);
+    const reader = await playTo(
+      ({ by, game }) => by?.action.t === 'inspect' && game.inspecting[by.elf] === 'book3',
+    );
+    await expect(reader.getByTestId('close-up-digit')).toHaveCSS('color', GOLD);
+    await playTheRest();
     await pair.expectRoomDone('Cicho sza! Biblioteka otwarta. Coraz bliżej Mikołaja!');
   });
 
@@ -164,12 +198,25 @@ function says({ by, game }: PlayedStep, start: string): boolean {
 /** `palette.gold`, as the browser writes it. */
 const GOLD = 'rgb(235, 189, 87)';
 const ICING = '#fff1dc';
+const INK = '#1b2130';
+/** How the message about the right spell of the Rune Library starts. */
+const AWAKE = 'Hu!';
 
 /** Where the TV draws this cookie of the Gingerbread Kitchen. */
 function placeOfCookie(id: string): Part {
-  const cookie = loadRoom('gingerbread-kitchen', ROOMS_DIR, 'easy').objects.find((one) => one.id === id);
-  const [tile] = cookie?.tiles ?? [];
-  if (!tile) throw new Error(`no ${id}`);
-  const { x, y, width, height } = middleOf(tile);
+  const { x, y, width, height } = middleOf(tileOf('gingerbread-kitchen', id));
   return { x: x - 24, y: y - 12, width: width + 48, height: height + 24 };
+}
+
+/** The pages of this book of the Rune Library, when it is open, without their edges. */
+function placeOfPages(id: string): Part {
+  const { x, y, width, height } = middleOf(tileOf('rune-library', id));
+  return { x: x + width / 2 - 28, y: y + height / 2 - 122, width: 56, height: 42 };
+}
+
+function tileOf(roomId: string, id: string): Tile {
+  const object = loadRoom(roomId, ROOMS_DIR, 'easy').objects.find((one) => one.id === id);
+  const [tile] = object?.tiles ?? [];
+  if (!tile) throw new Error(`no ${id}`);
+  return tile;
 }
