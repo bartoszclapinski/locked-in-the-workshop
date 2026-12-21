@@ -35,11 +35,11 @@ export function decorShapes(
 
 function baubles(at: At): Shape[] {
   return [
-    circle(at(0.5, 0.9, 28), 4, BAUBLES.red),
-    circle(at(0.9, 0.45, 32), 4, BAUBLES.gold),
-    circle(at(0.62, 0.8, 62), 3.5, BAUBLES.blue),
-    circle(at(0.8, 0.5, 58), 3.5, BAUBLES.red),
-    circle(at(0.6, 0.7, 90), 3, BAUBLES.gold),
+    circle(at(0.4, 0.9, 20), 4, BAUBLES.red),
+    circle(at(0.88, 0.62, 24), 4, BAUBLES.gold),
+    circle(at(0.62, 0.8, 54), 3.5, BAUBLES.blue),
+    circle(at(0.8, 0.42, 54), 3.5, BAUBLES.red),
+    circle(at(0.5, 0.7, 84), 3, BAUBLES.gold),
   ];
 }
 

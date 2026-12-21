@@ -17,6 +17,7 @@ import type { Shape } from './roomShapes';
 import { bigClock, smallClock } from './towerClockShapes';
 import { bigToy } from './toyShapes';
 import { tray } from './trayShapes';
+import { tree } from './treeShapes';
 
 /** A part of an object on one tile, so that it can be sorted together with the elves. */
 export interface ObjectPiece {
@@ -33,11 +34,6 @@ type StandingLook = Exclude<ObjectLook, FlatLook>;
 
 // Shapes and colors of `scene()` in file 01, converted once from oklch. Sizes are in tiles, heights in pixels.
 const GOLD = palette.gold.hex;
-const TRUNK = { left: 0x5c3824, right: 0x45240f, top: 0x76513c, edge: 0x250700 };
-const TREE_LOW = { left: 0x0f6a31, right: 0x00531b, top: 0x33854a, edge: 0x003200 };
-const TREE_MIDDLE = { left: 0x137738, right: 0x005f21, top: 0x389252, edge: 0x003d00 };
-const TREE_HIGH = { left: 0x258343, right: 0x006b2d, top: 0x459f5d, edge: 0x004908 };
-const STAR = { left: 0xf0c551, right: 0xd6ab32, top: 0xffe271, edge: 0xaf8500 };
 const CONVEYOR = { left: 0x414f5d, right: 0x2c3947, top: 0x596877 };
 const BELT = { left: 0x202429, right: 0x0e1216, top: 0x373b40 };
 const TABLE_LEG = { left: 0x774826, right: 0x5f330f, top: 0x936240, edge: 0x3d1300 };
@@ -161,16 +157,6 @@ const STANDING: Record<
   bigClock: (at, _i, _count, _open, sign) => bigClock(at, sign),
   smallClock: (at, _i, _count, _open, sign) => smallClock(at, sign),
 };
-
-function tree(at: At): Shape[] {
-  return [
-    ...box(at, sized(0.4, 0.4, 0.2, 0.2, 14, 0), TRUNK),
-    ...box(at, sized(0.1, 0.1, 0.8, 0.8, 34, 14), TREE_LOW),
-    ...box(at, sized(0.2, 0.2, 0.6, 0.6, 30, 48), TREE_MIDDLE),
-    ...box(at, sized(0.3, 0.3, 0.4, 0.4, 26, 78), TREE_HIGH),
-    ...box(at, sized(0.44, 0.44, 0.12, 0.12, 10, 104), STAR),
-  ];
-}
 
 function conveyor(at: At, i: number, count: number): Shape[] {
   return [
