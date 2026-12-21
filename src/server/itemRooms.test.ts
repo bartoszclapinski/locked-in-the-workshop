@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DOUBLE_TAP_MS } from '../shared/game/items';
+import { DOUBLE_TAP_MS } from '../shared/game/doubleTap';
 import { viewForPhone } from '../shared/game/phoneView';
 import { itemsOutOfReach, placesOutOfReach, tilesCutOff } from '../shared/game/testFloor';
 import { Play } from '../shared/game/testPlay';

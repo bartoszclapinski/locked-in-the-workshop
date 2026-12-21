@@ -1,4 +1,4 @@
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { isWithin, type Light } from '../../src/shared/game/light';
 import { viewForPhone, type PhoneView } from '../../src/shared/game/phoneView';
 import { nameOf } from '../../src/shared/game/testFloor';

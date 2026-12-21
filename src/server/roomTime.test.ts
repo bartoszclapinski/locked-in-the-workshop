@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DOUBLE_TAP_MS } from '../shared/game/items';
+import { DOUBLE_TAP_MS } from '../shared/game/doubleTap';
 import { SEAT_LIMITS } from '../shared/lobby/lobby';
 import type { ServerMessage } from '../shared/protocol';
 import { roomOf } from '../shared/rooms/adventure';

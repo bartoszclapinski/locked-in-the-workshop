@@ -6,7 +6,7 @@ import { createLobby, joinLobby, leaveLobby, markAbsent, type LobbyState } from 
 import { isBlocked, roomNow, type MovedTiles } from '../rooms/placedRoom';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState, type Toast } from './gameState';
-import { DOUBLE_TAP_MS } from './items';
+import { DOUBLE_TAP_MS } from './doubleTap';
 import { reduceGame, type GameAction } from './reduceGame';
 
 const room: Room = {
@@ -48,7 +48,7 @@ function withTiles(tiles: GameState['tiles']): GameState {
     wrongCodes: {},
     plates: {},
     items: {},
-    handsUsedAt: {},
+    lastActionAt: {},
     seed: 0,
     earlierSeconds: [],
     tiles: Object.freeze(tiles),
@@ -84,7 +84,7 @@ describe('a move', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: expected, tiny: { x: 5, y: 5 } },
@@ -315,6 +315,7 @@ describe('Action', () => {
     expect(act(game)).toEqual({
       ...game,
       toasts: { p1: { number: 1, text: { pl: 'Zamknięte.', en: 'Locked.' } } },
+      lastActionAt: { p1: 0 },
     });
     expect(game.toasts).toEqual({});
   });
@@ -456,7 +457,11 @@ describe('a push', () => {
       movedTiles: { gift: neighbour(start, dir) },
       flags: ['pushed'],
       toasts: { p1: { number: 1, text: moved } },
+      lastActionAt: { p1: 0 },
     });
+    // The second tap of a double tap neither pushes on nor hides the message.
+    const once = push(game);
+    expect(push(once, 'p1', listeners, DOUBLE_TAP_MS - 1)).toBe(once);
     expect(game.movedTiles).toEqual({});
   });
 
@@ -470,7 +475,12 @@ describe('a push', () => {
   ])('against %s only says that there is no room', (_case, gift, dir) => {
     const game = at(neighbour(gift, OPPOSITE[dir]), { movedTiles: { gift } });
     const after = push(game);
-    expect(after).toEqual({ ...game, toasts: { p1: { number: 1, text: blocked } } });
+    expect(after).toEqual({
+      ...game,
+      toasts: { p1: { number: 1, text: blocked } },
+      lastActionAt: { p1: 0 },
+    });
+    expect(push(after, 'p1', listeners, DOUBLE_TAP_MS - 1)).toBe(after);
     expect(after.movedTiles).toBe(game.movedTiles);
   });
 
@@ -492,7 +502,11 @@ describe('a push', () => {
     const tiny = { x: 2, y: 3 };
     const game = { ...withTiles({ keenEar: far, tiny }) };
     const refused = push(game, 'p2');
-    expect(refused).toEqual({ ...game, toasts: { p2: { number: 1, text: helper } } });
+    expect(refused).toEqual({
+      ...game,
+      toasts: { p2: { number: 1, text: helper } },
+      lastActionAt: { p2: 0 },
+    });
 
     const others = playing('strongman', 'tiny');
     const alone = withTiles({ strongman: far, tiny });
@@ -691,10 +705,13 @@ describe('a keypad', () => {
   const typing = take(atTheGift, 'p1', { t: 'action' });
   const bothTyping = take(typing, 'p2', { t: 'inspect' });
 
-  it('is opened by Action like by the Magnifier, and a second press changes nothing', () => {
-    expect(typing).toEqual({ ...atTheGift, inspecting: { p1: 'gift' } });
-    expect(take(atTheGift, 'p1', { t: 'inspect' })).toEqual(typing);
-    expect(take(typing, 'p1', { t: 'action' }, DOUBLE_TAP_MS)).toBe(typing);
+  it('is opened by Action like by the Magnifier, and a second press leaves it open', () => {
+    const open = { ...atTheGift, inspecting: { p1: 'gift' } };
+    expect(typing).toEqual({ ...open, lastActionAt: { p1: 0 } });
+    expect(take(atTheGift, 'p1', { t: 'inspect' })).toEqual(open);
+    expect(take(typing, 'p1', { t: 'action' }, DOUBLE_TAP_MS - 1)).toBe(typing);
+    const again = take(typing, 'p1', { t: 'action' }, DOUBLE_TAP_MS);
+    expect(again).toEqual({ ...open, lastActionAt: { p1: DOUBLE_TAP_MS } });
     expect(take(typing, 'p1', { t: 'inspect' })).toBe(typing);
   });
 
@@ -709,9 +726,9 @@ describe('a keypad', () => {
 
   it('counts from the start again after closing and opening', () => {
     const closed = take(type(typing, '170'), 'p1', { t: 'closePanel' });
-    for (const t of ['action', 'inspect'] as const) {
-      expect(take(closed, 'p1', { t }, DOUBLE_TAP_MS)).toEqual(typing);
-    }
+    expect(take(closed, 'p1', { t: 'inspect' }, DOUBLE_TAP_MS)).toEqual(typing);
+    const lastActionAt = { p1: DOUBLE_TAP_MS };
+    expect(take(closed, 'p1', { t: 'action' }, DOUBLE_TAP_MS)).toEqual({ ...typing, lastActionAt });
   });
 
   it('counts for every player separately', () => {
@@ -777,6 +794,7 @@ describe('completing the room', () => {
       flags: ['rung'],
       toasts: {},
       inspecting: {},
+      lastActionAt: { p1: 162_999 },
       completed: { durationMs: 161_999, title, walkingSince: null },
     });
   });

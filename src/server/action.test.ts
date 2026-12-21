@@ -78,7 +78,29 @@ describe('an action', () => {
     for (const text of Object.values(FOR_OTHERS)) expect(others.flat().join('\n')).not.toContain(text);
   });
 
-  it('pressed twice gives two messages that differ', async () => {
+  it('pressed twice quickly is carried out once, and nobody hears about the second tap', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    const tv = await watchingTv(server);
+    action(kuba);
+    action(kuba);
+    expect(await kuba.next()).toMatchObject({ toast: { number: 1, text: FOR_OTHERS } });
+    await kuba.silence(SILENCE_MS);
+    for (const client of [ola, tv]) await client.silence(0);
+    await pressAction(kuba);
+    expect(await kuba.next()).toMatchObject({ toast: { number: 2, text: FOR_OTHERS } });
+  });
+
+  it('of two phones at once at the same object works for both', async () => {
+    const server = await startTestServer(running);
+    const { ola, kuba } = await startedPair(server);
+    action(kuba);
+    action(ola);
+    expect((await receive(kuba, 'phoneView')).toast).toEqual({ number: 1, text: FOR_OTHERS });
+    expect((await receive(ola, 'phoneView')).toast).toEqual({ number: 1, text: FOR_THE_STRONGMAN });
+  });
+
+  it('pressed twice with a pause gives two messages that differ', async () => {
     const server = await startTestServer(running);
     const { kuba } = await startedPair(server);
     action(kuba);

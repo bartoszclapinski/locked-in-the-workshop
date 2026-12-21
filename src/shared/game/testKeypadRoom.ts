@@ -2,7 +2,7 @@ import type { ElfId } from '../lobby/elves';
 import { createLobby, type LobbyState } from '../lobby/lobby';
 import { parseRoom, type Room } from '../rooms/room';
 import type { GameState } from './gameState';
-import { DOUBLE_TAP_MS } from './items';
+import { DOUBLE_TAP_MS } from './doubleTap';
 import { reduceGame, type GameAction } from './reduceGame';
 
 // Small rooms for tests of the way from one to another.

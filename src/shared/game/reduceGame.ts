@@ -6,10 +6,11 @@ import { objectToInspect, roomNow, type PlacedObject } from '../rooms/placedRoom
 import type { Room } from '../rooms/room';
 import type { Effect, Rule } from '../rooms/rules';
 import { withFlag, withoutFlag, withToast } from './changes';
-import { actionNameOf, deedAt } from './deeds';
+import { deedAt } from './deeds';
+import { isDoubleTap, withLastAction } from './doubleTap';
 import { isFree } from './floor';
-import { withCloseUp, withoutCloseUp, type GameState } from './gameState';
-import { isDoubleTap, withItemMoved } from './items';
+import { withCloseUp, withoutCloseUp, withoutLastAction, type GameState } from './gameState';
+import { withItemMoved } from './items';
 import { isInLight } from './light';
 import { openCloseUp } from './openCloseUp';
 import { settlePlates } from './plates';
@@ -81,11 +82,12 @@ function play(game: GameState, actor: Actor, action: GameAction, around: Surroun
   }
 }
 
-/** A step away closes the close-up; a blocked way changes nothing. */
+/** A step away closes the close-up, and the next Action is meant for another place; a blocked way changes nothing. */
 function step(game: GameState, { id, elf, tile }: Actor, dir: Direction, room: Room): GameState {
   const target = neighbour(tile, dir);
   if (!isFree(game.tiles, roomNow(room, game), target)) return game;
-  return withoutCloseUp({ ...game, tiles: { ...game.tiles, [elf]: target } }, id);
+  const walked = { ...game, tiles: { ...game.tiles, [elf]: target } };
+  return withoutLastAction(withoutCloseUp(walked, id), id);
 }
 
 /**
@@ -110,20 +112,25 @@ function typeCode(game: GameState, { id, elf }: Actor, digits: string, room: Roo
   return withToast(withFlag(game, keypad.flag), id, keypad.message);
 }
 
-/** Does what `deedAt` says. The second tap of a double tap does nothing, unless it uses an object. */
+/** The second tap of a double tap does nothing, whatever the first one did, and does not start the time again. */
 function use(game: GameState, actor: Actor, around: Surroundings): GameState {
+  if (isDoubleTap(game, actor.id, around.now)) return game;
+  return withLastAction(carryOut(game, actor, around), actor.id, around.now);
+}
+
+/** Does what `deedAt` says. */
+function carryOut(game: GameState, actor: Actor, around: Surroundings): GameState {
   const { id, elf, tile } = actor;
-  const { room, now } = around;
+  const { room } = around;
   const deed = deedAt(game, room, elf, tile);
-  if (actionNameOf(deed) !== 'use' && isDoubleTap(game, id, now)) return game;
   switch (deed.does) {
     case 'pickUp':
-      return withItemMoved(game, id, deed.item, { elf }, now);
+      return withItemMoved(game, deed.item, { elf });
     case 'putDown':
-      return withItemMoved(game, id, deed.item, { tile }, now);
+      return withItemMoved(game, deed.item, { tile });
     case 'putIn': {
       const { item, objectId: object, nth, place } = deed;
-      const state = withItemMoved(game, id, item, { object, nth }, now);
+      const state = withItemMoved(game, item, { object, nth });
       return deed.completes
         ? withToast(withFlag(state, place.flag), id, place.message)
         : withToast(state, id, 'itFits');

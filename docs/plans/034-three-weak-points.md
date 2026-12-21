@@ -183,7 +183,7 @@ Each step: tests first and see them fail (steps 1 and 2 change only tests), then
 - [x] 2. **Pauses over real connections and in the browser** (60) — criterion 17. Commit `test(034): the phones in the tests pause between two presses`.
   - `pressAction` in `testPlayers.ts`, both replays and `pages.ts`; every place of the table above, `finish`, and `safe.spec.ts`. Go through every other `action-button` in `tests/e2e/` once: a second press of the same phone without a step uses `pressAction`.
   - Test: `npm run check`; then `safe`, `adventure`, `saving` and `adventure-end` of the E2E tests, green with the **old** rule.
-- [ ] 3. **The rule** (60) — criteria 8–12, 16. Commit `feat(034): a quick second tap of action does nothing`.
+- [x] 3. **The rule** (60) — criteria 8–12, 16. Commit `feat(034): a quick second tap of action does nothing`.
   - `doubleTap.test.ts`: 499.9 and 500 ms; two players at the same object, 1 ms apart, both count; three taps at 0, 300 and 499 ms, then 500 ms works, so the time does not start again; a step ends it, a blocked step does not; the Magnifier works at once and does not end it; lost and returned, also with `withoutPrivate`; the next room, a new game, playing on.
   - `deeds.test.ts`: every row, which is every kind of Action, once more: 499 ms later the same state object, 500 ms later carried out. The same for a push, a blocked push, `showCloseUp` and `tooDark`, where they are tested today (`reduceGame`, `light`).
   - `items.test.ts`: "counts a refused item as a try" gets its pause, and the refused item now sets the time.

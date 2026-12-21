@@ -76,7 +76,7 @@ const game: GameState = {
   wrongCodes: {},
   plates: {},
   items: {},
-  handsUsedAt: {},
+  lastActionAt: {},
   seed: 0,
   earlierSeconds: [],
   tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 7, y: 5 } },

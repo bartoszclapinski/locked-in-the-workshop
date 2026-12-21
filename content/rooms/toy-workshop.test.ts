@@ -273,7 +273,8 @@ function explore(level: Level): { states: Reached[]; presses: Press[] } {
   const found = new Map<string, Reached>([[keyOf(play.game), { model: AT_START, game: play.game }]]);
   const add = ({ model, game }: Reached): void => {
     const key = keyOf(game);
-    if (!found.has(key)) found.set(key, { model, game: { ...game, toasts: {}, inspecting: {} } });
+    if (!found.has(key))
+      found.set(key, { model, game: { ...game, toasts: {}, inspecting: {}, lastActionAt: {} } });
     // Two ways to the same flags are the same state of the model.
     else expect(found.get(key)?.model, key).toEqual(model);
   };
@@ -328,7 +329,7 @@ describe.each(LEVELS)('the melody on %s', (level) => {
       );
       expect(game.flags.includes('concert'), name).toBe(model.concert);
       if (model === before.model) {
-        expect({ ...game, toasts: {}, inspecting: {} }, name).toEqual(before.game);
+        expect({ ...game, toasts: {}, inspecting: {}, lastActionAt: {} }, name).toEqual(before.game);
       }
     }
   });

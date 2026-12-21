@@ -1,7 +1,7 @@
 import { expect } from 'vitest';
 import { finderOf } from '../../src/shared/game/finder';
 import { gameAfterLobbyChange, type GameState } from '../../src/shared/game/gameState';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { viewForPhone } from '../../src/shared/game/phoneView';
 import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import type { Direction } from '../../src/shared/grid/direction';

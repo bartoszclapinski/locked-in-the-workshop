@@ -7,7 +7,7 @@ import { PLATE_LINE, plateLineBoxes } from '../../src/client/tv/plateLinesLayout
 import { roomProjection } from '../../src/client/tv/roomShapes';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { familyRooms } from '../../src/server/testServer';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { Play, RecordedPlay } from '../../src/shared/game/testPlay';
 import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
 import { viewForTv, type TvItem } from '../../src/shared/game/tvView';

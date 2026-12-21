@@ -5,7 +5,7 @@ import { finderOf } from '../../src/shared/game/finder';
 import { isFree } from '../../src/shared/game/floor';
 import type { GameState } from '../../src/shared/game/gameState';
 import { viewForPhone } from '../../src/shared/game/phoneView';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { reduceGame, type GameAction } from '../../src/shared/game/reduceGame';
 import {
   allTiles,
@@ -201,7 +201,7 @@ describe('packing-room-v1', () => {
     wrongCodes: {},
     plates: {},
     items: {},
-    handsUsedAt: {},
+    lastActionAt: {},
     seed: 0,
     earlierSeconds: [],
     tiles: { strongman: tile },
@@ -268,7 +268,7 @@ describe.each(GAMES)('in packing-room-v1 on $level with the seed $seed there is 
         wrongCodes: {},
         plates: {},
         items: {},
-        handsUsedAt: {},
+        lastActionAt: {},
         seed,
         earlierSeconds: [],
         tiles,

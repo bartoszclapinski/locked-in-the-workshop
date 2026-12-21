@@ -76,8 +76,8 @@ export interface GameState {
   readonly plates: Readonly<Record<string, PlatesInUse>>;
   /** Where every item of the room is, by its id. */
   readonly items: Readonly<Record<string, ItemSpot>>;
-  /** When the player last picked up or put down, on the clock of the server. */
-  readonly handsUsedAt: Readonly<Record<PlayerId, number>>;
+  /** When the last Action of the player was carried out, on the clock of the server; left out after a step. */
+  readonly lastActionAt: Readonly<Record<PlayerId, number>>;
   /** The last message of every connected player who has got one. */
   readonly toasts: Readonly<Record<PlayerId, Toast>>;
   /** The id of the object whose close-up the player has open. */
@@ -125,22 +125,22 @@ export function gameAfterLobbyChange(
     return {
       ...{ roomId: room.id, startedAt: now, earlierSeconds: [], completed: null },
       ...{ tiles, absentTiles, movedTiles, flags, plates: {}, toasts: {}, inspecting: {}, wrongCodes: {} },
-      ...{ items: itemsAtStart(room), handsUsedAt: {} },
+      ...{ items: itemsAtStart(room), lastActionAt: {} },
       seed,
     };
   const toasts = ofConnected(game.toasts, lobby);
   const inspecting = ofConnected(game.inspecting, lobby);
   const { items } = withItemsDropped(game, room, (elf) => tiles[elf] === undefined);
-  const handsUsedAt = ofConnected(game.handsUsedAt, lobby);
+  const lastActionAt = ofConnected(game.lastActionAt, lobby);
   const isSame =
     sameTiles(game.tiles, tiles) &&
     sameTiles(game.absentTiles, absentTiles) &&
     toasts === game.toasts &&
     inspecting === game.inspecting &&
     items === game.items &&
-    handsUsedAt === game.handsUsedAt;
+    lastActionAt === game.lastActionAt;
   if (isSame) return game;
-  const changed = { ...game, tiles, absentTiles, toasts, inspecting, items, handsUsedAt };
+  const changed = { ...game, tiles, absentTiles, toasts, inspecting, items, lastActionAt };
   return settlePlates(changed, lobby, room, now);
 }
 
@@ -157,11 +157,10 @@ export function withoutPrivate(
 ): GameState | null {
   if (game === null) return null;
   const elf = lobby.players.find((player) => player.id === id)?.elf ?? null;
-  const closed = withItemsDropped(withoutCloseUp(game, id), room, (other) => other === elf);
-  const toasts = withoutPlayer(closed.toasts, id);
-  const handsUsedAt = withoutPlayer(closed.handsUsedAt, id);
-  const isSame = toasts === closed.toasts && handsUsedAt === closed.handsUsedAt;
-  return isSame ? closed : { ...closed, toasts, handsUsedAt };
+  const closed = withoutLastAction(withoutCloseUp(game, id), id);
+  const dropped = withItemsDropped(closed, room, (other) => other === elf);
+  const toasts = withoutPlayer(dropped.toasts, id);
+  return toasts === dropped.toasts ? dropped : { ...dropped, toasts };
 }
 
 /** Opens the close-up of the object for the player and forgets the wrong codes typed before. */
@@ -174,6 +173,12 @@ export function withCloseUp(game: GameState, id: PlayerId, objectId: string): Ga
 export function withoutCloseUp(game: GameState, id: PlayerId): GameState {
   const inspecting = withoutPlayer(game.inspecting, id);
   return inspecting === game.inspecting ? game : { ...game, inspecting };
+}
+
+/** The next Action of the player works at once. The same object when there is no last one. */
+export function withoutLastAction(game: GameState, id: PlayerId): GameState {
+  const lastActionAt = withoutPlayer(game.lastActionAt, id);
+  return lastActionAt === game.lastActionAt ? game : { ...game, lastActionAt };
 }
 
 /** Closes the close-ups that are not kept. The same object when all are. */

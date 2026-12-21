@@ -6,7 +6,7 @@ import { roomNow } from '../rooms/placedRoom';
 import type { Room } from '../rooms/room';
 import { isFree } from './floor';
 import { gameAfterLobbyChange, type GameState } from './gameState';
-import { DOUBLE_TAP_MS } from './items';
+import { DOUBLE_TAP_MS, isDoubleTap } from './doubleTap';
 import { settlePlates } from './plates';
 import { reduceGame, type GameAction } from './reduceGame';
 import { nameOf } from './testFloor';
@@ -24,7 +24,6 @@ export class Play {
   now = 0;
   lobby: LobbyState;
   game: GameState;
-  private readonly pressedAt = new Map<ElfId, number>();
 
   /** A number = so many first elves of the GDD. The codes of the room come from the seed. */
   constructor(
@@ -38,16 +37,29 @@ export class Play {
     this.game = game;
   }
 
+  /** Throws for an Action that would be ignored as a double tap, so that no test presses for nothing. */
   act(elf: ElfId, action: GameAction): void {
+    if (action.t === 'action' && isDoubleTap(this.game, elf, this.now)) {
+      throw new Error(`the action of ${elf} is a double tap`);
+    }
+    this.take(elf, action);
+  }
+
+  /** The second tap of a double tap, right after the first one; throws when it would not be ignored. */
+  tapAgain(elf: ElfId): void {
+    if (!isDoubleTap(this.game, elf, this.now)) throw new Error(`no double tap of ${elf}`);
+    this.take(elf, { t: 'action' });
+  }
+
+  private take(elf: ElfId, action: GameAction): void {
     const result = reduceGame(this.game, this.lobby, elf, action, this.room, this.now);
     if (!result.ok) throw new Error(`${action.t} of ${elf} refused`);
     this.game = result.state;
-    if (action.t === 'action') this.pressedAt.set(elf, this.now);
   }
 
-  /** Action after the pause of a deliberate press: only what is missing to it since the last one of this player. */
+  /** Action after the pause of a deliberate press: only what is missing to it since the last one that still counts. */
   press(elf: ElfId): void {
-    const missing = (this.pressedAt.get(elf) ?? -Infinity) + DOUBLE_TAP_MS - this.now;
+    const missing = (this.game.lastActionAt[elf] ?? -Infinity) + DOUBLE_TAP_MS - this.now;
     if (missing > 0) this.wait(missing);
     this.act(elf, { t: 'action' });
   }

@@ -82,7 +82,11 @@ describe('the effect clearFlag', () => {
     const before = play.game;
     play.press('tiny');
     expect(play.game.flags).toBe(before.flags);
-    expect(play.game).toEqual({ ...before, toasts: { tiny: { number: 1, text: both('Closed') } } });
+    expect(play.game).toEqual({
+      ...before,
+      toasts: { tiny: { number: 1, text: both('Closed') } },
+      lastActionAt: { tiny: play.now },
+    });
   });
 
   it.each([

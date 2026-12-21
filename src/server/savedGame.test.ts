@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DOUBLE_TAP_MS } from '../shared/game/items';
+import { DOUBLE_TAP_MS } from '../shared/game/doubleTap';
 import type { ElfId } from '../shared/lobby/elves';
 import type { Level } from '../shared/lobby/level';
 import { SEAT_LIMITS } from '../shared/lobby/lobby';

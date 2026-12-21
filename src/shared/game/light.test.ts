@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
 import type { ElfId } from '../lobby/elves';
 import type { Level } from '../lobby/level';
+import { DOUBLE_TAP_MS } from './doubleTap';
 import { withoutPrivate } from './gameState';
 import { isDark, isInLight, isWithin, lightOf } from './light';
 import { viewForPhone, type PhoneView } from './phoneView';
@@ -55,8 +56,8 @@ function carryTo(play: Play, elf: ElfId, to: Tile): void {
   pressAction(play, elf);
   play.walk(elf, to);
 }
-/** Everything but the message. */
-const withoutToasts = ({ game }: Play) => ({ ...game, toasts: {} });
+/** Everything but the message and the time of the last Action. */
+const withoutToasts = ({ game }: Play) => ({ ...game, toasts: {}, lastActionAt: {} });
 const textFor = ({ game }: Play, elf: ElfId = 'tiny') => game.toasts[elf]?.text;
 
 describe.each(Object.entries(LIT))('a lantern with a light of %s', (_name, { level, radius, around }) => {
@@ -99,10 +100,25 @@ describe('an elf in the dark', () => {
     const before = withoutToasts(play);
     for (const t of ['action', 'inspect', 'action'] as const) {
       const number = play.game.toasts.tiny?.number ?? 0;
-      play.act('tiny', { t });
+      if (t === 'action') play.press('tiny');
+      else play.act('tiny', { t });
       expect(play.game.toasts.tiny).toEqual({ number: number + 1, text: 'tooDark' });
       expect(withoutToasts(play)).toEqual(before);
     }
+  });
+
+  it('is told only once by a double tap', () => {
+    const play = newPlay();
+    play.walk('tiny', { x: 10, y: 8 });
+    play.press('tiny');
+    const once = play.game;
+    expect(textFor(play)).toBe('tooDark');
+    play.wait(DOUBLE_TAP_MS - 1);
+    play.tapAgain('tiny');
+    expect(play.game).toBe(once);
+    play.wait(1);
+    play.press('tiny');
+    expect(play.game.toasts.tiny).toEqual({ number: 2, text: 'tooDark' });
   });
 
   it.each(nextToThings)('has a phone that does not name %s', (_what, tile) => {

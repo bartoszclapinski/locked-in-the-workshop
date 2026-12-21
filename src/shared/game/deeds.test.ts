@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Tile } from '../grid/tile';
 import { parseRoom, type Room } from '../rooms/room';
 import { actionNameOf, deedAt, type ActionName, type Deed } from './deeds';
+import { DOUBLE_TAP_MS } from './doubleTap';
 import type { GameState } from './gameState';
 import {
   PLATES,
@@ -32,7 +33,6 @@ interface Row {
 }
 
 const toast = (text: GameState['toasts'][string]['text']) => ({ toasts: { p1: { number: 1, text } } });
-const used = { handsUsedAt: { p1: NOW } };
 const held = { elf: 'tiny' } as const;
 
 const NEXT_TO_TABLE = { x: 1, y: 3 };
@@ -54,7 +54,7 @@ const putsDown = (item: string, { x, y }: Tile) =>
   ({
     does: 'putDown',
     button: 'putDown',
-    after: { items: { [item]: tileAt(x, y) }, ...used },
+    after: { items: { [item]: tileAt(x, y) } },
   }) as const;
 
 /** The chest does not block, and the crate stands on it. */
@@ -66,12 +66,12 @@ const coveredRoom = parseRoom('depot', {
 const ROWS: readonly Row[] = [
   {
     ...{ name: 'empty hands, on an item', on: { x: 2, y: 4 }, does: 'pickUp', button: 'pickUp' },
-    after: { items: { parcelA: held }, ...used },
+    after: { items: { parcelA: held } },
   },
   {
     name: 'empty hands, on an item next to a door that can be used',
     ...{ on: AT_DOOR, changes: { items: { decoy: { tile: AT_DOOR } } }, does: 'pickUp', button: 'pickUp' },
-    after: { items: { decoy: held }, ...used },
+    after: { items: { decoy: held } },
   },
   { name: 'empty hands, at an object', on: AT_SHAFT, does: 'use', button: 'use', after: says('It is dark') },
   {
@@ -97,7 +97,7 @@ const ROWS: readonly Row[] = [
   {
     ...{ name: 'full hands, at the place of the item', on: NEXT_TO_TABLE, holds: 'parcelA' },
     ...{ does: 'putIn', button: 'putDown' },
-    after: { items: { parcelA: { object: 'table', nth: 0 } }, ...used, ...toast('itFits') },
+    after: { items: { parcelA: { object: 'table', nth: 0 } }, ...toast('itFits') },
   },
   {
     ...{ name: 'full hands, at the place of the last item', on: NEXT_TO_TABLE, holds: 'parcelA' },
@@ -105,7 +105,6 @@ const ROWS: readonly Row[] = [
     ...{ does: 'putIn', button: 'putDown' },
     after: {
       items: { parcelA: { object: 'table', nth: 1 } },
-      ...used,
       ...says('table complete'),
       flags: ['tableFull'],
     },
@@ -115,7 +114,6 @@ const ROWS: readonly Row[] = [
     ...{ does: 'putIn', button: 'putDown' },
     after: {
       items: { presentBlue: { object: 'chest', nth: 0 } },
-      ...used,
       ...says('chest complete'),
       flags: ['chestFull'],
     },
@@ -189,8 +187,18 @@ describe('what Action does', () => {
     const deed = deedAt(game, room, 'tiny', on);
     expect(deed.does).toBe(row.does);
     expect(actionNameOf(deed)).toBe(row.button);
-    const after = act(game, lobby, 'p1', { t: 'action' }, NOW, room);
-    expect(after).toEqual({ ...game, ...row.after, items: { ...game.items, ...row.after.items } });
+    const press = (now: number, state: GameState) => act(state, lobby, 'p1', { t: 'action' }, now, room);
+    const after = press(NOW, game);
+    expect(after).toEqual({
+      ...{ ...game, ...row.after, items: { ...game.items, ...row.after.items } },
+      lastActionAt: { p1: NOW },
+    });
+
+    // The second tap of a double tap does nothing, whatever the first one did; a later press does.
+    expect(press(NOW + DOUBLE_TAP_MS - 1, after)).toBe(after);
+    const later = press(NOW + DOUBLE_TAP_MS, after);
+    if (after.completed !== null) expect(later).toBe(after);
+    else expect(later.lastActionAt).toEqual({ p1: NOW + DOUBLE_TAP_MS });
   });
 
   it('is a push also with full hands, for the elf that can', () => {
@@ -199,6 +207,6 @@ describe('what Action does', () => {
     const deed = deedAt(game, itemRoom, 'strongman', NEXT_TO_CRATE);
     expect([deed.does, actionNameOf(deed)]).toEqual(['use', 'use']);
     const after = act(game, lobby, 'p2', { t: 'action' }, NOW);
-    expect(after).toEqual({ ...game, movedTiles: { crate: { x: 8, y: 4 } } });
+    expect(after).toEqual({ ...game, movedTiles: { crate: { x: 8, y: 4 } }, lastActionAt: { p2: NOW } });
   });
 });

@@ -7,7 +7,7 @@ import {
   type ViewportSize,
 } from '@playwright/test';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import type { ElfId } from '../../src/shared/lobby/elves';
 import type { Level } from '../../src/shared/lobby/level';
 import { codeIn } from '../../src/shared/rooms/testCodes';

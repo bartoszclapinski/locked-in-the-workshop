@@ -56,7 +56,7 @@ describe('gameAfterLobbyChange', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 5, y: 5 }, keenEar: { x: 6, y: 1 } },
@@ -130,7 +130,7 @@ describe('gameAfterLobbyChange', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -147,7 +147,7 @@ describe('gameAfterLobbyChange', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -168,7 +168,7 @@ describe('gameAfterLobbyChange', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 0 } },
@@ -211,7 +211,7 @@ describe('an absent player', () => {
     wrongCodes: {},
     plates: {},
     items: {},
-    handsUsedAt: {},
+    lastActionAt: {},
     seed: 0,
     earlierSeconds: [],
     tiles: { strongman: { x: 2, y: 2 }, tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -244,7 +244,7 @@ describe('an absent player', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 }, keenEar: { x: 6, y: 1 } },
@@ -270,7 +270,7 @@ describe('an absent player', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 1 }, tiny: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
@@ -340,7 +340,7 @@ describe('an absent player', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { strongman: { x: 2, y: 2 }, keenEar: { x: 6, y: 1 } },
@@ -363,7 +363,7 @@ describe('an absent player', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { keenEar: { x: 2, y: 2 } },
@@ -397,7 +397,7 @@ describe('an absent player', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: {},
@@ -414,7 +414,7 @@ describe('an absent player', () => {
       wrongCodes: {},
       plates: {},
       items: {},
-      handsUsedAt: {},
+      lastActionAt: {},
       seed: 0,
       earlierSeconds: [],
       tiles: { tiny: { x: 0, y: 6 } },
@@ -565,7 +565,7 @@ describe('an open close-up after a change of the lobby', () => {
 describe('items after a change of the lobby', () => {
   const lobby = playing('strongman', 'tiny');
   const items = { key: { elf: 'strongman' }, parcelA: { elf: 'tiny' } } as const;
-  const game: GameState = { ...gameWith(lobby, { items }), handsUsedAt: { p1: 100, p2: 200 } };
+  const game: GameState = { ...gameWith(lobby, { items }), lastActionAt: { p1: 100, p2: 200 } };
 
   it('are the same object when nothing changes, also in the hands', () => {
     expect(gameAfterLobbyChange(game, lobby, itemRoom, 5000, 0)).toBe(game);
@@ -575,14 +575,14 @@ describe('items after a change of the lobby', () => {
     expect(withoutPrivate(game, lobby, 'p1', itemRoom)).toEqual({
       ...game,
       items: { ...game.items, key: { tile: game.tiles.strongman } },
-      handsUsedAt: { p2: 200 },
+      lastActionAt: { p2: 200 },
     });
   });
 
   it('withoutPrivate forgets the time also with empty hands, and then changes nothing more', () => {
-    const empty = { ...gameWith(lobby), handsUsedAt: { p1: 100 } };
+    const empty = { ...gameWith(lobby), lastActionAt: { p1: 100 } };
     const after = withoutPrivate(empty, lobby, 'p1', itemRoom);
-    expect(after).toEqual({ ...empty, handsUsedAt: {} });
+    expect(after).toEqual({ ...empty, lastActionAt: {} });
     expect(withoutPrivate(after, lobby, 'p1', itemRoom)).toBe(after);
   });
 });

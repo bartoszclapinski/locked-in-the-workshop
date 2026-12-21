@@ -33,7 +33,7 @@ const over: GameState = {
   wrongCodes: { p1: 2 },
   plates: { bell: { steps: [4000, null], secondsLeft: null } },
   items: {},
-  handsUsedAt: {},
+  lastActionAt: {},
   completed: { durationMs: 5000, title: { pl: 'Otwarte!', en: 'It is open!' }, walkingSince: null },
 };
 const adventure = onOneFloor(room);
@@ -80,7 +80,7 @@ describe('playAgain', () => {
   it('leaves nothing of the items', () => {
     const start = gameWith(lobby);
     const used = {
-      ...{ ...over, ...gameWith(lobby, { items: { parcelA: { elf: 'tiny' } } }), handsUsedAt: { p2: 1 } },
+      ...{ ...over, ...gameWith(lobby, { items: { parcelA: { elf: 'tiny' } } }), lastActionAt: { p2: 1 } },
       completed: over.completed,
     };
     const result = playAgain(used, lobby, 'p1', onOneFloor(itemRoom), 9000);

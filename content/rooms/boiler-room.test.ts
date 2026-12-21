@@ -288,7 +288,8 @@ describe.each(LEVELS)('the valves and the lever on %s', (level) => {
       const before = play.game;
       play.press(elf);
       expect(play.game.toasts[elf]?.text).toEqual(ALREADY);
-      expect({ ...play.game, toasts: {} }).toEqual({ ...before, toasts: {} });
+      const lastActionAt = { [elf]: play.now };
+      expect({ ...play.game, toasts: {} }).toEqual({ ...before, toasts: {}, lastActionAt });
     }
   });
 });

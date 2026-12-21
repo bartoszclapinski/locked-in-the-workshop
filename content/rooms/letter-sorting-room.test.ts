@@ -242,7 +242,8 @@ describe.each(LEVELS)('the drawers on %s', (level) => {
         expect(openOnTv(play)).toEqual(['snowflake']);
       } else {
         expect(play.game.toasts[elf]?.text, elf).toEqual(WRONG[level]);
-        expect({ ...play.game, toasts: {} }, elf).toEqual({ ...before, toasts: {} });
+        const lastActionAt = { [elf]: play.now };
+        expect({ ...play.game, toasts: {} }, elf).toEqual({ ...before, toasts: {}, lastActionAt });
       }
     }
   });
@@ -258,7 +259,8 @@ describe.each(LEVELS)('the drawers on %s', (level) => {
         expect(viewOf(play, elf).closeUp?.title).toEqual(letterTitle);
       } else {
         expect(play.game.toasts[elf]?.text, elf).toEqual(ALREADY_FOUND);
-        expect({ ...play.game, toasts: {} }, elf).toEqual({ ...before, toasts: {} });
+        const lastActionAt = { [elf]: play.now };
+        expect({ ...play.game, toasts: {} }, elf).toEqual({ ...before, toasts: {}, lastActionAt });
       }
       expect(openOnTv(play)).toEqual(['snowflake']);
     }

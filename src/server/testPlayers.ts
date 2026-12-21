@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { DOUBLE_TAP_MS } from '../shared/game/items';
+import { DOUBLE_TAP_MS } from '../shared/game/doubleTap';
 import type { Tile } from '../shared/grid/tile';
 import type { ElfId } from '../shared/lobby/elves';
 import type { ServerMessage } from '../shared/protocol';

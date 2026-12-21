@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DOUBLE_TAP_MS } from '../shared/game/items';
+import { DOUBLE_TAP_MS } from '../shared/game/doubleTap';
 import type { Direction } from '../shared/grid/direction';
 import { ELF_IDS } from '../shared/lobby/elves';
 import { LEVELS, type Level } from '../shared/lobby/level';

@@ -6,7 +6,8 @@ import { joinLobby, leaveLobby, markAbsent, type LobbyState } from '../lobby/lob
 import { roomNow } from '../rooms/placedRoom';
 import { parseRoom, type Room } from '../rooms/room';
 import { gameAfterLobbyChange, type GameState } from './gameState';
-import { DOUBLE_TAP_MS, canLieOn, itemOf, type ItemSpot } from './items';
+import { DOUBLE_TAP_MS } from './doubleTap';
+import { canLieOn, itemOf, type ItemSpot } from './items';
 import { freeTiles, nameOf, reachable } from './testFloor';
 import {
   PLATES,
@@ -117,15 +118,16 @@ describe('a double tap', () => {
     const tiles = { tiny: { x: 2, y: 4 }, strongman: { x: 3, y: 4 } };
     const game = press(press(gameWith(lobby, { tiles }), 1000), 1001, 'p2');
     expect(game.items).toMatchObject({ parcelA: held, key: { elf: 'strongman' } });
-    expect(game.handsUsedAt).toEqual({ p1: 1000, p2: 1001 });
+    expect(game.lastActionAt).toEqual({ p1: 1000, p2: 1001 });
   });
 
-  it('counts a refused item as a try, not as a use of the hands', () => {
+  it('counts a refused item as a try, and does not hide its message', () => {
     const wrong = { tiles: { tiny: { x: 4, y: 3 } }, items: { decoy: held } };
     const game = press(gameWith(lobby, wrong), 1000);
     expect(textOf(game)).toEqual(both('chest refuses'));
-    expect(press(game, 1001).toasts.p1?.number).toBe(2);
-    expect(game.handsUsedAt).toEqual({});
+    expect(game.lastActionAt).toEqual({ p1: 1000 });
+    expect(press(game, 1499)).toBe(game);
+    expect(press(game, 1500).toasts.p1?.number).toBe(2);
   });
 });
 
@@ -155,6 +157,7 @@ describe('a place', () => {
     expect(press(game, 1000)).toEqual({
       ...game,
       toasts: { p1: { number: 1, text: both('table refuses') } },
+      lastActionAt: { p1: 1000 },
     });
   });
 
@@ -164,7 +167,8 @@ describe('a place', () => {
     const open = press(gameWith(lobby, { tiles: atDoor, items }), 1000);
     expect(open.flags).toEqual(['doorFull']);
     expect(open.completed).toBeNull();
-    expect(press(open, 1001).completed).not.toBeNull();
+    expect(press(open, 1499)).toBe(open);
+    expect(press(open, 1500).completed).not.toBeNull();
     expect(press(open, 1001, 'p2').completed).not.toBeNull();
   });
 
@@ -210,14 +214,14 @@ describe('the item of a player who goes away', () => {
   const OPEN_FLOOR = { x: 8, y: 3 };
   const carrying = (tiny: Tile, changes: Changes['items'] = {}): GameState => ({
     ...gameWith(lobby, { tiles: { tiny }, items: { parcelA: held, ...changes } }),
-    handsUsedAt: { p1: 100, p2: 50 },
+    lastActionAt: { p1: 100, p2: 50 },
   });
 
   it('lies on the tile of the elf, another one takes it, and the returning player has empty hands', () => {
     const without = lost(lobby, 'p1');
     let game = after(carrying(OPEN_FLOOR), without);
     expect(game.items.parcelA).toEqual({ tile: OPEN_FLOOR });
-    expect(game.handsUsedAt).toEqual({ p2: 50 });
+    expect(game.lastActionAt).toEqual({ p2: 50 });
     game = { ...game, tiles: { strongman: OPEN_FLOOR } };
     game = act(game, without, 'p2', { t: 'action' }, 1000);
     expect(game.items.parcelA).toEqual({ elf: 'strongman' });
@@ -315,6 +319,7 @@ describe('a crate next to an item', () => {
     expect(act(blocked, strongman, 'p1', { t: 'action' }, 1000)).toEqual({
       ...blocked,
       toasts: { p1: { number: 1, text: both('It does not move') } },
+      lastActionAt: { p1: 1000 },
     });
     const moved = act(on({ x: 0, y: 0 }), strongman, 'p1', { t: 'action' }, 1000);
     expect(moved.movedTiles).toEqual({ crate: to });
@@ -323,6 +328,6 @@ describe('a crate next to an item', () => {
 
 it('the state with items is the same after it is saved and read', () => {
   const items = { parcelA: held, presentRed: { object: 'table', nth: 0 } } as const;
-  const game = { ...gameWith(lobby, { items }), handsUsedAt: { p1: 12.5 } };
+  const game = { ...gameWith(lobby, { items }), lastActionAt: { p1: 12.5 } };
   expect(JSON.parse(JSON.stringify(game))).toEqual(game);
 });

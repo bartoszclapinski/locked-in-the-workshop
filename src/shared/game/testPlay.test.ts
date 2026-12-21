@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseRoom } from '../rooms/room';
-import { DOUBLE_TAP_MS } from './items';
+import { DOUBLE_TAP_MS } from './doubleTap';
 import { ROOM_DATA } from './testItemRoom';
 import { Play } from './testPlay';
 
@@ -43,5 +43,17 @@ describe('a game played in a test', () => {
     play.press('keenEar');
     expect(play.now).toBe(200 + 2 * DOUBLE_TAP_MS);
     expect(play.game.toasts.keenEar?.number).toBe(3);
+  });
+
+  it('tells a deliberate press from a double tap', () => {
+    const play = new Play(room, ['tiny', 'keenEar']);
+    expect(() => play.tapAgain('tiny')).toThrow('no double tap');
+    play.press('tiny');
+    const once = play.game;
+    expect(() => play.act('tiny', { t: 'action' })).toThrow('is a double tap');
+    play.tapAgain('tiny');
+    expect(play.game).toBe(once);
+    play.wait(DOUBLE_TAP_MS);
+    expect(() => play.tapAgain('tiny')).toThrow('no double tap');
   });
 });

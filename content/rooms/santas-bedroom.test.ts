@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { isFree } from '../../src/shared/game/floor';
 import type { GameState } from '../../src/shared/game/gameState';
-import { DOUBLE_TAP_MS } from '../../src/shared/game/items';
+import { DOUBLE_TAP_MS } from '../../src/shared/game/doubleTap';
 import { viewForPhone, type PhoneView } from '../../src/shared/game/phoneView';
 import { platesForTv } from '../../src/shared/game/plates';
 import { nameOf } from '../../src/shared/game/testFloor';

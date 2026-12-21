@@ -73,7 +73,7 @@ describe('a place that waits for a flag', () => {
     expect(buttonOf(play)).toBe('putDown');
     press(play);
     expect(play.game.toasts.tiny?.text).toEqual(both('Too early'));
-    expect({ ...play.game, toasts: before.toasts }).toEqual(before);
+    expect({ ...play.game, toasts: before.toasts }).toEqual({ ...before, lastActionAt: { tiny: play.now } });
     expect(play.game.items[what]).toEqual({ elf: 'tiny' });
   });
 
@@ -107,9 +107,11 @@ describe('a place that waits for a flag', () => {
   it('says nothing to the second tap of a double tap', () => {
     const play = newPlay();
     bring(play, 'carrots', AT.second);
-    const atPlace = play.game;
-    play.act('tiny', { t: 'action' });
-    expect(play.game).toBe(atPlace);
+    press(play);
+    const refused = play.game;
+    expect(refused.toasts.tiny?.text).toEqual(both('Too early'));
+    play.tapAgain('tiny');
+    expect(play.game).toBe(refused);
   });
 
   it('may get the flag from its own keypad', () => {
