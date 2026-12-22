@@ -491,7 +491,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `tests/e2e/sound-allowed.spec.ts`, top-level `test.use({ launchOptions: { args: ['--enable-gpu', '--autoplay-policy=no-user-gesture-required'] } })` (a worker option cannot be changed inside a `describe`):
     - **never the line** (24): the lobby for 3 s, `tv-sound-line` stays empty (polled every 100 ms).
     - **a short game with sound** (7, 25): an init script counts `new AudioContext` calls; `startedPair`, Ola walks to the safe (steps), types a wrong code (bonk), the right code (safe), goes out (jingle); then exactly one `AudioContext` was made (Phaser has none), and `expectNoProblems` on the TV and both phones.
-- [ ] 19. **E2E of the vibration** (45) — criteria 26, 27, 29. Commit `test(036): vibration on real phones`.
+- [x] 19. **E2E of the vibration** (45) — criteria 26, 27, 29. Commit `test(036): vibration on real phones`.
   - `tests/e2e/vibration.spec.ts`, shared server, `startedPlayers(browser, tv, [Ola strongman, Kuba tiny, Ada keenEar], beforeStart)`; `beforeStart` replaces `Navigator.prototype.vibrate` on Ola's and Kuba's pages with a recorder (`window.vibrations`) and deletes it on Ada's page:
     - after Start: no calls; Ola walks to the safe: none ("Next to you" changes);
     - Ola opens the keypad with the Magnifier: Ola `[50]` once, Kuba none;
