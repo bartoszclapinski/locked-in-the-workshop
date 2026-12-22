@@ -35,5 +35,6 @@ A game for 2–6 people. The TV shows Santa's workshop, and every player's phone
 - _A phone was locked or the page is gone._ Unlock it, or open the same address in the same browser. Your elf is waiting. Before the start of the game it waits only a minute: after that join again.
 - _The TV is dark._ Touch the touchpad of the laptop, and check that the laptop is charging and that the TV shows the right HDMI input.
 - _The picture is cut off at the edges._ In the picture settings of the TV turn off the zoom, so choose the size 1:1 ("Just Scan", "Fit to screen").
+- _The TV is silent._ Click its page once or press a key. The M key mutes the music.
 - _The picture stutters._ Close other programs. If that does not help, open the address http://localhost:3000/tv/?picture=720 on the laptop
 - _Nothing helps._ Close the black window and double-click the file again. Finished rooms are saved.

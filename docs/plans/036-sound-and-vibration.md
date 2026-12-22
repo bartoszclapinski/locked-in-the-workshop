@@ -1,7 +1,7 @@
 # Plan 036. Sound, music and vibration
 
 - Spec: docs/specs/036-sound-and-vibration.md (story S-26)
-- Status: In progress <!-- Draft → Approved → Done -->
+- Status: Done <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-22) – to be confirmed by Bartosz
 - Branch: night/2026-12-21 (night mode, rule 1; otherwise feat/036-sound-and-vibration)
 
@@ -499,8 +499,8 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - Ola closes, Kuba presses Action at his place (a message): Kuba `[50]`, Ola still one;
     - Ada presses Action: her message is on the screen, no page error;
     - `expectNoProblems` on all pages.
-- [ ] 20. **Breakages and the full run** (30) — no commit; results into the night log. All E2E files with nothing else running; then each breakage below by hand, once, and back.
-- [ ] 21. **Documents** (45). Test: `npm run check` (`tests/tooling/familyGuide.test.ts` counts the points of both guides). Commit `docs(036): sound, music and vibration in the documents`.
+- [x] 20. **Breakages and the full run** (30) — no commit; results into the night log. All E2E files with nothing else running; then each breakage below by hand, once, and back.
+- [x] 21. **Documents** (45). Test: `npm run check` (`tests/tooling/familyGuide.test.ts` counts the points of both guides). Commit `docs(036): sound, music and vibration in the documents`.
   - `GDD.md`: a new section "8a. Sound and vibration" (what plays when, the toys, the carol and M, the click, the vibration, "sound follows the picture"); open question 9 is answered there and marked answered with a link.
   - `ARCHITECTURE.md`: `GameState.mistakes`, the effect `mistake` in the list of effects ("today `message`, `setFlag`, …"), a short section "Sound" (cue function from two views, notes as data, one `AudioContext`, Phaser without audio, vibration on the phone), `src/client/tv/sound/` in the table of modules.
   - `PROTOCOL.md`: `mistakes` in the `tvView` fields (with `room`), a paragraph on its meaning, and "Who gets what": after a wrong code also `tvView`.

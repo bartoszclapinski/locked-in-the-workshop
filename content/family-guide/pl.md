@@ -35,5 +35,6 @@ Gra dla 2–6 osób. Telewizor pokazuje warsztat Mikołaja, a telefon każdego g
 - _Telefon się zablokował albo strona zniknęła._ Odblokuj go albo otwórz ten sam adres w tej samej przeglądarce. Twój elf czeka. Przed startem gry czeka tylko minutę: potem dołącz jeszcze raz.
 - _Telewizor jest ciemny._ Dotknij touchpada laptopa i sprawdź, czy laptop się ładuje i czy telewizor pokazuje właściwe wejście HDMI.
 - _Obraz jest ucięty na brzegach._ W ustawieniach obrazu telewizora wyłącz powiększanie, czyli wybierz rozmiar 1:1 („Just Scan”, „Dopasuj do ekranu”).
+- _Telewizor milczy._ Kliknij raz w jego stronę albo naciśnij klawisz. Klawisz M wycisza muzykę.
 - _Obraz się zacina._ Zamknij inne programy. Jeśli to nie pomoże, otwórz na laptopie adres http://localhost:3000/tv/?picture=720
 - _Nic nie pomaga._ Zamknij czarne okno i kliknij plik dwa razy jeszcze raz. Ukończone pokoje są zapisane.

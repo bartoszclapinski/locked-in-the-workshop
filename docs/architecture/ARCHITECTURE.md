@@ -53,7 +53,7 @@ playOn(saved: SavedGame, lobby: LobbyState, adventure: Adventure, now: number): 
 | `src/shared/i18n`     | the two languages, the format of a bilingual text in `content/`                                                                                                | –                                                                                            |
 | `src/shared/protocol` | message types + validation                                                                                                                                     | game, grid, i18n, lobby, rooms (types and the checks `isElfId`, `readTile`, `isObjectLook`…) |
 | `src/server`          | HTTP (static files), WebSocket, sessions, lobby, room code, saving                                                                                             | shared, `ws`                                                                                 |
-| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR                                                                                                                        | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
+| `src/client/tv`       | Phaser 4: scenes, tiles, elves, HUD, QR; `sound/`: the sounds and the music of the TV (Web Audio, no Phaser)                                                   | shared (game, grid and rooms types, iso, i18n, lobby, protocol), common                      |
 | `src/client/phone`    | phone DOM screens, sending actions                                                                                                                             | shared (game and grid types, i18n, lobby, protocol), common                                  |
 | `src/client/common`   | code shared by the TV and the phone: reconnecting connection, language setting, palette, names of elves and levels                                             | shared (i18n, lobby, protocol)                                                               |
 
@@ -74,8 +74,10 @@ The chosen level is only in `LobbyState.level`. The hub plays `adventures[lobby.
 When the last seat ends, it is Normal again, or the level of the saved game, in the same call that closes the game; this is safe, because the three adventures have the same ids of rooms.
 
 `content/rooms/<id>.json` describes: dimensions, starting tiles of the elves and objects (look, tiles, whether it blocks, from where it can be used, rules, name, close-ups). A rule has
-conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`, `push`, `showCloseUp`, `completeRoom`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,
-and `reduceGame` applies its effects to `GameState.flags`, `GameState.toasts` and `GameState.movedTiles`.
+conditions (today `skill`, `flag`) and effects (today `message`, `setFlag`, `clearFlag`, `push`, `showCloseUp`, `mistake`, `completeRoom`). The engine names no object: `rooms` finds the object in reach and the first rule that is met,
+and `reduceGame` applies its effects to `GameState.flags`, `GameState.toasts`, `GameState.movedTiles` and `GameState.mistakes`.
+
+**Mistakes** ([ADR 0005](adr/0005-public-mistake-count.md)). `GameState.mistakes` counts the wrong codes at any keypad and the rules with the effect `mistake` in the room; a new room starts at 0, and it is never saved. The TV view of an open room carries the number, so that the TV can play a soft sound; it says nothing else.
 
 **Where objects stand.** The room file has the starting tiles, and `GameState.movedTiles` only the new tiles of objects that were pushed. `roomNow` (`src/shared/rooms/placedRoom.ts`) combines them and says which
 objects are covered. Every rule and view takes the objects from it: its type `PlacedRoom` has a field that `Room` does not, so most functions do not compile with the starting tiles.
@@ -146,6 +148,16 @@ with its meaning in `firstMet`) or of `Effect` (`rules.ts`, with its meaning in 
 - On the laptop itself the lobby reminds of F11 until the browser is in full screen. The page asks the browser (`display-mode: fullscreen`) and does not compare sizes, which depend on the zoom and the scaling.
 - The limit is Full HD, because on Christmas Eve a laptop with integrated graphics plays on a 4K TV (GDD section 10, "Hardware").
   `/tv/?picture=2160` allows 4K for a strong graphics card, and `/tv/?picture=720` helps a slow computer.
+
+## Sound
+
+Only the TV makes sound, and only the phones vibrate. Everything is synthesized in the TV browser with Web Audio: no files, no library, no internet (spec 036).
+
+- **Sound follows the picture.** `soundCues(before, after)` (`src/client/tv/sound/soundCues.ts`) compares the view before with the new one and gives at most one cue of each kind. It reads only what the TV draws, plus the count of mistakes, so no sound can tell more than the picture. Nothing sounds on a first view, also after a reload.
+- **Sounds are data.** Every sound is a list of notes (`notes.ts`, `recipes.ts`, `concertTune.ts`, `carol.ts`), tested without audio. Only `webAudioOutput.ts` touches Web Audio: one `AudioContext` for the page, one noise buffer, a few oscillators per sound, no convolver and no worklet. Phaser runs with `audio: { noAudio: true }`.
+- **Light on the laptop.** At most 6 effects and the 2 lines of the music sound at once; the music is scheduled every 250 ms for the next 1.5 s, and the tower ticks with a 1-second timer. Nothing runs on a frame of the picture.
+- **Turning it on.** The context is made at page load. If the browser has not allowed it after 500 ms, the TV asks for a click or a key; the first one on the page turns the sound on. Without Web Audio the TV simply stays silent. The key M mutes the music, and the TV browser remembers it (`music-tv`).
+- **Vibration.** `isPrivateNews(before, after)` (`src/client/phone/vibration.ts`) says when something only for this player has appeared; `phoneSession` calls `navigator.vibrate(50)` at most once in 300 ms. Nothing about it goes to the server.
 
 ## Fonts
 

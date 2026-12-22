@@ -267,9 +267,13 @@ Lobby (QR, address and code, e.g. "MRÓZ", list of elves, the chosen level or, w
 finished ones lit with a ✓, the next one in a golden frame, later ones dark; a golden arrow above the walking elves), the ending: after the last room the sleigh with Santa flies over the snowy roofs to the moon for 8 seconds and then stands still.
 Under it are „Koniec przygody”, a few sentences of the story, the time of the room, the total, a dot for every elf, and who can play again.
 
+## 8a. Sound and vibration
+
+Only the TV makes sound; it is synthesized in its browser (no files, no internet). Effects follow the picture: steps, the safe and the door, a room completed, the toys of the Toy Workshop and their tune, the clock strike and chime and the ticking of the Clock Tower, sleigh bells and a fanfare in the ending. A wrong code and the rules marked `mistake` (a wrong note, the crunch of the crank) get one soft sound and count as public mistakes. Nothing is heard on the first view of a room, nothing can be counted, and hidden things are silent. „Silent Night” plays quietly in the background; the M key mutes it. When the browser needs a click first, the TV says so in a small line. A phone vibrates briefly when something appears that only it can see. Without sound or vibration the game is the same. Details: [spec 036](../specs/036-sound-and-vibration.md).
+
 ## 9. Open questions
 
-- Sound: background music only on the TV? Phone vibration for "only you can see this"?
+- ~~Sound: background music only on the TV? Phone vibration for "only you can see this"?~~ Answered in 8a: sound and music only on the TV, a short vibration for private news.
 
 ## 10. The adventure "Santa's Factory" (goal for Christmas Eve 2026)
 
