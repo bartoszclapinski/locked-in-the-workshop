@@ -5,6 +5,8 @@ import type { ElfId } from '../../shared/lobby/elves';
 import { timeText, type DoneView } from './doneView';
 import type { EndingView } from './endingView';
 import type { FactoryView } from './factoryView';
+import { WISHES_MS, shotAt } from './film/filmTimes';
+import type { FilmView } from './filmView';
 import { clockSeconds } from './hudView';
 import type { LobbyView } from './lobbyView';
 import type { RoomView, TvScreen } from './roomView';
@@ -159,6 +161,14 @@ function factoryElements({ title, floors, elves, sentence }: FactoryView): HTMLE
   ];
 }
 
+/** `data-shot` is the shot of this moment; `main.ts` makes the mirror again whenever it changes. */
+function filmElements({ startedAt, wishes }: FilmView): HTMLElement[] {
+  const ms = performance.now() - startedAt;
+  const film = textElement('tv-film', '');
+  film.dataset.shot = shotAt(ms);
+  return ms < WISHES_MS ? [film] : [film, textElement('tv-film-wishes', wishes)];
+}
+
 function endingElements(view: EndingView): HTMLElement[] {
   return [
     ...doneElements(view),
@@ -174,6 +184,8 @@ function sceneElements(view: TvScreen): HTMLElement[] {
       return roomElements(view);
     case 'map':
       return factoryElements(view);
+    case 'film':
+      return filmElements(view);
     case 'ending':
       return endingElements(view);
   }

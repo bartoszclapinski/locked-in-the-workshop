@@ -7,6 +7,7 @@ import type { ServerMessage } from '../../shared/protocol';
 import type { DoneView } from './doneView';
 import { endingView } from './endingView';
 import { factoryView } from './factoryView';
+import { filmView } from './filmView';
 import { lobbyView } from './lobbyView';
 import {
   sameFurniture,
@@ -18,7 +19,7 @@ import {
   type RoomView,
 } from './roomView';
 import { strings } from './strings';
-import { applyMessage, applyStatus, initialTvModel } from './tvModel';
+import { applyMessage, applyStatus, initialTvModel, withoutOldFilm } from './tvModel';
 
 /** Of every message. */
 const NOW = 0;
@@ -160,7 +161,7 @@ describe('tvScreen', () => {
     ];
     const games = [playing, ...messages.map((msg) => applyMessage(playing, msg, NOW))];
     const scenes = games.map((game) => tvScreen({ ...game, remindsOfFullScreen: true }, 'pl'));
-    expect(scenes.map(({ scene }) => scene)).toEqual(['room', 'map', 'room', 'ending']);
+    expect(scenes.map(({ scene }) => scene)).toEqual(['room', 'map', 'room', 'film']);
     for (const scene of scenes) expect(scene).not.toHaveProperty('fullScreen');
     expect(tvScreen({ ...inLobby, remindsOfFullScreen: true }, 'pl')).toHaveProperty(
       'fullScreen',
@@ -285,8 +286,19 @@ describe('the ending of the story', () => {
     totalSeconds: 100,
   } as const;
 
-  it('is a screen of its own, with the status', () => {
-    const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending }, NOW);
+  const last = { v: 0, t: 'tvView', ...over, ending } as const;
+
+  it('is the film first, with the status', () => {
+    const film = applyMessage(playing, last, NOW);
+    expect(tvScreen(film, 'en')).toEqual(filmView({ ...over, ending }, 'en', '', '', NOW));
+    const lost = applyStatus(film, 'disconnected');
+    expect(tvScreen(lost, 'pl')).toMatchObject({ scene: 'film', status: strings.pl.disconnected });
+  });
+
+  it.each([
+    ['after the film', withoutOldFilm(applyMessage(playing, last, NOW), NOW + 26_000)],
+    ['on a page that was just opened', applyMessage(applyStatus(initialTvModel, 'connected'), last, NOW)],
+  ])('is a screen of its own %s, with the status', (_case, end) => {
     expect(tvScreen(end, 'en')).toEqual(endingView({ ...over, ending }, 'en', '', ''));
     expect(tvScreen(end, 'pl').scene).toBe('ending');
     const lost = applyStatus(end, 'disconnected');

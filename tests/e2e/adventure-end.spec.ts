@@ -22,7 +22,7 @@ test.afterEach(async ({ browser }) => {
 });
 
 test('two players go from the Toy Workshop to the end of the story, and start again', async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const pair = await FamilyPair.start(browser);
   const { tv, ola, kuba } = pair;
 
@@ -201,8 +201,21 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
     await pair.replay(bedroom);
   });
 
+  // The only film of the tests in real time; the others jump with the clock of the page.
+  await test.step('the ending film on the TV', async () => {
+    await expect(tv.getByTestId('tv-film')).toHaveAttribute('data-shot', 'goodbye', WITHIN_A_SECOND);
+    const start = performance.now();
+    await expect(tv.getByTestId('tv-done-heading')).toHaveCount(0);
+    await expect(tv.getByTestId('tv-film-wishes')).toHaveText('Wesołych Świąt!', { timeout: 25_000 });
+    await expect(tv.getByTestId('tv-done-heading')).toBeAttached({ timeout: 10_000 });
+    const seconds = (performance.now() - start) / 1000;
+    expect(seconds).toBeGreaterThan(25);
+    expect(seconds).toBeLessThan(28);
+    await expect(tv.getByTestId('tv-film')).toHaveCount(0);
+  });
+
   await test.step('the end of the story on the TV, and the golden screens on the phones', async () => {
-    await expect(tv.getByTestId('tv-done-heading')).toHaveText('Koniec przygody', WITHIN_A_SECOND);
+    await expect(tv.getByTestId('tv-done-heading')).toHaveText('Koniec przygody');
     await expect(tv.getByTestId('tv-done-title')).toHaveText('Mikołaj wstał!');
     await expect(tv.getByTestId('tv-ending-line')).toHaveText([
       'Sanie już lecą, a worek jest pełen prezentów.',

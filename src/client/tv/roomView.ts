@@ -6,6 +6,7 @@ import { eatenBy } from './eaten';
 import { endingView, type EndingView } from './endingView';
 import { factoryView, type FactoryView } from './factoryView';
 import { feedLines } from './feedLines';
+import { filmView, type FilmView } from './filmView';
 import { hudView, type HudView, type RoomClock } from './hudView';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { plateLines, type PlateLine } from './plateLines';
@@ -42,7 +43,7 @@ export interface RoomView {
 }
 
 /** What the TV shows now; `scene` is the key of the Phaser scene that draws it. */
-export type TvScreen = LobbyView | RoomView | FactoryView | EndingView;
+export type TvScreen = LobbyView | RoomView | FactoryView | FilmView | EndingView;
 
 export function tvScreen(model: TvModel, language: Language): TvScreen {
   const { game } = model;
@@ -51,7 +52,10 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
   const line = soundLine(model, language);
   if (game.scene === 'map') return factoryView(game, language, status, line);
   const ending = endingView(game, language, status, line);
-  if (ending !== null) return ending;
+  if (ending !== null) {
+    const { filmStartedAt } = model;
+    return filmStartedAt === null ? ending : filmView(game, language, status, line, filmStartedAt);
+  }
   return {
     scene: 'room',
     language,

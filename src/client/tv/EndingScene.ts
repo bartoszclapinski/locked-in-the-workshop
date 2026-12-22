@@ -1,10 +1,11 @@
 import * as Phaser from 'phaser';
+import { FILM_MS } from '../../shared/game/film';
 import { elfColors, palette } from '../common/palette';
 import { DOT_RADIUS } from './doneLayout';
-import { FLIGHT_MS, sleighAt } from './endingFlight';
 import { endingLayout, type EndingText } from './endingLayout';
 import { skyShapes } from './endingShapes';
 import { sameEnding, type EndingView } from './endingView';
+import { distantSleigh } from './film/farewell';
 import type { TvScreen } from './roomView';
 import {
   addBackground,
@@ -29,14 +30,10 @@ const COLORS: Record<EndingText['part'], string> = {
   again: palette.cream.css,
 };
 
-/** The end of the story. The picture is drawn once; only the sleigh moves, and after its flight nothing does. */
+/** The results after the ending film, in its last picture. Nothing moves. */
 export class EndingScene extends Phaser.Scene {
-  private sleigh!: Phaser.GameObjects.Graphics;
   /** The texts, the dots, the language label and the status; drawn again only when one of them or the size changes. */
   private texts!: Phaser.GameObjects.Container;
-  /** When the scene opened; `null` before its first frame. Another view or size does not start the flight again. */
-  private openedAt: number | null = null;
-  private hasLanded = false;
   private drawn: EndingView | null = null;
   private drawnScale = 0;
 
@@ -51,15 +48,14 @@ export class EndingScene extends Phaser.Scene {
   create(): void {
     addBackground(this, { key: 'ending-background', x: 0.5, y: 0.5 });
     fillShapes(this.add.graphics(), skyShapes());
-    this.sleigh = fillShapes(this.add.graphics(), sleighShapes());
+    const { x, y, scale } = distantSleigh(FILM_MS);
+    fillShapes(this.add.graphics(), sleighShapes()).setPosition(x, y).setScale(scale);
     this.texts = this.add.container();
-    this.openedAt = null;
-    this.hasLanded = false;
     this.drawn = null;
     this.drawnScale = 0;
   }
 
-  override update(time: number): void {
+  override update(): void {
     const view = this.currentView();
     if (view.scene !== 'ending') {
       this.scene.start(view.scene);
@@ -72,15 +68,6 @@ export class EndingScene extends Phaser.Scene {
       fitCamera(this);
     }
     if (view !== this.drawn || isResized) this.show(view, isResized);
-    if (!this.hasLanded) this.fly(time);
-  }
-
-  private fly(time: number): void {
-    this.openedAt ??= time;
-    const elapsed = time - this.openedAt;
-    const { x, y } = sleighAt(elapsed);
-    this.sleigh.setPosition(x, y);
-    this.hasLanded = elapsed >= FLIGHT_MS;
   }
 
   private show(view: EndingView, isResized: boolean): void {

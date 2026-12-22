@@ -245,7 +245,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `strings.ts`: `merryChristmas` „Wesołych Świąt!” / "Merry Christmas!" (`translations.test.ts` checks both).
   - `filmView.test.ts`: all fields in both languages; the status and the sound line; elves of napping players, too; the wishes at 110 px fit between the paddings with 0.6 em for a letter, at least 80 px, and are shown for at least 3 s.
   - Code: `filmView.ts`, `strings.ts`, `sceneParts.ts` (`fillShapes`, used by `EndingScene`).
-- [ ] 8b. **The film on the TV** (60) — criteria 1, 10–16. Commit `feat(037): the ending film on the TV`.
+- [x] 8b. **The film on the TV** (60) — criteria 1, 10–16. Commit `feat(037): the ending film on the TV`.
   - `roomView.test.ts`: a live end is `film`, with the status when the connection is lost; after `withoutOldFilm`, or as a first view, it is the `EndingView` of today; without an `ending` the card. Changed on purpose, see "Existing tests".
   - Code: `FilmScene.ts`, `EndingScene.ts`, `roomView.ts`, `mirror.ts` (`tv-film` with `data-shot`, and `tv-film-wishes` only from 22 s, read from `performance.now()` like the timer of the HUD), `main.ts` (`waitForFilm`, the scene).
   - `ending.spec.ts` and the end of `adventure-end.spec.ts` are adapted in the same commit, so that no commit has red E2E files; run both. Look at one picture of each shot. The old finale sound still plays from the start of the film until step 9.

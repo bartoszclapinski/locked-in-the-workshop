@@ -1,13 +1,16 @@
 import * as Phaser from 'phaser';
+import { FILM_MS } from '../../shared/game/film';
 import { createConnection } from '../common/connection';
 import { createLanguageSetting } from '../common/languageSetting';
 import { palette } from '../common/palette';
 import { wsUrl } from '../common/wsUrl';
 import { EndingScene } from './EndingScene';
 import { FactoryScene } from './FactoryScene';
+import { FilmScene } from './FilmScene';
 import { LobbyScene } from './LobbyScene';
 import { RoomScene } from './RoomScene';
 import { nextEnd } from './feedings';
+import { nextFilmChange } from './film/filmTimes';
 import { loadOwnFonts, useDeviceFont } from './fonts';
 import { watchFullScreen } from './fullScreen';
 import { renderMirror } from './mirror';
@@ -31,6 +34,7 @@ import {
   withMusic,
   withSound,
   withoutOldFeedings,
+  withoutOldFilm,
   withoutOldMusicNote,
 } from './tvModel';
 import { keepScreenOn } from './wakeLock';
@@ -82,6 +86,24 @@ function waitForFeedings(): void {
     refresh();
     waitForFeedings();
   }, end - performance.now());
+}
+
+let filmTimer: number | undefined;
+
+/** Waits for the next shot of the ending film, for its wishes and for its end, when the results come. */
+function waitForFilm(): void {
+  window.clearTimeout(filmTimer);
+  const { filmStartedAt } = model;
+  if (filmStartedAt === null) return;
+  const next = nextFilmChange(performance.now() - filmStartedAt) ?? FILM_MS;
+  filmTimer = window.setTimeout(
+    () => {
+      model = withoutOldFilm(model, performance.now());
+      refresh();
+      waitForFilm();
+    },
+    filmStartedAt + next - performance.now(),
+  );
 }
 
 /** The timer of the mirror follows the canvas; the rest of the mirror is made again only by `refresh`. */
@@ -161,6 +183,7 @@ createConnection({
     model = applyMessage(model, msg, performance.now());
     refresh();
     waitForFeedings();
+    waitForFilm();
     // Last, so that no problem with the sound can stop the picture.
     if (msg.t === 'tvView') effects?.play(soundCues(before, msg), performance.now());
   },
@@ -187,6 +210,7 @@ function startPicture(): void {
       new LobbyScene(() => view, switchLanguage),
       new RoomScene(() => view, switchLanguage, showTime),
       new FactoryScene(() => view, switchLanguage),
+      new FilmScene(() => view),
       new EndingScene(() => view, switchLanguage),
     ],
   });

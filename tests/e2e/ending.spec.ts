@@ -1,95 +1,111 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FLIGHT_MS } from '../../src/client/tv/endingFlight';
-import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
-import { Play } from '../../src/shared/game/testPlay';
-import { TEST_ROOM_INFO } from '../../src/shared/game/testTvInfo';
-import { viewForTv } from '../../src/shared/game/tvView';
-import { PROTOCOL_VERSION, type ServerToTvMessage } from '../../src/shared/protocol';
-import { CANVAS, changedPixels, drawn, expectNoProblems, openTvPage, picture, type Part } from './pages';
+import { FILM_MS } from '../../src/shared/game/film';
+import { FilmTv } from './filmTv';
+import { CANVAS, changedPixels, expectNoProblems, picture } from './pages';
 
-// The end of the story on the real TV page, with a fake server behind it.
-
-/** The sky with the sleigh, without the texts and the corners of the screen. */
-const SKY: Part = { x: 200, y: 0, width: 880, height: 325 };
-
-/** As after the last Action in Santa's Bedroom: 5 minutes there, 40 before. */
-async function openEnding(browser: Parameters<typeof openTvPage>[0]): Promise<Page> {
-  const room = loadRoom('santas-bedroom', ROOMS_DIR);
-  const play = new Play(room, 4);
-  play.now = 320_000;
-  play.game = {
-    ...play.game,
-    ...{ flags: ['awake'], earlierSeconds: [1200, 1190] },
-    tiles: { ...play.game.tiles, strongman: { x: 5, y: 5 } },
-  };
-  play.act('strongman', { t: 'action' });
-  const view = viewForTv(play.game, play.lobby, room, TEST_ROOM_INFO);
-  const tv = await openTvPage(browser, {}, async (page) => {
-    await page.routeWebSocket(/\/ws/, (route) => {
-      const msg: ServerToTvMessage = { v: PROTOCOL_VERSION, t: 'tvView', ...view };
-      route.send(JSON.stringify(msg));
-    });
-  });
-  await expect(tv.getByTestId('tv-done-heading')).toBeAttached();
-  return tv;
-}
+// The ending film and the results on the real TV page, with a fake server behind it and a clock that jumps.
+// `adventure-end.spec.ts` plays the whole film in real time.
 
 const POLISH = [
   'Sanie już lecą, a worek jest pełen prezentów.',
   '„Dziękuję, elfy! Bez was przespałbym święta!”',
   'Wesołych Świąt!',
 ];
+const ENGLISH = [
+  'The sleigh is on its way with a sack full of presents.',
+  '“Thank you, elves! I would have slept through it all!”',
+  'Merry Christmas!',
+];
 
-test('the sleigh flies once and then stands still, whatever the language is', async ({ browser }) => {
-  test.setTimeout(60_000);
-  const tv = await openEnding(browser);
-  // All texts are there from the first moment.
-  await expect(tv.getByTestId('tv-done-heading')).toHaveText('Koniec przygody');
-  await expect(tv.getByTestId('tv-done-title')).toHaveText('Mikołaj wstał!');
-  await expect(tv.getByTestId('tv-ending-line')).toHaveText(POLISH);
-  await expect(tv.getByTestId('tv-done-total')).toHaveText(/45:10$/);
-  await drawn(tv);
-  const start = performance.now();
-  const until = (ms: number): Promise<void> => tv.waitForTimeout(Math.max(0, start + ms - performance.now()));
+test.afterEach(async ({ browser }) => {
+  await Promise.all(browser.contexts().map((context) => context.close()));
+});
 
-  const first = await picture(tv, SKY);
-  await until(2000);
-  expect(await changedPixels(tv, first, SKY)).toBeGreaterThan(100);
+/** Two equal pictures, 1.5 s apart. */
+async function expectStill(tv: Page): Promise<void> {
+  // With the clock of the test several frames of the page may be one on the screen, so counting them is not enough.
+  await expect.poll(async () => changedPixels(tv, await picture(tv, CANVAS), CANVAS)).toBe(0);
+  const before = await picture(tv, CANVAS);
+  await tv.waitForTimeout(1500);
+  expect(await changedPixels(tv, before, CANVAS)).toBe(0);
+}
 
-  await test.step('another language in the middle changes the texts, and the flight goes on', async () => {
-    await until(FLIGHT_MS / 2);
-    await tv.keyboard.press('l');
-    await expect(tv.getByTestId('tv-done-heading')).toHaveText('The end of the adventure');
-    await expect(tv.getByTestId('tv-done-title')).toHaveText('Santa is up!');
-    await expect(tv.getByTestId('tv-ending-line')).toHaveText([
-      'The sleigh is on its way with a sack full of presents.',
-      '“Thank you, elves! I would have slept through it all!”',
-      'Merry Christmas!',
-    ]);
+test('the film shows its five shots, also in another language, and then the results stand still', async ({
+  browser,
+}) => {
+  const film = await FilmTv.start(browser);
+  const { tv } = film;
+  await film.expectShot('goodbye');
+
+  await test.step('it moves', async () => {
+    await film.jumpTo(1500);
+    const before = await picture(tv, CANVAS);
+    await expect.poll(() => changedPixels(tv, before, CANVAS)).toBeGreaterThan(100);
   });
 
-  await test.step('after the flight nothing moves', async () => {
-    await until(FLIGHT_MS + 300);
-    const landed = await picture(tv, CANVAS);
-    const landedSky = await picture(tv, SKY);
-    await tv.waitForTimeout(1500);
-    expect(await changedPixels(tv, landed, CANVAS)).toBe(0);
-
+  await test.step('L in the middle does not start it again', async () => {
+    // The first key turns the sound on, which takes a moment of real time; then its line goes away.
+    await tv.keyboard.press('Shift');
+    await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
+    await film.jumpTo(5000);
     await tv.keyboard.press('l');
+    await expect(tv.locator('html')).toHaveAttribute('lang', 'en');
+    await film.expectShot('goodbye');
+    // Less than two seconds later it is already the next shot.
+    await film.jumpTo(6500);
+    await film.expectShot('presents');
+  });
+
+  await test.step('the other shots and the wishes', async () => {
+    await film.jumpTo(11_000);
+    await film.expectShot('takeOff');
+    await film.jumpTo(17_000);
+    await film.expectShot('roofs');
+    await film.jumpTo(21_600);
+    await film.expectShot('christmas');
+    await film.jumpTo(23_000);
+    await expect(tv.getByTestId('tv-film-wishes')).toHaveText('Merry Christmas!');
+    await film.expectShot('christmas');
+  });
+
+  await test.step('the results', async () => {
+    await film.jumpTo(FILM_MS);
+    await expect(tv.getByTestId('tv-film')).toHaveCount(0);
+    await expect(tv.getByTestId('tv-film-wishes')).toHaveCount(0);
+    await expect(tv.getByTestId('tv-done-heading')).toHaveText('The end of the adventure');
+    await expect(tv.getByTestId('tv-done-title')).toHaveText('Santa is up!');
+    await expect(tv.getByTestId('tv-ending-line')).toHaveText(ENGLISH);
+    await expect(tv.getByTestId('tv-done-dot')).toHaveCount(4);
+    await expectStill(tv);
+    await tv.keyboard.press('l');
+    await expect(tv.getByTestId('tv-done-heading')).toHaveText('Koniec przygody');
+    await expect(tv.getByTestId('tv-done-title')).toHaveText('Mikołaj wstał!');
     await expect(tv.getByTestId('tv-ending-line')).toHaveText(POLISH);
-    await drawn(tv);
-    expect(await changedPixels(tv, landedSky, SKY)).toBe(0);
-    await tv.waitForTimeout(1000);
-    expect(await changedPixels(tv, landedSky, SKY)).toBe(0);
+    await expect(tv.getByTestId('tv-done-total')).toHaveText(/45:10$/);
+    await expectStill(tv);
   });
   expectNoProblems(tv);
 });
 
-test('a reloaded TV shows the end of the story again', async ({ browser }) => {
-  const tv = await openEnding(browser);
+test('a TV reloaded during the film shows the results at once', async ({ browser }) => {
+  const film = await FilmTv.start(browser);
+  const { tv } = film;
+  await film.jumpTo(8000);
+  // Remembers whether the new page has ever had the film.
+  await tv.addInitScript(() => {
+    const seen = { film: false };
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      if (document.querySelector('[data-testid="tv-film"]')) seen.film = true;
+    }).observe(document, { childList: true, subtree: true });
+  });
   await tv.reload();
   await expect(tv.getByTestId('tv-done-heading')).toHaveText('Koniec przygody');
   await expect(tv.getByTestId('tv-ending-line')).toHaveText(POLISH);
-  await drawn(tv);
+  // The request to turn on the sound may come a moment after the page; the first key takes it away for good.
+  await tv.keyboard.press('Shift');
+  await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
+  await expectStill(tv);
+  expect(await tv.evaluate(() => (window as unknown as { seen: { film: boolean } }).seen.film)).toBe(false);
   expectNoProblems(tv);
 });
