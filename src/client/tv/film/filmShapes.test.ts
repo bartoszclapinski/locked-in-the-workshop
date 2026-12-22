@@ -10,11 +10,13 @@ import {
   armShapes,
   bigMoonShapes,
   lightShapes,
+  lightsBox,
   presentShapes,
   roofsShapes,
   starShape,
   yardShapes,
 } from './filmShapes';
+import { contains } from './testBoxes';
 
 const STILL = [
   { name: 'the yard', draw: yardShapes },
@@ -47,6 +49,7 @@ describe('the windows of the houses', () => {
     for (const house of HOUSES) {
       const lights = lightShapes(house);
       expect(lights.length).toBeGreaterThan(0);
+      for (const point of pointsOf(lights)) expect(contains(lightsBox(house), point)).toBe(true);
       for (const light of lights) {
         expect(light.fill).toBe(palette.gold.hex);
         expect(still.has(key(light))).toBe(true);

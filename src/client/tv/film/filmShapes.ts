@@ -263,6 +263,11 @@ export function lightShapes(one: House): Shape[] {
   return windowsOf(one).panes(GOLD);
 }
 
+/** Around all lights of the house. */
+export function lightsBox({ x, ridge }: House): Box {
+  return { x: x - 82, y: ridge + 60, width: 164, height: ROOF.height + 14 + 68 - 60 };
+}
+
 /** The box of a waving arm that points up; it turns around its shoulder at (0, 0). */
 export const ARM: Box = { x: -5, y: -30, width: 10, height: 34 };
 

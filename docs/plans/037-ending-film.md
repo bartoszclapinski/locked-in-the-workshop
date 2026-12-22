@@ -232,7 +232,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `filmShapes.test.ts`: each still picture has at most 150 shapes and is equal on every call; the windows of the houses are dark; the lights lie exactly on the windows. The places of the houses and their chimneys are constants here, and `roofs.ts` reads them in step 6.
   - `endingShapes.test.ts`: the test of the sleigh moves away, the rest stays.
   - The flight of today still runs, with the same picture.
-- [ ] 5. **Positions of shots 1 and 2** (60) — criteria 3, 4 (unit). Commit `feat(037): the elves say goodbye and the presents fly to the sleigh`.
+- [x] 5. **Positions of shots 1 and 2** (60) — criteria 3, 4 (unit). Commit `feat(037): the elves say goodbye and the presents fly to the sleigh`.
   - `film/yard.test.ts`, every 50 ms from 0 to 10 500, for 2–6 players: exactly one elf and one arm for each; no box of an elf (with its arm at the widest) touches another one, Santa or the sleigh; all inside 1280×720 and above the sound line at y 696; the group is centred.
   - Santa starts in the door and has the sack with him until 6 s; every present starts at the sack, rises above both ends of its way and ends inside the box of the sleigh; the sack, too; Santa's box is in the sleigh from 10.0 s, before the take-off, and he is never there twice.
 - [ ] 6. **Positions of shots 3, 4 and 5** (60) — criteria 5, 6, 7, 11 (unit). Commit `feat(037): over the moon and the roofs`.
