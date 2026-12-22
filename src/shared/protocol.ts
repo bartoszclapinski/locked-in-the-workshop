@@ -333,6 +333,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
   if (!(ACTION_NAMES as readonly unknown[]).includes(m.action)) return invalidField(m.t, 'action');
   if (typeof m.hasNextRoom !== 'boolean') return invalidField(m.t, 'hasNextRoom');
   if (m.inDark !== undefined && m.inDark !== true) return invalidField(m.t, 'inDark');
+  if (m.film !== undefined && m.film !== true) return invalidField(m.t, 'film');
   return {
     ok: true,
     msg: {
@@ -355,6 +356,7 @@ function readPhoneView(m: Fields & { t: string }): ParseResult<ServerToPhoneMess
       action: m.action as ActionName,
       hasNextRoom: m.hasNextRoom,
       ...(m.inDark === undefined ? {} : { inDark: m.inDark }),
+      ...(m.film === undefined ? {} : { film: m.film }),
       ...savedGame,
     },
   };

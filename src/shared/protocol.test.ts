@@ -448,6 +448,19 @@ describe('phoneView', () => {
     expect(JSON.stringify(parseChanged(phoneView, {}))).not.toContain('inDark');
   });
 
+  it('says that the TV shows a film after the end, or has no such field', () => {
+    const end = { screen: 'done', film: true };
+    expect(parseChanged(phoneView, end)).toEqual({ ok: true, msg: { ...phoneView, ...end } });
+    expect(JSON.stringify(parseChanged(phoneView, { screen: 'done' }))).not.toContain('film');
+  });
+
+  it.each([false, 1, 'true', null])('is rejected with film %j', (film) => {
+    expect(parseChanged(phoneView, { film })).toEqual({
+      ok: false,
+      reason: 'invalid field film in phoneView',
+    });
+  });
+
   it.each([false, null, 1, 'yes'])('is rejected with inDark %j', (inDark) => {
     expect(parseChanged(phoneView, { inDark })).toEqual({
       ok: false,

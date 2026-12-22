@@ -1,6 +1,7 @@
 // Public API of the game logic (pure functions, no I/O).
 export * from './game/changes';
 export * from './game/deeds';
+export * from './game/film';
 export * from './game/finder';
 export * from './game/floor';
 export * from './game/gameState';

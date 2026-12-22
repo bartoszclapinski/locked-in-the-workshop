@@ -191,6 +191,27 @@ describe('a completed room', () => {
   /** The message and the close-up can only be left over by mistake. */
   const over: GameState = { ...game, inspecting: { p1: 'desk' }, completed };
 
+  it('says that a film comes only after the end of a last room with an ending', () => {
+    const ending = [{ pl: 'Sanie lecą.', en: 'The sleigh flies.' }];
+    const last = { ...over, completed: { ...completed, ending } };
+    for (const id of ['p1', 'p2']) {
+      expect(viewForPhone(last, lobby, id, room)).toEqual({
+        ...viewForPlayer(lobby, id),
+        ...NOTHING,
+        ...{ screen: 'done', film: true },
+      });
+    }
+    const walking = { ...last, completed: { ...last.completed, walkingSince: 9000 } };
+    const others = [
+      viewForPhone(over, lobby, 'p1', room),
+      viewForPhone(last, lobby, 'p1', room, true),
+      viewForPhone(walking, lobby, 'p1', room),
+      viewForPhone(game, lobby, 'p1', room),
+      viewForPhone(null, lobby, 'p1', room),
+    ];
+    for (const view of others) expect(view).not.toHaveProperty('film');
+  });
+
   it('is the end for everybody, with nothing from the room', () => {
     for (const id of ['p1', 'p2']) {
       expect(viewForPhone(over, lobby, id, room)).toEqual({

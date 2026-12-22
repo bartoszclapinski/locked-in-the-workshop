@@ -1,7 +1,7 @@
 # Plan 037. The ending film
 
 - Spec: docs/specs/037-ending-film.md (story S-52)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-22) – to be confirmed by Bartosz
 - Branch: night/2026-12-22 (night mode, rule 1; otherwise feat/037-ending-film)
 
@@ -216,7 +216,7 @@ Not touched: `docs/design/`, `content/`, `GameState`, `tvView`, `package.json`, 
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The number is the size of a step on the scale of 15–60 minutes from the workflow, not a forecast for the night run. The game can be played to its end after every step.
 
-- [ ] 1. **The phone view says that there is a film** (30) — criteria 23–25 (unit). Commit `feat(037): the phones know that the end has a film`.
+- [x] 1. **The phone view says that there is a film** (30) — criteria 23–25 (unit). Commit `feat(037): the phones know that the end has a film`.
   - `phoneView.test.ts`: "says that a film comes only after the end of a last room with an ending" (`film: true` for every player); without `ending`, with `hasNextRoom`, before the end and on the way the key is missing.
   - `protocol.test.ts`: a round trip of `done` with `film: true`; `film` of `false`, `1`, `'true'` and `null` is refused with `invalid field film in phoneView`; without it the message has no such key.
   - Code: `film.ts`, `index.ts`, `phoneView.ts`, `protocol.ts`.

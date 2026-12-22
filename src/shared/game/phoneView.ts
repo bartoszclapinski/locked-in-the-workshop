@@ -55,6 +55,8 @@ export interface PhoneView extends Omit<LobbyPhoneView, 'screen'> {
   readonly hasNextRoom: boolean;
   /** The elf stands in the dark, so nothing around it is named; left out = it does not. */
   readonly inDark?: true;
+  /** Only on `done`: the TV shows a film for `FILM_MS` from now on; left out = there is none. */
+  readonly film?: true;
 }
 
 /**
@@ -77,7 +79,10 @@ export function viewForPhone(
   } as const;
   if (game === null || elf === null) return { ...view, ...nothing };
   if (isWalking(game)) return { ...view, screen: 'onTheWay', ...nothing };
-  if (game.completed !== null) return { ...view, screen: 'done', ...nothing, hasNextRoom };
+  if (game.completed !== null) {
+    const film = !hasNextRoom && game.completed.ending ? { film: true as const } : {};
+    return { ...view, screen: 'done', ...nothing, hasNextRoom, ...film };
+  }
   const tile = game.tiles[elf];
   const { objects } = roomNow(room, game);
   const carried = itemOf(game, room, elf);
