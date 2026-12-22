@@ -42,7 +42,7 @@ Locked in the Workshop is running.
   TV (on this laptop): http://localhost:3000/tv/
   Phones:              http://192.168.1.20:3000/phone/  <- in the QR code
   If phones cannot open the QR address, set LAN_IP to another address and start again.
-  Room code:           MRÓZ
+  Room code:           ZIMA
   The TV page is opening in the browser of this laptop.
   F11 in the browser: full screen on and off.
   Ctrl+C in this window ends the game.

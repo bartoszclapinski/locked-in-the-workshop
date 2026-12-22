@@ -14,7 +14,7 @@ describe('loadRoomCodes', () => {
   it('loads the 12 codes of the game', () => {
     const codes = loadRoomCodes();
     expect(codes).toHaveLength(12);
-    expect(codes).toContain('MRÓZ');
+    expect(codes).toContain('MAPA');
   });
 
   it('names a missing file', () => {
@@ -22,7 +22,7 @@ describe('loadRoomCodes', () => {
   });
 
   it.each([
-    ['broken.json', '["MRÓZ",'],
+    ['broken.json', '["MAPA",'],
     ['bad-list.json', '["mróz"]'],
   ])('names the file with bad content: %s', (name, content) => {
     const file = join(dir, name);

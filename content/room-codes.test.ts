@@ -1,22 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoomCodes } from '../src/shared/lobby/roomCode';
+import { normalizeRoomCode, parseRoomCodes } from '../src/shared/lobby/roomCode';
 import data from './room-codes.json';
 
 describe('content/room-codes.json', () => {
   it('is a valid list of the 12 words', () => {
     expect(parseRoomCodes(data)).toEqual([
-      'MRÓZ',
+      'MAPA',
       'ZIMA',
       'ELFY',
       'SZAL',
       'KULA',
       'PIEC',
-      'MIÓD',
+      'NUTA',
       'SOWA',
-      'ŻUBR',
+      'LAMA',
       'LODY',
-      'IGŁA',
+      'KOTY',
       'BUTY',
     ]);
+  });
+
+  it('has only letters of every keyboard, because guests from abroad type the code, too', () => {
+    expect(data.map(normalizeRoomCode)).toEqual(data);
   });
 });

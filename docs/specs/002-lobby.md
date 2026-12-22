@@ -20,6 +20,8 @@ so that I do not have to read IP addresses from a console or explain anything.
   list of joined players (0–6).
 - **Room code**: the server picks one 4-letter word at random at every start from a list in `content/`
   (MRÓZ, ZIMA, ELFY, SZAL, KULA, PIEC, MIÓD, SOWA, ŻUBR, LODY, IGŁA, BUTY). One server = one room.
+  _Changed on 2026-12-22 at the request of Bartosz: MRÓZ, MIÓD, ŻUBR and IGŁA became MAPA, NUTA, LAMA and KOTY, because guests
+  without a Polish keyboard would not know how to type them._
   The code is a name, not a text to translate: it is the same in both languages.
   Comparison ignores letter case, surrounding spaces and Polish diacritics (`mroz` = `MRÓZ`, `igla` = `IGŁA`).
 - **QR code** generated locally (no internet) from the join address
