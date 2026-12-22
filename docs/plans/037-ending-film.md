@@ -227,7 +227,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `film/filmTimes.test.ts`: every ms from 0 to 27 000 has one shot, in the order of the table, borders at most 1 s from the spec, results from exactly 26 000; a time before 0 is the first shot; `curtainAt` is 1 only at a border, 0 at 0.25 s from it, and never jumps by more than 0.1 in 25 ms; `nextFilmChange` goes through all moments and ends with `null`, also from 0.4 ms before one.
   - `tvModel.test.ts`: one test for every line of the table "When there is a film"; `withoutOldFilm` at 25 999 and 26 000 ms; the literal initial model gets `filmStartedAt: null`.
   - Code: `filmTimes.ts`, `tvModel.ts`. Nothing uses it yet.
-- [ ] 4. **The figures in parts** (45) — criterion 8 (budget). Commit `refactor(037): Santa, the sack and the sleigh as separate shapes`.
+- [x] 4. **The figures in parts** (45) — criterion 8 (budget). Commit `refactor(037): Santa, the sack and the sleigh as separate shapes`.
   - `sleighShapes.test.ts`: takes over "stays in its box and fills it"; the parts together are exactly `sleighShapes()` of today; Santa standing stays in his box; the dark copy has the same points and one dark color.
   - `filmShapes.test.ts`: each still picture has at most 150 shapes and is equal on every call; the windows of the houses are dark; the lights lie exactly on the windows. The places of the houses and their chimneys are constants here, and `roofs.ts` reads them in step 6.
   - `endingShapes.test.ts`: the test of the sleigh moves away, the rest stays.

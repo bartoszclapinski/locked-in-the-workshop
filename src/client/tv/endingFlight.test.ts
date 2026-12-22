@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FLIGHT_MS, SLEIGH, sleighAt } from './endingFlight';
+import { FLIGHT_MS, sleighAt } from './endingFlight';
 import { PICTURE_BOTTOM } from './endingLayout';
 import { MOON } from './endingShapes';
 import { WIDTH } from './screen';
+import { SLEIGH } from './sleighShapes';
 
 /** The status pill ends here, see `addStatusPill`. */
 const STATUS_BOTTOM = 58;

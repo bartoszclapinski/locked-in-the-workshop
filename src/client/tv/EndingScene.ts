@@ -3,7 +3,7 @@ import { elfColors, palette } from '../common/palette';
 import { DOT_RADIUS } from './doneLayout';
 import { FLIGHT_MS, sleighAt } from './endingFlight';
 import { endingLayout, type EndingText } from './endingLayout';
-import { skyShapes, sleighShapes } from './endingShapes';
+import { skyShapes } from './endingShapes';
 import { sameEnding, type EndingView } from './endingView';
 import type { Shape } from './roomShapes';
 import type { TvScreen } from './roomView';
@@ -18,6 +18,7 @@ import {
   pictureScale,
 } from './sceneParts';
 import { WIDTH } from './screen';
+import { sleighShapes } from './sleighShapes';
 import { strings } from './strings';
 
 const COLORS: Record<EndingText['part'], string> = {

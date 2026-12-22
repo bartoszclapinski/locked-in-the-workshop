@@ -80,3 +80,33 @@ export function round(
 export function circle(centre: ScreenPoint, radius: number, fill: number, corners = CIRCLE_CORNERS): Shape {
   return round((dx, dy) => ({ x: centre.x + dx * radius, y: centre.y + dy * radius }), fill, corners);
 }
+
+// Flat shapes, straight on the screen.
+
+export function rect(x: number, y: number, width: number, height: number, fill: number): Shape {
+  const [right, bottom] = [x + width, y + height];
+  const points = [
+    { x, y },
+    { x: right, y },
+    { x: right, y: bottom },
+    { x, y: bottom },
+  ];
+  return { points, fill };
+}
+
+/** `x` and `y` are its middle. */
+export function oval(x: number, y: number, width: number, height: number, fill: number): Shape {
+  return round((dx, dy) => ({ x: x + (dx * width) / 2, y: y + (dy * height) / 2 }), fill, 20);
+}
+
+/** A line through all the points. */
+export function path(points: readonly (readonly [number, number])[], width: number, fill: number): Shape[] {
+  return points.slice(1).map(([x, y], i) => {
+    const [fromX, fromY] = points[i] ?? [x, y];
+    return line({ x: fromX, y: fromY }, { x, y }, width, fill);
+  });
+}
+
+export function polygon(fill: number, ...points: (readonly [number, number])[]): Shape {
+  return { points: points.map(([x, y]) => ({ x, y })), fill };
+}

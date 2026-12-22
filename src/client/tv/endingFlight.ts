@@ -2,8 +2,6 @@ import type { ScreenPoint } from '../../shared/iso/iso';
 
 /** After this time nothing moves any more. */
 export const FLIGHT_MS = 8000;
-/** The box of the sleigh with Santa and the reindeer. */
-export const SLEIGH = { width: 300, height: 90 };
 
 // The top left corner of the box flies along a curve: from the first point to the last one, towards the middle one.
 const FROM = { x: -340, y: 220 };

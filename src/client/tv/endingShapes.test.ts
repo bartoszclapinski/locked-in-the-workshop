@@ -1,25 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { palette } from '../common/palette';
-import { SLEIGH } from './endingFlight';
 import { PICTURE_BOTTOM } from './endingLayout';
-import { MOON, NIGHT_ROOF, skyShapes, sleighShapes } from './endingShapes';
-import type { Shape } from './roomShapes';
+import { MOON, NIGHT_ROOF, skyShapes } from './endingShapes';
 import { HEIGHT, WIDTH } from './screen';
-
-const pointsOf = (shapes: readonly Shape[]) => shapes.flatMap(({ points }) => points);
-
-describe('the sleigh', () => {
-  it('stays in its box and fills it', () => {
-    const points = pointsOf(sleighShapes());
-    const [xs, ys] = [points.map(({ x }) => x), points.map(({ y }) => y)];
-    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...xs)).toBeLessThanOrEqual(SLEIGH.width);
-    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...ys)).toBeLessThanOrEqual(SLEIGH.height);
-    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0.9 * SLEIGH.width);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.9 * SLEIGH.height);
-  });
-});
+import { sleighShapes } from './sleighShapes';
 
 describe('the sky and the roofs', () => {
   it('have nothing bright behind the texts', () => {
