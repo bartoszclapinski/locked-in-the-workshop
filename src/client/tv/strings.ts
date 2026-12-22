@@ -71,6 +71,8 @@ const pl = {
   /** On the card between rooms, only when the game was really saved. */
   saved: 'Zapisano. To dobry moment na przerwę.',
   adventureComplete: 'Koniec przygody',
+  /** Big, at the end of the ending film. */
+  merryChristmas: 'Wesołych Świąt!',
   /** The last words of this and the next one are on the host's button. */
   nextRoom: (host: string) => `Idziemy dalej? ${host} naciska Następny pokój`,
   playAgain: (host: string) => `Jeszcze raz? ${host} naciska Zagraj jeszcze raz`,
@@ -116,6 +118,7 @@ const en: typeof pl = {
   total: (time: string) => `In total ${time}`,
   saved: 'Saved. A good moment for a break.',
   adventureComplete: 'The end of the adventure',
+  merryChristmas: 'Merry Christmas!',
   nextRoom: (host: string) => `Shall we go on? ${host} presses Next room`,
   playAgain: (host: string) => `Once more? ${host} presses Play again`,
   factory: "Santa's Factory",

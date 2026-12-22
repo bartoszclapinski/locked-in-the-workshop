@@ -241,7 +241,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `farewell.test.ts`: the scale never grows; the end is the same for every ms from 26 000 on; the small box is above `PICTURE_BOTTOM`, under the status, left of the moon, and touches no row of `endingLayout`.
 - [x] 7. **All together in one function** (30) — criteria 8, 9 (unit). Commit `feat(037): one function says where everything is at a moment`.
   - `filmFrame.test.ts`: every 50 ms, with 2 and 6 players: at most 40 sprites, and at most 40 whose place, size, angle or alpha is different 16 ms later; the ids and their order do not change inside a shot; a frame asked for after a gap of 3 s is equal to the frame of that moment asked for alone.
-- [ ] 8a. **What the film says** (30) — criterion 7. Commit `feat(037): the wishes and the view of the film`. Nothing uses it yet, the flight still runs.
+- [x] 8a. **What the film says** (30) — criterion 7. Commit `feat(037): the wishes and the view of the film`. Nothing uses it yet, the flight still runs.
   - `strings.ts`: `merryChristmas` „Wesołych Świąt!” / "Merry Christmas!" (`translations.test.ts` checks both).
   - `filmView.test.ts`: all fields in both languages; the status and the sound line; elves of napping players, too; the wishes at 110 px fit between the paddings with 0.6 em for a letter, at least 80 px, and are shown for at least 3 s.
   - Code: `filmView.ts`, `strings.ts`, `sceneParts.ts` (`fillShapes`, used by `EndingScene`).

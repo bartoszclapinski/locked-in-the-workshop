@@ -1,7 +1,8 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { palette } from '../common/palette';
 import { canvasFont, textFont, textPadding } from './fonts';
 import { STATUS } from './hudLayout';
+import type { Shape } from './roomShapes';
 import { HEIGHT, WIDTH } from './screen';
 
 // Drawing shared by the scenes of the TV.
@@ -125,4 +126,16 @@ export function addStatusPill(scene: Phaser.Scene, status: string): Phaser.GameO
   const pill = scene.add.graphics().fillStyle(palette.gold.hex);
   pill.fillRoundedRect((WIDTH - width) / 2, top, width, height, height / 2);
   return [pill, label];
+}
+
+/** Draws the shapes once, one over the other; without their outlines. */
+export function fillShapes(
+  g: Phaser.GameObjects.Graphics,
+  shapes: readonly Shape[],
+): Phaser.GameObjects.Graphics {
+  for (const { points, fill: color, alpha = 1 } of shapes) {
+    const corners = points.map(({ x, y }) => new Phaser.Math.Vector2(x, y));
+    g.fillStyle(color, alpha).fillPoints(corners, true);
+  }
+  return g;
 }

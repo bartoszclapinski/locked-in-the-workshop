@@ -50,8 +50,8 @@ export function sprite(
   return { id, picture, nth: 0, x, y, scale: 1, angle: 0, alpha: 1, ...more };
 }
 
-/** Where the wishes may be at most; the text itself is measured in the test of `filmView.ts`. */
-const WISHES: Box = { x: -568, y: -70, width: 1136, height: 140 };
+/** Where the wishes may be at most: the screen without its paddings. */
+export const WISHES_BOX: Box = { x: -568, y: -70, width: 1136, height: 140 };
 
 /** The box of each picture around its point (0, 0), in its own size. */
 const BOXES: Record<FilmPicture, (nth: number) => Box> = {
@@ -70,7 +70,7 @@ const BOXES: Record<FilmPicture, (nth: number) => Box> = {
     if (house === undefined) throw new Error(`no house ${nth}`);
     return lightsBox(house);
   },
-  wishes: () => WISHES,
+  wishes: () => WISHES_BOX,
   curtain: () => ({ x: 0, y: 0, width: WIDTH, height: HEIGHT }),
 };
 

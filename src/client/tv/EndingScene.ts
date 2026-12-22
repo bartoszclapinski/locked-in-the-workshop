@@ -5,7 +5,6 @@ import { FLIGHT_MS, sleighAt } from './endingFlight';
 import { endingLayout, type EndingText } from './endingLayout';
 import { skyShapes } from './endingShapes';
 import { sameEnding, type EndingView } from './endingView';
-import type { Shape } from './roomShapes';
 import type { TvScreen } from './roomView';
 import {
   addBackground,
@@ -13,6 +12,7 @@ import {
   addSoundLine,
   addStatusPill,
   addText,
+  fillShapes,
   fitCamera,
   measureText,
   pictureScale,
@@ -50,8 +50,8 @@ export class EndingScene extends Phaser.Scene {
   /** Runs at every ending, so nothing may be left from the previous one. */
   create(): void {
     addBackground(this, { key: 'ending-background', x: 0.5, y: 0.5 });
-    fill(this.add.graphics(), skyShapes());
-    this.sleigh = fill(this.add.graphics(), sleighShapes());
+    fillShapes(this.add.graphics(), skyShapes());
+    this.sleigh = fillShapes(this.add.graphics(), sleighShapes());
     this.texts = this.add.container();
     this.openedAt = null;
     this.hasLanded = false;
@@ -105,12 +105,4 @@ export class EndingScene extends Phaser.Scene {
     if (view.status !== '') this.texts.add(addStatusPill(this, view.status));
     this.texts.add(addSoundLine(this, view.soundLine));
   }
-}
-
-function fill(g: Phaser.GameObjects.Graphics, shapes: readonly Shape[]): Phaser.GameObjects.Graphics {
-  for (const { points, fill: color, alpha = 1 } of shapes) {
-    const corners = points.map(({ x, y }) => new Phaser.Math.Vector2(x, y));
-    g.fillStyle(color, alpha).fillPoints(corners, true);
-  }
-  return g;
 }
