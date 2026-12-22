@@ -260,7 +260,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Code: `phoneModel.ts`, `phoneSession.ts`, `main.ts`.
 - [x] 11. **E2E of the film with a jumping clock** (60) — criteria 1, 10, 12, 14–17. Commit `test(037): the ending film in a real browser`. Scenarios below.
 - [x] 12. **E2E of the phones and the sound** (45) — criteria 21, 22, 18 (no errors). Commit `test(037): the phones during the film`. Scenarios below.
-- [ ] 13. **Breakages and the full run** (30). All E2E files, then each breakage below by hand, once, and back. Commit `docs(037): the breakages and the full run`: only the results in the night log and the tick, no broken code.
+- [x] 13. **Breakages and the full run** (30). All E2E files, then each breakage below by hand, once, and back. Commit `docs(037): the breakages and the full run`: only the results in the night log and the tick, no broken code.
 - [ ] 14. **Documents** (45). Test: `npm run check`. Commit `docs(037): the ending film in the documents`.
   - `GDD.md`: section 8 (the film and then the results, instead of the flight of 8 seconds), section 8a (carol until the take-off, bells, fanfare with the wishes), and the phone during the film.
   - `PROTOCOL.md`: `film` in the table of `phoneView`, missing in every other case; the sentence at `ending` ("the TV then shows …"). `v` stays 0.

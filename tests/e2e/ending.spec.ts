@@ -1,8 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
+import { palette } from '../../src/client/common/palette';
 import { FILM_MS } from '../../src/shared/game/film';
 import { lobbyWith } from './fakeTv';
 import { FilmTv, LAST_VIEWS } from './filmTv';
-import { CANVAS, WITHIN_A_SECOND, changedPixels, drawingSize, expectNoProblems, picture } from './pages';
+import {
+  CANVAS,
+  WITHIN_A_SECOND,
+  changedPixels,
+  countPixels,
+  drawingSize,
+  expectNoProblems,
+  picture,
+} from './pages';
 
 // The ending film and the results on the real TV page, with a fake server behind it and a clock that jumps.
 // `adventure-end.spec.ts` plays the whole film in real time.
@@ -21,6 +30,16 @@ const ENGLISH = [
 test.afterEach(async ({ browser }) => {
   await Promise.all(browser.contexts().map((context) => context.close()));
 });
+
+/** In the middle of the big moon, away from its craters. No other shot has its color there. */
+const MOON = { x: 860, y: 300, width: 40, height: 40 };
+
+/** `data-shot` comes from the model; this looks at the picture itself. */
+async function expectMoon(tv: Page, isThere: boolean): Promise<void> {
+  await expect
+    .poll(() => countPixels(tv, MOON, palette.cream.css))
+    .toBe(isThere ? MOON.width * MOON.height : 0);
+}
 
 /** Two equal pictures, 1.5 s apart. */
 async function expectStill(tv: Page): Promise<void> {
@@ -58,10 +77,13 @@ test('the film shows its five shots, also in another language, and then the resu
   });
 
   await test.step('the other shots and the wishes', async () => {
+    await expectMoon(tv, false);
     await film.jumpTo(11_000);
     await film.expectShot('takeOff');
+    await expectMoon(tv, true);
     await film.jumpTo(17_000);
     await film.expectShot('roofs');
+    await expectMoon(tv, false);
     await film.jumpTo(21_600);
     await film.expectShot('christmas');
     await film.jumpTo(23_000);
@@ -126,6 +148,7 @@ test('a lost connection does not stop the film, the lobby does, and the next end
     await film.expectShot('presents');
     await film.jumpTo(12_000);
     await film.expectShot('takeOff');
+    await expectMoon(tv, true);
   });
 
   await test.step('and also after the same view has come again', async () => {
@@ -148,6 +171,9 @@ test('a lost connection does not stop the film, the lobby does, and the next end
     await expect(tv.getByTestId('tv-room')).toBeAttached();
     await film.playEnd();
     await film.expectShot('goodbye');
+    await film.jumpTo(11_000);
+    await film.expectShot('takeOff');
+    await expectMoon(tv, true);
     await film.jumpTo(FILM_MS);
     await expect(tv.getByTestId('tv-done-heading')).toHaveText('Koniec przygody');
   });
