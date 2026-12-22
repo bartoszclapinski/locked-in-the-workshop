@@ -26,7 +26,7 @@ const finished = (changes: Partial<Finished> = {}): Finished => ({
   ...changes,
 });
 const view = (changes: Partial<Finished> = {}, language: 'pl' | 'en' = 'pl'): EndingView => {
-  const made = endingView(finished(changes), language, '');
+  const made = endingView(finished(changes), language, '', '');
   if (made === null) throw new Error('no ending');
   return made;
 };
@@ -34,7 +34,14 @@ const view = (changes: Partial<Finished> = {}, language: 'pl' | 'en' = 'pl'): En
 describe('endingView', () => {
   it('has all texts in both languages', () => {
     expect(view()).toEqual({
-      ...{ scene: 'ending', language: 'pl', status: '', heading: 'Koniec przygody', title: 'Gotowe!' },
+      ...{
+        scene: 'ending',
+        language: 'pl',
+        status: '',
+        soundLine: '',
+        heading: 'Koniec przygody',
+        title: 'Gotowe!',
+      },
       sentences: ['Sanie lecą.', 'Dobranoc!'],
       ...{ result: 'Czas 05:20 · 2 elfy', total: 'Razem 45:10', saved: '' },
       ...{ again: 'Jeszcze raz? Ola naciska Zagraj jeszcze raz', elves: ELF_IDS.slice(0, 2) },
@@ -44,6 +51,7 @@ describe('endingView', () => {
         scene: 'ending',
         language: 'en',
         status: '',
+        soundLine: '',
         heading: 'The end of the adventure',
         title: 'Ready!',
       },
@@ -69,11 +77,15 @@ describe('endingView', () => {
   });
 
   it('keeps the status', () => {
-    expect(endingView(finished(), 'pl', 'Brak')?.status).toBe('Brak');
+    expect(endingView(finished(), 'pl', 'Brak', '')?.status).toBe('Brak');
+  });
+
+  it('keeps the line about the sound', () => {
+    expect(endingView(finished(), 'pl', '', 'Muzyka włączona')?.soundLine).toBe('Muzyka włączona');
   });
 
   it('is nothing for a room without sentences', () => {
-    expect(endingView(finished({ ending: null }), 'pl', '')).toBeNull();
+    expect(endingView(finished({ ending: null }), 'pl', '', '')).toBeNull();
   });
 });
 

@@ -17,7 +17,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     // The TV is drawn by the graphics card, as at home. Without it Chromium draws with the processor, at a higher
     // priority than the server of the game, which then stands still for up to 2 seconds. No card: as before.
-    launchOptions: { args: ['--enable-gpu'] },
+    // Sound waits for a click, as in Chrome at home: every scenario runs without sound unless it clicks or presses a key.
+    // `user-gesture-required` would not do: it locks only audio and video elements, and lets Web Audio start at once.
+    launchOptions: { args: ['--enable-gpu', '--autoplay-policy=document-user-activation-required'] },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

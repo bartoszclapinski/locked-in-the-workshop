@@ -56,6 +56,15 @@ const HINT_WIDTH = RIGHT_EDGE - RIGHT - 2 * HINT.paddingX;
 /** Under both columns, which always end at the bottom, so the level and the reminder of full screen never move. */
 const LEVEL_TOP = BOTTOM + 6;
 
+/**
+ * Above the tagline: the margins under both columns belong to the reminder of full screen and the level alone. Not with
+ * the status pill, which would cover it.
+ */
+const SOUND_LINE = { top: 24, size: 18 };
+
+/** The key M, or instead of it the request to turn on the sound or the note after M. */
+const soundOrKey = ({ soundLine, musicKey }: LobbyView): string => (soundLine === '' ? musicKey : soundLine);
+
 const EMPTY_TILE_KEY = 'lobby-empty-tile';
 
 /** How to join (left) and who is already in (right). Redraws only when the view or the size of the drawing changes. */
@@ -109,6 +118,10 @@ export class LobbyScene extends Phaser.Scene {
     this.changing.add(addText(this, RIGHT, LEVEL_TOP, view.level, SMALL, palette.soft.css));
     this.changing.add(addText(this, LEFT, LEVEL_TOP, view.fullScreen, SMALL, palette.soft.css));
     if (view.status !== '') this.changing.add(addStatusPill(this, view.status));
+    else
+      this.changing.add(
+        addText(this, LEFT, SOUND_LINE.top, soundOrKey(view), SOUND_LINE.size, palette.muted.css),
+      );
   }
 
   private drawHeadings(t: typeof strings.pl): void {

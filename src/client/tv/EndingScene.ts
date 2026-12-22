@@ -10,6 +10,7 @@ import type { TvScreen } from './roomView';
 import {
   addBackground,
   addLanguageLabel,
+  addSoundLine,
   addStatusPill,
   addText,
   fitCamera,
@@ -101,6 +102,7 @@ export class EndingScene extends Phaser.Scene {
     this.texts.add(g);
     this.texts.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
     if (view.status !== '') this.texts.add(addStatusPill(this, view.status));
+    this.texts.add(addSoundLine(this, view.soundLine));
   }
 }
 

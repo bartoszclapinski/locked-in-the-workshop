@@ -105,6 +105,16 @@ export function addLanguageLabel(
   return label.setInteractive({ useHandCursor: true }).on('pointerdown', onSwitchLanguage);
 }
 
+/** Under the strip of the room, which ends at 696: it covers nothing. */
+const SOUND_LINE = { y: 704, size: 16 };
+
+/** The request to turn on the sound, or the note after M, small at the bottom; nothing when empty. */
+export function addSoundLine(scene: Phaser.Scene, text: string): Phaser.GameObjects.Text[] {
+  if (text === '') return [];
+  const { y, size } = SOUND_LINE;
+  return [addText(scene, WIDTH / 2, y, text, size, palette.muted.css).setOrigin(0.5)];
+}
+
 /** The connection status at the top of the screen. */
 export function addStatusPill(scene: Phaser.Scene, status: string): Phaser.GameObjects.GameObject[] {
   const { top, height, size, extra } = STATUS;

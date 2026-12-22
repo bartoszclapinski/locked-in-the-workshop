@@ -16,7 +16,7 @@ import { factoryView } from './factoryView';
 import { GDD_FLOORS, mapOf, measured } from './testFactory';
 
 const layoutOf = (roomCounts: readonly number[], language: Language, next = 1): FactoryLayout =>
-  factoryLayout(factoryView(mapOf(roomCounts, next), language, ''), measured);
+  factoryLayout(factoryView(mapOf(roomCounts, next), language, '', ''), measured);
 
 /** Where the text is drawn; a line is 1.25 of the size high. */
 function boxOf({ text, size, x, centerY, centered }: FactoryText): Box {
@@ -56,7 +56,7 @@ const CASES = MAPS.flatMap(([name, map]) =>
 );
 
 describe.each(CASES)('$name in $language', ({ map, language }) => {
-  const view = factoryView(map, language, '');
+  const view = factoryView(map, language, '', '');
   const layout = factoryLayout(view, measured);
   const { rooms, floors, title, sentence } = layout;
   const texts = [title, sentence, ...floors.map(({ name }) => name), ...rooms.map(({ name }) => name)];
@@ -114,7 +114,7 @@ describe.each(CASES)('$name in $language', ({ map, language }) => {
 
 it('the map of the family has ten rooms on four floors, and none of their names is cut', () => {
   for (const language of ['pl', 'en'] as const) {
-    const { rooms, floors } = factoryLayout(factoryView(familyMap(6), language, ''), measured);
+    const { rooms, floors } = factoryLayout(factoryView(familyMap(6), language, '', ''), measured);
     const names = rooms.map(({ name }) => name.text);
     expect([names.length, floors.length]).toEqual([10, 4]);
     expect(names[5]).toBe({ pl: 'Warsztat zabawek', en: 'Toy Workshop' }[language]);
@@ -169,7 +169,7 @@ describe('factoryLayout', () => {
   it('cuts a name that is too long, and never makes it smaller than 24 px', () => {
     const long = { pl: 'Bardzo długa nazwa pokoju bez końca', en: 'x' };
     const map = { ...mapOf([2]), floors: [{ name: long, rooms: [long, long, long] }] };
-    const { rooms, floors } = factoryLayout(factoryView(map, 'pl', ''), measured);
+    const { rooms, floors } = factoryLayout(factoryView(map, 'pl', '', ''), measured);
     for (const { box, name } of rooms) {
       expect(name).toMatchObject({ size: 24 });
       expect(name.text).toMatch(/^Bardzo.*…$/);

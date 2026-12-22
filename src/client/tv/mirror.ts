@@ -53,7 +53,14 @@ function lobbyElements(view: LobbyView): HTMLElement[] {
     textElement('tv-hint', view.hint),
     textElement('tv-level', view.level),
     textElement('tv-full-screen', view.fullScreen),
+    musicKeyElement(view),
   ];
+}
+
+function musicKeyElement({ musicKey, musicOn }: LobbyView): HTMLElement {
+  const key = textElement('tv-music-key', musicKey);
+  key.dataset.music = musicOn ? 'on' : 'off';
+  return key;
 }
 
 const tileText = ({ x, y }: Tile): string => `${x},${y}`;
@@ -177,6 +184,7 @@ export function renderMirror(container: Element, view: TvScreen): void {
   container.replaceChildren(
     textElement('tv-language', strings[view.language].switchLanguage),
     textElement('tv-status', view.status),
+    textElement('tv-sound-line', view.soundLine),
     ...sceneElements(view),
   );
 }

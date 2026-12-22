@@ -2,6 +2,7 @@ import type { Language } from '../../shared/i18n/language';
 import type { ElfId } from '../../shared/lobby/elves';
 import { MAX_PLAYERS } from '../../shared/lobby/lobby';
 import { levelLine } from '../common/levelLine';
+import { soundLine } from './sound/soundState';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
@@ -37,9 +38,16 @@ export interface LobbyView {
   readonly level: string;
   /** The key for full screen; empty when the browser is in full screen already or has no such key. */
   readonly fullScreen: string;
+  /** The key M; empty without Web Audio, where it does nothing. */
+  readonly musicKey: string;
+  /** The setting of the key M. */
+  readonly musicOn: boolean;
+  /** The request to turn on the sound, or the note after M; usually empty. */
+  readonly soundLine: string;
 }
 
-export function lobbyView({ status, lobby, remindsOfFullScreen }: TvModel, language: Language): LobbyView {
+export function lobbyView(model: TvModel, language: Language): LobbyView {
+  const { status, lobby, remindsOfFullScreen } = model;
   const t = strings[language];
   const players = lobby?.players ?? [];
   const joinUrl = lobby?.joinUrl ?? null;
@@ -63,5 +71,8 @@ export function lobbyView({ status, lobby, remindsOfFullScreen }: TvModel, langu
     hint: lobby === null ? '' : hint,
     level: lobby === null ? '' : levelLine(lobby, language),
     fullScreen: remindsOfFullScreen ? t.fullScreen : '',
+    musicKey: model.sound === 'none' ? '' : t.musicKey,
+    musicOn: model.musicOn,
+    soundLine: soundLine(model, language),
   };
 }

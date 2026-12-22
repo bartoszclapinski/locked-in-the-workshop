@@ -18,6 +18,7 @@ import {
   NAPPING_ALPHA,
   addBackground,
   addLanguageLabel,
+  addSoundLine,
   addStatusPill,
   addText,
   fitCamera,
@@ -119,6 +120,7 @@ export class FactoryScene extends Phaser.Scene {
     for (const { name, state } of layout.rooms) this.addText(name, NAME_COLORS[state]);
     this.factory.add(addLanguageLabel(this, strings[view.language].switchLanguage, this.onSwitchLanguage));
     if (view.status !== '') this.factory.add(addStatusPill(this, view.status));
+    this.factory.add(addSoundLine(this, view.soundLine));
   }
 
   private addText({ text, size, bold, x, centerY, centered }: FactoryText, color: string): void {

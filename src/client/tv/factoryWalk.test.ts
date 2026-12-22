@@ -18,7 +18,7 @@ function allMaps(floors: number): number[][] {
 const maps = [1, 2, 3, 4].flatMap(allMaps);
 
 const layoutOf = (roomCounts: readonly number[], next: number) =>
-  factoryLayout(factoryView(mapOf(roomCounts, next), 'pl', ''), measured);
+  factoryLayout(factoryView(mapOf(roomCounts, next), 'pl', '', ''), measured);
 
 const places = groupPlaces(6);
 /** All six elves with the arrow. */

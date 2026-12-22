@@ -20,6 +20,7 @@ function view(language: 'pl' | 'en', count: number, changes: Partial<EndingView>
       scene: 'ending',
       language,
       status: '',
+      soundLine: '',
       heading: t.adventureComplete,
       title: 'Santa jest na nogach!',
     },

@@ -11,6 +11,8 @@ export interface FactoryView {
   readonly language: Language;
   /** Empty when connected. */
   readonly status: string;
+  /** The request to turn on the sound, or the note after M; usually empty. */
+  readonly soundLine: string;
   readonly title: string;
   /** Which room is the next one. */
   readonly sentence: string;
@@ -24,7 +26,12 @@ export interface FactoryView {
   readonly elves: TvMapView['players'];
 }
 
-export function factoryView(map: TvMapView, language: Language, status: string): FactoryView {
+export function factoryView(
+  map: TvMapView,
+  language: Language,
+  status: string,
+  soundLine: string,
+): FactoryView {
   const { next } = map;
   const t = strings[language];
   let count = 0;
@@ -34,7 +41,7 @@ export function factoryView(map: TvMapView, language: Language, status: string):
   }));
   const nextName = floors.flatMap(({ rooms }) => rooms)[next]?.name ?? '';
   return {
-    ...{ scene: 'map', language, status, title: t.factory, sentence: t.nextRoomIs(nextName) },
+    ...{ scene: 'map', language, status, soundLine, title: t.factory, sentence: t.nextRoomIs(nextName) },
     ...{ floors, next, elves: map.players },
   };
 }

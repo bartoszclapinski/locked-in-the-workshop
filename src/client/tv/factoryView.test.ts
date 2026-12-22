@@ -23,8 +23,8 @@ const map: TvMapView = {
 
 describe('factoryView', () => {
   it('has all names, the state of every room and the sentence with the next one', () => {
-    expect(factoryView(map, 'pl', '')).toEqual({
-      ...{ scene: 'map', language: 'pl', status: '', title: 'Fabryka Mikołaja', next: 1 },
+    expect(factoryView(map, 'pl', '', '')).toEqual({
+      ...{ scene: 'map', language: 'pl', status: '', soundLine: '', title: 'Fabryka Mikołaja', next: 1 },
       sentence: 'Następny pokój: Korytarz',
       floors: [
         {
@@ -41,7 +41,7 @@ describe('factoryView', () => {
   });
 
   it('counts the rooms through the floors, also in English', () => {
-    expect(factoryView({ ...map, next: 2 }, 'en', 'Connecting…')).toMatchObject({
+    expect(factoryView({ ...map, next: 2 }, 'en', 'Connecting…', '')).toMatchObject({
       ...{ language: 'en', status: 'Connecting…', title: "Santa's Factory", sentence: 'Next room: Attic' },
       floors: [
         {
@@ -58,17 +58,18 @@ describe('factoryView', () => {
 });
 
 describe('sameFactory', () => {
-  const view = factoryView(map, 'pl', '');
+  const view = factoryView(map, 'pl', '', '');
 
   it('does not notice the elves', () => {
     const players = map.players.map(({ elf }) => ({ elf, connected: true }));
-    expect(sameFactory(view, factoryView({ ...map, players }, 'pl', ''))).toBe(true);
+    expect(sameFactory(view, factoryView({ ...map, players }, 'pl', '', ''))).toBe(true);
   });
 
   it.each([
-    ['the language', factoryView(map, 'en', '')],
-    ['the status', factoryView(map, 'pl', 'Łączenie…')],
-    ['the next room', factoryView({ ...map, next: 2 }, 'pl', '')],
+    ['the language', factoryView(map, 'en', '', '')],
+    ['the status', factoryView(map, 'pl', 'Łączenie…', '')],
+    ['the next room', factoryView({ ...map, next: 2 }, 'pl', '', '')],
+    ['the line about the sound', factoryView(map, 'pl', '', 'Muzyka włączona')],
   ])('notices %s', (_case, other) => {
     expect(sameFactory(view, other)).toBe(false);
   });

@@ -49,7 +49,7 @@ const DONE: DoneView = {
 
 const HUD_PL = { number: 'Pokój 1', name: 'Pokój testowy', safe: null };
 const ROOM_VIEW: RoomView = {
-  ...{ scene: 'room', language: 'pl', status: '' },
+  ...{ scene: 'room', language: 'pl', status: '', soundLine: '' },
   ...{ room, players, objects, plates: [], items: [], feedLines: [], plateLines: [], done: null },
   ...{ hud: HUD_PL, clock: { openedAt: NOW } },
 };
@@ -115,6 +115,13 @@ describe('tvScreen', () => {
     expect(tvScreen(playing, 'pl')).not.toHaveProperty('dark');
   });
 
+  it('has the line about the sound, on the map and in the room alike', () => {
+    expect(tvScreen({ ...playing, sound: 'locked' }, 'en')).toMatchObject({
+      soundLine: 'Click or press a key to turn on the sound.',
+    });
+    expect(tvScreen({ ...playing, sound: 'on' }, 'pl')).toMatchObject({ soundLine: '' });
+  });
+
   it('is the map between two rooms, with the status', () => {
     const map = {
       scene: 'map',
@@ -131,9 +138,9 @@ describe('tvScreen', () => {
       ],
     } as const;
     const walking = applyMessage(playing, { v: 0, t: 'tvView', ...map }, NOW);
-    expect(tvScreen(walking, 'en')).toEqual(factoryView(map, 'en', ''));
+    expect(tvScreen(walking, 'en')).toEqual(factoryView(map, 'en', '', ''));
     const lost = applyStatus(walking, 'disconnected');
-    expect(tvScreen(lost, 'pl')).toEqual(factoryView(map, 'pl', strings.pl.disconnected));
+    expect(tvScreen(lost, 'pl')).toEqual(factoryView(map, 'pl', strings.pl.disconnected, ''));
   });
 
   it('reminds of full screen only in the lobby', () => {
@@ -166,6 +173,7 @@ describe('tvScreen', () => {
       scene: 'room',
       language: 'en',
       status: '',
+      soundLine: '',
       room,
       players,
       objects,
@@ -215,6 +223,7 @@ describe('tvScreen', () => {
       scene: 'room',
       language: 'pl',
       status: 'Brak połączenia z serwerem – ponowne łączenie…',
+      soundLine: '',
       room,
       players,
       objects,
@@ -278,7 +287,7 @@ describe('the ending of the story', () => {
 
   it('is a screen of its own, with the status', () => {
     const end = applyMessage(playing, { v: 0, t: 'tvView', ...over, ending }, NOW);
-    expect(tvScreen(end, 'en')).toEqual(endingView({ ...over, ending }, 'en', ''));
+    expect(tvScreen(end, 'en')).toEqual(endingView({ ...over, ending }, 'en', '', ''));
     expect(tvScreen(end, 'pl').scene).toBe('ending');
     const lost = applyStatus(end, 'disconnected');
     expect(tvScreen(lost, 'pl')).toMatchObject({ scene: 'ending', status: strings.pl.disconnected });
@@ -356,6 +365,7 @@ describe('sameTexts', () => {
   it.each<[string, Partial<RoomView>]>([
     ['another language', { language: 'en' }],
     ['another status', { status: 'Brak połączenia' }],
+    ['another line about the sound', { soundLine: 'Muzyka wyłączona' }],
     ['a missing player', { players: [ola] }],
     ['a new player', { players: [ola, kuba, { ...kuba, name: 'Ala', elf: 'keenEar' }] }],
     ['another order', { players: [kuba, ola] }],

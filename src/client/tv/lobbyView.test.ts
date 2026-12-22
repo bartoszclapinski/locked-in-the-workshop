@@ -54,6 +54,9 @@ describe('lobbyView', () => {
       hint: '',
       level: '',
       fullScreen: '',
+      musicKey: 'M: muzyka',
+      musicOn: true,
+      soundLine: '',
       tiles: [null, null, null, null, null, null],
     });
   });
@@ -71,8 +74,32 @@ describe('lobbyView', () => {
       hint: 'Gdy wszyscy będą gotowi, gospodarz naciska Start na telefonie',
       level: 'Poziom: Normalny',
       fullScreen: '',
+      musicKey: 'M: muzyka',
+      musicOn: true,
+      soundLine: '',
       tiles: [null, null, null, null, null, null],
     });
+  });
+
+  it.each([
+    ['none', 'pl', '', ''],
+    ['locked', 'pl', 'M: muzyka', 'Kliknij albo naciśnij klawisz, żeby włączyć dźwięk.'],
+    ['locked', 'en', 'M: music', 'Click or press a key to turn on the sound.'],
+    ['on', 'pl', 'M: muzyka', ''],
+    ['on', 'en', 'M: music', ''],
+  ] as const)('with the sound %s in %s has the key %o and the line %o', (sound, language, key, line) => {
+    const view = lobbyView({ ...connectedTv([]), sound }, language);
+    expect([view.musicKey, view.soundLine]).toEqual([key, line]);
+  });
+
+  it('says whether the music is on', () => {
+    expect(lobbyView({ ...connectedTv([]), musicOn: false }, 'pl').musicOn).toBe(false);
+  });
+
+  it('shows the note after M instead of the line', () => {
+    const model = { ...connectedTv([]), sound: 'on' as const, musicNote: { on: false, until: 2000 } };
+    expect(lobbyView(model, 'pl').soundLine).toBe('Muzyka wyłączona');
+    expect(lobbyView(model, 'en').soundLine).toBe('Music off');
   });
 
   it('puts the players first and fills up with empty places', () => {
@@ -191,7 +218,14 @@ describe('lobbyView', () => {
 
   it('changes only the language of a connected lobby', () => {
     const model = connectedTv(['Ola', 'Kuba']);
-    const { hint, level } = lobbyView(model, 'en');
-    expect(lobbyView(model, 'en')).toEqual({ ...lobbyView(model, 'pl'), language: 'en', hint, level });
+    const { hint, level, musicKey } = lobbyView(model, 'en');
+    expect(musicKey).toBe('M: music');
+    expect(lobbyView(model, 'en')).toEqual({
+      ...lobbyView(model, 'pl'),
+      language: 'en',
+      hint,
+      level,
+      musicKey,
+    });
   });
 });

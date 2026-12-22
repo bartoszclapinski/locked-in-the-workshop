@@ -9,6 +9,7 @@ import { feedLines } from './feedLines';
 import { hudView, type HudView, type RoomClock } from './hudView';
 import { lobbyView, type LobbyView } from './lobbyView';
 import { plateLines, type PlateLine } from './plateLines';
+import { soundLine } from './sound/soundState';
 import { strings } from './strings';
 import type { TvModel } from './tvModel';
 
@@ -18,6 +19,8 @@ export interface RoomView {
   readonly language: Language;
   /** Empty when connected. */
   readonly status: string;
+  /** The request to turn on the sound, or the note after M; usually empty. */
+  readonly soundLine: string;
   readonly room: TvRoom;
   /** In joining order. */
   readonly players: readonly TvPlayer[];
@@ -45,13 +48,15 @@ export function tvScreen(model: TvModel, language: Language): TvScreen {
   const { game } = model;
   if (game === null) return lobbyView(model, language);
   const status = model.status === 'connected' ? '' : strings[language][model.status];
-  if (game.scene === 'map') return factoryView(game, language, status);
-  const ending = endingView(game, language, status);
+  const line = soundLine(model, language);
+  if (game.scene === 'map') return factoryView(game, language, status, line);
+  const ending = endingView(game, language, status, line);
   if (ending !== null) return ending;
   return {
     scene: 'room',
     language,
     status,
+    soundLine: line,
     room: game.room,
     players: game.players,
     objects: game.objects,
@@ -113,11 +118,12 @@ export function sameLines(a: RoomView, b: RoomView): boolean {
   return isSame(a.feedLines, b.feedLines) && isSame(a.plateLines, b.plateLines);
 }
 
-/** Whether the strip, the card at the end, the language label and the status look the same; the tiles, the objects, the plates and the items do not matter. */
+/** Whether the strip, the card at the end, the language label, the status and the line about the sound look the same; the tiles, the objects, the plates and the items do not matter. */
 export function sameTexts(a: RoomView, b: RoomView): boolean {
   return (
     a.language === b.language &&
     a.status === b.status &&
+    a.soundLine === b.soundLine &&
     sameDone(a.done, b.done) &&
     a.players.length === b.players.length &&
     a.players.every(({ name, elf, connected }, i) => {

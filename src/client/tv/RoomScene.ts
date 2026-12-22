@@ -40,6 +40,7 @@ import {
   NAPPING_ALPHA,
   addBackground,
   addLanguageLabel,
+  addSoundLine,
   addStatusPill,
   addText,
   fitCamera,
@@ -433,6 +434,7 @@ export class RoomScene extends Phaser.Scene {
     const label = strings[view.language].switchLanguage;
     this.texts.add(addLanguageLabel(this, label, this.onSwitchLanguage, LABEL));
     if (view.status !== '') this.texts.add(addStatusPill(this, view.status));
+    this.texts.add(addSoundLine(this, view.soundLine));
   }
 
   /** The room stays in the background, under a dark layer. */
