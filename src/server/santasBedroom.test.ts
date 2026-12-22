@@ -79,20 +79,39 @@ describe("the adventure up to Santa's Bedroom", () => {
       expect(end.seconds).toBeGreaterThan(0);
       for (const [elf, phone] of phones) {
         const done = await receive(phone, 'phoneView', ({ screen }) => screen === 'done');
-        expect(done).toMatchObject({ hasNextRoom: false, isHost: elf === 'strongman' });
+        expect(done).toMatchObject({ hasNextRoom: false, isHost: elf === 'strongman', film: true });
       }
       expect(await (await openTv(server)).next()).toEqual(end);
 
       checkSecrets(frames, play, codeIn(room));
+      checkFilm(frames);
 
       const ear = family.phoneOf('keenEar');
       send(ear, { t: 'playAgain' });
       expect(await receive(ear, 'error')).toMatchObject({ code: 'notAllowed' });
+      const again = family.frames();
       expect(await family.playAgain()).toMatchObject({ scene: 'room', room: { id: 'packing-room-v1' } });
+      await family.everyPhone('pad');
+      for (const [elf, sent] of again.phones) {
+        expect(sent.length, elf).toBeGreaterThan(0);
+        expect(sent.join('\n'), elf).not.toContain('"film"');
+      }
     },
     60_000,
   );
 });
+
+/** Only the end itself says that a film comes, and only to the phones: the TV knows it from the ending. */
+function checkFilm(frames: Frames): void {
+  expect(frames.tv.join('\n')).not.toContain('"film"');
+  for (const [elf, sent] of frames.phones) {
+    const isDone = (raw: string): boolean => raw.includes('"screen":"done"');
+    const first = sent.findIndex((raw) => raw.includes('"film"'));
+    expect(first, elf).toBeGreaterThan(20);
+    expect(isDone(sent[first] ?? ''), elf).toBe(true);
+    expect(sent.slice(0, first).filter(isDone), elf).toEqual([]);
+  }
+}
 
 /** What was sent in the bedroom; `play` knows who carried what. */
 function checkSecrets(frames: Frames, play: RecordedPlay, code: string): void {

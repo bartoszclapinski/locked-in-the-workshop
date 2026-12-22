@@ -192,7 +192,11 @@ describe('the way through three rooms', () => {
     const views = async (): Promise<boolean[]> => {
       const back = await returning(server, pair.kuba);
       pair.kuba = back;
-      return [(await receive(back, 'phoneView')).hasNextRoom];
+      const view = await receive(back, 'phoneView');
+      // These rooms have no ending, so no end of them has a film.
+      expect(view).toMatchObject({ screen: 'done' });
+      expect(view).not.toHaveProperty('film');
+      return [view.hasNextRoom];
     };
     expect(await views()).toEqual([true]);
     await goOn(pair);

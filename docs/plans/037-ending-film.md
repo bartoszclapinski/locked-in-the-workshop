@@ -220,7 +220,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `phoneView.test.ts`: "says that a film comes only after the end of a last room with an ending" (`film: true` for every player); without `ending`, with `hasNextRoom`, before the end and on the way the key is missing.
   - `protocol.test.ts`: a round trip of `done` with `film: true`; `film` of `false`, `1`, `'true'` and `null` is refused with `invalid field film in phoneView`; without it the message has no such key.
   - Code: `film.ts`, `index.ts`, `phoneView.ts`, `protocol.ts`.
-- [ ] 2. **The same over a real WebSocket** (20) — criterion 25. Commit `test(037): no message before the end says that a film will come`.
+- [x] 2. **The same over a real WebSocket** (20) — criterion 25. Commit `test(037): no message before the end says that a film will come`.
   - `santasBedroom.test.ts`: every phone gets `film: true` with `done`; in the raw frames of every phone before this message, from the end of the Packing Room on, there is no `"film"`; also not in any frame of the TV; the first room of the next game is without it.
   - `adventure.test.ts` "tells the phones at the end of a room whether there is a next one": no `film` at the end of the three small rooms, which have no `ending`.
 - [ ] 3. **The clock of the film** (45) — criteria 1, 2, 9, 12, 13, 15, 17 (unit). Commit `feat(037): when the film starts and which shot it shows`.
