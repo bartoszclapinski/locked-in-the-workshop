@@ -258,7 +258,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `phoneModel.test.ts`: a `done` with `film` after the pad or the walk → `filmPlaying`; after no view, or after a view without an elf → not; the same view again and another host → unchanged; after `endFilm` the same view does not start it again; the lobby ends it, and the next end starts it again; `replaced` and a refused return clear it; `playAgain` sends nothing during it and is sent after it.
   - `phoneSession.test.ts`: `filmPlaying` until 25 999 ms and not at 26 000; a view and a reconnect at 10 s do not move the end; the lobby at 10 s leaves no timer; `close()` leaves no timer.
   - Code: `phoneModel.ts`, `phoneSession.ts`, `main.ts`.
-- [ ] 11. **E2E of the film with a jumping clock** (60) — criteria 1, 10, 12, 14–17. Commit `test(037): the ending film in a real browser`. Scenarios below.
+- [x] 11. **E2E of the film with a jumping clock** (60) — criteria 1, 10, 12, 14–17. Commit `test(037): the ending film in a real browser`. Scenarios below.
 - [ ] 12. **E2E of the phones and the sound** (45) — criteria 21, 22, 18 (no errors). Commit `test(037): the phones during the film`. Scenarios below.
 - [ ] 13. **Breakages and the full run** (30). All E2E files, then each breakage below by hand, once, and back. Commit `docs(037): the breakages and the full run`: only the results in the night log and the tick, no broken code.
 - [ ] 14. **Documents** (45). Test: `npm run check`. Commit `docs(037): the ending film in the documents`.

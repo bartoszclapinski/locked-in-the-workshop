@@ -34,6 +34,8 @@ export const LAST_VIEWS = lastViews();
 export class FilmTv {
   private socket: WebSocketRoute | undefined;
   private isLost = false;
+  /** How many times the page has got a connection with a message. */
+  connections = 0;
   /** When the film began, on the clock of the page. */
   private start = 0;
   tv!: Page;
@@ -55,6 +57,7 @@ export class FilmTv {
       await page.routeWebSocket(/\/ws/, async (route) => {
         if (film.isLost) return route.close();
         film.socket = route;
+        film.connections++;
         route.send(JSON.stringify(film.last));
       });
     });
