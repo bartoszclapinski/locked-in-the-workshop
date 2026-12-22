@@ -15,6 +15,8 @@ export type Effect =
   | { readonly type: 'push'; readonly blockedText: LocalizedText }
   /** Does what the Magnifier does at the object of the rule. */
   | { readonly type: 'showCloseUp' }
+  /** Counts one public mistake; the TV only hears that the count grew. */
+  | { readonly type: 'mistake' }
   /**
    * Ends the game for everybody, so the effects after this one are not applied; `title` is for the end screen. `ending`
    * are the sentences with which the story ends when this is the last room; left out = there are none.
@@ -64,6 +66,7 @@ function readEffect(value: unknown, place: string): Effect {
       return { type, blockedText: readLocalized(blockedText, `${place}.blockedText`) };
     }
     case 'showCloseUp':
+    case 'mistake':
       readFields(value, place, ['type']);
       return { type };
     case 'completeRoom': {

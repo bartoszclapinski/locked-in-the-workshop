@@ -299,6 +299,7 @@ describe('Action', () => {
       thing('bell', 0, 0, [when([], says('Raz.', 'One.'), sets('rung'), says('Dwa.', 'Two.'))]),
       thing('silent', 7, 0, [when([], sets('touched'))]),
       thing('forTiny', 4, 0, [when([{ type: 'skill', elf: 'tiny' }], says('Cześć.', 'Hello.'))]),
+      thing('buzzer', 0, 3, [when([], says('Źle.', 'Wrong.'), { type: 'mistake' })]),
     ],
   });
 
@@ -311,6 +312,21 @@ describe('Action', () => {
   /** p1 stands on the tile, p2 far from everything. */
   const at = (tile: Tile, more: Partial<GameState> = {}): GameState =>
     Object.freeze({ ...withTiles({ strongman: tile, tiny: far }), ...more });
+
+  it('counts one mistake for every rule with the effect mistake that runs', () => {
+    const once = act(at({ x: 1, y: 3 }));
+    expect(once.mistakes).toBe(1);
+    expect(act(once, 'p1', DOUBLE_TAP_MS).mistakes).toBe(2);
+  });
+
+  it('gives the message of the rule with the effect mistake too', () => {
+    expect(act(at({ x: 1, y: 3 })).toasts).toEqual({ p1: { number: 1, text: { pl: 'Źle.', en: 'Wrong.' } } });
+  });
+
+  it('counts no mistake for a rule without the effect', () => {
+    expect(act(at({ x: 0, y: 5 })).mistakes).toBe(0);
+    expect(act(at({ x: 1, y: 2 })).mistakes).toBe(0);
+  });
 
   it('shows the message of the object next to the elf, only to this player', () => {
     const game = at({ x: 0, y: 5 });

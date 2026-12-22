@@ -18,6 +18,7 @@ describe('readRules', () => {
           { type: 'push', blockedText: text },
           message,
           { type: 'showCloseUp' },
+          { type: 'mistake' },
           { type: 'completeRoom', title: text },
         ],
       },
@@ -141,6 +142,11 @@ describe('readRules', () => {
       'an unknown field of showCloseUp',
       effect({ type: 'showCloseUp', object: 'safe' }),
       'rules[0].effects[1].object is not a known field',
+    ],
+    [
+      'mistake with a text',
+      effect({ type: 'mistake', text }),
+      'rules[0].effects[1].text is not a known field',
     ],
     [
       'completeRoom without a title',

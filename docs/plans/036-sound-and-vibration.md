@@ -405,7 +405,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `gameState.test.ts`: "opens a room with no mistakes"; "keeps the count when a player leaves, returns or loses the seat".
   - `nextRoom.test.ts`: "opens the next room with no mistakes" (a finished room with `mistakes: 4`). `savedGame.test.ts`: "saves no count of mistakes" (`Object.keys(savedAfter(…))` are exactly `version, room, level, seed, lastRoomId, seconds`) and "plays on with no mistakes" (`playOn(…).mistakes === 0`). These may pass at once (the reset comes from `gameAfterLobbyChange(null)`); they guard it.
   - Code: `gameState.ts`, `reduceGame.ts` `typeCode`. Every literal `GameState` in tests gets `mistakes: 0` (`tsc` lists them: `gameState.test.ts`, `phoneView.test.ts`, `playAgain.test.ts`, `reduceGame.test.ts`, `nextRoom.test.ts`, `tvView.test.ts`, `content/rooms/rooms.test.ts`, verified by `grep wrongCodes: {`).
-- [ ] 3. **The effect `mistake`** (30) — criterion 9 (unit). Commit `feat(036): the room effect mistake`.
+- [x] 3. **The effect `mistake`** (30) — criterion 9 (unit). Commit `feat(036): the room effect mistake`.
   - `rules.test.ts`: "reads the effect mistake without fields" (`{ type: 'mistake' }`); "refuses mistake with any other field" (`{ type: 'mistake', text: … }` throws an error that names `….effects[0]` and the field, in the format of the existing field check).
   - `reduceGame.test.ts`, with a small room of `testKeypadRoom.ts`-style or an inline room: "counts one mistake for every rule with the effect that runs" (two presses → 2); "gives the message of the same rule too"; "a rule without it counts nothing".
   - Code: `rules.ts` (type, reader), `reduceGame.ts` `applyEffect`.

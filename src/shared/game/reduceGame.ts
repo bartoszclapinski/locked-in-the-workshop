@@ -199,5 +199,7 @@ function applyEffect(game: GameState, id: PlayerId, objectId: string, effect: Si
       return withoutFlag(game, effect.flag);
     case 'showCloseUp':
       return game.inspecting[id] === objectId ? game : withCloseUp(game, id, objectId);
+    case 'mistake':
+      return { ...game, mistakes: game.mistakes + 1 };
   }
 }
