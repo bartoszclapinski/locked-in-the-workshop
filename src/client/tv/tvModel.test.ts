@@ -3,7 +3,14 @@ import { TEST_PLACE } from '../../shared/game/testTvInfo';
 import type { TvItem } from '../../shared/game/tvView';
 import type { TvLobbyPlayer } from '../../shared/lobby/views';
 import type { ServerMessage } from '../../shared/protocol';
-import { applyMessage, applyStatus, initialTvModel, withoutOldFeedings, type LobbyInfo } from './tvModel';
+import {
+  applyMessage,
+  applyStatus,
+  initialTvModel,
+  withoutOldFeedings,
+  type LobbyInfo,
+  withSound,
+} from './tvModel';
 
 const NOW = 1000;
 
@@ -231,4 +238,20 @@ describe('the moment at which the room opened', () => {
       }
     },
   );
+});
+
+describe('the sound of the tv model', () => {
+  it('starts while the browser has not said whether it allows sound', () => {
+    expect(initialTvModel.sound).toBe('starting');
+  });
+
+  it('changes only the sound', () => {
+    const before = { ...initialTvModel, status: 'connected' as const };
+    expect(withSound(before, 'locked')).toEqual({ ...before, sound: 'locked' });
+    expect(withSound(withSound(before, 'locked'), 'on').sound).toBe('on');
+  });
+
+  it('gives back the same model when the sound does not change', () => {
+    expect(withSound(initialTvModel, 'starting')).toBe(initialTvModel);
+  });
 });

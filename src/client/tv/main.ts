@@ -14,8 +14,13 @@ import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
 import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
 import { tvScreen } from './roomView';
+import { createEffects } from './sound/effects';
+import { soundCues } from './sound/soundCues';
+import { isTicking } from './sound/soundState';
+import { createTicker } from './sound/ticker';
+import { createWebAudioOutput } from './sound/webAudioOutput';
 import { strings } from './strings';
-import { applyMessage, applyStatus, initialTvModel, withoutOldFeedings } from './tvModel';
+import { applyMessage, applyStatus, initialTvModel, withSound, withoutOldFeedings } from './tvModel';
 import { keepScreenOn } from './wakeLock';
 
 const mirror = document.createElement('div');
@@ -23,11 +28,17 @@ mirror.className = 'mirror';
 mirror.ariaLive = 'polite';
 document.body.append(mirror);
 
-let model = initialTvModel;
+// One audio context for the whole page, made at once: only then can it know that sound is allowed without a click.
+const output = createWebAudioOutput(window);
+const effects = output === null ? null : createEffects(output);
+const ticker = output === null ? null : createTicker((isTock) => effects?.tick(isTock));
+
+let model = withSound(initialTvModel, output === null ? 'none' : 'starting');
 const language = createLanguageSetting('tv', () => localStorage);
 let view = tvScreen(model, language.current);
 
 function refresh(): void {
+  ticker?.update(isTicking(model) && model.sound === 'on');
   view = tvScreen(model, language.current);
   renderMirror(mirror, view);
   document.documentElement.lang = view.language;
@@ -68,9 +79,30 @@ watchFullScreen(location.hostname, matchMedia('(display-mode: fullscreen)'), (ne
 // Only secure pages have it: on the laptop itself, but not at the address of the network.
 keepScreenOn('wakeLock' in navigator ? navigator.wakeLock : undefined, document);
 
+/** A browser that starts the context a moment later must not flash the line about the sound. */
+const LOCK_GRACE_MS = 500;
+
+function followSound(): void {
+  if (output === null) return;
+  const next = output.isRunning() ? 'on' : model.sound === 'starting' ? 'starting' : 'locked';
+  model = withSound(model, next);
+  refresh();
+}
+
+if (output !== null) {
+  output.onStateChange(followSound);
+  window.setTimeout(() => {
+    model = withSound(model, output.isRunning() ? 'on' : 'locked');
+    refresh();
+  }, LOCK_GRACE_MS);
+  // The first click or key anywhere on the page turns the sound on.
+  window.addEventListener('pointerdown', () => output.unlock(), { capture: true });
+}
+
 // On the window, not in a scene, so it works on every screen of the TV.
 window.addEventListener('keydown', (event) => {
   if (isLanguageKey(event)) switchLanguage();
+  output?.unlock();
 });
 
 createConnection({
@@ -81,6 +113,7 @@ createConnection({
     refresh();
   },
   onMessage: (msg) => {
+    if (msg.t === 'tvView') effects?.play(soundCues(model.game, msg), performance.now());
     model = applyMessage(model, msg, performance.now());
     refresh();
     waitForFeedings();
@@ -100,6 +133,8 @@ function startPicture(): void {
     parent: 'game',
     ...wantedSize(),
     backgroundColor: palette.night.css,
+    // The sound has its own context; Phaser must not make a second one.
+    audio: { noAudio: true },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     // The first one starts by itself; each scene switches to another when the view says so.
     scene: [

@@ -76,3 +76,8 @@ export function withoutOldFeedings(model: TvModel, now: number): TvModel {
   const feedings = currentFeedings(model.feedings, now);
   return feedings.length === model.feedings.length ? model : { ...model, feedings };
 }
+
+/** The same model when the sound stays as it is. */
+export function withSound(model: TvModel, sound: SoundStatus): TvModel {
+  return model.sound === sound ? model : { ...model, sound };
+}
