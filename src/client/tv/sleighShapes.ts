@@ -72,10 +72,25 @@ export function sittingSantaShapes(): Shape[] {
 /** The hat, the face and the beard, in their place on the sleigh. */
 function santaHead(): Shape[] {
   return [
-    polygon(RED.light, [57, 13], [76, 14], [52, 2]),
-    circle({ x: 51.5, y: 4.5 }, 4, SANTA_COLORS.white),
     circle({ x: 68, y: 21 }, 10, SANTA_COLORS.skin),
     oval(70, 29, 20, 16, SANTA_COLORS.white),
+    // Round over the whole head, with the tip hanging down behind.
+    polygon(
+      RED.light,
+      ...([
+        [58, 15],
+        [78, 15],
+        [77, 9],
+        [73, 4],
+        [67, 1],
+        [60, 1.5],
+        [54, 5],
+        [50, 11],
+        [54, 13],
+        [58, 10],
+      ] as const),
+    ),
+    circle({ x: 51, y: 13 }, 4, SANTA_COLORS.white),
     line({ x: 57, y: 14 }, { x: 78, y: 15 }, 5, SANTA_COLORS.white),
     circle({ x: 73, y: 20 }, 1.6, DARK),
   ];
