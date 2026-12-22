@@ -14,9 +14,11 @@ import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
 import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
 import { tvScreen } from './roomView';
+import { SILENT_NIGHT } from './sound/carol';
 import { createEffects } from './sound/effects';
+import { createMusicPlayer } from './sound/musicPlayer';
 import { soundCues } from './sound/soundCues';
-import { isTicking } from './sound/soundState';
+import { isTicking, musicShouldPlay } from './sound/soundState';
 import { createTicker } from './sound/ticker';
 import { createWebAudioOutput } from './sound/webAudioOutput';
 import { strings } from './strings';
@@ -32,6 +34,7 @@ document.body.append(mirror);
 const output = createWebAudioOutput(window);
 const effects = output === null ? null : createEffects(output);
 const ticker = output === null ? null : createTicker((isTock) => effects?.tick(isTock));
+const music = output === null ? null : createMusicPlayer(output, SILENT_NIGHT);
 
 let model = withSound(initialTvModel, output === null ? 'none' : 'starting');
 const language = createLanguageSetting('tv', () => localStorage);
@@ -39,6 +42,7 @@ let view = tvScreen(model, language.current);
 
 function refresh(): void {
   ticker?.update(isTicking(model) && model.sound === 'on');
+  music?.want(musicShouldPlay(model));
   view = tvScreen(model, language.current);
   renderMirror(mirror, view);
   document.documentElement.lang = view.language;
