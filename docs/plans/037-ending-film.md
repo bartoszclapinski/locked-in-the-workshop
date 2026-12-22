@@ -239,7 +239,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `takeOff.test.ts`: the sleigh never goes back; at some moment its box contains the middle of the moon, and then the dark copy is fully visible; it has moved 100 ms after the take-off; every star is left of the sleigh, is gone after 1.5 s, and at most 17 live.
   - `roofs.test.ts`: at least 3 presents; each ends in the opening of its chimney; until it lands the lights of its house have alpha 0, 0.3 s later 1, and never less again; the last house is lit before the fade.
   - `farewell.test.ts`: the scale never grows; the end is the same for every ms from 26 000 on; the small box is above `PICTURE_BOTTOM`, under the status, left of the moon, and touches no row of `endingLayout`.
-- [ ] 7. **All together in one function** (30) — criteria 8, 9 (unit). Commit `feat(037): one function says where everything is at a moment`.
+- [x] 7. **All together in one function** (30) — criteria 8, 9 (unit). Commit `feat(037): one function says where everything is at a moment`.
   - `filmFrame.test.ts`: every 50 ms, with 2 and 6 players: at most 40 sprites, and at most 40 whose place, size, angle or alpha is different 16 ms later; the ids and their order do not change inside a shot; a frame asked for after a gap of 3 s is equal to the frame of that moment asked for alone.
 - [ ] 8a. **What the film says** (30) — criterion 7. Commit `feat(037): the wishes and the view of the film`. Nothing uses it yet, the flight still runs.
   - `strings.ts`: `merryChristmas` „Wesołych Świąt!” / "Merry Christmas!" (`translations.test.ts` checks both).
