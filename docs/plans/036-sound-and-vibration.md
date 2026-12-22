@@ -431,7 +431,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 7. **The count over a real WebSocket** (45) — criteria 8, 11. Commit `test(036): the count of mistakes on the server`.
   - `src/server/mistakes.test.ts` (helpers of `testPlayers.ts`, `testServer.ts`): in the test adventure (cellar, hall): two wrong codes → the TV gets `mistakes` 1 and 2, Kuba nothing; a TV opened later gets 2 at once; the right code opens the safe, still 2; the next room opens with 0; after the last room and „Zagraj jeszcze raz” the first room opens with 0; a saved game played on starts with 0 (with the saves helper of `savedGame.test.ts`).
   - Should pass at once after steps 2–4; it is the integration test the workflow asks for.
-- [ ] 8. **The cue function** (60) — criteria 1–6, 13–16, 18 (unit). Commit `feat(036): the TV knows which sound a change makes`.
+- [x] 8. **The cue function** (60) — criteria 1–6, 13–16, 18 (unit). Commit `feat(036): the TV knows which sound a change makes`.
   - `soundCues.test.ts`, views built from a small `TvRoomView` helper:
     - a step of one elf → `[step]`; three elves step in one view → one `step`; return from a nap, leaving the floor, a refused step (same tile) → nothing (1, 2);
     - a `safe` or `door` that opens → its cue once; a `valve`, `drawers`, `book`, `crate` that opens or moves → nothing; an open door in both views → nothing (3);
