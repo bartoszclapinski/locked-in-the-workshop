@@ -428,7 +428,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `rooms.test.ts`: "uses the effect mistake only in the Toy Workshop and the Clock Tower" over every room file and level.
   - `src/server/clockTower.test.ts` `fixed`: `mistakes` out; it grows exactly once, at the wrong attempt (`attempts[0]`), and nowhere else.
   - Code: `clock-tower.json`.
-- [ ] 7. **The count over a real WebSocket** (45) — criteria 8, 11. Commit `test(036): the count of mistakes on the server`.
+- [x] 7. **The count over a real WebSocket** (45) — criteria 8, 11. Commit `test(036): the count of mistakes on the server`.
   - `src/server/mistakes.test.ts` (helpers of `testPlayers.ts`, `testServer.ts`): in the test adventure (cellar, hall): two wrong codes → the TV gets `mistakes` 1 and 2, Kuba nothing; a TV opened later gets 2 at once; the right code opens the safe, still 2; the next room opens with 0; after the last room and „Zagraj jeszcze raz” the first room opens with 0; a saved game played on starts with 0 (with the saves helper of `savedGame.test.ts`).
   - Should pass at once after steps 2–4; it is the integration test the workflow asks for.
 - [ ] 8. **The cue function** (60) — criteria 1–6, 13–16, 18 (unit). Commit `feat(036): the TV knows which sound a change makes`.

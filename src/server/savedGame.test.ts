@@ -305,6 +305,23 @@ describe('playing on', () => {
     expect(laptop.saved()).toBeNull();
   });
 
+  it('played on after a restart starts with no mistakes, whatever happened before', async () => {
+    const laptop = new Laptop();
+    const group = await inLobby(await laptop.restart());
+    await begin(group);
+    await pressAction(group.host);
+    await receive(group.host, 'phoneView', ({ closeUp }) => closeUp?.keypad != null);
+    send(group.host, { t: 'keypad', digits: '0' });
+    const counted = await receive(group.tv, 'tvView', (view) => view.scene === 'room' && view.mistakes === 1);
+    expect(counted).toMatchObject({ mistakes: 1 });
+    send(group.host, { t: 'closePanel' });
+    await finish(group, codeOf(CELLAR));
+    expect(laptop.saved()).not.toContain('mistakes');
+
+    const again = await inLobby(await laptop.restart());
+    expect(await begin(again)).toMatchObject({ ...roomOnTv(HALL), mistakes: 0 });
+  });
+
   it('after a restart in the middle of a room starts it anew, and the first attempt is not counted', async () => {
     const { laptop, group, result } = await afterCellar();
     await goOn(group);
