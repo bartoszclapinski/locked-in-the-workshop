@@ -8,10 +8,10 @@ const VOLUME: Record<Bus, number> = { effects: 1, music: 0.4 };
 const STOP_SECONDS = 0.015;
 const SILENT = 0.0001;
 
-/** `null` when the browser has no Web Audio: the game then simply stays silent. */
+/** `null` when the browser has no Web Audio or refuses a context: the game then simply stays silent. */
 export function createWebAudioOutput(win: { AudioContext?: typeof AudioContext }): SoundOutput | null {
-  if (win.AudioContext === undefined) return null;
-  const context = new win.AudioContext();
+  const context = contextOf(win.AudioContext);
+  if (context === null) return null;
   const master = context.createGain();
   master.connect(context.destination);
   const buses: Record<Bus, GainNode> = {
@@ -39,6 +39,15 @@ export function createWebAudioOutput(win: { AudioContext?: typeof AudioContext }
       gain.linearRampToValueAtTime(to * VOLUME.music, now + seconds);
     },
   };
+}
+
+function contextOf(Context: typeof AudioContext | undefined): AudioContext | null {
+  if (Context === undefined) return null;
+  try {
+    return new Context();
+  } catch {
+    return null;
+  }
 }
 
 function busOf(context: AudioContext, master: GainNode, bus: Bus): GainNode {

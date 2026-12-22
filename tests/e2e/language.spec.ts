@@ -146,7 +146,9 @@ test('the tv switches its language with a key and with a click', async ({ browse
   const unchanged = ['tv-join-url', 'tv-address', 'tv-room-code', 'tv-counter', 'tv-player'];
   const lobby = (): Promise<string[][]> =>
     Promise.all(unchanged.map((testId) => tv.getByTestId(testId).allTextContents()));
-  // The first key turns the sound on, which changes the small line about it; this test compares only the language.
+  // The request to turn on the sound comes a moment after the page, and the first key takes it away; this test compares
+  // only the language.
+  await expect(tv.getByTestId('tv-sound-line')).not.toBeEmpty();
   await tv.keyboard.press('Shift');
   await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
   const lobbyBefore = await lobby();

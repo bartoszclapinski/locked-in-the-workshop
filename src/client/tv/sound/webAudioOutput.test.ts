@@ -56,6 +56,13 @@ describe('createWebAudioOutput', () => {
     expect(createWebAudioOutput({})).toBeNull();
   });
 
+  it('is null when the browser refuses to make a context, so the game stays silent and goes on', () => {
+    const Refusing = function (): never {
+      throw new DOMException('no audio', 'NotSupportedError');
+    };
+    expect(createWebAudioOutput({ AudioContext: Refusing as unknown as typeof AudioContext })).toBeNull();
+  });
+
   it('makes one context, asks to resume it at once, and is not running while suspended', () => {
     const { output, context } = created();
     expect(FakeContext.made).toBe(1);

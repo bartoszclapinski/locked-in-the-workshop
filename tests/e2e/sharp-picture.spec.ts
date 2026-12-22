@@ -290,7 +290,9 @@ for (const { viewport, query, drawing } of BIGGER) {
   }) => {
     const tv = await openTv(browser, { viewport, query });
     expect(await drawingSize(tv)).toEqual(drawing);
-    // The first key turns the sound on, and the lobby is drawn again: a click in that frame would be lost.
+    // The request to turn on the sound comes a moment after the page, and the first key takes it away. The lobby is drawn
+    // again both times, and a click in that frame would be lost.
+    await expect(tv.getByTestId('tv-sound-line')).not.toBeEmpty();
     await tv.keyboard.press('Shift');
     await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
     await drawn(tv);

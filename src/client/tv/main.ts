@@ -122,6 +122,8 @@ if (output !== null) {
   }, LOCK_GRACE_MS);
   // The first click or key anywhere on the page turns the sound on.
   window.addEventListener('pointerdown', () => output.unlock(), { capture: true });
+  // For browsers a finger on a touch screen is a gesture only when it is lifted.
+  window.addEventListener('pointerup', () => output.unlock(), { capture: true });
 }
 
 let musicNoteTimer: number | undefined;
@@ -155,10 +157,12 @@ createConnection({
     refresh();
   },
   onMessage: (msg) => {
-    if (msg.t === 'tvView') effects?.play(soundCues(model.game, msg), performance.now());
+    const before = model.game;
     model = applyMessage(model, msg, performance.now());
     refresh();
     waitForFeedings();
+    // Last, so that no problem with the sound can stop the picture.
+    if (msg.t === 'tvView') effects?.play(soundCues(before, msg), performance.now());
   },
 });
 
