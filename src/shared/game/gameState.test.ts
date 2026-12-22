@@ -43,6 +43,20 @@ function started(lobby: LobbyState): GameState {
 }
 
 describe('gameAfterLobbyChange', () => {
+  it('opens a room with no mistakes', () => {
+    expect(started(playing('strongman', 'tiny')).mistakes).toBe(0);
+  });
+
+  it('keeps the count of mistakes when a player leaves, returns or loses the seat', () => {
+    const lobby = playing('strongman', 'tiny', 'keenEar');
+    const game = { ...started(lobby), mistakes: 3 };
+    const away = gameAfterLobbyChange(game, markAbsent(lobby, 'p2', 0), room, 0, 0);
+    expect(away?.mistakes).toBe(3);
+    const back = gameAfterLobbyChange(away, lobby, room, 0, 0);
+    expect(back?.mistakes).toBe(3);
+    expect(gameAfterLobbyChange(back, leaveLobby(lobby, 'p3'), room, 0, 0)?.mistakes).toBe(3);
+  });
+
   it('has no game before start', () => {
     const lobby = { ...playing('strongman', 'tiny'), started: false };
     expect(gameAfterLobbyChange(null, lobby, room, 0, 0)).toBeNull();
@@ -54,6 +68,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -128,6 +143,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -145,6 +161,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -166,6 +183,7 @@ describe('gameAfterLobbyChange', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -209,6 +227,7 @@ describe('an absent player', () => {
     startedAt: 0,
     completed: null,
     wrongCodes: {},
+    mistakes: 0,
     plates: {},
     items: {},
     lastActionAt: {},
@@ -242,6 +261,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -268,6 +288,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -338,6 +359,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -361,6 +383,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -395,6 +418,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -412,6 +436,7 @@ describe('an absent player', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},

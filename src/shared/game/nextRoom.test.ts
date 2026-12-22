@@ -66,8 +66,12 @@ describe('going on to the next room', () => {
         toasts: {},
         inspecting: {},
       },
-      ...{ wrongCodes: {}, seed: 0 },
+      ...{ wrongCodes: {}, mistakes: 0, seed: 0 },
     });
+  });
+
+  it('opens the next room with no mistakes', () => {
+    expect(opened({ ...over, mistakes: 4 }, pair, 9000).mistakes).toBe(0);
   });
 
   it('leaves nothing of the plates, neither in progress nor done', () => {

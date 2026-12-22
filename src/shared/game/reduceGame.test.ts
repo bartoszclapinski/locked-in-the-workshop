@@ -46,6 +46,7 @@ function withTiles(tiles: GameState['tiles']): GameState {
     startedAt: 0,
     completed: null,
     wrongCodes: {},
+    mistakes: 0,
     plates: {},
     items: {},
     lastActionAt: {},
@@ -82,6 +83,7 @@ describe('a move', () => {
       startedAt: 0,
       completed: null,
       wrongCodes: {},
+      mistakes: 0,
       plates: {},
       items: {},
       lastActionAt: {},
@@ -717,18 +719,45 @@ describe('a keypad', () => {
 
   it('counts the wrong codes, also the same one again and one of another length', () => {
     const once = type(typing, '170');
-    expect(once).toEqual({ ...typing, wrongCodes: { p1: 1 } });
+    expect(once).toEqual({ ...typing, wrongCodes: { p1: 1 }, mistakes: 1 });
     const twice = type(once, '170');
-    expect(twice).toEqual({ ...typing, wrongCodes: { p1: 2 } });
-    expect(type(twice, '71')).toEqual({ ...typing, wrongCodes: { p1: 3 } });
+    expect(twice).toEqual({ ...typing, wrongCodes: { p1: 2 }, mistakes: 2 });
+    expect(type(twice, '71')).toEqual({ ...typing, wrongCodes: { p1: 3 }, mistakes: 3 });
     expect(type(twice, '0710').flags).toEqual([]);
+  });
+
+  it('counts every wrong code at any keypad as one mistake', () => {
+    expect(typing.mistakes).toBe(0);
+    const first = type(bothTyping, '170');
+    const second = type(first, '999', 'p2');
+    const third = type(second, '170');
+    expect([first, second, third].map(({ mistakes }) => mistakes)).toEqual([1, 2, 3]);
+  });
+
+  it('does not count a right code as a mistake', () => {
+    expect(type(bothTyping, '071').mistakes).toBe(0);
+    expect(type(type(bothTyping, '170'), '071', 'p2').mistakes).toBe(1);
+  });
+
+  it('counts nothing in a completed room', () => {
+    const over = { ...typing, completed: { durationMs: 1000, title: name, walkingSince: null } };
+    expect(type(over, '170')).toBe(over);
+  });
+
+  it('keeps the count of mistakes after closing the close-up', () => {
+    const closed = take(type(typing, '170'), 'p1', { t: 'closePanel' });
+    expect(take(closed, 'p1', { t: 'inspect' }, DOUBLE_TAP_MS).mistakes).toBe(1);
   });
 
   it('counts from the start again after closing and opening', () => {
     const closed = take(type(typing, '170'), 'p1', { t: 'closePanel' });
-    expect(take(closed, 'p1', { t: 'inspect' }, DOUBLE_TAP_MS)).toEqual(typing);
+    expect(take(closed, 'p1', { t: 'inspect' }, DOUBLE_TAP_MS)).toEqual({ ...typing, mistakes: 1 });
     const lastActionAt = { p1: DOUBLE_TAP_MS };
-    expect(take(closed, 'p1', { t: 'action' }, DOUBLE_TAP_MS)).toEqual({ ...typing, lastActionAt });
+    expect(take(closed, 'p1', { t: 'action' }, DOUBLE_TAP_MS)).toEqual({
+      ...typing,
+      lastActionAt,
+      mistakes: 1,
+    });
   });
 
   it('counts for every player separately', () => {

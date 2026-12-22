@@ -50,6 +50,11 @@ const SAVED: SavedGame = {
 };
 
 describe('a saved game', () => {
+  it('saves no count of mistakes', () => {
+    const save = savedAfter({ ...over, mistakes: 3 }, pair, adventure);
+    expect(Object.keys(save ?? {})).toEqual(['version', 'room', 'level', 'seed', 'lastRoomId', 'seconds']);
+  });
+
   it('is what the next room needs, and nothing about the players', () => {
     const save = savedAfter(over, pair, adventure);
     expect(save).toEqual(SAVED);
@@ -98,6 +103,10 @@ describe('playing on', () => {
     // The code of the seed opens it.
     expect(codeIn(second, SEED)).not.toBe(codeIn(second, 0));
     expect(finished(game, pair, second, 180_000, codeIn(second, SEED)).completed).not.toBeNull();
+  });
+
+  it('plays on with no mistakes', () => {
+    expect(playOn(saved({ ...over, mistakes: 5 }), pair, adventure, 5000).mistakes).toBe(0);
   });
 
   it('is in the room with the next number', () => {

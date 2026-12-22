@@ -1,7 +1,7 @@
 # Plan 036. Sound, music and vibration
 
 - Spec: docs/specs/036-sound-and-vibration.md (story S-26)
-- Status: Approved <!-- Draft → Approved → Done -->
+- Status: In progress <!-- Draft → Approved → Done -->
 - Approved by: Claude (night mode, 2026-12-22) – to be confirmed by Bartosz
 - Branch: night/2026-12-21 (night mode, rule 1; otherwise feat/036-sound-and-vibration)
 
@@ -399,8 +399,8 @@ No new dependency. Nothing in `docs/design/`, `.claude/`, `CLAUDE.md`, `scripts/
 
 Each step: tests first and see them fail, then code, `npm run check`, tick, commit. The minutes are the size of a step.
 
-- [ ] 1. **ADR 0005** (15) — written together with this plan, status `Proposed`, index updated. Test: `npm run check` (documents only). If the plan commit did not include it, commit `docs(036): ADR 0005, a public count of mistakes`.
-- [ ] 2. **The game counts wrong codes** (60) — criteria 8, 11 (unit). Commit `feat(036): the game counts wrong codes`.
+- [x] 1. **ADR 0005** (15) — written together with this plan, status `Proposed`, index updated. Test: `npm run check` (documents only). If the plan commit did not include it, commit `docs(036): ADR 0005, a public count of mistakes`.
+- [x] 2. **The game counts wrong codes** (60) — criteria 8, 11 (unit). Commit `feat(036): the game counts wrong codes`.
   - `reduceGame.test.ts`: "counts every wrong code at any keypad as one mistake" (1, 2, 3 after three wrong codes of two players); "does not count a right code"; "counts nothing in a completed room". The existing `toEqual({ ...typing, wrongCodes: { p1: 1 } })` (lines 720–723) become `{ …, wrongCodes: { p1: n }, mistakes: n }` (stronger).
   - `gameState.test.ts`: "opens a room with no mistakes"; "keeps the count when a player leaves, returns or loses the seat".
   - `nextRoom.test.ts`: "opens the next room with no mistakes" (a finished room with `mistakes: 4`). `savedGame.test.ts`: "saves no count of mistakes" (`Object.keys(savedAfter(…))` are exactly `version, room, level, seed, lastRoomId, seconds`) and "plays on with no mistakes" (`playOn(…).mistakes === 0`). These may pass at once (the reset comes from `gameAfterLobbyChange(null)`); they guard it.

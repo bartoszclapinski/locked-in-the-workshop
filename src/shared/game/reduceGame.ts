@@ -107,7 +107,8 @@ function typeCode(game: GameState, { id, elf }: Actor, digits: string, room: Roo
   const keypad = openCloseUp(game, { id, elf }, roomNow(room, game).objects)?.closeUp.keypad ?? null;
   if (keypad === null) return game;
   if (digits !== keypad.code) {
-    return { ...game, wrongCodes: { ...game.wrongCodes, [id]: (game.wrongCodes[id] ?? 0) + 1 } };
+    const wrongCodes = { ...game.wrongCodes, [id]: (game.wrongCodes[id] ?? 0) + 1 };
+    return { ...game, wrongCodes, mistakes: game.mistakes + 1 };
   }
   return withToast(withFlag(game, keypad.flag), id, keypad.message);
 }

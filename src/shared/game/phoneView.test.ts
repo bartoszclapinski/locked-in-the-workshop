@@ -74,6 +74,7 @@ const game: GameState = {
   startedAt: 0,
   completed: null,
   wrongCodes: {},
+  mistakes: 0,
   plates: {},
   items: {},
   lastActionAt: {},

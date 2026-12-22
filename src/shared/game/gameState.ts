@@ -84,6 +84,8 @@ export interface GameState {
   readonly inspecting: Readonly<Record<PlayerId, string>>;
   /** How many wrong codes the player has typed since the close-up was opened; left out = none. */
   readonly wrongCodes: Readonly<Record<PlayerId, number>>;
+  /** Wrong codes and rules with the effect `mistake` in this room; public, never saved. */
+  readonly mistakes: number;
   /** The codes of all rooms come from it. The same until the end of the adventure; never sent and never printed. */
   readonly seed: number;
 }
@@ -124,7 +126,17 @@ export function gameAfterLobbyChange(
   if (game === null)
     return {
       ...{ roomId: room.id, startedAt: now, earlierSeconds: [], completed: null },
-      ...{ tiles, absentTiles, movedTiles, flags, plates: {}, toasts: {}, inspecting: {}, wrongCodes: {} },
+      ...{
+        tiles,
+        absentTiles,
+        movedTiles,
+        flags,
+        plates: {},
+        toasts: {},
+        inspecting: {},
+        wrongCodes: {},
+        mistakes: 0,
+      },
       ...{ items: itemsAtStart(room), lastActionAt: {} },
       seed,
     };
