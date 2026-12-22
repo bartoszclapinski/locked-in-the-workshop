@@ -359,6 +359,8 @@ test('the texts of the lobby stay in their places with the longest names', async
   const names = ['Maksymiliana', 'Aleksandrina', 'WWWWWWWWWWWW', 'Żółtodziobek', 'Maksymilia 2', 'Ola'];
   const { tv } = await openFakeTv(browser, lobbyWith(names));
   await expect(tv.getByTestId('tv-player')).toHaveText(names);
+  // The request to turn on the sound comes a moment after the page, and draws the lobby again: not while counting.
+  await expect(tv.getByTestId('tv-sound-line')).not.toBeEmpty();
   await drawn(tv);
   for (const language of ['pl', 'en']) {
     await expect(tv.locator('html')).toHaveAttribute('lang', language);
