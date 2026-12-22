@@ -28,6 +28,9 @@ const done = (ending: Done['ending'] = null, objects: TvObject[] = []): TvRoomVi
 const map = { scene: 'map', next: 2, floors: [], players: [] } as unknown as TvView;
 const model = (more: Partial<TvModel>): TvModel => ({ ...initialTvModel, status: 'connected', ...more });
 
+/** On the clock of the page. */
+const NOW = 5000;
+
 describe('isTicking', () => {
   it('ticks in a room with a big clock that shows a time', () => {
     expect(isTicking(model({ game: room([clock('sun')]) }))).toBe(true);
@@ -54,25 +57,40 @@ describe('musicShouldPlay', () => {
     ['the result with a next room', done()],
     ['the map', map],
   ])('plays in %s', (_case, game) => {
-    expect(musicShouldPlay(model({ ...on, game }))).toBe(true);
+    expect(musicShouldPlay(model({ ...on, game }), NOW)).toBe(true);
   });
 
   it.each(['none', 'starting', 'locked'] as const)('is silent while the sound is %s', (sound) => {
-    expect(musicShouldPlay(model({ ...on, sound }))).toBe(false);
+    expect(musicShouldPlay(model({ ...on, sound }), NOW)).toBe(false);
   });
 
   it('is silent when muted by M', () => {
-    expect(musicShouldPlay(model({ ...on, musicOn: false }))).toBe(false);
+    expect(musicShouldPlay(model({ ...on, musicOn: false }), NOW)).toBe(false);
   });
 
-  it('is silent after a reload into the ending, and nothing of the finale is played', () => {
+  describe('at the end of the story', () => {
     const ending = done([{ pl: 'Koniec', en: 'The end' }]);
-    expect(soundCues(null, ending)).toEqual([]);
-    expect(musicShouldPlay(model({ ...on, game: ending }))).toBe(false);
-  });
+    const film = model({ ...on, game: ending, filmStartedAt: NOW });
 
-  it('is silent in the ending, until the lobby', () => {
-    expect(musicShouldPlay(model({ ...on, game: done([{ pl: 'Koniec', en: 'The end' }]) }))).toBe(false);
+    it('plays on in the film until the take-off, and is silent from then on', () => {
+      for (const ms of [0, 5000, 10_499]) expect(musicShouldPlay(film, NOW + ms)).toBe(true);
+      for (const ms of [10_500, 22_000, 26_000]) expect(musicShouldPlay(film, NOW + ms)).toBe(false);
+    });
+
+    it('stays muted in the film', () => {
+      expect(musicShouldPlay({ ...film, musicOn: false }, NOW)).toBe(false);
+      expect(musicShouldPlay({ ...film, sound: 'locked' }, NOW)).toBe(false);
+    });
+
+    it('is silent in the results, until the lobby', () => {
+      expect(musicShouldPlay({ ...film, filmStartedAt: null }, NOW)).toBe(false);
+      expect(musicShouldPlay(model({ ...on, game: null }), NOW)).toBe(true);
+    });
+
+    it('is silent after a reload, and nothing else is played', () => {
+      expect(soundCues(null, ending)).toEqual([]);
+      expect(musicShouldPlay(model({ ...on, game: ending }), NOW)).toBe(false);
+    });
   });
 });
 

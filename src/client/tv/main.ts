@@ -18,6 +18,7 @@ import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize
 import { tvScreen } from './roomView';
 import { SILENT_NIGHT } from './sound/carol';
 import { createEffects } from './sound/effects';
+import { createFilmPlayer } from './sound/filmPlayer';
 import { createMusicPlayer } from './sound/musicPlayer';
 import { createMusicSetting } from './sound/musicSetting';
 import { soundCues } from './sound/soundCues';
@@ -55,6 +56,7 @@ const output = createWebAudioOutput(window);
 const effects = output === null ? null : createEffects(output);
 const ticker = output === null ? null : createTicker((isTock) => effects?.tick(isTock));
 const music = output === null ? null : createMusicPlayer(output, SILENT_NIGHT);
+const filmSound = output === null ? null : createFilmPlayer(output, () => performance.now());
 
 const musicSetting = createMusicSetting(() => localStorage);
 
@@ -67,7 +69,8 @@ let view = tvScreen(model, language.current);
 
 function refresh(): void {
   ticker?.update(isTicking(model) && model.sound === 'on');
-  music?.want(musicShouldPlay(model));
+  filmSound?.follow(model.filmStartedAt);
+  music?.want(musicShouldPlay(model, performance.now()));
   view = tvScreen(model, language.current);
   renderMirror(mirror, view);
   document.documentElement.lang = view.language;

@@ -23,6 +23,13 @@ export interface Note {
   };
 }
 
+/** A short note with a quick attack. */
+export const tone = (fields: Partial<Note> & Pick<Note, 'wave' | 'freq' | 'seconds' | 'gain'>): Note => ({
+  at: 0,
+  attack: 0.005,
+  ...fields,
+});
+
 export const lengthOf = (notes: readonly Note[]): number =>
   Math.max(0, ...notes.map(({ at, seconds }) => at + seconds));
 

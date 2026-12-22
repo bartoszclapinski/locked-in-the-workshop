@@ -1,19 +1,11 @@
 import type { ToySign } from '../../../shared/rooms/objects';
-import { FLIGHT_MS } from '../endingFlight';
 import { concertTune } from './concertTune';
-import { frequencyOf as hz, type Note } from './notes';
+import { frequencyOf as hz, tone, type Note } from './notes';
 import type { SoundCue } from './soundCues';
 
 // The timbres of the TV, see plan 036. All pitches come from C major pentatonic (C D E G A), so that any melody of the
 // toys sounds pleasant. The speakers of a TV hardly play anything below 300 Hz, so every sound also has a part above it.
 // The step is the quietest effect, but it is heard over the music.
-
-/** A short note with a quick attack. */
-const tone = (fields: Partial<Note> & Pick<Note, 'wave' | 'freq' | 'seconds' | 'gain'>): Note => ({
-  at: 0,
-  attack: 0.005,
-  ...fields,
-});
 
 /** A small wooden tap. */
 const STEP: readonly Note[] = [
@@ -145,50 +137,6 @@ export function tickNotes(isTock: boolean): readonly Note[] {
   ];
 }
 
-/** The gaps between the shakes of the sleigh bells: irregular, never two equal ones in a row, so nothing is counted. */
-const SHAKE_GAPS = [
-  0.21, 0.34, 0.17, 0.28, 0.4, 0.15, 0.26, 0.31, 0.19, 0.37, 0.23, 0.14, 0.29, 0.33, 0.18,
-].concat([0.42, 0.22, 0.27, 0.16, 0.35, 0.24, 0.3, 0.2, 0.38, 0.25, 0.13, 0.32, 0.21, 0.36]);
-const FLIGHT_SECONDS = FLIGHT_MS / 1000;
-
-/** One shake of the sleigh bells, quieter as the sleigh comes down. */
-function shake(at: number): Note[] {
-  const gain = 0.2 - 0.13 * (at / FLIGHT_SECONDS);
-  return [
-    tone({
-      at,
-      wave: 'noise',
-      freq: 6000,
-      seconds: 0.04,
-      gain,
-      attack: 0.002,
-      filter: { type: 'highpass', freq: 6000 },
-    }),
-    ...[2637, 3136, 3520].map((freq) =>
-      tone({ at, wave: 'sine', freq, seconds: 0.06, gain: gain * 0.4, attack: 0.002 }),
-    ),
-  ];
-}
-
-/** Sleigh bells during the flight, then a short fanfare when the sleigh stands still. */
-export function finaleNotes(): readonly Note[] {
-  const shakes = SHAKE_GAPS.reduce<number[]>(
-    (moments, gap) => [...moments, (moments.at(-1) ?? 0) + gap],
-    [0],
-  );
-  const brass = (at: number, name: string, seconds: number): Note =>
-    tone({
-      ...{ at, wave: 'sawtooth', freq: hz(name), seconds, gain: 0.12, attack: 0.02 },
-      filter: { type: 'lowpass', freq: 2200 },
-    });
-  const start = FLIGHT_SECONDS;
-  return [
-    ...shakes.flatMap(shake),
-    ...['G4', 'C5', 'E5'].map((name, i) => brass(start + i * 0.15, name, 0.15)),
-    ...['C5', 'E5', 'G5'].map((name) => brass(start + 0.45, name, 1.2)),
-  ];
-}
-
 /** The notes of a cue. */
 export function recipeFor(cue: SoundCue): readonly Note[] {
   switch (cue.kind) {
@@ -210,7 +158,5 @@ export function recipeFor(cue: SoundCue): readonly Note[] {
       return STRIKE;
     case 'chime':
       return CHIME;
-    case 'finale':
-      return finaleNotes();
   }
 }

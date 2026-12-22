@@ -7,7 +7,7 @@ import { lightIn } from '../darkness';
 /*
  * What the TV hears when a new view replaces the one before. Spoiler review, kept here on purpose:
  * 1. Every input field except `mistakes` is drawn by the TV: tiles of the elves, `open` and `sign` of the objects, the
- *    scene, `hasNextRoom` and `ending` (roomView.ts, RoomScene.ts, EndingScene.ts).
+ *    scene and `hasNextRoom` (roomView.ts, RoomScene.ts).
  * 2. No cue depends on a rule, a flag, a code, a level or the id of a room or an object.
  * 3. A toy cue names only the toy that the picture lights at that moment; the concert tune is fixed.
  * 4. One cue of each kind per view, so no cue repeats a number of times that depends on the state.
@@ -22,8 +22,7 @@ export type SoundCue =
   | { readonly kind: 'toy'; readonly toy: ToySign }
   | { readonly kind: 'concert' }
   | { readonly kind: 'strike' }
-  | { readonly kind: 'chime' }
-  | { readonly kind: 'finale' };
+  | { readonly kind: 'chime' };
 
 /** What the TV hears when `after` replaces `before`; at most one cue of each kind. Nothing for a first view. */
 export function soundCues(before: TvView | null, after: TvView): readonly SoundCue[] {
@@ -83,10 +82,9 @@ function mistakeCue(before: TvRoomView, after: TvRoomView): SoundCue[] {
   return after.mistakes > before.mistakes ? [{ kind: 'mistake' }] : [];
 }
 
-/** The result card, or the sleigh of the ending. */
+/** The result card between two rooms. The ending has none: its film brings its own sounds (`filmPlayer.ts`). */
 function endCues(before: TvRoomView, after: TvRoomView): SoundCue[] {
   if (before.scene !== 'room' || after.scene !== 'roomDone') return [];
-  if (after.ending !== null) return [{ kind: 'finale' }];
   return after.hasNextRoom ? [{ kind: 'roomDone' }] : [];
 }
 

@@ -115,9 +115,9 @@ describe('soundCues', () => {
       ]);
     });
 
-    it('plays the finale and no jingle after the last room with an ending', () => {
+    it('plays nothing after the last room with an ending: the film brings its own sounds', () => {
       const ending = [{ pl: 'Koniec', en: 'The end' }];
-      expect(soundCues(before, done(before, { hasNextRoom: false, ending }))).toEqual([{ kind: 'finale' }]);
+      expect(soundCues(before, done(before, { hasNextRoom: false, ending }))).toEqual([]);
     });
 
     it('plays nothing without a next room and without an ending', () => {
