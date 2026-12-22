@@ -11,6 +11,7 @@
     "dev": "concurrently -k -n server,vite -c blue,green \"tsx watch src/server/main.ts\" \"vite\"",
     "build": "vite build",
     "release": "npm run build && node scripts/make-release.mjs",
+    "site": "node scripts/make-site.mjs",
     "start": "npm run build && tsx src/server/main.ts --prod",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",

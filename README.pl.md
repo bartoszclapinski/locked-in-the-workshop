@@ -6,7 +6,7 @@
 
 2–6 graczy · 10 pokoi · po polsku i po angielsku · bez kont, bez instalowania aplikacji, bez internetu w czasie gry
 
-[**⬇ Pobierz**](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest) · [**📖 Instrukcja**](docs/manual/pl.md) · [**🇬🇧 In English**](README.md)
+[**⬇ Pobierz**](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest) · [**🌍 Strona**](https://bartoszclapinski.github.io/locked-in-the-workshop/pl/) · [**📖 Instrukcja**](docs/manual/pl.md) · [**🇬🇧 In English**](README.md)
 
 ![Dwoje graczy pomaga sobie nawzajem: jeden przesuwa skrzynię, drugi czyta cyfrę, którą widać tylko na jego telefonie](docs/images/gameplay.gif)
 

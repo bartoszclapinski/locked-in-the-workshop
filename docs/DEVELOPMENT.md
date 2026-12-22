@@ -107,6 +107,12 @@ The host chooses **Gramy dalej** (marked at first) or **Od początku**. Other pe
 
 The first run downloads the official Node.js for Windows and checks its SHA-256. CI starts the other package on Linux and macOS.
 
+## The website
+
+`npm run site` builds the website into `_site/` (not in Git). The two pages are in `site/pages.mjs`, their texts in `site/texts/` in both languages, and the
+films and pictures in `site/media/`. `.github/workflows/site.yml` publishes it with GitHub Pages after every push to `main`, but only while the repository is public.
+The download buttons lead to the release with the version of `package.json`.
+
 ## How it works (AI SDLC)
 
 ```

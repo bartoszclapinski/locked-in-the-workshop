@@ -6,7 +6,7 @@
 
 2–6 players · 10 rooms · Polish and English · no accounts, no app to install, no internet needed while you play
 
-[**⬇ Download**](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest) · [**📖 Manual**](docs/manual/en.md) · [**🇵🇱 Po polsku**](README.pl.md)
+[**⬇ Download**](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest) · [**🌍 Website**](https://bartoszclapinski.github.io/locked-in-the-workshop/) · [**📖 Manual**](docs/manual/en.md) · [**🇵🇱 Po polsku**](README.pl.md)
 
 ![Two players work together: one moves a crate, the other reads a digit that only their phone shows](docs/images/gameplay.gif)
 
