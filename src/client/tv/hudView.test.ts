@@ -12,7 +12,7 @@ const table: TvObject = { id: 'table', look: 'table', tiles: [{ x: 5, y: 2 }], o
 function view(number: number, objects: readonly TvObject[] = []): TvRoomView {
   const name = ROOMS[number - 1]?.name ?? { pl: 'Pokój', en: 'Room' };
   return {
-    ...{ scene: 'room', elapsedMs: 0, players: [], objects, plates: [], items: [] },
+    ...{ scene: 'room', elapsedMs: 0, mistakes: 0, players: [], objects, plates: [], items: [] },
     room: { id: 'room', cols: 8, rows: 7, tileWidth: 96, number, name },
   };
 }
@@ -45,7 +45,7 @@ describe('the hud of a room', () => {
   it('is the same after the end of the room', () => {
     const playing = view(1, [safe(true)]);
     const done: TvRoomView = {
-      ...{ ...playing, elapsedMs: undefined },
+      ...{ ...playing, elapsedMs: undefined, mistakes: undefined },
       ...{ scene: 'roomDone', title: { pl: 'Otwarte!', en: 'Open!' }, seconds: 75, hostId: null },
       ...{ hasNextRoom: true, totalSeconds: null, ending: null },
     };

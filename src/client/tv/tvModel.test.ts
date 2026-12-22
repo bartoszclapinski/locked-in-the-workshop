@@ -49,6 +49,7 @@ describe('tv model', () => {
       t: 'tvView',
       scene: 'room',
       elapsedMs: 0,
+      mistakes: 0,
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
       players: [
         { id: 'p1', name: 'Ola', elf: 'tiny', connected: true, tile: { x: 5, y: 5 }, looking: false },
@@ -78,6 +79,7 @@ describe('tv model', () => {
       t: 'tvView',
       scene: 'room',
       elapsedMs: 0,
+      mistakes: 0,
       players: [],
       objects: [],
       plates: [],
@@ -108,7 +110,7 @@ describe('the feedings of the tv model', () => {
     ...{ look, color: null, hasLabel: false, at: { object: 'bell', nth } },
   });
   const stable = (...items: TvItem[]): ServerMessage => ({
-    ...{ v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, players: [], plates: [], items },
+    ...{ v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, mistakes: 0, players: [], plates: [], items },
     room: { id: 'stable', cols: 14, rows: 10, tileWidth: 72, ...TEST_PLACE },
     objects: [{ id: 'bell', look: 'reindeer', sign: 'bell', tiles: [{ x: 4, y: 0 }], open: false }],
   });
@@ -154,7 +156,12 @@ describe('the moment at which the room opened', () => {
       ...{ players: [], objects: [], plates: [], items: [] },
       room: { id, cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
     }) as const;
-  const view = (id: string, elapsedMs: number): ServerMessage => ({ ...parts(id), scene: 'room', elapsedMs });
+  const view = (id: string, elapsedMs: number): ServerMessage => ({
+    ...parts(id),
+    scene: 'room',
+    elapsedMs,
+    mistakes: 0,
+  });
   const done = (id: string): ServerMessage => ({
     ...parts(id),
     ...{ scene: 'roomDone', title: TEST_PLACE.name, seconds: 70, hostId: null },

@@ -60,7 +60,7 @@ function startedGame(): { hub: Hub; tv: Screen; host: Screen; other: Screen } {
 
 describe('the time of a room', () => {
   it('starts at 0 and costs no message while nothing changes on the TV', () => {
-    const { hub, tv, host } = startedGame();
+    const { hub, tv, host, other } = startedGame();
     expect(tv.times()).toEqual([0]);
     tv.got.length = 0;
     for (let i = 0; i < 50; i++) {
@@ -72,12 +72,23 @@ describe('the time of a room', () => {
     ask(hub, host, { t: 'action' });
     expect(tv.times()).toEqual([5000]);
     tv.got.length = 0;
-    host.got.length = 0;
+    other.got.length = 0;
     // Now the time goes on while the server works, so two readings of the clock are never the same.
     vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1));
-    ask(hub, host, { t: 'keypad', digits: wrongCodeOf(CELLAR) });
-    expect(host.got).not.toEqual([]);
+    // The Magnifier with nothing to look at gives only Kuba a message.
+    ask(hub, other, { t: 'inspect' });
+    expect(other.got).toMatchObject([{ t: 'phoneView', toast: {} }]);
     expect(tv.got).toEqual([]);
+  });
+
+  it('comes once with a wrong code, which the TV only counts', () => {
+    const { hub, tv, host } = startedGame();
+    ask(hub, host, { t: 'action' });
+    tv.got.length = 0;
+    clock += 2000;
+    ask(hub, host, { t: 'keypad', digits: wrongCodeOf(CELLAR) });
+    expect(tv.times()).toEqual([2000]);
+    expect(tv.got).toMatchObject([{ t: 'tvView', scene: 'room', mistakes: 1 }]);
   });
 
   it('is the whole time since the opening for a TV that comes later, and the same for two of them', () => {

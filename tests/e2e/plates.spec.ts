@@ -152,6 +152,7 @@ const players: TvPlayer[] = ELF_IDS.map((elf, x) => ({
 const bigRoom = (plates: TvPlateGroup[]): TvView => ({
   scene: 'room',
   elapsedMs: 0,
+  mistakes: 0,
   room: { id: 'big', cols: 16, rows: 12, tileWidth: 72, ...TEST_PLACE },
   ...{ players, objects: [], plates, items: [] },
 });

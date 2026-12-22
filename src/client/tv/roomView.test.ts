@@ -75,6 +75,7 @@ const playing = applyMessage(
     t: 'tvView',
     scene: 'room',
     elapsedMs: 0,
+    mistakes: 0,
     room,
     players,
     objects,
@@ -95,7 +96,17 @@ describe('tvScreen', () => {
     const dark = applyMessage(
       inLobby,
       {
-        ...{ v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, room, players, objects, plates: [] },
+        ...{
+          v: 0,
+          t: 'tvView',
+          scene: 'room',
+          elapsedMs: 0,
+          mistakes: 0,
+          room,
+          players,
+          objects,
+          plates: [],
+        },
         ...{ dark: true, items: [{ ...lantern, radius: 2 }] },
       },
       NOW,
@@ -177,6 +188,7 @@ describe('tvScreen', () => {
         t: 'tvView',
         scene: 'room',
         elapsedMs: 4000,
+        mistakes: 0,
         room,
         players,
         objects: [safe],
@@ -284,12 +296,12 @@ describe('the sentences about feedings', () => {
   const parts = { room, players, objects: [bell], plates: [] } as const;
   const hungry = applyMessage(
     inLobby,
-    { v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, ...parts, items: [] },
+    { v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, mistakes: 0, ...parts, items: [] },
     NOW,
   );
   const fed = applyMessage(
     hungry,
-    { v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, ...parts, items: [hay] },
+    { v: 0, t: 'tvView', scene: 'room', elapsedMs: 0, mistakes: 0, ...parts, items: [hay] },
     NOW,
   );
 

@@ -19,6 +19,7 @@ import {
   start,
   startedPlayers,
   watchingTv,
+  withoutTime,
 } from './testPlayers';
 import { closeAll, packingRoomOnly, startTestServer } from './testServer';
 import type { TestClient } from './wsTestClient';
@@ -35,6 +36,9 @@ const DOOR = { pl: 'Drzwi wyjściowe', en: 'Exit door' };
 const CLICK = { pl: 'Klik! Sejf otwarty.', en: 'Click! The safe is open.' };
 const ENDING = { pl: 'Pakowalnia otwarta!', en: 'The Packing Room is open!' };
 const OPEN_SAFE = { look: 'safe', open: true, title: { en: 'The safe is open' }, keypad: null };
+/** The view without the time and the count of mistakes, which change on their own. */
+const withoutCount = (view: object): object =>
+  Object.fromEntries(Object.entries(withoutTime(view)).filter(([key]) => key !== 'mistakes'));
 const keypad = (wrongCodes = 0) => ({ closeUp: { look: 'safe', keypad: { length: 4, wrongCodes } } });
 
 const action = (phone: TestClient): void => send(phone, { t: 'action' });
@@ -105,18 +109,24 @@ describe('the keypad', () => {
     await kuba.silence(SILENCE_MS);
   });
 
-  it('answers every wrong code only on this phone, also the same one again', async () => {
+  it('answers every wrong code on this phone, and the TV only counts it', async () => {
     const server = await startEvening();
     const { ola, kuba } = await atTheSafe(server);
     action(kuba);
     expect(await kuba.next()).toMatchObject(keypad());
     action(ola);
     await ola.next();
-    const tv = await watchingTv(server);
+    const tv = await openTv(server);
+    const before = await receive(tv, 'tvView');
     type(ola, '4791');
     expect(await ola.next()).toMatchObject({ toast: null, ...keypad(1) });
+    const once = await receive(tv, 'tvView');
     type(ola, '4791');
     expect(await ola.next()).toMatchObject({ toast: null, ...keypad(2) });
+    const twice = await receive(tv, 'tvView');
+    const counts = [before, once, twice].map((view) => (view.scene === 'room' ? view.mistakes : null));
+    expect(counts).toEqual([0, 1, 2]);
+    for (const view of [once, twice]) expect(withoutCount(view)).toEqual(withoutCount(before));
     await tv.silence(SILENCE_MS);
     await kuba.silence(0);
   });

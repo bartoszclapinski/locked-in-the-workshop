@@ -94,6 +94,8 @@ export type TvRoomView =
       readonly scene: 'room';
       /** Whole milliseconds since the opening, at the moment of sending; the TV counts on by itself. */
       readonly elapsedMs: number;
+      /** Wrong codes and rules with the effect `mistake` in this room; says nothing else (ADR 0005). */
+      readonly mistakes: number;
     } & TvRoomParts)
   | ({
       readonly scene: 'roomDone';
@@ -134,7 +136,8 @@ export function viewForTv(game: GameState, lobby: LobbyState, room: Room, info: 
     ...(dark ? { dark } : {}),
   };
   if (game.completed === null) {
-    return { scene: 'room', elapsedMs: Math.max(0, Math.floor(info.now - game.startedAt)), ...parts };
+    const elapsedMs = Math.max(0, Math.floor(info.now - game.startedAt));
+    return { scene: 'room', elapsedMs, mistakes: game.mistakes, ...parts };
   }
   const { title } = game.completed;
   const ending = hasNextRoom ? null : (game.completed.ending ?? null);

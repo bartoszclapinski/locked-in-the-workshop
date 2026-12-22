@@ -154,6 +154,7 @@ describe('start', () => {
       v: 0,
       t: 'tvView',
       scene: 'room',
+      mistakes: 0,
       room: ROOM,
       players,
       objects: FURNITURE,

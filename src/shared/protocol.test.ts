@@ -73,6 +73,7 @@ const tvView: ServerMessage = {
   plates: [],
   items: [],
   elapsedMs: 65_000,
+  mistakes: 0,
 };
 
 const tvPlates = {
@@ -101,6 +102,7 @@ const roomDone = {
   ...tvView,
   // The card has its own time; `toEqual` takes a field that is `undefined` as missing, and JSON leaves it out.
   elapsedMs: undefined,
+  mistakes: undefined,
   scene: 'roomDone',
   title: { pl: 'Otwarte!', en: 'It is open!' },
   seconds: 161,
@@ -727,6 +729,24 @@ describe('tvView', () => {
     });
   });
 
+  it.each([0, 7])('reads the count of mistakes %d of an open room', (mistakes) => {
+    expect(parseChanged(tvView, { mistakes })).toEqual({ ok: true, msg: { ...tvView, mistakes } });
+  });
+
+  it.each([undefined, null, -1, 1.5, '1'])(
+    'refuses a room view with the count of mistakes %o',
+    (mistakes) => {
+      expect(parseChanged(tvView, { mistakes })).toEqual({
+        ok: false,
+        reason: 'invalid field mistakes in tvView',
+      });
+    },
+  );
+
+  it('loses the count of mistakes after the end of the room', () => {
+    expect(parseChanged(roomDone, { mistakes: 5 })).toEqual({ ok: true, msg: roomDone });
+  });
+
   it('loses the time after the end of the room', () => {
     expect(parseChanged(roomDone, { elapsedMs: 5 })).toEqual({ ok: true, msg: roomDone });
   });
@@ -1028,7 +1048,10 @@ describe('tvView of a dark room', () => {
 describe('tvView of a completed room', () => {
   it('loses extra fields, and the room still has none of the end', () => {
     expect(parseChanged(roomDone, { durationMs: 161_999 })).toEqual({ ok: true, msg: roomDone });
-    expect(parseChanged(roomDone, { scene: 'room', elapsedMs: 65_000 })).toEqual({ ok: true, msg: tvView });
+    expect(parseChanged(roomDone, { scene: 'room', elapsedMs: 65_000, mistakes: 0 })).toEqual({
+      ok: true,
+      msg: tvView,
+    });
   });
 
   it.each([

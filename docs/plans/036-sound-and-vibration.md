@@ -409,7 +409,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `rules.test.ts`: "reads the effect mistake without fields" (`{ type: 'mistake' }`); "refuses mistake with any other field" (`{ type: 'mistake', text: … }` throws an error that names `….effects[0]` and the field, in the format of the existing field check).
   - `reduceGame.test.ts`, with a small room of `testKeypadRoom.ts`-style or an inline room: "counts one mistake for every rule with the effect that runs" (two presses → 2); "gives the message of the same rule too"; "a rule without it counts nothing".
   - Code: `rules.ts` (type, reader), `reduceGame.ts` `applyEffect`.
-- [ ] 4. **The TV view carries the count** (60) — criteria 8, 12 (unit, integration). Commit `feat(036): the TV view has the count of mistakes`.
+- [x] 4. **The TV view carries the count** (60) — criteria 8, 12 (unit, integration). Commit `feat(036): the TV view has the count of mistakes`.
   - `tvView.test.ts`: "sends the count of mistakes in an open room" (0, then 3); "has no count after the end" (`roomDone` has no key `mistakes`). The full-view `toEqual` (line 60) gets `mistakes: 0`.
   - `protocol.test.ts`: "reads the count of mistakes of an open room" (0 and 7); "refuses a room view without it, or with -1, 1.5, '1', null" (`invalid field mistakes in tvView`); the existing round trips of room views get `mistakes`.
   - Code: `tvView.ts`, `protocol.ts`. Literal room views in `src/client/tv/*.test.ts` (`doneView`, `feedings`, `hudView`, `roomView`, `tvModel`) and `tests/e2e/hud.spec.ts`, `plates.spec.ts` get `mistakes: 0`.

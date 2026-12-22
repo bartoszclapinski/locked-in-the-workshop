@@ -59,6 +59,7 @@ describe('viewForTv', () => {
     expect(viewForTv(game, lobby, room, info)).toEqual({
       scene: 'room',
       elapsedMs: 0,
+      mistakes: 0,
       room: { id: 'test-room', cols: 8, rows: 7, tileWidth: 96, number: 3, name: info.name },
       players: [
         { id: 'p2', name: 'Kuba', elf: 'keenEar', connected: true, tile: { x: 6, y: 1 }, looking: false },
@@ -114,7 +115,7 @@ describe('viewForTv', () => {
       },
     ]);
     expect(Object.keys(view).sort()).toEqual([
-      ...['elapsedMs', 'items', 'objects', 'plates', 'players', 'room', 'scene'],
+      ...['elapsedMs', 'items', 'mistakes', 'objects', 'plates', 'players', 'room', 'scene'],
     ]);
     const before = viewForTv({ ...played, earlierSeconds: [161] }, lobby, furnished, {
       ...info,
@@ -333,6 +334,20 @@ describe('viewForTv', () => {
     expect(viewForTv(later, lobby, room, { ...info, now: now + 1000 })).toMatchObject({ elapsedMs });
   });
 
+  it('sends the count of mistakes in an open room', () => {
+    expect(viewForTv(game, lobby, room, info)).toMatchObject({ mistakes: 0 });
+    expect(viewForTv({ ...game, mistakes: 3 }, lobby, room, info)).toMatchObject({ mistakes: 3 });
+  });
+
+  it('has no count of mistakes after the end', () => {
+    const over: GameState = {
+      ...game,
+      mistakes: 2,
+      completed: { durationMs: 5000, title: info.name, walkingSince: null },
+    };
+    expect(viewForTv(over, lobby, room, { ...info, now: 9000 })).not.toHaveProperty('mistakes');
+  });
+
   it('has no time after the end, because the card has its own', () => {
     const over: GameState = {
       ...game,
@@ -353,6 +368,7 @@ describe('viewForTv', () => {
         ...viewForTv(game, lobby, room, info),
         // `toEqual` takes a field that is `undefined` as missing: the card has no time of its own.
         elapsedMs: undefined,
+        mistakes: undefined,
         ...{ scene: 'roomDone', title, seconds: 161, hostId: 'p2' },
         ...{ hasNextRoom: false, totalSeconds: null, ending: null },
       });
