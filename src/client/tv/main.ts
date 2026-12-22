@@ -40,6 +40,12 @@ mirror.className = 'mirror';
 mirror.ariaLive = 'polite';
 document.body.append(mirror);
 
+/** Longer than the home network ever needs; then a game with other letters is better than an empty screen. */
+const FONT_WAIT_MS = 3000;
+
+// Asked before the audio context is made, which may hold the page for most of a second: the limit counts from the start.
+const ownFontsLoaded = loadOwnFonts(document.fonts, FONT_WAIT_MS);
+
 // One audio context for the whole page, made at once: only then can it know that sound is allowed without a click.
 const output = createWebAudioOutput(window);
 const effects = output === null ? null : createEffects(output);
@@ -192,12 +198,9 @@ function startPicture(): void {
   }, FOLLOW_MS);
 }
 
-/** Longer than the home network ever needs; then a game with other letters is better than an empty screen. */
-const FONT_WAIT_MS = 3000;
-
 /** Own fonts, or the one of the device when they do not come; never changed later, so that no text jumps. */
 async function startPictureWithFonts(): Promise<void> {
-  if (!(await loadOwnFonts(document.fonts, FONT_WAIT_MS))) useDeviceFont();
+  if (!(await ownFontsLoaded)) useDeviceFont();
   startPicture();
 }
 void startPictureWithFonts();
