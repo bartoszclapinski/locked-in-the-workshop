@@ -51,21 +51,21 @@ The documents that describe this are updated: `GDD.md` (a new short section on s
 
 ## Sounds
 
-Final timbres in the plan. Every sound is short and soft; effects are louder than the music, and the step is the quietest of them. Changed on 2026-12-22, after Bartosz had listened: the steps, the ticking, the door, the safe, the drum and the duck were too quiet or too short, so all of them are heard over the music and have a part above 300 Hz for the speakers of a TV.
+Final timbres in the plan. Every sound is short and soft; effects are louder than the music, and the step is the quietest of them. Changed on 2026-12-22, after Bartosz had listened: the steps, the ticking, the door, the safe, the drum and the duck were too quiet or too short, so all of them are heard over the music and have a part above 300 Hz for the speakers of a TV. In the evening he heard the steps again, now too loud and tiring over a longer time, so the step is duller and quieter, only just above the music.
 
-| Moment (what the TV sees)                                     | Sound                                                                                        |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| an elf on the floor moves to another tile                     | a small wooden tap, heard over the music; at most one tap every 80 ms for all elves together |
-| an object that looks like a `safe` opens                      | a click and a heavy clunk                                                                    |
-| an object that looks like a `door` opens                      | a wooden creak that rises                                                                    |
-| the count of mistakes grows                                   | a soft low "bonk", never scary; at most one in a second                                      |
-| the room becomes `roomDone` and there is a next room          | a short happy jingle, about 2 seconds                                                        |
-| a `toy` starts to shine, alone                                | the sound of that toy (below)                                                                |
-| more than one `toy` starts to shine in one view (the concert) | the concert tune (below), instead of single toy sounds                                       |
-| the room has a `bigClock` that shows a time                   | a soft tick-tock, heard over the music, one tick a second, until the room ends               |
-| the picture of the `bigClock` changes (also when it starts)   | one deep bell strike                                                                         |
-| the tower starts: the crank of the Clock Tower turns golden   | a short rising chime of four different bells, a melody and not equal strikes                 |
-| the ending scene begins (after the last room)                 | sleigh bells during the flight, then a short fanfare when the sleigh stands still            |
+| Moment (what the TV sees)                                     | Sound                                                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| an elf on the floor moves to another tile                     | a small, dull wooden tap, just heard over the music; at most one tap every 80 ms for all elves together |
+| an object that looks like a `safe` opens                      | a click and a heavy clunk                                                                               |
+| an object that looks like a `door` opens                      | a wooden creak that rises                                                                               |
+| the count of mistakes grows                                   | a soft low "bonk", never scary; at most one in a second                                                 |
+| the room becomes `roomDone` and there is a next room          | a short happy jingle, about 2 seconds                                                                   |
+| a `toy` starts to shine, alone                                | the sound of that toy (below)                                                                           |
+| more than one `toy` starts to shine in one view (the concert) | the concert tune (below), instead of single toy sounds                                                  |
+| the room has a `bigClock` that shows a time                   | a soft tick-tock, heard over the music, one tick a second, until the room ends                          |
+| the picture of the `bigClock` changes (also when it starts)   | one deep bell strike                                                                                    |
+| the tower starts: the crank of the Clock Tower turns golden   | a short rising chime of four different bells, a melody and not equal strikes                            |
+| the ending scene begins (after the last room)                 | sleigh bells during the flight, then a short fanfare when the sleigh stands still                       |
 
 A return of a napping elf, an elf that leaves the floor, and a step that is refused make no sound. Only one sound of each kind is started for one view.
 

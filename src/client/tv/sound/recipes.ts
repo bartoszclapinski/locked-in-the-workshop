@@ -7,12 +7,12 @@ import type { SoundCue } from './soundCues';
 // toys sounds pleasant. The speakers of a TV hardly play anything below 300 Hz, so every sound also has a part above it.
 // The step is the quietest effect, but it is heard over the music.
 
-/** A small wooden tap. */
+/** A small, dull wooden tap: it is heard hundreds of times in one evening. */
 const STEP: readonly Note[] = [
-  tone({ wave: 'triangle', freq: 820, freqTo: 520, seconds: 0.09, gain: 0.13, attack: 0.002 }),
+  tone({ wave: 'triangle', freq: 620, freqTo: 400, seconds: 0.08, gain: 0.08, attack: 0.004 }),
   tone({
-    ...{ wave: 'noise', freq: 1800, seconds: 0.04, gain: 0.13, attack: 0.001 },
-    filter: { type: 'bandpass', freq: 1800, q: 1 },
+    ...{ wave: 'noise', freq: 1100, seconds: 0.035, gain: 0.06, attack: 0.002 },
+    filter: { type: 'bandpass', freq: 1100, q: 1 },
   }),
 ];
 
