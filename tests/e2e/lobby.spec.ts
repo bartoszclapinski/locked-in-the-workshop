@@ -9,6 +9,7 @@ import { LEVELS, type Level } from '../../src/shared/lobby/level';
 import { MAX_NAME_LENGTH } from '../../src/shared/lobby/playerName';
 import { PROTOCOL_VERSION, type ServerToTvMessage } from '../../src/shared/protocol';
 import { normalizeRoomCode } from '../../src/shared/lobby/roomCode';
+import { E2E_PORT } from './e2ePort';
 import {
   SEAT_ENDS,
   drawn,
@@ -36,9 +37,9 @@ test('an empty lobby shows how to join', async ({ browser }) => {
   const code = await roomCode(tv);
   expect(codes).toContain(code);
   await expect(tv.getByTestId('tv-join-url')).toHaveText(
-    `http://192.168.1.20:3100/phone/?room=${normalizeRoomCode(code)}`,
+    `http://192.168.1.20:${E2E_PORT}/phone/?room=${normalizeRoomCode(code)}`,
   );
-  await expect(tv.getByTestId('tv-address')).toHaveText('192.168.1.20:3100');
+  await expect(tv.getByTestId('tv-address')).toHaveText(`192.168.1.20:${E2E_PORT}`);
   await expect(tv.getByTestId('tv-status')).toHaveText('');
   await expect(tv.getByTestId('tv-empty')).toHaveCount(6);
   await expect(tv.getByTestId('tv-player')).toHaveCount(0);

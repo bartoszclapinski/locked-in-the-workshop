@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import { TEST_SEED } from './src/shared/rooms/testCodes';
+import { E2E_PORT } from './tests/e2e/e2ePort';
 
 // E2E scenarios: one context as the TV (1280×720), the others as phones (see the test-writer agent).
 // The game runs on its own port so a running `npm run dev` (port 3000) does not get in the way.
-const E2E_PORT = 3100;
 
 // The server below inherits the terminal. A folder of saves forgotten there must not be read or overwritten by the tests.
 delete process.env.SAVES_DIR;
@@ -23,7 +23,8 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run start',
+    // `npm run test:e2e` builds the pages once for all its parts, so that no part empties `dist/` under another one.
+    command: process.env.E2E_PREBUILT ? 'npx tsx src/server/main.ts --prod' : 'npm run start',
     // A fixed address for the QR code, so the tests do not depend on the network of this machine.
     // Short waiting times, because every scenario waits until the seats of the previous one end.
     env: {
