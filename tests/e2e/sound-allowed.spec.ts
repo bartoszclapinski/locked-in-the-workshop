@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { familyRooms } from '../../src/server/testServer';
+import { lobbyWith } from './fakeTv';
+import { FilmTv } from './filmTv';
 import { playOnOwnServer } from './ownServer';
 import {
   CODE,
@@ -69,4 +71,22 @@ test('a short game with sound makes one audio context and no errors', async ({ b
   await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
   expect(await tv.evaluate(() => (window as unknown as { audioContexts: number }).audioContexts)).toBe(1);
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
+});
+
+test('the ending film with sound makes no errors and no second audio context', async ({ browser }) => {
+  const film = await FilmTv.start(browser, {}, countContexts);
+  const { tv } = film;
+  // The carol, then the bells from the take-off on, then the fanfare with the wishes.
+  for (const ms of [10_000, 21_500]) {
+    await film.jumpTo(ms);
+    await tv.waitForTimeout(1500);
+  }
+  await expect(tv.getByTestId('tv-film-wishes')).toBeAttached();
+  await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
+  // The lobby stops what is still to come.
+  film.send(lobbyWith(['Ola', 'Kuba']));
+  await expect(tv.getByTestId('tv-film')).toHaveCount(0);
+  await tv.waitForTimeout(500);
+  expect(await tv.evaluate(() => (window as unknown as { audioContexts: number }).audioContexts)).toBe(1);
+  expectNoProblems(tv);
 });

@@ -5,6 +5,7 @@ import { strings } from '../../src/client/phone/strings';
 import { loadAdventure } from '../../src/server/adventureFile';
 import { ROOMS_DIR, loadRoom } from '../../src/server/roomFile';
 import { ACTION_NAMES } from '../../src/shared/game/deeds';
+import { FILM_MS } from '../../src/shared/game/film';
 import { TOAST_CODES } from '../../src/shared/game/gameState';
 import type { CloseUpView, PhoneView } from '../../src/shared/game/phoneView';
 import type { Language } from '../../src/shared/i18n/language';
@@ -195,6 +196,7 @@ const roomCases = (roomId: string): Case[] => [
 async function openPad(
   browser: Browser,
   name = 'Ola',
+  prepare: (page: Page) => Promise<void> = async () => {},
 ): Promise<{ phone: Page; show: (view: PhoneView) => void }> {
   let socket: WebSocketRoute | undefined;
   const send = (msg: ServerToPhoneMessage): void => {
@@ -203,6 +205,7 @@ async function openPad(
   };
   const show = (view: PhoneView): void => send({ v: PROTOCOL_VERSION, t: 'phoneView', ...view });
   const phone = await openPhone(browser, '/phone/?room=MROZ', SMALL_PHONE, async (page) => {
+    await prepare(page);
     await page.routeWebSocket(/\/ws/, (route) => {
       socket = route;
       route.onMessage((raw) => {
@@ -460,6 +463,48 @@ test('on a small phone the keypad fits, and the error does not move the keys', a
         places ??= seen.keys.slice(1);
         expect(seen.keys.slice(1), where).toEqual(places);
       }
+    }
+  }
+  expectNoProblems(phone);
+});
+
+test('on a small phone the end screen has no button during the ending film, and gets it after it', async ({
+  browser,
+}) => {
+  const host = `${'W'.repeat(MAX_NAME_LENGTH)} 2`;
+  // The clock can jump, so nobody waits 26 seconds.
+  const { phone, show } = await openPad(browser, 'Ola', (page) => page.clock.install());
+  const parts = ['play-again-button', 'play-again-hint', 'next-room-button', 'next-room-hint'];
+  for (const language of ['pl', 'en'] as const) {
+    if (language === 'en') await phone.getByTestId('language-button').tap();
+    const t = strings[language];
+    for (const { isHost, seen: part } of [
+      { isHost: true, seen: 'play-again-button' },
+      { isHost: false, seen: 'play-again-hint' },
+    ]) {
+      const where = `${part}, ${language}`;
+      const expectFits = async (): Promise<void> => {
+        const seen = await measure(phone);
+        expect(seen.page, where).toEqual(SMALL_PHONE);
+        expect(seen.overlaps, where).toEqual([]);
+        expect(seen.outside, where).toEqual([]);
+        for (const { name, font } of seen.fonts) {
+          expect(font, `${name}, ${where}`).toBeGreaterThanOrEqual(MIN_TEXT);
+        }
+      };
+      show(onPad);
+      await expect(phone.getByTestId('pad')).toBeVisible();
+      show({ ...onPad, screen: 'done', isHost, hostName: host, film: true });
+      await expect(phone.getByTestId('done')).toContainText(t.doneTitle);
+      await expect(phone.getByTestId('done')).toContainText(t.doneText);
+      for (const one of parts) await expect(phone.getByTestId(one), `${one}, ${where}`).toBeHidden();
+      await expectFits();
+      await phone.clock.fastForward(FILM_MS);
+      await expect(phone.getByTestId(part), where).toBeVisible();
+      for (const other of parts.filter((one) => one !== part)) {
+        await expect(phone.getByTestId(other), `${other} instead of ${where}`).toBeHidden();
+      }
+      await expectFits();
     }
   }
   expectNoProblems(phone);

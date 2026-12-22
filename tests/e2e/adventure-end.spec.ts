@@ -202,11 +202,21 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
   });
 
   // The only film of the tests in real time; the others jump with the clock of the page.
-  await test.step('the ending film on the TV', async () => {
+  await test.step('the ending film on the TV, and no button on the phones', async () => {
     await expect(tv.getByTestId('tv-film')).toHaveAttribute('data-shot', 'goodbye', WITHIN_A_SECOND);
     const start = performance.now();
     await expect(tv.getByTestId('tv-done-heading')).toHaveCount(0);
+    const expectOnlyTheLine = async (): Promise<void> => {
+      for (const phone of [ola, kuba]) {
+        await expect(phone.getByTestId('done')).toContainText('Brawo, elfy!');
+        await expect(phone.getByTestId('done')).toContainText('Spójrz na telewizor.');
+        await expect(phone.getByTestId('play-again-button')).toBeHidden();
+        await expect(phone.getByTestId('play-again-hint')).toBeHidden();
+      }
+    };
+    await expectOnlyTheLine();
     await expect(tv.getByTestId('tv-film-wishes')).toHaveText('Wesołych Świąt!', { timeout: 25_000 });
+    await expectOnlyTheLine();
     await expect(tv.getByTestId('tv-done-heading')).toBeAttached({ timeout: 10_000 });
     const seconds = (performance.now() - start) / 1000;
     expect(seconds).toBeGreaterThan(25);
@@ -228,7 +238,11 @@ test('two players go from the Toy Workshop to the end of the story, and start ag
       await expect(phone.getByTestId('done')).toBeVisible();
       await expect(phone.getByTestId('next-room-button')).toBeHidden();
     }
+    await expect(ola.getByTestId('play-again-button')).toBeVisible();
+    await expect(ola.getByTestId('play-again-hint')).toBeHidden();
     await expect(kuba.getByTestId('play-again-button')).toBeHidden();
+    await expect(kuba.getByTestId('play-again-hint')).toHaveText(/^Jeszcze raz\? Grę zacznie Ola/);
+    await expect(kuba.getByTestId('play-again-hint')).toBeVisible();
   });
 
   await test.step('the host starts again, and it is the Packing Room', async () => {
