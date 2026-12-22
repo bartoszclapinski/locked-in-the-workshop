@@ -97,7 +97,7 @@ test('the ending film plays its fanfare once, with no errors and no second audio
     await countBrass(page);
   });
   const { tv } = film;
-  // The carol, then the bells from the take-off on, then the fanfare with the wishes.
+  // The carol, then bells and a tune from the take-off on, then the fanfare with the wishes.
   await film.jumpTo(10_000);
   await tv.waitForTimeout(1500);
   expect(await brassNotes(tv)).toBe(0);

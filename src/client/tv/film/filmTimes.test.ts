@@ -54,7 +54,7 @@ describe('the dark fade', () => {
 });
 
 describe('the next change of the film', () => {
-  const MOMENTS = [6000, 10_500, 16_000, 21_500, 22_000, 26_000];
+  const MOMENTS = [6000, 9000, 10_500, 16_000, 21_500, 22_000, 26_000];
 
   it('goes through all moments and ends', () => {
     const seen: number[] = [];

@@ -4,7 +4,9 @@ import { FILM_MS } from '../../../shared/game/film';
 
 export type Shot = 'goodbye' | 'presents' | 'takeOff' | 'roofs' | 'christmas';
 
-/** The sleigh leaves the ground; the music makes way for the bells. */
+/** The carol fades out in 1.5 s, so that it is gone when the tune of the flight begins. */
+export const CAROL_ENDS_MS = 9000;
+/** The sleigh leaves the ground, with bells and a tune. */
 export const TAKE_OFF_MS = 10_500;
 export const ROOFS_MS = 16_000;
 export const CHRISTMAS_MS = 21_500;
@@ -34,7 +36,9 @@ export function curtainAt(ms: number): number {
   return Math.max(0, ...FADES.map((border) => 1 - Math.abs(ms - border) / FADE_MS));
 }
 
-const CHANGES = [...SHOTS.slice(1).map(({ from }) => from), WISHES_MS, FILM_MS];
+const CHANGES = [CAROL_ENDS_MS, ...SHOTS.slice(1).map(({ from }) => from), WISHES_MS, FILM_MS].sort(
+  (a, b) => a - b,
+);
 
 /** The next moment at which the TV shows something else than a movement; `null` = the film is over. */
 export function nextFilmChange(ms: number): number | null {

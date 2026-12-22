@@ -65,8 +65,10 @@ The times are from the start of the film. The plan may move a border between sho
 
 ## Sounds
 
-- The carol plays on in shots 1 and 2, so that the film does not begin in silence, and fades out at the take-off. It starts again when the lobby opens, as today. The key M works as today.
-- The sleigh bells of S-26 ring from the take-off until the wishes, longer than now, still uneven, so that nobody can count them.
+- The carol plays on in shots 1 and 2, so that the film does not begin in silence, and has faded out when the sleigh takes off (changed on 2026-12-22: it starts to fade at 9 s, so that two tunes never play together). It starts again when the lobby opens, as today. The key M works as today.
+- **Changed on 2026-12-22**, after Bartosz had seen the film: the uneven bells sounded strange, and he asked for more sounds than one. The flight has the tune of "Jingle Bells" (James Lord Pierpont, 1857, in the public domain) with sleigh bells in a steady beat until the wishes. They may be counted: nothing is left to solve after the last room.
+- What is seen is also heard: the boots of Santa in the snow, a bell for every present that lands on the sleigh, up the scale, the sack and Santa landing, quick bells and a whoosh at the take-off, a whistle for every present that falls and two bells when the windows of a house light up.
+- The tune belongs to the film and not to the background music, so M does not mute it.
 - The fanfare of S-26 is played once, when „Wesołych Świąt!” appears.
 - A film that has ended early starts no more sounds.
 - Without sound the film is the same.
@@ -101,9 +103,9 @@ The times are from the start of the film. The plan may move a border between sho
 
 **Sounds**
 
-18. **Given** sound turned on, **Then** the bells start at the take-off, the fanfare starts with the wishes, each once, within 0.2 s of the picture. _(unit test with a fake clock; playtest)_
-19. **Given** the music is on, **Then** it plays until the take-off and is silent from then on until the lobby opens; muted music stays muted. _(unit test)_
-20. **Given** the bells for the whole time of shots 3 and 4, **Then** there are never three equal gaps in a row, and never more than 8 sounds at once. _(unit test; the existing rule of spec 036)_
+18. **Given** sound turned on, **Then** the bells and the tune start at the take-off, every other sound with what is seen, the fanfare with the wishes, each once, within 0.2 s of the picture. _(unit test with a fake clock; playtest)_
+19. **Given** the music is on, **Then** it starts to fade out at 9 s and is silent from the take-off on until the lobby opens; muted music stays muted. _(unit test)_
+20. **Given** the bells for the whole time of shots 3 and 4, **Then** they ring in one steady beat, and never more than 12 notes sound at once. _(unit test; changed on 2026-12-22, see "Sounds")_
 
 **The phones**
 

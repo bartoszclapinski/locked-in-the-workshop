@@ -35,6 +35,12 @@ const chimneyX = (house: House): number => {
 const dropsAt = (house: House): number => ROOFS_MS + (chimneyX(house) - SACK.x - SLEIGH.x) / SLEIGH.perMs;
 const landsAt = (house: House): number => dropsAt(house) + FALL_MS;
 
+/** For the sounds: when the present of every house falls and when it is in the chimney. */
+export const FALLS: readonly { readonly from: number; readonly to: number }[] = HOUSES.map((house) => ({
+  from: dropsAt(house),
+  to: landsAt(house),
+}));
+
 /** Drawn right on the windows of the still picture. */
 function lightsSprite(ms: number, house: House, nth: number): Sprite {
   const land = landsAt(house);

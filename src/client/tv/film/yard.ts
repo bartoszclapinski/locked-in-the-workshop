@@ -29,6 +29,17 @@ const SEAT_Y = 62;
 const SACK_FLIES = { from: 9000, to: 9600 };
 const HOPS = { from: 9500, to: 10_000 };
 
+/** For the sounds: what touches what, in ms from the start of the film. */
+export const SANTA_STEPS: readonly number[] = Array.from(
+  { length: Math.floor((WALKS.to - WALKS.from) / STEP.everyMs) },
+  (_, i) => WALKS.from + (i + 1) * STEP.everyMs,
+);
+export const PRESENTS_LAND: readonly number[] = SEATS.map(
+  (_, nth) => PRESENT.first + nth * PRESENT.every + PRESENT.flight,
+);
+export const SACK_LANDS = SACK_FLIES.to;
+export const SANTA_SITS = HOPS.to;
+
 export function yardSprites(ms: number, elfCount: number): Sprite[] {
   const isSitting = ms >= HOPS.to;
   const { scale } = SLEIGH;

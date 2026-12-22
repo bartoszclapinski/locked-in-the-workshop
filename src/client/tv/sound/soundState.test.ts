@@ -72,9 +72,9 @@ describe('musicShouldPlay', () => {
     const ending = done([{ pl: 'Koniec', en: 'The end' }]);
     const film = model({ ...on, game: ending, filmStartedAt: NOW });
 
-    it('plays on in the film until the take-off, and is silent from then on', () => {
-      for (const ms of [0, 5000, 10_499]) expect(musicShouldPlay(film, NOW + ms)).toBe(true);
-      for (const ms of [10_500, 22_000, 26_000]) expect(musicShouldPlay(film, NOW + ms)).toBe(false);
+    it('plays on in the film, and starts to fade out 1.5 s before the take-off', () => {
+      for (const ms of [0, 5000, 8999]) expect(musicShouldPlay(film, NOW + ms)).toBe(true);
+      for (const ms of [9000, 22_000, 26_000]) expect(musicShouldPlay(film, NOW + ms)).toBe(false);
     });
 
     it('stays muted in the film', () => {
