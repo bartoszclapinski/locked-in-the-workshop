@@ -42,6 +42,22 @@ async function countContexts(page: Page): Promise<void> {
   });
 }
 
+/** Counts the brass notes the page starts: in the ending film only the fanfare has them. */
+async function countBrass(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const counted = window as unknown as { brassNotes: number };
+    counted.brassNotes = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (this: OscillatorNode, when?: number) {
+      if (this.type === 'sawtooth') counted.brassNotes++;
+      start.call(this, when);
+    };
+  });
+}
+
+const brassNotes = (page: Page): Promise<number> =>
+  page.evaluate(() => (window as unknown as { brassNotes: number }).brassNotes);
+
 test('the tv never asks for a click when sound is allowed', async ({ browser }) => {
   const tv = await openTvPage(browser);
   await expect(tv.getByTestId('tv-counter')).toHaveText('0 / 6', SEAT_ENDS);
@@ -73,14 +89,21 @@ test('a short game with sound makes one audio context and no errors', async ({ b
   for (const page of [tv, ola, kuba]) expectNoProblems(page);
 });
 
-test('the ending film with sound makes no errors and no second audio context', async ({ browser }) => {
-  const film = await FilmTv.start(browser, {}, countContexts);
+test('the ending film plays its fanfare once, with no errors and no second audio context', async ({
+  browser,
+}) => {
+  const film = await FilmTv.start(browser, {}, async (page) => {
+    await countContexts(page);
+    await countBrass(page);
+  });
   const { tv } = film;
   // The carol, then the bells from the take-off on, then the fanfare with the wishes.
-  for (const ms of [10_000, 21_500]) {
-    await film.jumpTo(ms);
-    await tv.waitForTimeout(1500);
-  }
+  await film.jumpTo(10_000);
+  await tv.waitForTimeout(1500);
+  expect(await brassNotes(tv)).toBe(0);
+  await film.jumpTo(21_500);
+  await tv.waitForTimeout(1500);
+  expect(await brassNotes(tv)).toBe(6);
   await expect(tv.getByTestId('tv-film-wishes')).toBeAttached();
   await expect(tv.getByTestId('tv-sound-line')).toBeEmpty();
   // The lobby stops what is still to come.

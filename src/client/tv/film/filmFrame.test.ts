@@ -6,18 +6,11 @@ import type { Sprite } from './sprites';
 
 const MOMENTS = Array.from({ length: FILM_MS / 50 }, (_, i) => i * 50);
 const MOST = 40;
-const lookOf = ({ x, y, scale, angle, alpha }: Sprite): string => [x, y, scale, angle, alpha].join();
 const idsOf = (sprites: readonly Sprite[]): string => sprites.map(({ id }) => id).join();
 
 describe.each([2, 6])('a moment of the film with %i elves', (count) => {
   it('has at most 40 things, so also at most 40 that move', () => {
-    for (const ms of MOMENTS) {
-      const now = filmFrame(ms, count);
-      expect(now.length).toBeLessThanOrEqual(MOST);
-      const next = new Map(filmFrame(ms + 16, count).map((one) => [one.id, lookOf(one)]));
-      const moving = now.filter((one) => next.has(one.id) && next.get(one.id) !== lookOf(one));
-      expect(moving.length).toBeLessThanOrEqual(MOST);
-    }
+    for (const ms of MOMENTS) expect(filmFrame(ms, count).length).toBeLessThanOrEqual(MOST);
   });
 
   it('has the same things in the same order during the whole place, each once', () => {

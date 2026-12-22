@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { palette } from '../../common/palette';
+import { skyShapes } from '../endingShapes';
 import type { Shape } from '../roomShapes';
 import { HEIGHT, WIDTH } from '../screen';
 import {
@@ -22,6 +23,7 @@ const STILL = [
   { name: 'the yard', draw: yardShapes },
   { name: 'the big moon', draw: bigMoonShapes },
   { name: 'the roofs', draw: roofsShapes },
+  { name: 'the sky of the results', draw: skyShapes },
 ];
 const pointsOf = (shapes: readonly Shape[]) => shapes.flatMap(({ points }) => points);
 const key = ({ points }: Shape): string => JSON.stringify(points);

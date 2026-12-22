@@ -1,12 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { palette } from '../../src/client/common/palette';
+import { elfColors, palette } from '../../src/client/common/palette';
 import { FILM_MS } from '../../src/shared/game/film';
+import { ELF_IDS } from '../../src/shared/lobby/elves';
 import { lobbyWith } from './fakeTv';
 import { FilmTv, LAST_VIEWS } from './filmTv';
 import {
   CANVAS,
   WITHIN_A_SECOND,
   changedPixels,
+  countAllPixels,
   countPixels,
   drawingSize,
   expectNoProblems,
@@ -41,6 +43,12 @@ async function expectMoon(tv: Page, isThere: boolean): Promise<void> {
     .toBe(isThere ? MOON.width * MOON.height : 0);
 }
 
+/** On the chest of each of the 4 elves in the yard, above the belt, also while it hops. */
+const CHESTS = ELF_IDS.slice(0, 4).map((elf, nth) => ({
+  part: { x: 465 + nth * 110, y: 617, width: 20, height: 8 },
+  color: elfColors[elf].css,
+}));
+
 /** Two equal pictures, 1.5 s apart. */
 async function expectStill(tv: Page): Promise<void> {
   // With the clock of the test several frames of the page may be one on the screen, so counting them is not enough.
@@ -56,6 +64,12 @@ test('the film shows its five shots, also in another language, and then the resu
   const film = await FilmTv.start(browser);
   const { tv } = film;
   await film.expectShot('goodbye');
+
+  await test.step('every elf is there in its own color', async () => {
+    await expect
+      .poll(() => countAllPixels(tv, CHESTS))
+      .toEqual(CHESTS.map(({ part }) => part.width * part.height));
+  });
 
   await test.step('it moves', async () => {
     await film.jumpTo(1500);
