@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TvObject, TvRoomView, TvView } from '../../../shared/game/tvView';
 import type { ObjectSign } from '../../../shared/rooms/objects';
 import { initialTvModel, type TvModel } from '../tvModel';
+import { soundCues } from './soundCues';
 import { isTicking, musicShouldPlay, soundLine } from './soundState';
 
 const clock = (sign?: string): TvObject => ({
@@ -62,6 +63,12 @@ describe('musicShouldPlay', () => {
 
   it('is silent when muted by M', () => {
     expect(musicShouldPlay(model({ ...on, musicOn: false }))).toBe(false);
+  });
+
+  it('is silent after a reload into the ending, and nothing of the finale is played', () => {
+    const ending = done([{ pl: 'Koniec', en: 'The end' }]);
+    expect(soundCues(null, ending)).toEqual([]);
+    expect(musicShouldPlay(model({ ...on, game: ending }))).toBe(false);
   });
 
   it('is silent in the ending, until the lobby', () => {

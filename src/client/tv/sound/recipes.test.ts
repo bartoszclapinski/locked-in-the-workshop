@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { TOY_SIGNS } from '../../../shared/rooms/objects';
 import { concertTune } from './concertTune';
 import { equalRuns, frequencyOf, lengthOf, type Note } from './notes';
-import { TOY_NOTES, recipeFor, tickNotes } from './recipes';
+import { FLIGHT_MS } from '../endingFlight';
+import { TOY_NOTES, finaleNotes, recipeFor, tickNotes } from './recipes';
 import type { SoundCue } from './soundCues';
 
 const CUES: readonly SoundCue[] = [
@@ -15,6 +16,7 @@ const CUES: readonly SoundCue[] = [
   { kind: 'concert' },
   { kind: 'strike' },
   { kind: 'chime' },
+  { kind: 'finale' },
 ];
 const ALL: readonly (readonly [string, readonly Note[]])[] = [
   ...CUES.map((cue) => [cue.kind === 'toy' ? cue.toy : cue.kind, recipeFor(cue)] as const),
@@ -62,10 +64,6 @@ describe('the sounds of the TV', () => {
     for (const [name, notes] of ALL) if (name !== 'step') expect(peak(notes), name).toBeGreaterThan(step);
   });
 
-  it('has the finale apart, see finaleNotes', () => {
-    expect(recipeFor({ kind: 'finale' })).toEqual([]);
-  });
-
   it('gives each toy its own timbre', () => {
     const timbres = TOY_SIGNS.map((toy) =>
       [...new Set(TOY_NOTES[toy].map(({ wave, filter }) => `${wave}:${filter?.type ?? ''}`))].sort().join(),
@@ -101,6 +99,40 @@ describe('the sounds of the TV', () => {
     const length = lengthOf(recipeFor({ kind: 'roomDone' }));
     expect(length).toBeGreaterThanOrEqual(1.5);
     expect(length).toBeLessThanOrEqual(2.5);
+  });
+});
+
+describe('the finale', () => {
+  const notes = finaleNotes();
+  const flight = FLIGHT_MS / 1000;
+  const bells = notes.filter(({ wave }) => wave !== 'sawtooth');
+  const fanfare = notes.filter(({ wave }) => wave === 'sawtooth');
+
+  it('rings the sleigh bells only during the flight, and the fanfare only after it', () => {
+    expect(bells.length).toBeGreaterThan(0);
+    for (const { at } of bells) expect(at >= 0 && at < flight).toBe(true);
+    expect(fanfare.length).toBeGreaterThan(0);
+    for (const { at } of fanfare) expect(at).toBeGreaterThanOrEqual(flight);
+  });
+
+  it('shakes the bells irregularly: never three equal gaps in a row', () => {
+    const shakes = [...new Set(bells.map(({ at }) => at))];
+    expect(shakes).toHaveLength(30);
+    const gaps = shakes.slice(1).map((at, i) => Math.round((at - (shakes[i] ?? 0)) * 1000));
+    for (let i = 1; i < gaps.length; i++) expect(gaps[i], `gap ${i}`).not.toBe(gaps[i - 1]);
+  });
+
+  it('gets quieter as the sleigh comes down', () => {
+    const loudness = bells.filter(({ wave }) => wave === 'noise').map(({ gain }) => gain);
+    for (let i = 1; i < loudness.length; i++) expect(loudness[i]).toBeLessThan(loudness[i - 1] ?? 1);
+  });
+
+  it('ends before 10 seconds', () => {
+    expect(lengthOf(notes)).toBeLessThan(10);
+  });
+
+  it('is what the finale cue plays', () => {
+    expect(recipeFor({ kind: 'finale' })).toEqual(notes);
   });
 });
 

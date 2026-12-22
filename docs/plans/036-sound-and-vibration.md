@@ -475,7 +475,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - Code: the views, `addSoundLine` in `sceneParts.ts`, the four scenes, `mirror.ts`.
   - `playwright.config.ts`: `launchOptions.args` = `['--enable-gpu', '--autoplay-policy=document-user-activation-required']`, so every existing E2E test runs with sound locked until something is clicked (criterion 25 as written).
   - Test: `npm run check`; then **all** E2E files. Any existing test that compares the full list of drawn or mirrored texts now sees the line: it is extended with the line, never relaxed (_not verified_ that one exists; `fonts.spec.ts` and `hud.spec.ts` are the candidates).
-- [ ] 16. **The finale** (30) — criterion 19 (unit). Commit `feat(036): sleigh bells and a fanfare at the end`.
+- [x] 16. **The finale** (30) — criterion 19 (unit). Commit `feat(036): sleigh bells and a fanfare at the end`.
   - `recipes.test.ts`: `finaleNotes()` has bell notes only in [0, 8) s and fanfare notes only from `FLIGHT_MS / 1000`; the gaps between shakes are never three equal in a row; the bells get quieter towards 8 s; the fanfare ends before 10 s.
   - `soundState.test.ts` already covers the silent music from the first `roomDone` with `ending` until the lobby (`model.game === null`); one more case: a TV reloaded into the ending → no `finale` cue (`before === null`) and no music.
   - Code: `finaleNotes()` in `recipes.ts`, `recipeFor('finale')`.
