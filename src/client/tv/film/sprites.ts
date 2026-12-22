@@ -27,7 +27,10 @@ export interface Sprite {
   readonly picture: FilmPicture;
   /** Which one of its kind: the elf, the paper of the present, the house of the lights. */
   readonly nth: number;
-  /** The point (0, 0) of the picture in the layout of 1280×720: its top left corner, but the shoulder of an arm and the middle of the wishes. */
+  /**
+   * The point (0, 0) of the picture in the layout of 1280×720: its top left corner, but the shoulder of an arm, the
+   * middle of the wishes, and the corner of the screen for the lights, which only get visible.
+   */
   readonly x: number;
   readonly y: number;
   readonly scale: number;

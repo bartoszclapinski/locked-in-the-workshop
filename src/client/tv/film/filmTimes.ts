@@ -6,6 +6,8 @@ export type Shot = 'goodbye' | 'presents' | 'takeOff' | 'roofs' | 'christmas';
 
 /** The sleigh leaves the ground; the music makes way for the bells. */
 export const TAKE_OFF_MS = 10_500;
+export const ROOFS_MS = 16_000;
+export const CHRISTMAS_MS = 21_500;
 /** „Wesołych Świąt!” and the fanfare. */
 export const WISHES_MS = 22_000;
 
@@ -13,8 +15,8 @@ export const SHOTS: readonly { readonly shot: Shot; readonly from: number }[] = 
   { shot: 'goodbye', from: 0 },
   { shot: 'presents', from: 6000 },
   { shot: 'takeOff', from: TAKE_OFF_MS },
-  { shot: 'roofs', from: 16_000 },
-  { shot: 'christmas', from: 21_500 },
+  { shot: 'roofs', from: ROOFS_MS },
+  { shot: 'christmas', from: CHRISTMAS_MS },
 ];
 
 /** Here the picture changes behind the dark; the presents fly in the picture of the goodbye. */

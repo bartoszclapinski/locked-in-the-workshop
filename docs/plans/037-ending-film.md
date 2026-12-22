@@ -235,7 +235,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 5. **Positions of shots 1 and 2** (60) — criteria 3, 4 (unit). Commit `feat(037): the elves say goodbye and the presents fly to the sleigh`.
   - `film/yard.test.ts`, every 50 ms from 0 to 10 500, for 2–6 players: exactly one elf and one arm for each; no box of an elf (with its arm at the widest) touches another one, Santa or the sleigh; all inside 1280×720 and above the sound line at y 696; the group is centred.
   - Santa starts in the door and has the sack with him until 6 s; every present starts at the sack, rises above both ends of its way and ends inside the box of the sleigh; the sack, too; Santa's box is in the sleigh from 10.0 s, before the take-off, and he is never there twice.
-- [ ] 6. **Positions of shots 3, 4 and 5** (60) — criteria 5, 6, 7, 11 (unit). Commit `feat(037): over the moon and the roofs`.
+- [x] 6. **Positions of shots 3, 4 and 5** (60) — criteria 5, 6, 7, 11 (unit). Commit `feat(037): over the moon and the roofs`.
   - `takeOff.test.ts`: the sleigh never goes back; at some moment its box contains the middle of the moon, and then the dark copy is fully visible; it has moved 100 ms after the take-off; every star is left of the sleigh, is gone after 1.5 s, and at most 17 live.
   - `roofs.test.ts`: at least 3 presents; each ends in the opening of its chimney; until it lands the lights of its house have alpha 0, 0.3 s later 1, and never less again; the last house is lit before the fade.
   - `farewell.test.ts`: the scale never grows; the end is the same for every ms from 26 000 on; the small box is above `PICTURE_BOTTOM`, under the status, left of the moon, and touches no row of `endingLayout`.
