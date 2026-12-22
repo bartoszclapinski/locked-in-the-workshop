@@ -1,151 +1,100 @@
-# Locked in the Workshop 🎄
+<div align="center">
 
-A cooperative Christmas escape room set in Santa's workshop. The TV shows an isometric room,
-and 2–6 people control elves from their phones. Every phone sees something different, so you have to talk.
+# 🎄 Locked in the Workshop
 
-The game is playable in Polish („Zamknięci w Warsztacie”) and English; the code and docs are in English.
+**A cooperative Christmas escape room for your TV and your phones.**
 
-> Status: **lobby with the elf choice and ten rooms, playable from the first to the last, with the map of the factory between them and three difficulty levels, and with a game that can be played on after a break (up to S-46), in Polish and English** – phones join with
-> the QR code on the TV, every player picks an elf, and the host starts the game. The arrows on the phone then move the elf on the TV, and Action tells what is next to it. The adventure has all its ten rooms: the Packing Room, the Parcel Warehouse, the Reindeer Stable, the dark Boiler Room, the Letter Sorting Room, the Toy Workshop, the Gingerbread Kitchen, the Rune Library, the Clock Tower and, as the end of the story, Santa's Bedroom.
+2–6 players · 10 rooms · Polish and English · no accounts, no app to install, no internet needed while you play
 
-## Getting started
+[**⬇ Download**](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest) · [**📖 Manual**](docs/manual/en.md) · [**🇵🇱 Po polsku**](README.pl.md)
 
-1. Install Node 22.13+ (https://nodejs.org) and Git.
-2. Clone the repository and install dependencies:
-   ```bash
-   npm install
-   npm run check                      # should be green (no tests yet is fine)
-   npx playwright install chromium    # browser for E2E tests
-   ```
-3. Start Claude Code in this folder: `claude`
-4. First commands in Claude Code:
-   ```
-   /status
-   /spec S-01
-   ```
-   Then: approve the spec → `/plan 001` → approve the plan → `/implement 001` → `/review 001`.
+![Two players work together: one moves a crate, the other reads a digit that only their phone shows](docs/images/gameplay.gif)
 
-CI in `.github/workflows/ci.yml` runs `npm run check` on every push.
+</div>
 
-## How to run
+It is the night before Christmas and the elves are locked in Santa's factory. The TV shows the room.
+Your phone is the gamepad, and it also shows things that **nobody else can see**: a digit behind a crate, a note in
+old runes, a mark that glows only under a UV lamp. Nobody can get out alone, so talk to each other!
 
-| Command         | What it does                                                                                                                                                                       |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`   | development: server on port 3000 (WebSocket only) + Vite on 5173 with hot reload                                                                                                   |
-| `npm run start` | family night: builds the clients into `dist/`, serves everything from the laptop on port 3000 and opens the TV page. On Windows a double click on `family-night.cmd` does the same |
+## What is in the game
 
-**Development** – open `http://localhost:5173/tv/` (TV) and `http://localhost:5173/phone/` (phone) on the laptop.
-A phone on the same Wi‑Fi can scan the QR code on the TV page or open `http://<laptop-IP>:5173/phone/`.
-In dev mode `/` is not redirected, so the short address shown on the TV works only with `npm run start`. Port 5173 must be
-free. Every save in `src/server/` or `src/shared/` restarts the server and draws a new room code, so joined phones ask for it again. While there is a saved game the code stays the same, and open pages join by themselves.
+- **Ten rooms on four floors**, from the Packing Room up to Santa's Bedroom, and an ending worth waiting for.
+- **Six elves, six skills.** One moves heavy crates, one reads runes, one crawls into ventilation shafts…
+- **Three difficulty levels**, and new codes in every game.
+- **Nobody can lose.** A mistake costs a few seconds at most, and the clock only counts up.
+- **Breaks are fine.** The game saves itself after every room.
+- **Everything stays at home.** The game runs on your computer and talks only to the phones on your Wi‑Fi.
 
-**`npm run start`** – the console prints the addresses, for example:
+|                                                            |                                                                  |                                                         |
+| :--------------------------------------------------------: | :--------------------------------------------------------------: | :-----------------------------------------------------: |
+| ![Parcel Warehouse](docs/images/room-parcel-warehouse.jpg) |     ![Reindeer Stable](docs/images/room-reindeer-stable.jpg)     |    ![Boiler Room](docs/images/room-boiler-room.jpg)     |
+|                      Parcel Warehouse                      |                         Reindeer Stable                          |                       Boiler Room                       |
+|     ![Toy Workshop](docs/images/room-toy-workshop.jpg)     | ![Gingerbread Kitchen](docs/images/room-gingerbread-kitchen.jpg) | ![Santa's Bedroom](docs/images/room-santas-bedroom.jpg) |
+|                        Toy Workshop                        |                       Gingerbread Kitchen                        |                     Santa's Bedroom                     |
 
-```
-Locked in the Workshop is running.
-  TV (on this laptop): http://localhost:3000/tv/
-  Phones:              http://192.168.1.20:3000/phone/  <- in the QR code
-  If phones cannot open the QR address, set LAN_IP to another address and start again.
-  Room code:           MRÓZ
-  The TV page is opening in the browser of this laptop.
-  F11 in the browser: full screen on and off.
-  Ctrl+C in this window ends the game.
-```
+## Play in 5 minutes
 
-The TV page opens by itself in the default browser. `OPEN_BROWSER=0 npm run start` leaves the browser alone (in PowerShell:
-`$env:OPEN_BROWSER="0"; npm run start`); `npm run dev` never opens one.
+**You need:** a computer, a TV or a big monitor connected to it, and one phone for every player. All on the same Wi‑Fi.
 
-**`family-night.cmd`** (Windows) – a double click starts the same game. It says what to install when Node or `node_modules` is missing, and keeps
-its window open when the game stops, so that the reason can be read. On macOS and Linux use `npm run start`.
+### Windows
 
-Opening `http://localhost:3000/` on the laptop leads to the TV page; opening `http://<laptop-IP>:3000/` on a phone
-leads to the phone page. The TV shows a QR code and a 4-letter room code; a phone that scans the QR code only asks for a
-name, and after **Dołącz** the name appears on the TV. Then everybody picks an elf and taps **Gotowe**; the first player who joined
-is the host and gets the **Start** button, which works with at least 2 players, all ready. To start alone at the desk, open the
-second phone page in a private window or another browser: **two tabs of one browser share one seat**, and the newer one takes it over. After Start every press of an arrow is one step, and an arrow held longer walks on; on a computer the arrow keys work too. **Akcja** (Space on a computer) uses what stands next to the elf; the answer
-appears only on this phone, for 4 seconds. **Lupa** (Enter) opens a close-up of it, also only on this phone; **Zamknij**, Lupa again, Escape or a step closes it.
+1. Download **`locked-in-the-workshop-…-windows.zip`** from the [latest release](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest).
+2. Right-click the file → **Extract All**. The game does not start from inside the ZIP.
+3. Double-click **`PLAY.cmd`**. If Windows warns you about a downloaded file, see [the manual](docs/manual/en.md#windows-warns-me).
+4. If Windows asks about the network, allow **private networks**. Otherwise the phones cannot connect.
+5. The game opens in the browser. Press **F11** for full screen and **L** for English.
 
-**When a phone loses the connection** (locked, no Wi‑Fi, page closed) its player is dimmed on the TV with „Drzemie…” and gets the same elf back without
-typing anything, also after opening the address again in the same browser. Before Start the seat waits 60 seconds, so a typo in the name is corrected by
-closing the page, waiting a minute and joining again. After Start the seat waits as long as anybody is connected; the lobby opens again 10 minutes after the
-last phone is gone, or after a restart of the server; finished rooms are saved (see below). For tests these times can be changed with `LOBBY_SEAT_MS` and `GAME_SEATS_MS` (milliseconds).
+Nothing is installed. To remove the game, delete its folder.
 
-**From room to room** – when a room is complete, the host taps **Następny pokój**, the TV shows the map of the factory, the elves walk on it for 6 seconds, and the next room of `content/adventure.json` opens with the same elves; after the last one the TV shows the ending of the story, and the host can play again. The adventure has ten rooms on four floors.
-`ADVENTURE_DIR=tests/adventures/three-rooms npm run start` plays three small test rooms instead (PowerShell: see `src/server/README.md`).
+### macOS and Linux
 
-**A break, or a restart of the laptop** – the game saves itself after every room, and the TV says „Zapisano. To dobry moment na przerwę.” Then the laptop can be switched off. After the next `npm run start` the room code is the same, phones whose page stayed open join by themselves, and the TV says which room comes next. If the laptop got another address in the meantime, everybody scans the new QR code.
-The host chooses **Gramy dalej** (marked at first) or **Od początku**. Other people and other elves are fine. A room that was not finished starts again from its beginning.
+1. Install [Node.js](https://nodejs.org) 22.12 or newer.
+2. Download **`locked-in-the-workshop-…-mac-linux.zip`** from the [latest release](https://github.com/bartoszclapinski/locked-in-the-workshop/releases/latest) and unpack it.
+3. Open a terminal in the unpacked folder and type `sh play.sh`.
 
-- The save is one file, `saves/game.json`. It has no names. Do not open it if you play, too: the codes of the rooms can be worked out from it.
-- To start anew choose **Od początku**; the old save is replaced after the first finished room. To forget it completely stop the server and delete the file.
-- Rehearsals and `npm run dev` write the same file. `SAVES_DIR` names another folder: `SAVES_DIR=saves/rehearsal npm run start` (in PowerShell: `$env:SAVES_DIR="saves/rehearsal"; npm run start`). With `ADVENTURE_DIR` or `GAME_SEED` nothing is saved unless `SAVES_DIR` is set.
-- When the game cannot be saved, the TV does not say „Zapisano” and the console says why; the game goes on.
+### Join with the phones
 
-**Language** – every screen starts in Polish and has its own language, remembered in that browser. On a phone tap **English**
-(or **Polski**) at the top; on the TV press `L` on the laptop or click the label in the top right corner.
+![The lobby on the TV, with the QR code and the elves who have joined](docs/images/lobby-en.jpg)
 
-**If phones cannot connect:**
+Scan the QR code with the camera, tap **English**, type a name, choose an elf and press **Ready**.
+The player who joined first presses **Start**.
 
-- **Windows firewall** – on the first start Windows asks whether Node.js may use the network. Allow it on
-  **private networks**. If you clicked "Cancel", allow Node.js in _Windows Defender Firewall → Allow an app_.
-- **Wrong address in the QR code** – a laptop with a VPN, WSL or VirtualBox has several addresses. The console lists all
-  of them; start with the right one: `LAN_IP=192.168.1.20 npm run start` (in PowerShell:
-  `$env:LAN_IP="192.168.1.20"; npm run start`).
-- **Guest Wi‑Fi** – guest networks often isolate devices from each other. Put the laptop and the phones on the
-  normal home network.
-- **Port 3000 is busy** – the server stops with a message. Close the other program (maybe the game is already
-  running) or pick another port: `PORT=3001 npm run start` (in PowerShell: `$env:PORT=3001; npm run start`).
+![Four phone screens: the pad, a private close-up, a hint who can help, and the keypad of the safe](docs/images/phones-en.png)
 
-## How it works (AI SDLC)
+The arrows walk, **Action** uses what stands next to your elf, and the **Magnifier** shows it from close up, only to you.
 
-```
-Backlog ─► /spec ─🚦─► /plan ─🚦─► /implement ─► /review ─🚦─► /playtest ─🚦─► Done
+**Something does not work?** The [manual](docs/manual/en.md) has the rules, tips and [solutions to common problems](docs/manual/en.md#when-something-does-not-work).
+
+## Tested on
+
+Windows 10 and Android phones. iPhones, macOS and Linux should work, because the game is a web page, but nobody has played a
+whole game on them yet. If you do, please [tell us how it went](https://github.com/bartoszclapinski/locked-in-the-workshop/issues).
+
+## For developers
+
+TypeScript, [Phaser 4](https://phaser.io) on the TV, plain DOM on the phones, and a small Node.js server with WebSockets that
+holds the whole game. All rules are pure functions, and the rooms are JSON files.
+
+```bash
+npm install
+npm run dev      # development with hot reload
+npm run check    # lint, types and unit tests
+npm run start    # the real game
 ```
 
-🚦 = Bartosz's decision. Details: [docs/sdlc/WORKFLOW.md](docs/sdlc/WORKFLOW.md).
+[Development guide](docs/DEVELOPMENT.md) · [Architecture](docs/architecture/ARCHITECTURE.md) · [Protocol](docs/architecture/PROTOCOL.md) · [How a room file works](content/rooms/README.md)
 
-| Claude Code command | What it does                                 |
-| ------------------- | -------------------------------------------- |
-| `/status`           | backlog state and the next step              |
-| `/spec S-NN`        | story specification                          |
-| `/plan NNN`         | technical plan (agent `architect`)           |
-| `/implement NNN`    | step-by-step implementation with tests       |
-| `/review NNN`       | independent review (agent `reviewer`)        |
-| `/playtest NNN`     | family playtest scenario / recording results |
-| `/adr title`        | new architectural decision                   |
+The game was built with [Claude Code](https://claude.com/claude-code) in small steps: a specification, a plan, tests, code and a review
+for every story. All these documents are in [`docs/`](docs/), as they were written. ⚠️ They are full of spoilers.
 
-## Repository map
+## License
 
-| Path                                                             | What is there                                                          |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `CLAUDE.md`                                                      | instructions for Claude Code (read automatically)                      |
-| `.claude/`                                                       | settings, commands (skills), agents, formatting hook                   |
-| `docs/product/`                                                  | vision and GDD                                                         |
-| `docs/design/`                                                   | visual design (open `.dc.html` in a browser), read-only                |
-| `docs/architecture/`                                             | architecture, protocol, ADRs                                           |
-| `docs/sdlc/`                                                     | workflow, Definition of Done, review checklist                         |
-| `docs/backlog/`                                                  | backlog with milestones                                                |
-| `docs/specs/`, `docs/plans/`, `docs/reviews/`, `docs/playtests/` | artifacts of each phase                                                |
-| `src/shared/`                                                    | game logic (pure functions)                                            |
-| `src/server/`                                                    | Node + WebSocket server                                                |
-| `src/client/tv/`, `src/client/phone/`                            | TV (Phaser 4) and phone                                                |
-| `content/adventure.json`                                         | the rooms of the adventure, in the order of play                       |
-| `content/rooms/`                                                 | rooms as JSON                                                          |
-| `content/family-guide/`                                          | the instructions for the family, one page in Polish and one in English |
-| `family-night.cmd`                                               | starts the family night with a double click (Windows)                  |
-| `content/room-codes.json`                                        | room codes drawn at every start                                        |
-| `assets/`                                                        | graphics and sound                                                     |
-| `src/client/common/`                                             | code shared by the TV and the phone                                    |
-| `tests/e2e/`                                                     | Playwright tests                                                       |
-| `tests/integration/`                                             | integration tests with a real server                                   |
-| `tests/adventures/`                                              | small rooms for tests, not a part of the game                          |
+The code is under the [MIT License](LICENSE). The fonts Fredoka and Rubik are under the [SIL Open Font License](assets/fonts/).
 
-## Family night
+<div align="center">
 
-Before Christmas Eve, with internet: `npm install`, one start, and the [checklist for the dress rehearsal](docs/playtests/family-night-checklist.md) on the real TV.
+![Santa flies past the moon and over the roofs](docs/images/sleigh.gif)
 
-1. Laptop on the charger, laptop and phones on the same Wi‑Fi (not the guest network). Laptop → HDMI → TV.
-2. Double-click `family-night.cmd` (or `npm run start`). The TV page opens by itself; F11 gives full screen, and the lobby reminds of it.
-3. Phones scan the QR code on the screen and pick their elves.
+**Merry Christmas!**
 
-The players get one printed page: [po polsku](content/family-guide/pl.md), [in English](content/family-guide/en.md).
+</div>
