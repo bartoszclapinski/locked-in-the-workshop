@@ -58,11 +58,19 @@ describe('the sounds of the TV', () => {
     expect(equalRuns(notes)).toBe(0);
   });
 
-  it('has the step as the quietest sound, quieter than the music', () => {
+  it('has the step as the quietest effect, but heard over the music', () => {
     const step = peak(recipeFor({ kind: 'step' }));
-    expect(step).toBeLessThan(MUSIC_PEAK);
+    expect(step).toBeGreaterThan(MUSIC_PEAK);
     for (const [name, notes] of ALL) if (name !== 'step') expect(peak(notes), name).toBeGreaterThan(step);
   });
+
+  it.each(ALL)(
+    '%s is heard from the small speakers of a TV, which hardly play below 300 Hz',
+    (_name, notes) => {
+      const heard = notes.filter(({ freq, freqTo }) => Math.max(freq, freqTo ?? 0) >= 350);
+      expect(peak(heard)).toBeGreaterThan(MUSIC_PEAK);
+    },
+  );
 
   it('gives each toy its own timbre', () => {
     const timbres = TOY_SIGNS.map((toy) =>
@@ -74,9 +82,8 @@ describe('the sounds of the TV', () => {
   it('gives the toys their pentatonic pitches: drum C3, duck A4 up to C5, train D5 and G5, bear E5', () => {
     const tonal = (toy: (typeof TOY_SIGNS)[number]) => TOY_NOTES[toy].filter(({ wave }) => wave !== 'noise');
     expect(tonal('drum')[0]?.freq).toBeCloseTo(frequencyOf('C3'));
-    expect(tonal('duck').map(({ freq, freqTo }) => [freq, freqTo])).toEqual([
-      [frequencyOf('A4'), frequencyOf('C5')],
-    ]);
+    const quack = [frequencyOf('A4'), frequencyOf('C5')];
+    expect(tonal('duck').map(({ freq, freqTo }) => [freq, freqTo])).toEqual([quack, quack]);
     expect(tonal('train').map(({ freq }) => freq)).toEqual([frequencyOf('D5'), frequencyOf('G5')]);
     expect(tonal('bear')[0]?.freq).toBeCloseTo(frequencyOf('E5'));
     for (const toy of TOY_SIGNS) expect(isPentatonic(tonal(toy)[0]?.freq ?? 0), toy).toBe(true);

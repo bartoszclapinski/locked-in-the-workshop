@@ -5,7 +5,8 @@ import { frequencyOf as hz, type Note } from './notes';
 import type { SoundCue } from './soundCues';
 
 // The timbres of the TV, see plan 036. All pitches come from C major pentatonic (C D E G A), so that any melody of the
-// toys sounds pleasant. The step is the quietest sound, quieter than the music.
+// toys sounds pleasant. The speakers of a TV hardly play anything below 300 Hz, so every sound also has a part above it.
+// The step is the quietest effect, but it is heard over the music.
 
 /** A short note with a quick attack. */
 const tone = (fields: Partial<Note> & Pick<Note, 'wave' | 'freq' | 'seconds' | 'gain'>): Note => ({
@@ -14,40 +15,50 @@ const tone = (fields: Partial<Note> & Pick<Note, 'wave' | 'freq' | 'seconds' | '
   ...fields,
 });
 
+/** A small wooden tap. */
 const STEP: readonly Note[] = [
-  tone({ wave: 'noise', freq: 900, seconds: 0.025, gain: 0.04, filter: { type: 'lowpass', freq: 900 } }),
+  tone({ wave: 'triangle', freq: 820, freqTo: 520, seconds: 0.09, gain: 0.13, attack: 0.002 }),
+  tone({
+    ...{ wave: 'noise', freq: 1800, seconds: 0.04, gain: 0.13, attack: 0.001 },
+    filter: { type: 'bandpass', freq: 1800, q: 1 },
+  }),
 ];
 
+/** Two clicks of the lock, the bolt, and a bright "open!". */
 const SAFE: readonly Note[] = [
-  tone({
-    wave: 'noise',
-    freq: 3000,
-    seconds: 0.008,
-    gain: 0.2,
-    attack: 0.001,
-    filter: { type: 'highpass', freq: 3000 },
-  }),
-  tone({ at: 0.06, wave: 'sine', freq: 90, freqTo: 55, seconds: 0.18, gain: 0.3 }),
-  tone({
-    at: 0.06,
-    wave: 'noise',
-    freq: 300,
-    seconds: 0.12,
-    gain: 0.2,
-    filter: { type: 'lowpass', freq: 300 },
-  }),
+  ...[2600, 2100].map((freq, i) =>
+    tone({
+      ...{ at: i * 0.13, wave: 'noise', freq, seconds: 0.05, gain: 0.35, attack: 0.001 },
+      filter: { type: 'bandpass', freq, q: 1.5 },
+    }),
+  ),
+  tone({ at: 0.32, wave: 'sine', freq: 90, freqTo: 55, seconds: 0.2, gain: 0.3 }),
+  tone({ at: 0.32, wave: 'triangle', freq: 420, freqTo: 240, seconds: 0.18, gain: 0.35, attack: 0.002 }),
+  ...['G5', 'C6', 'E6'].map((name, i) =>
+    tone({
+      ...{ at: 0.5 + i * 0.1, wave: 'triangle', freq: hz(name), seconds: i === 2 ? 0.7 : 0.25, gain: 0.25 },
+    }),
+  ),
 ];
 
+/** A long creak that rises, then two warm notes when the door stands open. */
 const DOOR: readonly Note[] = [
   tone({
-    ...{ wave: 'sawtooth', freq: 180, freqTo: 340, seconds: 0.6, gain: 0.12, attack: 0.1 },
-    filter: { type: 'bandpass', freq: 900, q: 6 },
+    ...{ wave: 'sawtooth', freq: 230, freqTo: 480, seconds: 0.9, gain: 0.35, attack: 0.12 },
+    filter: { type: 'bandpass', freq: 1100, q: 1.2 },
   }),
+  tone({
+    ...{ at: 0.1, wave: 'square', freq: 340, freqTo: 610, seconds: 0.6, gain: 0.16, attack: 0.1 },
+    filter: { type: 'bandpass', freq: 1500, q: 2 },
+  }),
+  tone({ at: 0.75, wave: 'triangle', freq: hz('D5'), seconds: 0.4, gain: 0.25, attack: 0.01 }),
+  tone({ at: 0.92, wave: 'triangle', freq: hz('A5'), seconds: 0.8, gain: 0.25, attack: 0.01 }),
 ];
 
 const MISTAKE: readonly Note[] = [
   tone({ wave: 'sine', freq: hz('G3'), freqTo: hz('D3'), seconds: 0.25, gain: 0.2, attack: 0.01 }),
   tone({ wave: 'triangle', freq: hz('G2'), freqTo: hz('D2'), seconds: 0.25, gain: 0.1, attack: 0.01 }),
+  tone({ wave: 'triangle', freq: hz('G4'), freqTo: hz('D4'), seconds: 0.4, gain: 0.25, attack: 0.01 }),
 ];
 
 /** A short happy run up, held at the top, with a sparkle at the end. */
@@ -74,15 +85,19 @@ const ROOM_DONE: readonly Note[] = [
 /** The four toys: four timbres in four registers. */
 export const TOY_NOTES: Record<ToySign, readonly Note[]> = {
   drum: [
-    tone({ wave: 'sine', freq: hz('C3'), freqTo: 65, seconds: 0.3, gain: 0.35 }),
-    tone({ wave: 'noise', freq: 200, seconds: 0.08, gain: 0.15, filter: { type: 'lowpass', freq: 200 } }),
-  ],
-  duck: [
+    tone({ wave: 'sine', freq: hz('C3'), freqTo: 65, seconds: 0.35, gain: 0.35 }),
+    tone({ wave: 'triangle', freq: hz('C5'), freqTo: hz('C4'), seconds: 0.25, gain: 0.35, attack: 0.002 }),
     tone({
-      ...{ wave: 'square', freq: hz('A4'), freqTo: hz('C5'), seconds: 0.15, gain: 0.15 },
-      filter: { type: 'bandpass', freq: 1200, q: 4 },
+      ...{ wave: 'noise', freq: 1500, seconds: 0.14, gain: 0.35, attack: 0.001 },
+      filter: { type: 'bandpass', freq: 1500, q: 0.8 },
     }),
   ],
+  duck: [0, 0.27].map((at, i) =>
+    tone({
+      ...{ at, wave: 'square', freq: hz('A4'), freqTo: hz('C5'), seconds: i === 0 ? 0.2 : 0.3, gain: 0.35 },
+      ...{ attack: 0.01, filter: { type: 'bandpass', freq: 1200, q: 1.2 } },
+    }),
+  ),
   train: [
     tone({ wave: 'triangle', freq: hz('D5'), seconds: 0.6, gain: 0.15, attack: 0.04 }),
     tone({ wave: 'triangle', freq: hz('G5'), seconds: 0.6, gain: 0.15, attack: 0.04 }),
@@ -102,12 +117,12 @@ export const TOY_NOTES: Record<ToySign, readonly Note[]> = {
 };
 
 /** One deep strike of the big clock. */
-const STRIKE: readonly Note[] = [1, 2, 2.4, 3].map((partial, i) =>
+const STRIKE: readonly Note[] = [1, 2, 2.4, 3, 5.4, 8.1].map((partial, i) =>
   tone({
     wave: 'sine',
     freq: hz('G2') * partial,
     seconds: 3,
-    gain: [0.2, 0.1, 0.06, 0.04][i] ?? 0,
+    gain: [0.2, 0.1, 0.1, 0.12, 0.16, 0.08][i] ?? 0,
     attack: 0.005,
   }),
 );
@@ -118,17 +133,14 @@ const CHIME: readonly Note[] = ['E5', 'C5', 'D5', 'G4'].flatMap((name, i) => [
   tone({ at: i * 0.4, wave: 'sine', freq: hz(name) * 2.76, seconds: 1.2, gain: 0.054, attack: 0.003 }),
 ]);
 
-/** The quiet ticking of the tower: tick and tock differ, so it is a clock and not a count. */
+/** The soft ticking of the tower: tick and tock differ, so it is a clock and not a count. */
 export function tickNotes(isTock: boolean): readonly Note[] {
-  const freq = isTock ? 2400 : 3200;
+  const freq = isTock ? 1300 : 1750;
   return [
+    tone({ wave: 'triangle', freq, seconds: 0.07, gain: 0.16, attack: 0.001 }),
     tone({
-      wave: 'noise',
-      freq,
-      seconds: 0.012,
-      gain: 0.05,
-      attack: 0.001,
-      filter: { type: 'bandpass', freq },
+      ...{ wave: 'noise', freq: freq * 2, seconds: 0.03, gain: 0.2, attack: 0.001 },
+      filter: { type: 'bandpass', freq: freq * 2 },
     }),
   ];
 }
