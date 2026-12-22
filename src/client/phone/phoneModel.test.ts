@@ -13,6 +13,7 @@ import {
   chooseGame,
   chooseLevel,
   closeCloseUp,
+  endFilm,
   hideToast,
   initialPhoneModel,
   move,
@@ -92,6 +93,7 @@ describe('the code from the address', () => {
       view: null,
       toast: null,
       entry: EMPTY_ENTRY,
+      filmPlaying: false,
       error: null,
     });
   });
@@ -430,6 +432,54 @@ describe.each([
   it('is not disturbed by the refusal of a second tap', () => {
     const model = applyMessage(over(true), phoneView({ screen: 'pad', elf: 'tiny' }));
     expect(applyMessage(model, error('notAllowed'))).toEqual(model);
+  });
+});
+
+describe('the film on the TV after the last room', () => {
+  const pad = phoneView({ screen: 'pad', elf: 'tiny' });
+  const end = (changes: Partial<PhoneView> = {}): ServerMessage =>
+    phoneView({ screen: 'done', elf: 'tiny', film: true, ...changes });
+  const onPad = applyMessage(joined(), pad);
+  const film = applyMessage(onPad, end());
+
+  it('plays when the end comes to a phone that was in the game', () => {
+    expect(onPad.filmPlaying).toBe(false);
+    expect(film.filmPlaying).toBe(true);
+    const walking = applyMessage(joined(), phoneView({ screen: 'onTheWay', elf: 'tiny' }));
+    expect(applyMessage(walking, end()).filmPlaying).toBe(true);
+  });
+
+  it('does not play on a new page, on a phone that had no elf, and after a room without a film', () => {
+    expect(applyMessage(welcomed(), end()).filmPlaying).toBe(false);
+    expect(applyMessage(joined(), end()).filmPlaying).toBe(false);
+    expect(applyMessage(onPad, phoneView({ screen: 'done', elf: 'tiny' })).filmPlaying).toBe(false);
+  });
+
+  it('goes on when the view comes again, with another host or after a lost connection', () => {
+    expect(applyMessage(film, end()).filmPlaying).toBe(true);
+    expect(applyMessage(film, end({ isHost: false, hostName: 'Kuba' })).filmPlaying).toBe(true);
+    const lost = applyStatus(film, 'disconnected').model;
+    expect(lost.filmPlaying).toBe(true);
+    expect(applyMessage(rejoining(film), end()).filmPlaying).toBe(true);
+  });
+
+  it('is over once and for all until the next end', () => {
+    const over = endFilm(film);
+    expect(over).toEqual({ ...film, filmPlaying: false });
+    expect(applyMessage(over, end()).filmPlaying).toBe(false);
+    const inLobby = applyMessage(film, phoneView({ screen: 'chooseElf', elf: 'tiny' }));
+    expect(inLobby.filmPlaying).toBe(false);
+    expect(applyMessage(applyMessage(inLobby, pad), end()).filmPlaying).toBe(true);
+  });
+
+  it('is forgotten on a replaced page and after a refused return', () => {
+    expect(applyMessage(film, error('replaced')).filmPlaying).toBe(false);
+    expect(applyMessage(rejoining(film), error('gameStarted')).filmPlaying).toBe(false);
+  });
+
+  it('keeps the host from playing again until it is over', () => {
+    expect(playAgain(film)).toEqual({ model: film, send: null });
+    expect(playAgain(endFilm(film)).send).toEqual({ v: 0, t: 'playAgain' });
   });
 });
 

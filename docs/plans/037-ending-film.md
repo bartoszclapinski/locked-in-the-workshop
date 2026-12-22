@@ -254,7 +254,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `filmPlayer.test.ts` (`TestOutput`, fake timers, both clocks moved together): every sound within 0.2 s of its moment, also when the audio clock starts at another number and runs 1 % slower; each once, also with many `follow` calls; `follow(null)` at 12 s stops all that is given, and nothing comes later; sound on at 15 s → only later sounds, sound on 0.1 s before 22 s → the fanfare; after a gap of 3 s no late bells; a second film plays all again; with a music player at most 8 sounds at once.
   - `soundState.test.ts`: music in the film at 0 and 10 499 ms, silent from 10 500 on, in the results and after a reload; muted stays muted. `soundCues.test.ts`: the end with an `ending` gives no cue.
   - Code: also remove `finale` and `endingFlight.ts` with its test (its last user was `recipes.ts`).
-- [ ] 10. **The phones wait** (45) — criteria 21–24 (unit). Commit `feat(037): no button on the phone during the film`.
+- [x] 10. **The phones wait** (45) — criteria 21–24 (unit). Commit `feat(037): no button on the phone during the film`.
   - `phoneModel.test.ts`: a `done` with `film` after the pad or the walk → `filmPlaying`; after no view, or after a view without an elf → not; the same view again and another host → unchanged; after `endFilm` the same view does not start it again; the lobby ends it, and the next end starts it again; `replaced` and a refused return clear it; `playAgain` sends nothing during it and is sent after it.
   - `phoneSession.test.ts`: `filmPlaying` until 25 999 ms and not at 26 000; a view and a reconnect at 10 s do not move the end; the lobby at 10 s leaves no timer; `close()` leaves no timer.
   - Code: `phoneModel.ts`, `phoneSession.ts`, `main.ts`.

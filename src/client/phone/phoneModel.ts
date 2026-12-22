@@ -44,6 +44,8 @@ export interface PhoneModel {
   readonly toast: Toast | null;
   /** The digits typed on the open keypad. */
   readonly entry: KeypadEntry;
+  /** The TV shows the ending film, so there is no button yet. */
+  readonly filmPlaying: boolean;
   readonly error: ErrorCode | null;
 }
 
@@ -71,6 +73,7 @@ export function initialPhoneModel(search: string, seat: Seat | null): PhoneModel
     view: null,
     toast: null,
     entry: EMPTY_ENTRY,
+    filmPlaying: false,
     error: null,
   };
 }
@@ -100,6 +103,7 @@ function stepBack(model: PhoneModel): PhoneModel {
     view: null,
     toast: null,
     entry: EMPTY_ENTRY,
+    filmPlaying: false,
     error: null,
   };
 }
@@ -116,6 +120,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
         view: msg,
         toast: toastAfter(model, msg.toast),
         entry: entryAfter(model.entry, openKeypad(model.view), openKeypad(msg)),
+        filmPlaying: filmPlaying(model, msg),
       };
     case 'error': {
       if (msg.code === 'replaced') return stepBack(model);
@@ -132,6 +137,7 @@ export function applyMessage(model: PhoneModel, msg: ServerMessage): PhoneModel 
         view: null,
         toast: null,
         entry: EMPTY_ENTRY,
+        filmPlaying: false,
         error: isSilent(model, msg.code) ? null : msg.code,
       };
       return msg.code === 'wrongRoom' ? { ...refused, askCode: true, code: '' } : refused;
@@ -148,6 +154,19 @@ function toastAfter({ view, toast }: PhoneModel, next: Toast | null): Toast | nu
 
 function openKeypad(view: PhoneView | null): KeypadView | null {
   return view?.closeUp?.keypad ?? null;
+}
+
+/** Only a page that has shown the game waits for the film; a new one, which has no view before, has its button at once. */
+function filmPlaying(model: PhoneModel, { film }: PhoneView): boolean {
+  if (film === undefined) return false;
+  const before = model.view;
+  const hasJustEnded = before !== null && before.elf !== null && before.film === undefined;
+  return hasJustEnded || model.filmPlaying;
+}
+
+/** The TV shows the results now. */
+export function endFilm(model: PhoneModel): PhoneModel {
+  return { ...model, filmPlaying: false };
 }
 
 export function hideToast(model: PhoneModel): PhoneModel {
@@ -240,8 +259,9 @@ export function nextRoom(model: PhoneModel): PhoneStep {
   return actAsHostAtEnd(model, true, { t: 'nextRoom' });
 }
 
-/** Only for the host on the end screen of the last room; everybody goes back to the choice. */
+/** Only for the host on the end screen of the last room, after its film; everybody goes back to the choice. */
 export function playAgain(model: PhoneModel): PhoneStep {
+  if (model.filmPlaying) return { model, send: null };
   return actAsHostAtEnd(model, false, { t: 'playAgain' });
 }
 

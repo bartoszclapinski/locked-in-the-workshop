@@ -39,6 +39,7 @@ const receiveView = (
   toast: Toast | null,
   closeUp: CloseUpView | null = null,
   screen: 'pad' | 'done' = 'pad',
+  film = false,
 ): void =>
   last().receive({
     v: 0,
@@ -57,8 +58,9 @@ const receiveView = (
     carrying: null,
     itemHere: null,
     action: 'use',
-    hasNextRoom: screen === 'done',
+    hasNextRoom: screen === 'done' && !film,
     toast,
+    ...(film ? { film } : {}),
   });
 const welcome = (): void =>
   last().receive({ v: 0, t: 'welcome', playerId: 'p1', name: 'Ola', sessionToken: 'abc' });
@@ -133,6 +135,53 @@ describe('a message on the phone', () => {
 
   it('leaves no timer after close', () => {
     receiveView({ number: 1, text });
+    session.close();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('the film after the last room', () => {
+  /** The end of the last room, for the host. */
+  const receiveEnd = (): void => receiveView(null, null, 'done', true);
+
+  it('hides the button for 26 seconds', () => {
+    receiveEnd();
+    vi.advanceTimersByTime(25_999);
+    expect(model.filmPlaying).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(model.filmPlaying).toBe(false);
+    receiveEnd();
+    expect(model.filmPlaying).toBe(false);
+  });
+
+  it('does not last longer when the view comes again or the connection is lost', () => {
+    receiveEnd();
+    vi.advanceTimersByTime(10_000);
+    receiveEnd();
+    last().close();
+    vi.advanceTimersByTime(5000);
+    last().open();
+    welcome();
+    receiveEnd();
+    vi.advanceTimersByTime(10_999);
+    expect(model.filmPlaying).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(model.filmPlaying).toBe(false);
+  });
+
+  it('ends with the lobby, without a timer, and the next one has its whole time', () => {
+    receiveEnd();
+    vi.advanceTimersByTime(10_000);
+    receiveView(null);
+    expect(model.filmPlaying).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+    receiveEnd();
+    vi.advanceTimersByTime(25_999);
+    expect(model.filmPlaying).toBe(true);
+  });
+
+  it('leaves no timer after close', () => {
+    receiveEnd();
     session.close();
     expect(vi.getTimerCount()).toBe(0);
   });

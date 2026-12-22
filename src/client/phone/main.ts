@@ -219,10 +219,10 @@ function renderJoined(model: PhoneModel, language: Language): void {
   nextRoomHint.textContent = t.hostCanOpenNextRoom(view.hostName);
   nextRoomHint.hidden = !view.hasNextRoom || view.isHost;
   playAgainButton.textContent = t.playAgain;
-  playAgainButton.hidden = view.hasNextRoom || !view.isHost;
+  playAgainButton.hidden = view.hasNextRoom || model.filmPlaying || !view.isHost;
   playAgainButton.disabled = !enabled;
   playAgainHint.textContent = t.hostCanPlayAgain(view.hostName);
-  playAgainHint.hidden = view.hasNextRoom || view.isHost;
+  playAgainHint.hidden = view.hasNextRoom || model.filmPlaying || view.isHost;
 
   onTheWayTitle.textContent = t.onTheWayTitle;
   onTheWayText.textContent = t.onTheWayText;

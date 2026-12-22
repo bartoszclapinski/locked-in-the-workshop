@@ -1,3 +1,4 @@
+import { FILM_MS } from '../../shared/game/film';
 import type { Direction } from '../../shared/grid/direction';
 import type { ElfId } from '../../shared/lobby/elves';
 import type { Level } from '../../shared/lobby/level';
@@ -12,6 +13,7 @@ import {
   chooseGame,
   chooseLevel,
   closeCloseUp,
+  endFilm,
   hideToast,
   initialPhoneModel,
   move,
@@ -91,6 +93,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
   let model = initialPhoneModel(options.search, seats.read());
 
   let hiding: ReturnType<typeof setTimeout> | undefined;
+  let filming: ReturnType<typeof setTimeout> | undefined;
   let lastBuzz = -Infinity;
 
   /** At most one in 300 ms; nothing about it goes to the server. */
@@ -114,6 +117,10 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     if (next.toast !== model.toast) {
       clearTimeout(hiding);
       if (next.toast !== null) hiding = setTimeout(() => update(hideToast(model)), TOAST_MS);
+    }
+    if (next.filmPlaying !== model.filmPlaying) {
+      clearTimeout(filming);
+      if (next.filmPlaying) filming = setTimeout(() => update(endFilm(model)), FILM_MS);
     }
     model = next;
     if (!canWalk(model)) walk.end();
@@ -174,6 +181,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
     close: () => {
       walk.end();
       clearTimeout(hiding);
+      clearTimeout(filming);
       connection.close();
     },
   };
