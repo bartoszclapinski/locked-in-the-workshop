@@ -28,7 +28,7 @@ function sharedRestrictions(extraTooling) {
 }
 
 export default tseslint.config(
-  { ignores: ['dist', '.night', 'node_modules', 'docs/design', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'release', '.night', 'node_modules', 'docs/design', 'playwright-report', 'test-results'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

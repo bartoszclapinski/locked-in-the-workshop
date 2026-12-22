@@ -68,6 +68,7 @@ npm run test:e2e     # E2E tests (Playwright)
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint
 npm run check        # lint + typecheck + test – run before every commit
+npm run release      # packages for players in release/
 npm run start        # "family night" mode: build + server on the home network
 ```
 

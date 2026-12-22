@@ -10,3 +10,4 @@ Statuses: `Proposed` → `Accepted` → (`Superseded by NNNN`). Do not edit an a
 | 0003 | Authoritative server, logic as pure functions                            | Accepted |
 | 0004 | Rooms described in JSON                                                  | Accepted |
 | 0005 | A public count of mistakes in the TV view, and the room effect `mistake` | Proposed |
+| 0006 | Downloadable packages with the server in one file                        | Proposed |

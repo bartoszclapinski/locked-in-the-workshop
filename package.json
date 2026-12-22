@@ -1,6 +1,6 @@
 {
   "name": "locked-in-the-workshop",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "A cooperative escape room in Santa's workshop: the TV shows the room, phones are the controllers",
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "concurrently -k -n server,vite -c blue,green \"tsx watch src/server/main.ts\" \"vite\"",
     "build": "vite build",
+    "release": "npm run build && node scripts/make-release.mjs",
     "start": "npm run build && tsx src/server/main.ts --prod",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",

@@ -15,3 +15,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+
+  # The package for macOS and Linux has to start there; nobody has these systems at home.
+  package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - run: npm ci
+      - run: npm run release
+      - name: Start the unpacked game
+        run: |
+          mkdir unpacked && bsdtar -xf release/*-mac-linux.zip -C unpacked
+          OPEN_BROWSER=0 sh "unpacked/Locked in the Workshop/play.sh" &
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3000/tv/ > /dev/null
+          curl --fail --silent http://localhost:3000/phone/ > /dev/null
