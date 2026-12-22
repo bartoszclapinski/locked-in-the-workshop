@@ -282,6 +282,10 @@ const session = createPhoneSession({
     shown = model;
     render(shown, language.current);
   },
+  // Checked at every call: an iPhone has none, and a test may replace it after the page has loaded.
+  vibrate: (ms) => {
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+  },
 });
 
 watchNetwork({ window, document }, { gone: () => session.networkGone(), back: () => session.networkBack() });

@@ -30,6 +30,7 @@ import {
   type PhoneStep,
 } from './phoneModel';
 import type { SeatStorage } from './seatStorage';
+import { VIBRATION_GAP_MS, VIBRATION_MS, isPrivateNews } from './vibration';
 
 /** How long a message stays on the screen: long enough to look down from the TV and read it. */
 const TOAST_MS = 4000;
@@ -43,6 +44,8 @@ export interface PhoneSessionOptions {
   seats: SeatStorage;
   /** Called with every new model, for the first time before `createPhoneSession` returns. */
   onChange: (model: PhoneModel) => void;
+  /** A short buzz when something only for this player appears; left out = the phone cannot vibrate. */
+  vibrate?: (ms: number) => void;
 }
 
 export interface PhoneSession {
@@ -88,6 +91,15 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
   let model = initialPhoneModel(options.search, seats.read());
 
   let hiding: ReturnType<typeof setTimeout> | undefined;
+  let lastBuzz = -Infinity;
+
+  /** At most one in 300 ms; nothing about it goes to the server. */
+  const buzz = (): void => {
+    const now = Date.now();
+    if (now - lastBuzz < VIBRATION_GAP_MS) return;
+    lastBuzz = now;
+    options.vibrate?.(VIBRATION_MS);
+  };
 
   /** From now on the other pages of this browser do not ask for the seat by themselves. */
   const claimSeat = ({ token, code }: PhoneModel): void => {
@@ -98,6 +110,7 @@ export function createPhoneSession(options: PhoneSessionOptions): PhoneSession {
       if (next.token !== null) claimSeat(next);
       else if (model.token !== null) seats.forget(model.token);
     }
+    if (isPrivateNews(model, next)) buzz();
     if (next.toast !== model.toast) {
       clearTimeout(hiding);
       if (next.toast !== null) hiding = setTimeout(() => update(hideToast(model)), TOAST_MS);

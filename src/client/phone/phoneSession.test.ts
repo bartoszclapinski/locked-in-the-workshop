@@ -372,3 +372,55 @@ describe('a held arrow', () => {
     expect(moves()).toHaveLength(1);
   });
 });
+
+describe('the vibration', () => {
+  const vibrate = vi.fn();
+  /** A second page of the same phone, with a vibration this time. */
+  function vibrating(withVibration = true): void {
+    vibrate.mockClear();
+    createPhoneSession({
+      url: 'ws://host/ws?role=phone',
+      createSocket: () => {
+        sockets.push(new FakeSocket());
+        return last();
+      },
+      search: '?room=MROZ',
+      seats: { read: () => null, save: () => {}, isWithAnotherPage: () => false, forget: () => {} },
+      onChange: (next) => {
+        model = next;
+      },
+      ...(withVibration ? { vibrate } : {}),
+    });
+    last().open();
+  }
+
+  it('buzzes once for 50 ms when a new message comes, but not for the first view after welcome', () => {
+    vibrating();
+    welcome();
+    receiveView({ number: 1, text });
+    expect(vibrate).not.toHaveBeenCalled();
+    receiveView({ number: 2, text });
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith(50);
+  });
+
+  it('buzzes at most once in 300 ms', () => {
+    vibrating();
+    welcome();
+    receiveView(null);
+    receiveView({ number: 1, text });
+    vi.advanceTimersByTime(299);
+    receiveView({ number: 2, text });
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    receiveView({ number: 3, text });
+    expect(vibrate).toHaveBeenCalledTimes(2);
+  });
+
+  it('throws nothing without a vibration', () => {
+    vibrating(false);
+    welcome();
+    receiveView(null);
+    expect(() => receiveView({ number: 1, text })).not.toThrow();
+    expect(model.toast).toEqual({ number: 1, text });
+  });
+});
