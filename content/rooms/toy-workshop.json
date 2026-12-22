@@ -156,7 +156,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -180,7 +181,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -204,7 +206,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -245,7 +248,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -254,7 +258,8 @@
             {
               "type": "message",
               "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
@@ -327,7 +332,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -368,7 +374,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -392,7 +399,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -416,7 +424,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -500,7 +509,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -524,7 +534,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -565,7 +576,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -589,7 +601,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -598,7 +611,8 @@
             {
               "type": "message",
               "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -711,7 +725,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -732,7 +747,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -753,7 +769,8 @@
                 "pl": "To nie ten dźwięk. Gramy od początku!",
                 "en": "Not this note. We play from the start!"
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         },
         {
@@ -776,7 +793,8 @@
             {
               "type": "message",
               "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-            }
+            },
+            { "type": "mistake" }
           ]
         }
       ],
@@ -1159,7 +1177,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1174,7 +1193,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1200,7 +1220,8 @@
               {
                 "type": "message",
                 "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
@@ -1233,7 +1254,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1265,7 +1287,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1274,7 +1297,8 @@
               {
                 "type": "message",
                 "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
@@ -1327,7 +1351,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1342,7 +1367,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1351,7 +1377,8 @@
               {
                 "type": "message",
                 "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1433,7 +1460,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1445,7 +1473,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1457,7 +1486,8 @@
                   "pl": "Jeszcze nie teraz. Kto zna następny dźwięk?",
                   "en": "Not yet. Who knows the next note?"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1651,7 +1681,8 @@
                   "pl": "Coś się nie zgadzało. Gramy od początku!",
                   "en": "Something was not right. We play from the start!"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1748,7 +1779,8 @@
               {
                 "type": "message",
                 "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
@@ -1792,7 +1824,8 @@
                   "pl": "Coś się nie zgadzało. Gramy od początku!",
                   "en": "Something was not right. We play from the start!"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1890,7 +1923,8 @@
               {
                 "type": "message",
                 "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           { "conditions": [], "effects": [{ "type": "showCloseUp" }] }
@@ -1934,7 +1968,8 @@
                   "pl": "Coś się nie zgadzało. Gramy od początku!",
                   "en": "Something was not right. We play from the start!"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -2127,7 +2162,8 @@
                   "pl": "Coś się nie zgadzało. Gramy od początku!",
                   "en": "Something was not right. We play from the start!"
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -2227,7 +2263,8 @@
               {
                 "type": "message",
                 "text": { "pl": "Melodia zaczyna się inaczej.", "en": "The melody starts differently." }
-              }
+              },
+              { "type": "mistake" }
             ]
           }
         ]

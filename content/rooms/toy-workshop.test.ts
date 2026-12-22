@@ -312,6 +312,23 @@ function concertGame(level: Level) {
   return { play, press, isConcert, isFresh, open };
 }
 
+/** Whether the message says that a note was wrong: only these presses are mistakes. */
+const isWrongNote = (level: Level, says: LocalizedText | null): boolean =>
+  says !== null && [WRONG_FIRST.pl, WRONG_LATER[level].pl].includes(says.pl);
+
+describe.each(LEVELS)('the mistakes on %s', (level) => {
+  it('mark exactly the wrong notes', () => {
+    const rules = ROOMS[level].objects.flatMap(({ rules }) => rules);
+    const marked = rules.filter(({ effects }) => effects.some(({ type }) => type === 'mistake'));
+    const wrong = rules.filter(({ effects }) =>
+      effects.some((effect) => effect.type === 'message' && isWrongNote(level, effect.text)),
+    );
+    expect(marked).toEqual(wrong);
+    expect(marked).toHaveLength({ easy: 12, normal: 18, hard: 7 }[level]);
+    for (const { effects } of marked) expect(effects.at(-1)).toEqual({ type: 'mistake' });
+  });
+});
+
 describe.each(LEVELS)('the melody on %s', (level) => {
   const melody = MELODIES[level];
 
@@ -328,8 +345,10 @@ describe.each(LEVELS)('the melody on %s', (level) => {
         TOY_SIGNS.filter((one) => model.concert || one === model.last),
       );
       expect(game.flags.includes('concert'), name).toBe(model.concert);
+      expect(game.mistakes - before.game.mistakes, name).toBe(isWrongNote(level, says) ? 1 : 0);
       if (model === before.model) {
-        expect({ ...game, toasts: {}, inspecting: {}, lastActionAt: {} }, name).toEqual(before.game);
+        const unchanged = { toasts: {}, inspecting: {}, lastActionAt: {}, mistakes: before.game.mistakes };
+        expect({ ...game, ...unchanged }, name).toEqual(before.game);
       }
     }
   });
@@ -367,31 +386,34 @@ describe.each(LEVELS)('the melody on %s', (level) => {
   it.each(mistakes)('comes back from the $wrong after $i right notes', ({ wrong, i }) => {
     const { play, press, isConcert, isFresh, open } = concertGame(level);
     for (const toy of melody.slice(0, i)) press(toy);
+    expect(play.game.mistakes).toBe(0);
     const { flags } = play.game;
     const says = press(wrong);
     let left = melody;
     if (i === 0) {
-      expect([says, play.game.flags]).toEqual([WRONG_FIRST, flags]);
+      expect([says, play.game.flags, play.game.mistakes]).toEqual([WRONG_FIRST, flags, 1]);
     } else if (level === 'easy') {
-      expect([says, play.game.flags]).toEqual([WRONG_LATER.easy, flags]);
+      expect([says, play.game.flags, play.game.mistakes]).toEqual([WRONG_LATER.easy, flags, 1]);
       left = melody.slice(i);
     } else if (level === 'normal' || i === melody.length - 1) {
-      expect(says).toEqual(WRONG_LATER[level]);
+      expect([says, play.game.mistakes]).toEqual([WRONG_LATER[level], 1]);
       expect(isFresh()).toBe(true);
     } else {
-      expect([says, open()]).toEqual([NOTES[i], [wrong]]);
+      expect([says, open(), play.game.mistakes]).toEqual([NOTES[i], [wrong], 0]);
       // The right toys as far as possible, so that only this one mistake counts.
       let last = wrong;
       for (let k = i + 1; k < melody.length; k++) {
         const next = [...melody.slice(k, k + 1), ...TOY_SIGNS].find((toy) => toy !== last) ?? wrong;
         const isLast = k === melody.length - 1;
         expect(press(next), `the note ${k + 1}`).toEqual(isLast ? WRONG_LATER.hard : NOTES[k]);
+        expect(play.game.mistakes, `the note ${k + 1}`).toBe(isLast ? 1 : 0);
         last = next;
       }
       expect(isFresh()).toBe(true);
     }
     for (const toy of left) press(toy);
     expect(isConcert()).toBe(true);
+    expect(play.game.mistakes).toBe(1);
   });
 });
 
@@ -1046,6 +1068,7 @@ describe.each(LEVELS)('the whole toy workshop on %s', (level) => {
     solver.solve({ mistake: true });
     expectCompleted(solver);
     expect(messages).toContain(WRONG_LATER[level].pl);
+    expect(solver.play.game.mistakes).toBe(1);
   });
 
   it('is completed when the clues are read before the repairs', () => {

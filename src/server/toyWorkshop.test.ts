@@ -124,7 +124,9 @@ function checkTv(tv: readonly string[], play: RecordedPlay, level: Level): void 
   expect(all).not.toMatch(/"digit":\{/);
 
   // Never more than one toy until the concert; a wrong note on Hard is one more toy like every other.
-  const open = openToys(tv);
+  const views = roomViews(tv);
+  checkMistakes(views, level);
+  const open = views.map(({ toys }) => toys);
   const concert = open.findIndex((toys) => toys.length > 1);
   expect(concert).toBeGreaterThan(50);
   for (const toys of open.slice(concert)) expect(toys).toEqual(TOY_SIGNS);
@@ -142,22 +144,52 @@ const PLAYED: Record<Level, readonly string[]> = {
   ],
 };
 
-/** The open toys in every view of the room. Everything else of an object is always the same. */
-function openToys(tv: readonly string[]): string[][] {
+/** The toys that shine when the count of mistakes grows, before and after: the TV hears the bonk there. */
+const ANSWERED: Record<Level, (toys: string) => readonly string[]> = {
+  // "Not yet" changes no toy.
+  easy: (toys) => [toys, toys],
+  normal: () => ['duck', ''],
+  // Only after the seventh note.
+  hard: () => ['train', ''],
+};
+
+/** The count of mistakes never goes down and grows once, by one, in the view where the wrong note is answered. */
+function checkMistakes(views: readonly RoomView[], level: Level): void {
+  const grows = views.flatMap(({ mistakes }, i) => {
+    const before = views[i - 1]?.mistakes ?? 0;
+    expect(mistakes).toBeGreaterThanOrEqual(before);
+    return mistakes > before ? [i] : [];
+  });
+  expect(grows).toHaveLength(1);
+  const [i = 0] = grows;
+  const [before, after] = [views[i - 1], views[i]];
+  expect([before?.mistakes, after?.mistakes]).toEqual([0, 1]);
+  const toys = [before?.toys.join(), after?.toys.join()];
+  expect(toys).toEqual(ANSWERED[level](toys[0] ?? ''));
+}
+
+interface RoomView {
+  readonly toys: string[];
+  readonly mistakes: number;
+}
+
+/** The open toys and the count of mistakes in every view of the room. Everything else of an object is always the same. */
+function roomViews(tv: readonly string[]): RoomView[] {
   const views = tv.flatMap((raw) => {
     const message = JSON.parse(raw) as ServerMessage;
     return message.t === 'tvView' && message.scene === 'room' ? [message] : [];
   });
   const [first] = views;
-  /** All that the TV gets, without what may change: the elves, the time and which toy or door is open. */
-  const fixed = ({ players, objects, elapsedMs, ...rest }: (typeof views)[number]): unknown => ({
-    ...{ ...rest, hasTime: elapsedMs >= 0 },
+  /** All that the TV gets, without what may change: the elves, the time, the count and which toy or door is open. */
+  const fixed = ({ players, objects, elapsedMs, mistakes, ...rest }: (typeof views)[number]): unknown => ({
+    ...{ ...rest, hasTime: elapsedMs >= 0, hasCount: mistakes >= 0 },
     players: players.map(({ id, name, elf, connected }) => ({ id, name, elf, connected })),
     objects: objects.map((object) => ({ ...object, open: null })),
   });
   return views.map((view) => {
     expect(fixed(view)).toEqual(first && fixed(first));
-    return view.objects.flatMap(({ id, look, open }) => (look === 'toy' && open ? [id] : []));
+    const toys = view.objects.flatMap(({ id, look, open }) => (look === 'toy' && open ? [id] : []));
+    return { toys, mistakes: view.mistakes };
   });
 }
 
