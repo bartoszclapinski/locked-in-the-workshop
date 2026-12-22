@@ -223,7 +223,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
 - [x] 2. **The same over a real WebSocket** (20) — criterion 25. Commit `test(037): no message before the end says that a film will come`.
   - `santasBedroom.test.ts`: every phone gets `film: true` with `done`; in the raw frames of every phone before this message, from the end of the Packing Room on, there is no `"film"`; also not in any frame of the TV; the first room of the next game is without it.
   - `adventure.test.ts` "tells the phones at the end of a room whether there is a next one": no `film` at the end of the three small rooms, which have no `ending`.
-- [ ] 3. **The clock of the film** (45) — criteria 1, 2, 9, 12, 13, 15, 17 (unit). Commit `feat(037): when the film starts and which shot it shows`.
+- [x] 3. **The clock of the film** (45) — criteria 1, 2, 9, 12, 13, 15, 17 (unit). Commit `feat(037): when the film starts and which shot it shows`.
   - `film/filmTimes.test.ts`: every ms from 0 to 27 000 has one shot, in the order of the table, borders at most 1 s from the spec, results from exactly 26 000; a time before 0 is the first shot; `curtainAt` is 1 only at a border, 0 at 0.25 s from it, and never jumps by more than 0.1 in 25 ms; `nextFilmChange` goes through all moments and ends with `null`, also from 0.4 ms before one.
   - `tvModel.test.ts`: one test for every line of the table "When there is a film"; `withoutOldFilm` at 25 999 and 26 000 ms; the literal initial model gets `filmStartedAt: null`.
   - Code: `filmTimes.ts`, `tvModel.ts`. Nothing uses it yet.

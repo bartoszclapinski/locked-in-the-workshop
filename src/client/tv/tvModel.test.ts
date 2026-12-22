@@ -11,6 +11,7 @@ import {
   type LobbyInfo,
   withMusic,
   withSound,
+  withoutOldFilm,
   withoutOldMusicNote,
 } from './tvModel';
 
@@ -37,6 +38,7 @@ describe('tv model', () => {
       game: null,
       feedings: [],
       openedAt: null,
+      filmStartedAt: null,
       remindsOfFullScreen: false,
       sound: 'starting',
       musicOn: true,
@@ -240,6 +242,84 @@ describe('the moment at which the room opened', () => {
       }
     },
   );
+});
+
+describe('the film of the tv model', () => {
+  const END = 50_000;
+  const parts = (id: string) =>
+    ({
+      ...({ v: 0, t: 'tvView' } as const),
+      ...{ players: [], objects: [], plates: [], items: [] },
+      room: { id, cols: 8, rows: 7, tileWidth: 96, ...TEST_PLACE },
+    }) as const;
+  const room = (id = 'attic'): ServerMessage => ({
+    ...parts(id),
+    ...{ scene: 'room', elapsedMs: 0, mistakes: 0 },
+  });
+  const done = (hasEnding = true, hostId: string | null = 'p1'): ServerMessage => ({
+    ...parts('attic'),
+    ...{ scene: 'roomDone', title: TEST_PLACE.name, seconds: 70, hostId },
+    ...{ hasNextRoom: false, totalSeconds: null, ending: hasEnding ? [TEST_PLACE.name] : null },
+  });
+  const map: ServerMessage = { v: 0, t: 'tvView', scene: 'map', next: 1, floors: [], players: [] };
+  const playing = applyMessage(applyStatus(initialTvModel, 'connected'), room(), NOW);
+  const film = applyMessage(playing, done(), END);
+
+  it('starts when the last room ends', () => {
+    expect(playing.filmStartedAt).toBeNull();
+    expect(film.filmStartedAt).toBe(END);
+  });
+
+  it('does not start after a room without an ending', () => {
+    expect(applyMessage(playing, done(false), END).filmStartedAt).toBeNull();
+  });
+
+  it('does not start on a page opened or reloaded in the ending, also not with its next view', () => {
+    const opened = applyMessage(initialTvModel, done(), END);
+    expect(opened.filmStartedAt).toBeNull();
+    expect(applyMessage(opened, done(true, 'p2'), END + 1000).filmStartedAt).toBeNull();
+  });
+
+  it('goes on when the connection is lost and comes back', () => {
+    const lost = applyStatus(film, 'disconnected');
+    expect(lost.filmStartedAt).toBe(END);
+    expect(applyMessage(applyStatus(lost, 'connected'), done(), END + 7000).filmStartedAt).toBe(END);
+  });
+
+  it('starts with the reconnect when the connection was lost before the end', () => {
+    const back = applyStatus(applyStatus(playing, 'disconnected'), 'connected');
+    expect(applyMessage(back, done(), END + 9000).filmStartedAt).toBe(END + 9000);
+  });
+
+  it('goes on when only the host changes', () => {
+    expect(applyMessage(film, done(true, 'p2'), END + 3000).filmStartedAt).toBe(END);
+  });
+
+  it('is over after 26 seconds and does not come again with another view', () => {
+    expect(withoutOldFilm(film, END + 25_999)).toBe(film);
+    const over = withoutOldFilm(film, END + 26_000);
+    expect(over).toEqual({ ...film, filmStartedAt: null });
+    expect(withoutOldFilm(over, END + 60_000)).toBe(over);
+    expect(applyMessage(over, done(true, 'p2'), END + 30_000).filmStartedAt).toBeNull();
+  });
+
+  it('keeps its start when the music or the sound changes', () => {
+    expect(withMusic(withSound(film, 'on'), false, END + 2000).filmStartedAt).toBe(END);
+  });
+
+  it('ends with the lobby, and the next ending starts a new one', () => {
+    const inLobby = applyMessage(film, lobby([ola]), END + 4000);
+    expect(inLobby.filmStartedAt).toBeNull();
+    const again = applyMessage(applyMessage(inLobby, room(), END + 5000), done(), END + 90_000);
+    expect(again.filmStartedAt).toBe(END + 90_000);
+  });
+
+  it('does not start when the TV has not shown the last room', () => {
+    for (const before of [map, room('cellar')]) {
+      const model = applyMessage(initialTvModel, before, NOW);
+      expect(applyMessage(model, done(), END).filmStartedAt).toBeNull();
+    }
+  });
 });
 
 describe('the sound of the tv model', () => {
