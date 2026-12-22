@@ -37,3 +37,5 @@ until the first `phoneView`. All screens are hidden in `index.html`, so the form
 takes the seat back without a tap. A page that was offline at that moment finds it out from the storage: the page that took the seat last writes its random id there. `networkEvents.ts` tells the session when the network is gone or back, or the page is visible again.
 
 **Vibration.** `vibration.ts` (pure) says when a new view has something only for this phone: a new private message, a close-up that opens or is replaced, or an item with a label in empty hands; never the first view after joining or a reload. `phoneSession.ts` then vibrates for 50 ms, at most once in 300 ms, when the page gave it `vibrate`; a phone without vibration simply gets nothing.
+
+**The ending film.** When the view says `film: true` and this page has seen the game before the end, `filmPlaying` in the model hides the button and the line about playing again; `phoneSession.ts` shows them after `FILM_MS`, counted once, however many views come. A page reloaded after the last room does not know when the film began, so it shows them at once.
