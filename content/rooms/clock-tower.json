@@ -120,9 +120,7 @@
           "title": { "pl": "Świecące runy", "en": "Shining runes" },
           "lines": [
             { "text": { "pl": "„Kuchnia wstaje.", "en": "“The kitchen gets up." } },
-            {
-              "text": { "pl": "Wielki zegar rusza się raz", "en": "The big clock moves once," }
-            },
+            { "text": { "pl": "Wielki zegar rusza się raz", "en": "The big clock moves once," } },
             { "text": { "pl": "i wstaje stajnia.”", "en": "and the stable gets up.”" } }
           ]
         },
@@ -868,7 +866,8 @@
                 "pl": "Zgrzyt! Któryś mały zegar dzwoni o złej porze.",
                 "en": "Crunch! One of the small clocks rings at the wrong time."
               }
-            }
+            },
+            { "type": "mistake" }
           ]
         }
       ],
@@ -1224,7 +1223,8 @@
                   "pl": "Zgrzyt! Zegar warsztatu dzwoni o złej porze.",
                   "en": "Crunch! The workshop clock rings at the wrong time."
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1236,7 +1236,8 @@
                   "pl": "Zgrzyt! Zegar stajni dzwoni o złej porze.",
                   "en": "Crunch! The stable clock rings at the wrong time."
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           },
           {
@@ -1248,7 +1249,8 @@
                   "pl": "Zgrzyt! Zegar kuchni dzwoni o złej porze.",
                   "en": "Crunch! The kitchen clock rings at the wrong time."
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           }
         ]
@@ -1504,7 +1506,8 @@
                   "pl": "Zgrzyt! Któryś mały zegar dzwoni o złej porze.",
                   "en": "Crunch! One of the small clocks rings at the wrong time."
                 }
-              }
+              },
+              { "type": "mistake" }
             ]
           }
         ],

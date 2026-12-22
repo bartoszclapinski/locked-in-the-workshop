@@ -194,6 +194,15 @@ function checkTv(tv: readonly string[], play: RecordedPlay, level: Level): void 
   expect(wrong?.[1]).toBe(wrong?.[0]);
   expect(right?.[1]).toBe(`${right?.[0]},crank`);
 
+  // Only the wrong attempt is a mistake, and the TV gets the count with the view after it.
+  const grows = play.steps.flatMap(({ game }, i) =>
+    game.mistakes > (play.steps[i - 1]?.game.mistakes ?? 0) ? [i] : [],
+  );
+  expect(grows).toEqual([attempts[0]?.i]);
+  expect(play.steps.at(-1)?.game.mistakes).toBe(1);
+  const counts = countsIn(tv);
+  expect(counts.filter((count, i) => count !== counts[i - 1])).toEqual([0, 1]);
+
   // The TV shows one change after the other, and nothing that did not happen.
   const start = CLOCKS.map(() => 'stopped').join();
   expect(withoutRepeated(picturesIn(tv))).toEqual(withoutRepeated([start, ...played]));
@@ -212,6 +221,14 @@ function pictureOf(
   return [...times, ...opened.sort()].join();
 }
 
+/** The count of mistakes in every view of the open room. */
+function countsIn(tv: readonly string[]): number[] {
+  return tv.flatMap((raw) => {
+    const message = JSON.parse(raw) as ServerMessage;
+    return message.t === 'tvView' && message.scene === 'room' ? [message.mistakes] : [];
+  });
+}
+
 /** Of every view of the room. All the rest that the TV gets is always the same. */
 function picturesIn(tv: readonly string[]): string[] {
   const views = tv.flatMap((raw) => {
@@ -219,9 +236,9 @@ function picturesIn(tv: readonly string[]): string[] {
     return message.t === 'tvView' && message.scene === 'room' ? [message] : [];
   });
   const [first] = views;
-  /** All that the TV gets, without what may change: the elves, the time, the clocks and what is open. */
-  const fixed = ({ players, objects, elapsedMs, ...rest }: (typeof views)[number]): unknown => ({
-    ...{ ...rest, hasTime: elapsedMs >= 0 },
+  /** All that the TV gets, without what may change: the elves, the time, the count, the clocks and what is open. */
+  const fixed = ({ players, objects, elapsedMs, mistakes, ...rest }: (typeof views)[number]): unknown => ({
+    ...{ ...rest, hasTime: elapsedMs >= 0, hasCount: mistakes >= 0 },
     players: players.map(({ tile, looking, ...player }) => ({
       ...{ ...player, isOnFloor: tile !== undefined, hasLooking: typeof looking === 'boolean' },
     })),

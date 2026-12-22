@@ -375,6 +375,19 @@ function answerTo(level: Level, setting: Setting): LocalizedText {
 describe.each(LEVELS)('the crank on %s', (level) => {
   const answers = ALL_SETTINGS.map((setting) => ({ setting, answer: answerTo(level, setting) }));
 
+  it('marks exactly the crunches as mistakes', () => {
+    const rules = ROOMS[level].objects.flatMap(({ rules }) => rules);
+    const marked = rules.filter(({ effects }) => effects.some(({ type }) => type === 'mistake'));
+    const crunches = rules.filter(({ effects }) =>
+      effects.some((effect) => effect.type === 'message' && effect.text.pl.startsWith('Zgrzyt!')),
+    );
+    expect(marked).toEqual(crunches);
+    expect(marked).toHaveLength({ easy: 3, normal: 1, hard: 1 }[level]);
+    const crank = ROOMS[level].objects.find(({ id }) => id === 'crank');
+    for (const rule of marked) expect(crank?.rules).toContain(rule);
+    for (const { effects } of marked) expect(effects.at(-1)).toEqual({ type: 'mistake' });
+  });
+
   it('is tried with every setting, and one of them is right', () => {
     expect(new Set(ALL_SETTINGS.map((setting) => setting.join())).size).toBe(125);
     expect(answers.filter(({ answer }) => answer === RUNNING).map(({ setting }) => setting)).toEqual([
@@ -397,6 +410,7 @@ describe.each(LEVELS)('the crank on %s', (level) => {
           const name = `[${setting.join()}] at ${big}`;
           expect(play.game.toasts[elf]?.text, name).toEqual(answer);
           expect(play.game.flags, name).toEqual(answer === RUNNING ? [...flags, 'towerOn'] : flags);
+          expect(play.game.mistakes, name).toBe(answer === RUNNING ? 0 : 1);
           expect(play.game.inspecting, name).toEqual({});
         }
       }

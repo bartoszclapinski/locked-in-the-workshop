@@ -50,6 +50,16 @@ function tilesOf(room: Room, elves: readonly ElfId[]): Partial<Record<ElfId, Til
 }
 
 describe('content/rooms', () => {
+  it('uses the effect mistake only in the Toy Workshop and the Clock Tower', () => {
+    const withMistakes = ROOMS.filter(([id, level]) =>
+      loadRoom(id, ROOMS_DIR, level).objects.some(({ rules }) =>
+        rules.some(({ effects }) => effects.some(({ type }) => type === 'mistake')),
+      ),
+    );
+    expect([...new Set(withMistakes.map(([id]) => id))]).toEqual(['clock-tower', 'toy-workshop']);
+    expect(withMistakes).toHaveLength(6);
+  });
+
   it('has the first room', () => {
     expect(ids).toContain('packing-room-v1');
   });
