@@ -442,7 +442,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
     - every cue depends only on drawn fields: the same pair of views with different `id`s of the room objects, other room names and other `elapsedMs` gives the same cues (16);
     - `bigClock` `undefined` → `sun` → `[strike]`; `sun` → `star` → `[strike]`; the same sign → nothing; the `valve` opens with a `bigClock` in the view → `[chime]`, without one → nothing (18);
     - a view with a step, a door and a mistake → exactly one of each.
-- [ ] 9. **Gate and state** (30) — criteria 1, 17, 19 (unit). Commit `feat(036): when steps, bonks and ticking may sound`.
+- [x] 9. **Gate and state** (30) — criteria 1, 17, 19 (unit). Commit `feat(036): when steps, bonks and ticking may sound`.
   - `cueGate.test.ts`: steps at 0, 50, 79, 80, 200 ms → played at 0, 80, 200; bonks at 0, 500, 999, 1000 → 0 and 1000; other kinds are never dropped; `last` is a new object only when something played.
   - `soundState.test.ts`: `isTicking` true in a room with a `bigClock` that has a sign; false with a clock without a sign, with `roomDone`, while `disconnected` or `connecting`, in the lobby and on the map (17). `musicShouldPlay` false with `sound` other than `on`, with `musicOn: false`, and on a `roomDone` view with `ending`; true in the lobby, a room, `roomDone` with a next room and the map (19, 20). `soundLine`: `locked` → the request; `starting`, `none`, `on` → ''; a note → its text, also while locked; both languages.
 - [ ] 10. **Sounds as data** (60) — criteria 7, 13, 18 (unit). Commit `feat(036): the sounds of the TV as notes`.

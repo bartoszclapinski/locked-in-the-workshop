@@ -20,11 +20,25 @@ export interface TvModel {
   readonly openedAt: number | null;
   /** The page is open on the laptop and its browser is not in full screen. */
   readonly remindsOfFullScreen: boolean;
+  /** `none` = no Web Audio; `starting` = the first moment, before the browser says whether it allows sound. */
+  readonly sound: SoundStatus;
+  /** The setting of the key M. */
+  readonly musicOn: boolean;
+  /** The note after M, until `until` on the clock of the page; `null` = none. */
+  readonly musicNote: MusicNote | null;
+}
+
+export type SoundStatus = 'none' | 'starting' | 'locked' | 'on';
+
+export interface MusicNote {
+  readonly on: boolean;
+  readonly until: number;
 }
 
 export const initialTvModel: TvModel = {
   ...{ status: 'connecting', lobby: null, game: null },
   ...{ feedings: [], openedAt: null, remindsOfFullScreen: false },
+  ...{ sound: 'starting', musicOn: true, musicNote: null },
 };
 
 export function applyStatus(model: TvModel, status: ConnectionStatus): TvModel {

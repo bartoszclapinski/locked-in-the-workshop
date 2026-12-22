@@ -29,6 +29,9 @@ describe('tv model', () => {
       feedings: [],
       openedAt: null,
       remindsOfFullScreen: false,
+      sound: 'starting',
+      musicOn: true,
+      musicNote: null,
     });
   });
 
