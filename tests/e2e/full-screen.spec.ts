@@ -146,6 +146,12 @@ async function setFullScreen(tv: Page, isFullScreen: boolean): Promise<void> {
 for (const [name, lobby] of LOBBIES) {
   test(`the reminder has its own place in the lobby: ${name}`, async ({ browser }, testInfo) => {
     const tv = await openLobby(browser, lobby);
+    // The request to turn on the sound comes a moment after the page, and the first key takes it away: both before the
+    // pictures, which must not see the line about the sound change.
+    const soundLine = tv.getByTestId('tv-sound-line');
+    await expect(soundLine).not.toBeEmpty();
+    await tv.keyboard.press('Shift');
+    await expect(soundLine).toBeEmpty();
     for (const language of ['pl', 'en']) {
       await expect(tv.locator('html')).toHaveAttribute('lang', language);
       await expect(tv.getByTestId('tv-counter')).toHaveText(/ \/ 6/);
