@@ -81,3 +81,16 @@ export function withoutOldFeedings(model: TvModel, now: number): TvModel {
 export function withSound(model: TvModel, sound: SoundStatus): TvModel {
   return model.sound === sound ? model : { ...model, sound };
 }
+
+/** How long the note after M stays. */
+export const MUSIC_NOTE_MS = 2000;
+
+/** The music after M, with its note; `now` on the clock of the page. */
+export function withMusic(model: TvModel, on: boolean, now: number): TvModel {
+  return { ...model, musicOn: on, musicNote: { on, until: now + MUSIC_NOTE_MS } };
+}
+
+/** The same model while the note lasts, or when there is none. */
+export function withoutOldMusicNote(model: TvModel, now: number): TvModel {
+  return model.musicNote === null || model.musicNote.until > now ? model : { ...model, musicNote: null };
+}

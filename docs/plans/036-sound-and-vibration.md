@@ -463,7 +463,7 @@ Each step: tests first and see them fail, then code, `npm run check`, tick, comm
   - `carol.test.ts`: the melody has 24 bars of 6 eighths (sum 144), the bass 24 entries of 6; every name is known to `frequencyOf`; the melody starts G4 A4 G4 E4 and ends C4.
   - `musicPlayer.test.ts` (fake output, fake timers): `want(true)` schedules the first note 1 s later on the audio clock and never more than 1.5 s ahead; melody and bass never overlap themselves, so at most 2 music sounds at once; after the last note the next round starts `pauseSeconds` later; `want(false)` calls `fadeMusic(0, 1.5)` and schedules nothing more; `want(true)` again starts from the first note; `want(true)` twice changes nothing.
   - Code: `carol.ts`, `musicPlayer.ts`; `main.ts`: after every model change `music.want(musicShouldPlay(model))`.
-- [ ] 14. **The key M** (45) — criteria 21, 22 (unit). Commit `feat(036): M mutes the music`.
+- [x] 14. **The key M** (45) — criteria 21, 22 (unit). Commit `feat(036): M mutes the music`.
   - `musicKey.test.ts` (like `languageKey.test.ts`): `m`, `M` yes; `n`, `Enter`, `''` no; with `repeat`, Ctrl, Alt, Meta no.
   - `tvKeys.test.ts`: L switches the language whatever the sound; M toggles the music only when `sound === 'on'`; M while `locked`, `starting` or `none` → `music: false` (the key that unlocks never mutes); Ctrl+M, a held M → nothing.
   - `musicSetting.test.ts` (like `languageSetting.test.ts`): starts on; `toggle` stores `off`/`on` under `music-tv`; a stored `off` is read back; a throwing storage → on, and `toggle` still works for the page.

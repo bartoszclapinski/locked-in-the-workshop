@@ -10,19 +10,29 @@ import { RoomScene } from './RoomScene';
 import { nextEnd } from './feedings';
 import { loadOwnFonts, useDeviceFont } from './fonts';
 import { watchFullScreen } from './fullScreen';
-import { isLanguageKey } from './languageKey';
 import { renderMirror } from './mirror';
 import { pictureLimit, pictureSize, settledSize, type Size } from './pictureSize';
 import { tvScreen } from './roomView';
 import { SILENT_NIGHT } from './sound/carol';
 import { createEffects } from './sound/effects';
 import { createMusicPlayer } from './sound/musicPlayer';
+import { createMusicSetting } from './sound/musicSetting';
 import { soundCues } from './sound/soundCues';
 import { isTicking, musicShouldPlay } from './sound/soundState';
 import { createTicker } from './sound/ticker';
+import { keyMeaning } from './sound/tvKeys';
 import { createWebAudioOutput } from './sound/webAudioOutput';
 import { strings } from './strings';
-import { applyMessage, applyStatus, initialTvModel, withSound, withoutOldFeedings } from './tvModel';
+import {
+  MUSIC_NOTE_MS,
+  applyMessage,
+  applyStatus,
+  initialTvModel,
+  withMusic,
+  withSound,
+  withoutOldFeedings,
+  withoutOldMusicNote,
+} from './tvModel';
 import { keepScreenOn } from './wakeLock';
 
 const mirror = document.createElement('div');
@@ -36,7 +46,12 @@ const effects = output === null ? null : createEffects(output);
 const ticker = output === null ? null : createTicker((isTock) => effects?.tick(isTock));
 const music = output === null ? null : createMusicPlayer(output, SILENT_NIGHT);
 
-let model = withSound(initialTvModel, output === null ? 'none' : 'starting');
+const musicSetting = createMusicSetting(() => localStorage);
+
+let model = {
+  ...withSound(initialTvModel, output === null ? 'none' : 'starting'),
+  musicOn: musicSetting.isOn,
+};
 const language = createLanguageSetting('tv', () => localStorage);
 let view = tvScreen(model, language.current);
 
@@ -103,9 +118,26 @@ if (output !== null) {
   window.addEventListener('pointerdown', () => output.unlock(), { capture: true });
 }
 
+let musicNoteTimer: number | undefined;
+
+/** M: the music stops or comes back, and the TV says so for a moment. */
+function toggleMusic(): void {
+  musicSetting.toggle();
+  model = withMusic(model, musicSetting.isOn, performance.now());
+  refresh();
+  window.clearTimeout(musicNoteTimer);
+  musicNoteTimer = window.setTimeout(() => {
+    model = withoutOldMusicNote(model, performance.now());
+    refresh();
+  }, MUSIC_NOTE_MS);
+}
+
 // On the window, not in a scene, so it works on every screen of the TV.
 window.addEventListener('keydown', (event) => {
-  if (isLanguageKey(event)) switchLanguage();
+  // Read before the key unlocks the sound: the key that turns it on never mutes.
+  const meaning = keyMeaning(event, model.sound);
+  if (meaning.language) switchLanguage();
+  if (meaning.music) toggleMusic();
   output?.unlock();
 });
 

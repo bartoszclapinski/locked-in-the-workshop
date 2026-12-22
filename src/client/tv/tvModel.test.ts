@@ -9,7 +9,9 @@ import {
   initialTvModel,
   withoutOldFeedings,
   type LobbyInfo,
+  withMusic,
   withSound,
+  withoutOldMusicNote,
 } from './tvModel';
 
 const NOW = 1000;
@@ -253,5 +255,22 @@ describe('the sound of the tv model', () => {
 
   it('gives back the same model when the sound does not change', () => {
     expect(withSound(initialTvModel, 'starting')).toBe(initialTvModel);
+  });
+});
+
+describe('the music of the tv model', () => {
+  it('turns the music off with a note for 2 seconds', () => {
+    expect(withMusic(initialTvModel, false, 1000)).toEqual({
+      ...initialTvModel,
+      musicOn: false,
+      musicNote: { on: false, until: 3000 },
+    });
+  });
+
+  it('keeps the note until its end, then lets it go', () => {
+    const noted = withMusic(initialTvModel, true, 1000);
+    expect(withoutOldMusicNote(noted, 2999)).toBe(noted);
+    expect(withoutOldMusicNote(noted, 3000)).toEqual({ ...noted, musicNote: null });
+    expect(withoutOldMusicNote(initialTvModel, 5000)).toBe(initialTvModel);
   });
 });
